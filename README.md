@@ -92,6 +92,15 @@ Through MCP tools (or voice):
 3. `start_solver(case_name="tandem1")` → `get_job_status(job_id=...)`
 4. `summarize_results`
 
+### Side mirror
+
+`side_mirror` is a semicircular housing on a flat plate (`pimpleFoam`, Re 150, 568 cells) with Curle observers on the mirror arc. The default run is 0.2 s. It is not FW-H. Details: [`cases/templates/side_mirror/README.md`](cases/templates/side_mirror/README.md).
+
+1. `create_case(name="mirror1", template="side_mirror")`
+2. `generate_mesh(case_name="mirror1")` → `check_mesh(...)`
+3. `start_solver(case_name="mirror1")` → `get_job_status(job_id=...)`
+4. `summarize_results`
+
 ## OpenFOAM modes
 
 | Mode | Env | Use when |
