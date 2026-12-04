@@ -223,3 +223,26 @@ def test_export_zip_includes_curle_files(tmp_path: Path) -> None:
     with zipfile.ZipFile(exported["data"]["zip_path"]) as zf:
         names = zf.namelist()
     assert any(name.endswith("postProcessing/curleObservers/0/observer0") for name in names)
+
+
+def test_demo_observer_sample_summarizes(tmp_path: Path) -> None:
+    _setup(tmp_path)
+    srv.create_case(name="tandem_demo", template="tandem_cylinders")
+    case = tmp_path / "workspace" / "tandem_demo"
+    sample = REPO / "docs" / "demos" / "tandem-adapted" / "example-observer.dat"
+    dest = case / "postProcessing" / "curleObservers" / "0" / "observer0.dat"
+    dest.parent.mkdir(parents=True)
+    dest.write_text(sample.read_text(encoding="utf-8"), encoding="utf-8")
+    (case / "0.2").mkdir()
+    summary = srv.summarize_results(case_name="tandem_demo")
+    assert summary["success"] is True
+    assert "Curle observers: 1" in summary["summary"]
+    assert "pressure drop" not in summary["summary"]
+    assert summary["data"]["curle"][0]["position"] == [0.2, 2.0, 0.005]
+    assert summary["data"]["curle"][0]["p_curle"] == -4.5e-7
+    readme = (REPO / "docs" / "demos" / "tandem-adapted" / "README.md").read_text(
+        encoding="utf-8"
+    )
+    assert "tandem_30ms.json" in readme
+    assert "summarize_results" in readme
+    assert "export_for_paraview" in readme

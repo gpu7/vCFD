@@ -81,7 +81,7 @@ Through MCP tools (or voice):
 
 ### Aeroacoustic cylinder
 
-`cylinder_aeroacoustic` is a coarse 2D circular cylinder (`pimpleFoam`, Re 150, 1024 cells) with Curle observers. The default run is 0.2 s. It is not FW-H. The voice AMI stays on `opencfd/openfoam-default:2506` (no CUDA). A future GPU host is a separate machine. Details: [`docs/aeroacoustics.md`](docs/aeroacoustics.md). Call `describe_openfoam_runtime` before talking about the image.
+`cylinder_aeroacoustic` is a coarse 2D circular cylinder (`pimpleFoam`, Re 150, 1024 cells) with Curle observers. The default run is 0.2 s. It is not FW-H. The voice AMI stays on `opencfd/openfoam-default:2506` (no CUDA). A GPU worker is a separate machine. Details: [`docs/aeroacoustics.md`](docs/aeroacoustics.md) and [`cases/templates/cylinder_aeroacoustic/README.md`](cases/templates/cylinder_aeroacoustic/README.md). Call `describe_openfoam_runtime` before talking about the image.
 
 ### Tandem cylinders
 
@@ -118,6 +118,10 @@ Configs: [`cases/adapt/`](cases/adapt/). Helper: `uv run python scripts/adapt_ca
 ### GPU worker
 
 `stage_gpu_run` prices a case for a separate Nvidia instance and can upload it to S3. It does not start the instance, and the voice AMI stays on CPU. The operator launches with `./deploy/aws/gpu/launch-gpu.sh --confirm`. Default type `g6.xlarge`. `opencfd/openfoam-default:2506` has no CUDA, so the worker runs the solver only when `VCFD_OPENFOAM_GPU_IMAGE` is set. Details: [docs/gpu-runbook.md](docs/gpu-runbook.md).
+
+### Demo and services
+
+The tandem walk-through (baseline, 30 m/s adaptation, summary, and ParaView export) is [docs/demos/tandem-adapted/README.md](docs/demos/tandem-adapted/README.md). Scope and fee sketches for a rapid case, a retainer, and a workshop are in [docs/service-offerings.md](docs/service-offerings.md). Those fees are a sketch, not a quote.
 
 ## OpenFOAM modes
 
@@ -160,6 +164,7 @@ Details: [`deploy/aws/README.md`](deploy/aws/README.md).
 ```
 src/vcfd/           # MCP server, OpenFOAM runner, analytics
 cases/templates/    # OpenFOAM case templates (not OF source)
+docs/demos/         # Tandem baseline and adapted-case walk-through
 tests/              # pytest
 deploy/             # Docker, systemd, AWS notes
 prompts/            # Voice agent system prompt
