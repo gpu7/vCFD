@@ -31,14 +31,22 @@ The `noise` utility and `pointNoise` need FFTW. Whether that library is present 
 
 `start_solver` accepts `timeout_sec`. The server default stays 3600 seconds (`VCFD_DEFAULT_JOB_TIMEOUT_SEC`). A requested value is clamped to 60–86400. Lengthen `endTime` and `deltaT` in the case `controlDict` when you want a real unsteady record, and pass a matching `timeout_sec`.
 
-## Cylinder stub
+## Cylinder reference
 
-Template `cases/templates/cylinder_aeroacoustic`:
+Template `cases/templates/cylinder_aeroacoustic` is a 2D circular cylinder. `generate_mesh` runs `blockMesh` on a polar O-grid. snappyHexMesh is not used.
 
-- Solver `pimpleFoam`, laminar, incompressible.
-- `endTime` 0.01 s and `deltaT` 0.001 s so an accidental launch stays short.
-- Curle observers on patch `cylinder`, sound speed 343 m/s, one observer point.
-- The mesh is a coarse channel with a square hole. It is a stand-in, not a circular cylinder, and `blockMesh` has not been run on it.
+Coarse mesh, for a Mac M1 or a small EC2 CPU:
+
+- Diameter 0.1 m, freestream 1 m/s in +x, Re_D = 150 (`nu = 6.66667e-4`), laminar.
+- Far-field radius 0.75 m (7.5 D). One cell in the span, `front` and `back` are `empty`.
+- 8 blocks of 45°, 16 radial × 8 tangential × 1 span = 1024 cells. Radial grading packs cells on the wall.
+- Upstream outer arcs are `inlet` (`U` fixed). Downstream outer arcs are `outlet` (`inletOutlet`, pressure fixed at 0). The cylinder is `noSlip`.
+
+Default time is the short demo: `deltaT` 0.005 s, `endTime` 0.2 s (40 steps, about two convective times). Flow fields are written every 0.05 s.
+
+Acoustic window, commented in `system/controlDict` and not active: `endTime` 8 s (about 14 shedding periods at Strouhal 0.18), `deltaT` 0.002 s. Pass `start_solver` `timeout_sec` of at least 7200. On 1024 cells that window is a long CPU job. For a higher-resolution AWS run, edit the hex counts in `blockMeshDict` from `(16 8 1)` to `(48 24 1)` (9216 cells). The same comment says how to move the outer radius from 0.75 m to 2.0 m. Keep the voice AMI as the control plane.
+
+Curle observers, written every time step, sit 50 D from the origin at mid-span: broadside `(0 ±5 0.005)`, downstream `(5 0 0.005)`, upstream `(-5 0 0.005)`. They are outside the CFD disk. Curle uses the cylinder pressure only. Mach number is about 0.003, so the acoustic pressure is small. OpenFOAM writes `postProcessing/curleObservers/0/observerN.dat`. `summarize_results` reads those files. `export_for_paraview` packs `postProcessing/` into the zip. `compare_to_analytical` stays the pipe check.
 
 `hagen_poiseuille` is unchanged (`simpleFoam`, no Curle). `set_pipe_parameters` stays pipe-only.
 
@@ -69,15 +77,15 @@ uv run pytest -q
 uv run ruff check src tests
 ```
 
-That covers the Hagen–Poiseuille mock pipeline, the cylinder stub copy, a mock `pimpleFoam` job, the timeout clamp, and the docker argv (no live container). A Docker solve of the stub is not part of CI.
+That covers the Hagen–Poiseuille mock pipeline, the circular-cylinder template, Curle file parsing, the ParaView zip, a mock `pimpleFoam` job, the timeout clamp, and the docker argv. A live Docker solve is not part of CI.
 
 ## Operator checklist
 
 1. Leave `ami-0e0b252141e2c2dbf` registered and leave the voice agent pointed at it.
 2. Leave `VCFD_OPENFOAM_DOCKER_IMAGE=opencfd/openfoam-default:2506` and `VCFD_OPENFOAM_RUNTIME=cpu` on that host.
 3. Do not run `user-data.sh` against that AMI. It rotates `VCFD_AUTH_TOKEN` and rewrites Caddy.
-4. For a Curle case on the current image, use template `cylinder_aeroacoustic` or add a `Curle` function object to an unsteady case. No image pull beyond the existing 2506 tag is required.
+4. For a Curle case on the current image, use template `cylinder_aeroacoustic` (`create_case`, `generate_mesh`, `check_mesh`, `start_solver`). No image pull beyond the existing 2506 tag is required. The default endTime is 0.2 s.
 5. Call `describe_openfoam_runtime` before claiming a GPU or a different image.
 6. For a longer run, edit `endTime` / `deltaT` and pass `start_solver` `timeout_sec`.
 7. When a CUDA-capable OpenFOAM image exists, launch a separate x86_64 Nvidia host. Set `VCFD_OPENFOAM_RUNTIME=gpu`, `VCFD_OPENFOAM_GPU_IMAGE`, and `VCFD_OPENFOAM_GPUS` there. Keep the Graviton AMI as the voice control plane.
-8. FW-H, a real circular cylinder, and a noise/FFT post-step are later templates. They are not in this stub.
+8. FW-H and a noise/FFT post-step are later work. They are not in this template.

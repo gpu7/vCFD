@@ -34,7 +34,7 @@ Adapted from the agent-bitcoin agent rules. Payment, Lightning, LND, and mainnet
 | `src/vcfd/config.py` | `VCFD_*` settings |
 | `src/vcfd/analytics/poiseuille.py` | Hagen–Poiseuille checks |
 | `cases/templates/hagen_poiseuille/` | Validated laminar pipe template |
-| `cases/templates/cylinder_aeroacoustic/` | Curle stub (not FW-H). See `docs/aeroacoustics.md` |
+| `cases/templates/cylinder_aeroacoustic/` | Coarse 2D cylinder, Curle, not FW-H. See `docs/aeroacoustics.md` |
 | `cases/workspace/` | Runtime cases (gitignored) |
 | `tests/` | pytest against mock OpenFOAM |
 | `deploy/aws/` | EC2 launch, Caddy, status, teardown |

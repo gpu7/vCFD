@@ -1,6 +1,9 @@
-"""Cylinder Curle stub and solver timeout clamp. Mock OpenFOAM only."""
+"""Cylinder Curle reference case and solver timeout clamp. Mock OpenFOAM only."""
 
+import math
+import re
 import time
+import zipfile
 from pathlib import Path
 
 from vcfd.config import OpenFOAMMode, OpenFOAMRuntime, Settings, clamp_job_timeout
@@ -41,7 +44,17 @@ def test_hagen_template_is_unchanged() -> None:
     assert "pimpleFoam" not in control
 
 
-def test_cylinder_stub_copies_curle_and_pimple(tmp_path: Path) -> None:
+def _paren_triples(section: str) -> list[tuple[float, float, float]]:
+    return [
+        (float(x), float(y), float(z))
+        for x, y, z in re.findall(
+            r"\(([-\d.eE+]+) ([-\d.eE+]+) ([-\d.eE+]+)\)",
+            section,
+        )
+    ]
+
+
+def test_cylinder_reference_is_circular(tmp_path: Path) -> None:
     cases_root = tmp_path / "workspace"
     cases_root.mkdir()
     case = create_case_from_template(
@@ -51,10 +64,29 @@ def test_cylinder_stub_copies_curle_and_pimple(tmp_path: Path) -> None:
     assert "pimpleFoam" in control
     assert "type            Curle" in control
     assert "fieldFunctionObjects" in control
-    assert "endTime         0.01" in control
+    assert "endTime         0.2" in control
+    assert "(0 5 0.005)" in control
+    assert "(0 -5 0.005)" in control
+    assert "(5 0 0.005)" in control
+    assert "(-5 0 0.005)" in control
     meta = (case / "vcfd.json").read_text(encoding="utf-8")
     assert "pimpleFoam" in meta
-    assert "square_obstacle_stand_in" in meta
+    assert "circular_cylinder_2d" in meta
+    assert "square_obstacle_stand_in" not in meta
+    nu = (case / "constant" / "transportProperties").read_text(encoding="utf-8")
+    assert "6.66667e-4" in nu
+    mesh = (case / "system" / "blockMeshDict").read_text(encoding="utf-8")
+    assert "walls" not in mesh
+    vertices = _paren_triples(mesh.split("vertices", 1)[1].split(");", 1)[0])
+    assert len(vertices) == 32
+    radii = [math.hypot(x, y) for x, y, _z in vertices]
+    assert all(abs(r - 0.05) < 1e-6 for r in radii[:16])
+    assert all(abs(r - 0.75) < 1e-6 for r in radii[16:])
+    arcs = _paren_triples(mesh.split("edges", 1)[1].split(");", 1)[0])
+    assert len(arcs) == 32
+    arc_radii = [math.hypot(x, y) for x, y, _z in arcs]
+    assert sum(abs(r - 0.05) < 1e-5 for r in arc_radii) == 16
+    assert sum(abs(r - 0.75) < 1e-5 for r in arc_radii) == 16
 
 
 def test_clamp_job_timeout() -> None:
@@ -112,3 +144,66 @@ def test_describe_gpu_without_image_fails(tmp_path: Path) -> None:
     described = srv.describe_openfoam_runtime()
     assert described["success"] is False
     assert "VCFD_OPENFOAM_GPU_IMAGE" in described["summary"]
+
+
+def _write_observer(case: Path, name: str, body: str) -> None:
+    dest = case / "postProcessing" / "curleObservers" / "0" / name
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    dest.write_text(body, encoding="utf-8")
+    (case / "0.2").mkdir(exist_ok=True)
+
+
+def test_summarize_reads_curle_observers(tmp_path: Path) -> None:
+    _setup(tmp_path)
+    srv.create_case(name="cyl_sum", template="cylinder_aeroacoustic")
+    early = srv.summarize_results(case_name="cyl_sum")
+    assert early["success"] is True
+    assert "not in postProcessing yet" in early["summary"]
+
+    case = tmp_path / "workspace" / "cyl_sum"
+    _write_observer(
+        case,
+        "observer0.dat",
+        (
+            "# Observer    : 0\n"
+            "# Position    : (0.000000e+00 5.000000e+00 5.000000e-03)\n"
+            "# Time        p(Curle)\n"
+            "0.005         -3.922036e-08\n"
+            "0.2           -2.5e-7\n"
+        ),
+    )
+    _write_observer(
+        case,
+        "observer1",
+        "# Position (5 0 0.005)\n0.2 3.0e-7\n",
+    )
+    summary = srv.summarize_results(case_name="cyl_sum")
+    assert summary["success"] is True
+    assert "Curle observers: 2" in summary["summary"]
+    assert summary["data"]["curle"][0]["position"] == [0.0, 5.0, 0.005]
+    assert summary["data"]["curle"][0]["p_curle"] == -2.5e-7
+    assert summary["data"]["curle"][1]["p_curle"] == 3.0e-7
+    assert "pressure drop" not in summary["summary"]
+
+
+def test_compare_points_cylinder_at_summarize(tmp_path: Path) -> None:
+    _setup(tmp_path)
+    srv.create_case(name="cyl_cmp", template="cylinder_aeroacoustic")
+    (tmp_path / "workspace" / "cyl_cmp" / "0.2").mkdir()
+    compared = srv.compare_to_analytical(case_name="cyl_cmp")
+    assert compared["success"] is False
+    assert "summarize_results" in compared["summary"]
+
+
+def test_export_zip_includes_curle_files(tmp_path: Path) -> None:
+    _setup(tmp_path)
+    srv.create_case(name="cyl_zip", template="cylinder_aeroacoustic")
+    case = tmp_path / "workspace" / "cyl_zip"
+    _write_observer(case, "observer0", "# Position (0 5 0.005)\n0.2 1.0e-8\n")
+    exported = srv.export_for_paraview(case_name="cyl_zip", upload_s3=False)
+    assert exported["success"] is True
+    assert exported["data"]["curle_files"] == 1
+    assert "Packed 1 Curle observer" in exported["summary"]
+    with zipfile.ZipFile(exported["data"]["zip_path"]) as zf:
+        names = zf.namelist()
+    assert any(name.endswith("postProcessing/curleObservers/0/observer0") for name in names)

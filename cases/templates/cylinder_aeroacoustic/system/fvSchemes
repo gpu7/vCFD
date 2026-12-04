@@ -6,7 +6,7 @@ FoamFile
     object      fvSchemes;
 }
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
-// Untuned transient skeleton for the stub. Not a validated scheme set.
+// Laminar pimpleFoam. Euler time, linear-upwind convection.
 
 ddtSchemes
 {
