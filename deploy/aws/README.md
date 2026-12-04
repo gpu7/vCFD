@@ -39,6 +39,14 @@ deploy/aws/out/latest.token    # bearer token only (gitignored)
 ./deploy/aws/teardown.sh        # terminate instance
 ```
 
+### SSH when your home IP changes
+
+```bash
+# from repo root
+./update-aws-sg-my-ip.sh --dry-run
+./update-aws-sg-my-ip.sh   # updates SG port 22 to your current public IP
+```
+
 ### SSH
 
 ```bash
@@ -68,6 +76,39 @@ Internet → :80/:443 Caddy → vcfd-mcp:8000 (/mcp)
                               ↓
                          /data/vcfd/cases
 ```
+
+## Voice-agent AMI
+
+The voice agent uses a private AMI, not the Canonical image that `launch-ec2.sh` selects on every run.
+
+| | Voice AMI | `launch-ec2.sh` |
+|--|-----------|-----------------|
+| ID | `ami-0e0b252141e2c2dbf` (`vcfd-mcp-08102026`, arm64, baked 2026-08-10) | Latest Ubuntu 24.04 from Canonical SSM |
+| Bootstrap | None. The disk already has Docker, images, and `/opt/vcfd`. | `user-data.sh` clones the repo and writes a **new** `VCFD_AUTH_TOKEN`. |
+
+Do not point the voice agent at a host built by `launch-ec2.sh` unless you intend to rotate the bearer token and reconfigure the voice client. Do not run `user-data.sh` on a copy of `ami-0e0b252141e2c2dbf`. That script overwrites `/etc/vcfd/vcfd.env` and the Caddyfile.
+
+A new instance from this AMI does not start the stopped compose containers, and the 2026-08-10 `vcfd-mcp:local` image does not contain `cylinder_aeroacoustic`. Run `voice-ami-boot.sh` once as root (SSH, or as user-data on a launch you start yourself). It keeps the env file and the Caddyfile, rebuilds the MCP image from `origin/master`, and runs `docker compose up -d`. It also enables `vcfd-compose.service` so a later reboot of that instance only starts compose. The unit is not on the AMI, so each new instance from the original AMI needs the script once.
+
+```bash
+# Example only. Do not pass user-data.sh here.
+aws ec2 run-instances --image-id ami-0e0b252141e2c2dbf \
+  --user-data file://deploy/aws/voice-ami-boot.sh ...
+```
+
+`./deploy/aws/status.sh` reads the state file from `launch-ec2.sh`. For the voice host, copy `voice-ami.env.example` outside git and pass that path. The script prints an approximate on-demand compute note. It is not a bill.
+
+Cylinder tool order: [docs/aeroacoustics.md](../../docs/aeroacoustics.md). The voice agent speaks `prompts/voice_agent_system.md` only after that text is pasted again into Voice Agent Builder.
+
+Inspection notes and the keep-versus-replace recommendation: [docs/ami-vcfd-mcp-08102026.md](../../docs/ami-vcfd-mcp-08102026.md).
+
+## Aeroacoustics and a future GPU host
+
+The voice AMI remains the MCP control plane on the CPU image `opencfd/openfoam-default:2506`. That image has no CUDA. Curle observers need no new package and no image tag change. FW-H is not in that image.
+
+A heavy case later runs on a separate Nvidia x86_64 host. Set `VCFD_OPENFOAM_RUNTIME=gpu` and `VCFD_OPENFOAM_GPU_IMAGE` there. Do not set those on this AMI, and do not add `--gpus` to the default compose service. The MCP image baked on 2026-08-10 does not contain the `cylinder_aeroacoustic` template until that host is rebuilt from git.
+
+Details: [docs/aeroacoustics.md](../../docs/aeroacoustics.md).
 
 ## Grok Voice remote MCP
 
@@ -104,6 +145,7 @@ System prompt: `prompts/voice_agent_system.md`.
 | Demo / small laminar cases | `c7g.large` or `c7g.xlarge` | Arm/Graviton, lower cost |
 | Heavier CFD | `c7g.2xlarge` or `c6i.2xlarge` | More cores for mesh/solve |
 | x86-only images | `c6i.xlarge` | If an OF image is amd64-only |
+| Future GPU aeroacoustics | Nvidia GPU, x86_64 | Separate host. Set `VCFD_OPENFOAM_RUNTIME=gpu` and a CUDA image. Do not use the voice AMI. |
 
 Default script: **`c7g.xlarge`**.
 

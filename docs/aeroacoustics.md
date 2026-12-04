@@ -1,0 +1,115 @@
+# Aeroacoustics
+
+The voice-agent AMI `ami-0e0b252141e2c2dbf` stays the MCP control plane. OpenFOAM still runs only as a Docker container started by `FoamRunner`. This page is the operator path for Curle observers on that host, and for a later Nvidia GPU host that the same MCP tools can target.
+
+No new package and no image tag change are required for Curle. Do not replace the AMI.
+
+## Stock image
+
+`opencfd/openfoam-default:2506` already ships the function object `Curle` in `libfieldFunctionObjects`. vCFD writes a `functions` block in `system/controlDict`. Curle writes under the case directory `postProcessing/`. That directory is already on the existing case mount (`-v <cases-parent>:/work`). No extra volume is required for Curle.
+
+Curle uses the surface pressure (Curle's analogy). It is not the Ffowcs Williams–Hawkings (FW-H) formulation. Stock OpenFOAM v2506 does not ship an FW-H function object. vCFD does not vendor libAcoustics or any other acoustic library.
+
+The `noise` utility and `pointNoise` need FFTW. Whether that library is present in the official image was not checked. Treat a noise post-step as later work.
+
+## Voice AMI and a GPU host
+
+| | Voice AMI (keep) | Future GPU host |
+|--|------------------|-----------------|
+| Machine | Graviton, arm64, `ami-0e0b252141e2c2dbf` | Separate Nvidia instance, x86_64 |
+| Role | MCP and voice control plane | Heavy unsteady cases |
+| Runtime | `VCFD_OPENFOAM_RUNTIME=cpu` (default) | `VCFD_OPENFOAM_RUNTIME=gpu` |
+| Image | `opencfd/openfoam-default:2506` | `VCFD_OPENFOAM_GPU_IMAGE` (a CUDA image you choose later) |
+| Devices | no `--gpus` | `VCFD_OPENFOAM_GPUS`, for example `all` |
+| Platform | host arch (arm64) | `VCFD_OPENFOAM_DOCKER_PLATFORM=linux/amd64` when the image is amd64-only |
+
+`FoamRunner` adds `--gpus` only when the runtime is `gpu` and `VCFD_OPENFOAM_GPUS` is set. A GPU runtime with an empty GPU image fails before `docker run`. The stock 2506 image has no CUDA. Do not point the voice AMI at a GPU image, and do not add `--gpus` on the default path.
+
+`deploy/Dockerfile` is unchanged. It builds the Python MCP image, not OpenFOAM.
+
+## Longer unsteady runs
+
+`start_solver` accepts `timeout_sec`. The server default stays 3600 seconds (`VCFD_DEFAULT_JOB_TIMEOUT_SEC`). A requested value is clamped to 60–86400. Lengthen `endTime` and `deltaT` in the case `controlDict` when you want a real unsteady record, and pass a matching `timeout_sec`.
+
+## Cylinder reference
+
+Template `cases/templates/cylinder_aeroacoustic` is a 2D circular cylinder. `generate_mesh` runs `blockMesh` on a polar O-grid. snappyHexMesh is not used.
+
+Coarse mesh, for a Mac M1 or a small EC2 CPU:
+
+- Diameter 0.1 m, freestream 1 m/s in +x, Re_D = 150 (`nu = 6.66667e-4`), laminar.
+- Far-field radius 0.75 m (7.5 D). One cell in the span, `front` and `back` are `empty`.
+- 8 blocks of 45°, 16 radial × 8 tangential × 1 span = 1024 cells. Radial grading packs cells on the wall.
+- Upstream outer arcs are `inlet` (`U` fixed). Downstream outer arcs are `outlet` (`inletOutlet`, pressure fixed at 0). The cylinder is `noSlip`.
+
+Default time is the short demo: `deltaT` 0.005 s, `endTime` 0.2 s (40 steps, about two convective times). Flow fields are written every 0.05 s.
+
+Acoustic window, commented in `system/controlDict` and not active: `endTime` 8 s (about 14 shedding periods at Strouhal 0.18), `deltaT` 0.002 s. Pass `start_solver` `timeout_sec` of at least 7200. On 1024 cells that window is a long CPU job. For a higher-resolution AWS run, edit the hex counts in `blockMeshDict` from `(16 8 1)` to `(48 24 1)` (9216 cells). The same comment says how to move the outer radius from 0.75 m to 2.0 m. Keep the voice AMI as the control plane.
+
+Curle observers, written every time step, sit 50 D from the origin at mid-span: broadside `(0 ±5 0.005)`, downstream `(5 0 0.005)`, upstream `(-5 0 0.005)`. They are outside the CFD disk. Curle uses the cylinder pressure only. Mach number is about 0.003, so the acoustic pressure is small. OpenFOAM writes `postProcessing/curleObservers/0/observerN.dat`. `summarize_results` reads those files. `export_for_paraview` packs `postProcessing/` into the zip. `compare_to_analytical` stays the pipe check.
+
+`hagen_poiseuille` is unchanged (`simpleFoam`, no Curle). `set_pipe_parameters` stays pipe-only.
+
+## Demo sequence
+
+Same tools on a Mac and on the voice AMI, after that host is running a rebuilt MCP image:
+
+1. `create_case` name `cyl1`, template `cylinder_aeroacoustic`
+2. `generate_mesh`
+3. `check_mesh` (about 1024 cells)
+4. `start_solver` with no extra timeout. The default end time is 0.2 s. The 3600 s job limit covers it.
+5. `get_job_status` until the job is finished
+6. `summarize_results` for the Curle pressures
+7. `export_for_paraview`
+
+For the commented 8 s acoustic window, edit `controlDict`, then call `start_solver` with `timeout_sec` of at least 7200. That window is not the voice demo.
+
+## Mac M1 and the voice AMI
+
+| | Mac M1 | Voice AMI |
+|--|--------|-----------|
+| OpenFOAM | `opencfd/openfoam-default:2506` via Docker Desktop, arm64 | Same image tag, already pulled, arm64 |
+| MCP | Local stdio or HTTP from the repo checkout | `vcfd-mcp:local` behind Caddy. Templates are the copy baked into that image (`VCFD_TEMPLATES_ROOT=/app/cases/templates`) |
+| Cylinder demo | Works from this repo. Local Docker has meshed 1024 cells and finished the 0.2 s solve | Works after `deploy/aws/voice-ami-boot.sh` rebuilds the MCP image. The image baked on 2026-08-10 does not list this template |
+| Token | Empty is fine for local stdio | The token already in `/etc/vcfd/vcfd.env`. Do not rotate it |
+| Long window | Same `timeout_sec` knob | Same knob. A multi-hour job belongs on a larger CPU host chosen for that run |
+
+A fresh instance from `ami-0e0b252141e2c2dbf` does not start MCP on its own. The snapshot left the compose containers stopped. `voice-ami-boot.sh` preserves the env file and the Caddyfile, rebuilds `vcfd-mcp:local` from `origin/master`, and runs `docker compose up -d`. Do not pass `user-data.sh` to that AMI. Do not replace the AMI. Details: [deploy/aws/README.md](../deploy/aws/README.md).
+
+## Settings
+
+Empty values count as unset.
+
+| Variable | Default | Meaning |
+|----------|---------|---------|
+| `VCFD_OPENFOAM_RUNTIME` | `cpu` | `cpu` or `gpu` |
+| `VCFD_OPENFOAM_GPU_IMAGE` | empty | Required when runtime is `gpu` |
+| `VCFD_OPENFOAM_DOCKER_PLATFORM` | empty | Passed as `docker run --platform` when set |
+| `VCFD_OPENFOAM_GPUS` | empty | Passed as `docker run --gpus` only on a GPU runtime |
+| `VCFD_DOCKER_EXTRA_MOUNTS` | empty | Comma-separated `host:container` mounts after the case mount |
+
+Compose interpolates those names from the shell (or a compose project `.env`) and writes them into the MCP container. An empty default keeps the voice host on CPU. Those keys override the same names in `/etc/vcfd/vcfd.env`. On a GPU host, export them before `docker compose up`.
+
+Tool `describe_openfoam_runtime` reports the runtime, image, platform, GPU request, and extra mounts.
+
+## Verification
+
+Offline (this repo's CI):
+
+```bash
+uv run pytest -q
+uv run ruff check src tests
+```
+
+That covers the Hagen–Poiseuille mock pipeline, the circular-cylinder template, Curle file parsing, the ParaView zip, a mock `pimpleFoam` job, the timeout clamp, and the docker argv. A live Docker solve is not part of CI.
+
+## Operator checklist
+
+1. Leave `ami-0e0b252141e2c2dbf` registered and leave the voice agent pointed at it.
+2. Leave `VCFD_OPENFOAM_DOCKER_IMAGE=opencfd/openfoam-default:2506` and `VCFD_OPENFOAM_RUNTIME=cpu` on that host.
+3. Do not run `user-data.sh` against that AMI. It rotates `VCFD_AUTH_TOKEN` and rewrites Caddy.
+4. On a fresh voice-AMI instance, run `deploy/aws/voice-ami-boot.sh` once so compose is up and the MCP image contains `cylinder_aeroacoustic`. Then `create_case`, `generate_mesh`, `check_mesh`, `start_solver`. The default endTime is 0.2 s. No OpenFOAM image tag change is required.
+5. Call `describe_openfoam_runtime` before claiming a GPU or a different image.
+6. For a longer run, edit `endTime` / `deltaT` and pass `start_solver` `timeout_sec`.
+7. When a CUDA-capable OpenFOAM image exists, launch a separate x86_64 Nvidia host. Set `VCFD_OPENFOAM_RUNTIME=gpu`, `VCFD_OPENFOAM_GPU_IMAGE`, and `VCFD_OPENFOAM_GPUS` there. Keep the Graviton AMI as the voice control plane.
+8. FW-H and a noise/FFT post-step are later work. They are not in this template.
