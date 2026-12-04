@@ -1,0 +1,15 @@
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      transportProperties;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+transportModel  Newtonian;
+
+// U = 1 m/s, D = 0.1 m, Re_D = 150. nu = U*D/Re.
+nu              [0 2 -1 0 0 0 0] 6.66667e-4;
+
+// ************************************************************************* //

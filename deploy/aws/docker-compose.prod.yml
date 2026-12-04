@@ -17,6 +17,14 @@ services:
       VCFD_HOST: 0.0.0.0
       VCFD_PORT: 8000
       VCFD_OPENFOAM_MODE: docker
+      # Shell interpolation. Empty defaults keep the voice AMI on the CPU image.
+      # These keys override the same names in /etc/vcfd/vcfd.env. On a GPU host,
+      # export them before compose up. Do not add a gpus: key here.
+      VCFD_OPENFOAM_RUNTIME: ${VCFD_OPENFOAM_RUNTIME:-cpu}
+      VCFD_OPENFOAM_GPU_IMAGE: ${VCFD_OPENFOAM_GPU_IMAGE:-}
+      VCFD_OPENFOAM_DOCKER_PLATFORM: ${VCFD_OPENFOAM_DOCKER_PLATFORM:-}
+      VCFD_OPENFOAM_GPUS: ${VCFD_OPENFOAM_GPUS:-}
+      VCFD_DOCKER_EXTRA_MOUNTS: ${VCFD_DOCKER_EXTRA_MOUNTS:-}
       # Optional S3 export — set in /etc/vcfd/vcfd.env or here:
       # VCFD_S3_BUCKET: vcfd-results-ACCOUNT
       # VCFD_S3_PREFIX: paraview
