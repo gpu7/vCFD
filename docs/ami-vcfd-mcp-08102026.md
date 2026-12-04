@@ -1,6 +1,6 @@
 # AMI inspection: vcfd-mcp-08102026
 
-Inspected 2026-10-12. Temporary instance `i-015d0e00f40522f2d` (`c7g.large`, us-east-1) was terminated the same day. Its security group was SSH-only and has been deleted. No solver was run and `/mcp` was not called.
+Inspected 2026-12-04. Temporary instance `i-015d0e00f40522f2d` (`c7g.large`, us-east-1) was terminated the same day. Its security group was SSH-only and has been deleted. No solver was run and `/mcp` was not called.
 
 The voice agent AMI is `ami-0e0b252141e2c2dbf` (private, this account, created 2026-08-10, description `github vCFD v.1.2.0`). `deploy/aws/launch-ec2.sh` does not use it. That script always launches the latest Canonical Ubuntu 24.04 AMI and runs `user-data.sh`, which writes a new bearer token.
 
