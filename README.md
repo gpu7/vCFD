@@ -79,6 +79,10 @@ Through MCP tools (or voice):
 5. `summarize_results` / `compare_to_analytical`
 6. `export_for_paraview` → open zip/VTK in ParaView
 
+### Aeroacoustic cylinder
+
+`cylinder_aeroacoustic` is a coarse 2D circular cylinder (`pimpleFoam`, Re 150, 1024 cells) with Curle observers. The default run is 0.2 s. It is not FW-H. The voice AMI stays on `opencfd/openfoam-default:2506` (no CUDA). A future GPU host is a separate machine. Details: [`docs/aeroacoustics.md`](docs/aeroacoustics.md). Call `describe_openfoam_runtime` before talking about the image.
+
 ## OpenFOAM modes
 
 | Mode | Env | Use when |

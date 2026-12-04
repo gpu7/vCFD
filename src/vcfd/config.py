@@ -5,7 +5,7 @@ from __future__ import annotations
 from enum import StrEnum
 from pathlib import Path
 
-from pydantic import Field
+from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -13,6 +13,24 @@ class OpenFOAMMode(StrEnum):
     MOCK = "mock"
     DOCKER = "docker"
     NATIVE = "native"
+
+
+class OpenFOAMRuntime(StrEnum):
+    CPU = "cpu"
+    GPU = "gpu"
+
+
+def _blank_to_none(value: object) -> object:
+    if isinstance(value, str) and not value.strip():
+        return None
+    return value
+
+
+def clamp_job_timeout(requested: int | None, default: int) -> int:
+    """Keep unsteady jobs bounded. None uses the server default."""
+    if requested is None:
+        return default
+    return max(60, min(int(requested), 86400))
 
 
 class Settings(BaseSettings):
@@ -28,6 +46,12 @@ class Settings(BaseSettings):
     jobs_root: Path = Field(default=Path("./.vcfd/jobs"))
     openfoam_mode: OpenFOAMMode = OpenFOAMMode.MOCK
     openfoam_docker_image: str = "opencfd/openfoam-default:2506"
+    # cpu is the voice AMI. gpu is a future x86_64 host with its own image.
+    openfoam_runtime: OpenFOAMRuntime = OpenFOAMRuntime.CPU
+    openfoam_gpu_image: str | None = None
+    openfoam_docker_platform: str | None = None
+    openfoam_gpus: str | None = None
+    docker_extra_mounts: str | None = None
     openfoam_bashrc: str | None = None
     auth_token: str | None = None
     host: str = "0.0.0.0"
@@ -39,6 +63,45 @@ class Settings(BaseSettings):
     s3_prefix: str = "paraview"
     s3_region: str | None = None
     s3_presign_expiry_sec: int = 86400  # 24h default
+
+    @field_validator(
+        "openfoam_gpu_image",
+        "openfoam_docker_platform",
+        "openfoam_gpus",
+        "docker_extra_mounts",
+        mode="before",
+    )
+    @classmethod
+    def blank_optional(cls, value: object) -> object:
+        return _blank_to_none(value)
+
+    def extra_mounts(self) -> list[str]:
+        if not self.docker_extra_mounts:
+            return []
+        mounts = [part.strip() for part in self.docker_extra_mounts.split(",")]
+        mounts = [part for part in mounts if part]
+        bad = [part for part in mounts if part.count(":") < 1]
+        if bad:
+            raise ValueError(
+                "VCFD_DOCKER_EXTRA_MOUNTS entries must look like host:container"
+            )
+        return mounts
+
+    def resolve_openfoam_image(self) -> str:
+        """Image FoamRunner will pass to docker run.
+
+        The CPU image is the stock OpenFOAM image and has no CUDA.
+        A GPU runtime must name a different image. The voice AMI stays on CPU.
+        """
+        if self.openfoam_runtime == OpenFOAMRuntime.GPU:
+            if not self.openfoam_gpu_image:
+                raise RuntimeError(
+                    "VCFD_OPENFOAM_RUNTIME=gpu requires VCFD_OPENFOAM_GPU_IMAGE. "
+                    "opencfd/openfoam-default:2506 is CPU-only. "
+                    "Leave the voice AMI on runtime=cpu."
+                )
+            return self.openfoam_gpu_image
+        return self.openfoam_docker_image
 
     def ensure_dirs(self) -> None:
         self.cases_root.mkdir(parents=True, exist_ok=True)
