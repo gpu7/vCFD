@@ -123,8 +123,20 @@ def create_case(
         )
     except (FileExistsError, FileNotFoundError, ValueError) as exc:
         return fail(str(exc))
+    if template == "cylinder_aeroacoustic":
+        summary = (
+            f"Created case '{name}' from template '{template}'. "
+            "Next: generate_mesh, check_mesh, then start_solver. "
+            "The default end time is 0.2 seconds, so the 3600 second job limit is enough. "
+            "summarize_results reads the Curle pressures."
+        )
+    else:
+        summary = (
+            f"Created case '{name}' from template '{template}'. "
+            "Ready for parameter setup and meshing."
+        )
     return ok(
-        f"Created case '{name}' from template '{template}'. Ready for parameter setup and meshing.",
+        summary,
         data={"name": name, "path": str(path), "template": template},
     )
 

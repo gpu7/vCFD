@@ -50,7 +50,31 @@ Curle observers, written every time step, sit 50 D from the origin at mid-span: 
 
 `hagen_poiseuille` is unchanged (`simpleFoam`, no Curle). `set_pipe_parameters` stays pipe-only.
 
-The MCP image baked on the voice AMI (`vcfd-mcp:local`, 2026-08-10) does not contain this template. It ships in git and in the next image build. Rebuilding that host is a later step. Do not rebake or replace `ami-0e0b252141e2c2dbf` as part of this change.
+## Demo sequence
+
+Same tools on a Mac and on the voice AMI, after that host is running a rebuilt MCP image:
+
+1. `create_case` name `cyl1`, template `cylinder_aeroacoustic`
+2. `generate_mesh`
+3. `check_mesh` (about 1024 cells)
+4. `start_solver` with no extra timeout. The default end time is 0.2 s. The 3600 s job limit covers it.
+5. `get_job_status` until the job is finished
+6. `summarize_results` for the Curle pressures
+7. `export_for_paraview`
+
+For the commented 8 s acoustic window, edit `controlDict`, then call `start_solver` with `timeout_sec` of at least 7200. That window is not the voice demo.
+
+## Mac M1 and the voice AMI
+
+| | Mac M1 | Voice AMI |
+|--|--------|-----------|
+| OpenFOAM | `opencfd/openfoam-default:2506` via Docker Desktop, arm64 | Same image tag, already pulled, arm64 |
+| MCP | Local stdio or HTTP from the repo checkout | `vcfd-mcp:local` behind Caddy. Templates are the copy baked into that image (`VCFD_TEMPLATES_ROOT=/app/cases/templates`) |
+| Cylinder demo | Works from this repo. Local Docker has meshed 1024 cells and finished the 0.2 s solve | Works after `deploy/aws/voice-ami-boot.sh` rebuilds the MCP image. The image baked on 2026-08-10 does not list this template |
+| Token | Empty is fine for local stdio | The token already in `/etc/vcfd/vcfd.env`. Do not rotate it |
+| Long window | Same `timeout_sec` knob | Same knob. A multi-hour job belongs on a larger CPU host chosen for that run |
+
+A fresh instance from `ami-0e0b252141e2c2dbf` does not start MCP on its own. The snapshot left the compose containers stopped. `voice-ami-boot.sh` preserves the env file and the Caddyfile, rebuilds `vcfd-mcp:local` from `origin/master`, and runs `docker compose up -d`. Do not pass `user-data.sh` to that AMI. Do not replace the AMI. Details: [deploy/aws/README.md](../deploy/aws/README.md).
 
 ## Settings
 
@@ -84,7 +108,7 @@ That covers the Hagen–Poiseuille mock pipeline, the circular-cylinder template
 1. Leave `ami-0e0b252141e2c2dbf` registered and leave the voice agent pointed at it.
 2. Leave `VCFD_OPENFOAM_DOCKER_IMAGE=opencfd/openfoam-default:2506` and `VCFD_OPENFOAM_RUNTIME=cpu` on that host.
 3. Do not run `user-data.sh` against that AMI. It rotates `VCFD_AUTH_TOKEN` and rewrites Caddy.
-4. For a Curle case on the current image, use template `cylinder_aeroacoustic` (`create_case`, `generate_mesh`, `check_mesh`, `start_solver`). No image pull beyond the existing 2506 tag is required. The default endTime is 0.2 s.
+4. On a fresh voice-AMI instance, run `deploy/aws/voice-ami-boot.sh` once so compose is up and the MCP image contains `cylinder_aeroacoustic`. Then `create_case`, `generate_mesh`, `check_mesh`, `start_solver`. The default endTime is 0.2 s. No OpenFOAM image tag change is required.
 5. Call `describe_openfoam_runtime` before claiming a GPU or a different image.
 6. For a longer run, edit `endTime` / `deltaT` and pass `start_solver` `timeout_sec`.
 7. When a CUDA-capable OpenFOAM image exists, launch a separate x86_64 Nvidia host. Set `VCFD_OPENFOAM_RUNTIME=gpu`, `VCFD_OPENFOAM_GPU_IMAGE`, and `VCFD_OPENFOAM_GPUS` there. Keep the Graviton AMI as the voice control plane.

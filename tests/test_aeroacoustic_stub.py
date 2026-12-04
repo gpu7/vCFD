@@ -139,6 +139,22 @@ def test_describe_runtime_stays_on_cpu_image(tmp_path: Path) -> None:
     assert "no CUDA" in described["summary"]
 
 
+def test_create_case_states_cylinder_sequence(tmp_path: Path) -> None:
+    _setup(tmp_path)
+    created = srv.create_case(name="cyl_next", template="cylinder_aeroacoustic")
+    assert created["success"] is True
+    assert "generate_mesh" in created["summary"]
+    assert "0.2" in created["summary"]
+    assert "3600" in created["summary"]
+
+
+def test_voice_ami_boot_does_not_touch_token() -> None:
+    text = (REPO / "deploy" / "aws" / "voice-ami-boot.sh").read_text(encoding="utf-8")
+    assert "VCFD_AUTH_TOKEN" not in text
+    assert "vcfd.env" not in text
+    assert re.search(r">\s*/etc/vcfd/vcfd\.env", text) is None
+
+
 def test_describe_gpu_without_image_fails(tmp_path: Path) -> None:
     _setup(tmp_path, openfoam_runtime=OpenFOAMRuntime.GPU, openfoam_gpu_image=None)
     described = srv.describe_openfoam_runtime()
