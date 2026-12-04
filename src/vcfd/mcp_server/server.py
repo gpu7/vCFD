@@ -130,6 +130,14 @@ def create_case(
             "The default end time is 0.2 seconds, so the 3600 second job limit is enough. "
             "summarize_results reads the Curle pressures."
         )
+    elif template == "tandem_cylinders":
+        summary = (
+            f"Created case '{name}' from template '{template}'. "
+            "Next: generate_mesh, check_mesh, then start_solver. "
+            "Two cylinders, center spacing 0.4 m. "
+            "The default end time is 0.2 seconds, so the 3600 second job limit is enough. "
+            "summarize_results reads the Curle pressures."
+        )
     else:
         summary = (
             f"Created case '{name}' from template '{template}'. "

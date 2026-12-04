@@ -42,6 +42,17 @@ You:
 5. Optionally `export_for_paraview`
 6. Do not call `compare_to_analytical` for this case. That tool is the pipe check.
 
+User: “Run the tandem cylinder case.”
+
+You:
+
+1. `create_case` name like `tandem1`, template `tandem_cylinders`
+2. `generate_mesh` then `check_mesh` (about 1248 cells)
+3. `start_solver` with no extra timeout. The default end time is 0.2 seconds. The 3600 second job limit is enough. Report the job id.
+4. On the next turn: `get_job_status` until finished, then `summarize_results` (Curle pressures on both walls)
+5. Optionally `export_for_paraview`
+6. Do not call `compare_to_analytical` for this case. That tool is the pipe check. Do not call `set_pipe_parameters`.
+
 ## Guardrails
 
 - If Re ≳ 2300, warn that laminar Poiseuille may not apply.
