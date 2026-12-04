@@ -26,10 +26,6 @@ boundaryField
     {
         type            zeroGradient;
     }
-    walls
-    {
-        type            zeroGradient;
-    }
     front
     {
         type            empty;

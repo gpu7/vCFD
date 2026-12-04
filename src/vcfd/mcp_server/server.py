@@ -10,6 +10,7 @@ from fastmcp import FastMCP
 from vcfd.analytics.poiseuille import PipeParams, compare_velocity_profile, pressure_drop
 from vcfd.config import Settings, clamp_job_timeout, get_settings
 from vcfd.mcp_server import cases as case_ops
+from vcfd.mcp_server.curle import read_curle_observers
 from vcfd.mcp_server.field_sample import sample_pipe_results
 from vcfd.mcp_server.foam_runner import FoamRunner
 from vcfd.mcp_server.jobs import JobManager
@@ -25,7 +26,8 @@ mcp = FastMCP(
         "generate_mesh, start_solver, get_job_status, summarize_results, "
         "compare_to_analytical, export_for_paraview). "
         "Long runs return job_id; poll with get_job_status. "
-        "cylinder_aeroacoustic is a short Curle stub, not FW-H. "
+        "cylinder_aeroacoustic is a coarse 2D circular cylinder with Curle "
+        "observers, not FW-H. "
         "Call describe_openfoam_runtime before claiming a GPU or a different image. "
         "Always confirm before delete_case or clean_case with confirm=true."
     ),
@@ -471,17 +473,24 @@ def summarize_results(case_name: str) -> dict[str, Any]:
     except (FileNotFoundError, ValueError) as exc:
         return fail(str(exc))
     status = case_ops.case_status(path)
+    meta = case_ops.read_meta(path)
     params = status.get("parameters") or {}
+    physics = meta.get("physics") or {}
+    curle = read_curle_observers(path)
     latest = status.get("latest_time")
-    if not latest or latest in {"0", "0.orig"}:
-        return ok(
-            f"Case '{case_name}' has no solved time directories yet. Run start_solver first.",
-            data=status,
+    acoustics = physics.get("acoustics")
+    if (not latest or latest in {"0", "0.orig"}) and not curle:
+        summary = (
+            f"Case '{case_name}' has no solved time directories yet. Run start_solver first."
         )
+        if acoustics == "curle":
+            summary += " Curle observer files are not in postProcessing yet."
+        return ok(summary, data={**status, "curle": curle})
     p = _pipe_from_params(params)
     dp = pressure_drop(p) if p else None
+    shown = latest if latest and latest not in {"0", "0.orig"} else "none"
     summary = (
-        f"Case '{case_name}' latest time is {latest}. "
+        f"Case '{case_name}' latest time is {shown}. "
         f"Meshed: {status['meshed']}. "
     )
     if p and dp is not None:
@@ -490,7 +499,19 @@ def summarize_results(case_name: str) -> dict[str, Any]:
             f"{p.bulk_velocity} m/s. Centerline velocity should be near "
             f"{2 * p.bulk_velocity:.4g} m/s."
         )
-    return ok(summary, data={"status": status, "delta_p_analytical_pa": dp})
+    pressures = [row["p_curle"] for row in curle if row.get("p_curle") is not None]
+    times = [row["time"] for row in curle if row.get("time") is not None]
+    if pressures and times:
+        summary += (
+            f" Curle observers: {len(curle)}. Latest sample time {max(times):.4g} s. "
+            f"Acoustic pressure from {min(pressures):.4g} to {max(pressures):.4g}."
+        )
+    elif acoustics == "curle":
+        summary += " Curle observer files are not in postProcessing yet."
+    return ok(
+        summary,
+        data={"status": status, "delta_p_analytical_pa": dp, "curle": curle},
+    )
 
 
 @mcp.tool
@@ -506,7 +527,16 @@ def compare_to_analytical(case_name: str) -> dict[str, Any]:
         return fail(str(exc))
     meta = case_ops.read_meta(path)
     params = meta.get("parameters") or {}
+    physics = meta.get("physics") or {}
     p = _pipe_from_params(params)
+    if not p and (
+        physics.get("acoustics") == "curle"
+        or meta.get("template") == "cylinder_aeroacoustic"
+    ):
+        return fail(
+            "Analytical comparison is the Hagen–Poiseuille pipe. "
+            "For this cylinder, Curle pressures come from summarize_results."
+        )
     if not p:
         return fail(
             "Case is missing pipe parameters. Call set_pipe_parameters first."
@@ -588,14 +618,24 @@ def export_for_paraview(
     result = _r().run(path, ["foamToVTK"])
     vtk_dir = path / "VTK"
     zip_path = None
+    n_curle = 0
     if make_zip:
         zip_path = path.parent / f"{case_name}_paraview.zip"
         with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as zf:
-            # Include OpenFOAM case essentials + VTK
-            for pattern in ("0/**/*", "constant/**/*", "system/**/*", "VTK/**/*"):
+            # Include OpenFOAM case essentials, VTK, and Curle observer files.
+            patterns = (
+                "0/**/*",
+                "constant/**/*",
+                "system/**/*",
+                "VTK/**/*",
+                "postProcessing/**/*",
+            )
+            for pattern in patterns:
                 for f in path.glob(pattern):
                     if f.is_file():
                         zf.write(f, arcname=str(f.relative_to(path.parent)))
+                        if f.name.startswith("observer"):
+                            n_curle += 1
             for t in case_ops.time_directories(path):
                 if t in {"0", "0.orig"}:
                     continue
@@ -625,6 +665,7 @@ def export_for_paraview(
         f"Exported '{case_name}' for ParaView.",
         f"VTK dir: {vtk_dir}." if vtk_dir.exists() else "",
         f"Zip package: {zip_path}." if zip_path else "",
+        f"Packed {n_curle} Curle observer files." if n_curle else "",
     ]
     if s3_info and s3_info.get("presigned_url"):
         hours = max(1, int((s3_info.get("presign_expiry_sec") or 3600) / 3600))
@@ -651,6 +692,7 @@ def export_for_paraview(
         "s3": s3_info,
         "download_url": (s3_info or {}).get("presigned_url"),
         "s3_uri": (s3_info or {}).get("s3_uri"),
+        "curle_files": n_curle,
     }
     warnings = list(s3_warnings)
     if not result.ok:
