@@ -90,6 +90,14 @@ Do not point the voice agent at a host built by `launch-ec2.sh` unless you inten
 
 Inspection notes and the keep-versus-replace recommendation: [docs/ami-vcfd-mcp-08102026.md](../../docs/ami-vcfd-mcp-08102026.md).
 
+## Aeroacoustics and a future GPU host
+
+The voice AMI remains the MCP control plane on the CPU image `opencfd/openfoam-default:2506`. That image has no CUDA. Curle observers need no new package and no image tag change. FW-H is not in that image.
+
+A heavy case later runs on a separate Nvidia x86_64 host. Set `VCFD_OPENFOAM_RUNTIME=gpu` and `VCFD_OPENFOAM_GPU_IMAGE` there. Do not set those on this AMI, and do not add `--gpus` to the default compose service. The MCP image baked on 2026-08-10 does not contain the `cylinder_aeroacoustic` template until that host is rebuilt from git.
+
+Details: [docs/aeroacoustics.md](../../docs/aeroacoustics.md).
+
 ## Grok Voice remote MCP
 
 After the stack is up:
@@ -125,6 +133,7 @@ System prompt: `prompts/voice_agent_system.md`.
 | Demo / small laminar cases | `c7g.large` or `c7g.xlarge` | Arm/Graviton, lower cost |
 | Heavier CFD | `c7g.2xlarge` or `c6i.2xlarge` | More cores for mesh/solve |
 | x86-only images | `c6i.xlarge` | If an OF image is amd64-only |
+| Future GPU aeroacoustics | Nvidia GPU, x86_64 | Separate host. Set `VCFD_OPENFOAM_RUNTIME=gpu` and a CUDA image. Do not use the voice AMI. |
 
 Default script: **`c7g.xlarge`**.
 

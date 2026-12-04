@@ -8,7 +8,7 @@ from typing import Any
 from fastmcp import FastMCP
 
 from vcfd.analytics.poiseuille import PipeParams, compare_velocity_profile, pressure_drop
-from vcfd.config import Settings, get_settings
+from vcfd.config import Settings, clamp_job_timeout, get_settings
 from vcfd.mcp_server import cases as case_ops
 from vcfd.mcp_server.field_sample import sample_pipe_results
 from vcfd.mcp_server.foam_runner import FoamRunner
@@ -25,6 +25,8 @@ mcp = FastMCP(
         "generate_mesh, start_solver, get_job_status, summarize_results, "
         "compare_to_analytical, export_for_paraview). "
         "Long runs return job_id; poll with get_job_status. "
+        "cylinder_aeroacoustic is a short Curle stub, not FW-H. "
+        "Call describe_openfoam_runtime before claiming a GPU or a different image. "
         "Always confirm before delete_case or clean_case with confirm=true."
     ),
 )
@@ -305,30 +307,93 @@ def check_mesh(case_name: str) -> dict[str, Any]:
 
 
 @mcp.tool
+def describe_openfoam_runtime() -> dict[str, Any]:
+    """Say which OpenFOAM Docker image and runtime the next solve will use.
+
+    The voice AMI stays on the CPU image. A GPU runtime is a different host
+    and is off until VCFD_OPENFOAM_GPU_IMAGE is set.
+    """
+    settings = _s()
+    try:
+        image = settings.resolve_openfoam_image()
+        error = None
+    except RuntimeError as exc:
+        image = None
+        error = str(exc)
+    gpus = (
+        settings.openfoam_gpus
+        if settings.openfoam_runtime.value == "gpu" and settings.openfoam_gpus
+        else None
+    )
+    platform = settings.openfoam_docker_platform or "host default"
+    try:
+        mounts = settings.extra_mounts()
+    except ValueError as exc:
+        return fail(str(exc), data={"runtime": settings.openfoam_runtime.value})
+    if error:
+        return fail(error, data={"runtime": settings.openfoam_runtime.value})
+    summary = (
+        f"OpenFOAM runtime is {settings.openfoam_runtime.value}. "
+        f"Docker image {image}. Platform {platform}. "
+    )
+    if gpus:
+        summary += f"GPUs requested: {gpus}. "
+    else:
+        summary += "No GPU devices are requested. "
+    summary += (
+        "The voice-agent AMI stays on the CPU image "
+        "opencfd/openfoam-default:2506. That image has no CUDA."
+    )
+    return ok(
+        summary,
+        data={
+            "runtime": settings.openfoam_runtime.value,
+            "image": image,
+            "platform": settings.openfoam_docker_platform,
+            "gpus": gpus,
+            "extra_mounts": mounts,
+            "voice_ami_image": "opencfd/openfoam-default:2506",
+        },
+    )
+
+
+@mcp.tool
 def start_solver(
     case_name: str,
     solver: str | None = None,
+    timeout_sec: int | None = None,
 ) -> dict[str, Any]:
-    """Start the OpenFOAM solver as a background job. Returns job_id immediately."""
+    """Start the OpenFOAM solver as a background job. Returns job_id immediately.
+
+    timeout_sec overrides VCFD_DEFAULT_JOB_TIMEOUT_SEC for this job.
+    It is clamped to 60–86400 seconds. Unsteady aeroacoustic runs can pass
+    a longer value. The default remains 3600.
+    """
     try:
         path = resolve_case_dir(_s().cases_root, case_name, must_exist=True)
     except (FileNotFoundError, ValueError) as exc:
         return fail(str(exc))
     meta = case_ops.read_meta(path)
     solver_name = solver or meta.get("solver") or "simpleFoam"
+    timeout = clamp_job_timeout(timeout_sec, _s().default_job_timeout_sec)
     try:
         cmd = _r().build_command(path, [solver_name])
         rec = _j().start(
             case_name,
             cmd,
             cwd=path if _s().openfoam_mode.value == "native" else None,
-            meta={"action": "solve", "solver": solver_name},
-            timeout_sec=_s().default_job_timeout_sec,
+            meta={
+                "action": "solve",
+                "solver": solver_name,
+                "timeout_sec": timeout,
+            },
+            timeout_sec=timeout,
         )
     except RuntimeError as exc:
         return fail(str(exc))
     return ok(
         f"Started {solver_name} for case '{case_name}' as job {rec.job_id}. "
+        f"Time limit {timeout} seconds. "
         "I will not block; use get_job_status to monitor progress.",
         job_id=rec.job_id,
         data=rec.to_dict(),
