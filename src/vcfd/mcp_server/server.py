@@ -8,8 +8,9 @@ from typing import Any
 from fastmcp import FastMCP
 
 from vcfd.analytics.poiseuille import PipeParams, compare_velocity_profile, pressure_drop
-from vcfd.config import Settings, get_settings
+from vcfd.config import Settings, clamp_job_timeout, get_settings
 from vcfd.mcp_server import cases as case_ops
+from vcfd.mcp_server.curle import read_curle_observers
 from vcfd.mcp_server.field_sample import sample_pipe_results
 from vcfd.mcp_server.foam_runner import FoamRunner
 from vcfd.mcp_server.jobs import JobManager
@@ -25,6 +26,9 @@ mcp = FastMCP(
         "generate_mesh, start_solver, get_job_status, summarize_results, "
         "compare_to_analytical, export_for_paraview). "
         "Long runs return job_id; poll with get_job_status. "
+        "cylinder_aeroacoustic is a coarse 2D circular cylinder with Curle "
+        "observers, not FW-H. "
+        "Call describe_openfoam_runtime before claiming a GPU or a different image. "
         "Always confirm before delete_case or clean_case with confirm=true."
     ),
 )
@@ -119,8 +123,20 @@ def create_case(
         )
     except (FileExistsError, FileNotFoundError, ValueError) as exc:
         return fail(str(exc))
+    if template == "cylinder_aeroacoustic":
+        summary = (
+            f"Created case '{name}' from template '{template}'. "
+            "Next: generate_mesh, check_mesh, then start_solver. "
+            "The default end time is 0.2 seconds, so the 3600 second job limit is enough. "
+            "summarize_results reads the Curle pressures."
+        )
+    else:
+        summary = (
+            f"Created case '{name}' from template '{template}'. "
+            "Ready for parameter setup and meshing."
+        )
     return ok(
-        f"Created case '{name}' from template '{template}'. Ready for parameter setup and meshing.",
+        summary,
         data={"name": name, "path": str(path), "template": template},
     )
 
@@ -305,30 +321,93 @@ def check_mesh(case_name: str) -> dict[str, Any]:
 
 
 @mcp.tool
+def describe_openfoam_runtime() -> dict[str, Any]:
+    """Say which OpenFOAM Docker image and runtime the next solve will use.
+
+    The voice AMI stays on the CPU image. A GPU runtime is a different host
+    and is off until VCFD_OPENFOAM_GPU_IMAGE is set.
+    """
+    settings = _s()
+    try:
+        image = settings.resolve_openfoam_image()
+        error = None
+    except RuntimeError as exc:
+        image = None
+        error = str(exc)
+    gpus = (
+        settings.openfoam_gpus
+        if settings.openfoam_runtime.value == "gpu" and settings.openfoam_gpus
+        else None
+    )
+    platform = settings.openfoam_docker_platform or "host default"
+    try:
+        mounts = settings.extra_mounts()
+    except ValueError as exc:
+        return fail(str(exc), data={"runtime": settings.openfoam_runtime.value})
+    if error:
+        return fail(error, data={"runtime": settings.openfoam_runtime.value})
+    summary = (
+        f"OpenFOAM runtime is {settings.openfoam_runtime.value}. "
+        f"Docker image {image}. Platform {platform}. "
+    )
+    if gpus:
+        summary += f"GPUs requested: {gpus}. "
+    else:
+        summary += "No GPU devices are requested. "
+    summary += (
+        "The voice-agent AMI stays on the CPU image "
+        "opencfd/openfoam-default:2506. That image has no CUDA."
+    )
+    return ok(
+        summary,
+        data={
+            "runtime": settings.openfoam_runtime.value,
+            "image": image,
+            "platform": settings.openfoam_docker_platform,
+            "gpus": gpus,
+            "extra_mounts": mounts,
+            "voice_ami_image": "opencfd/openfoam-default:2506",
+        },
+    )
+
+
+@mcp.tool
 def start_solver(
     case_name: str,
     solver: str | None = None,
+    timeout_sec: int | None = None,
 ) -> dict[str, Any]:
-    """Start the OpenFOAM solver as a background job. Returns job_id immediately."""
+    """Start the OpenFOAM solver as a background job. Returns job_id immediately.
+
+    timeout_sec overrides VCFD_DEFAULT_JOB_TIMEOUT_SEC for this job.
+    It is clamped to 60–86400 seconds. Unsteady aeroacoustic runs can pass
+    a longer value. The default remains 3600.
+    """
     try:
         path = resolve_case_dir(_s().cases_root, case_name, must_exist=True)
     except (FileNotFoundError, ValueError) as exc:
         return fail(str(exc))
     meta = case_ops.read_meta(path)
     solver_name = solver or meta.get("solver") or "simpleFoam"
+    timeout = clamp_job_timeout(timeout_sec, _s().default_job_timeout_sec)
     try:
         cmd = _r().build_command(path, [solver_name])
         rec = _j().start(
             case_name,
             cmd,
             cwd=path if _s().openfoam_mode.value == "native" else None,
-            meta={"action": "solve", "solver": solver_name},
-            timeout_sec=_s().default_job_timeout_sec,
+            meta={
+                "action": "solve",
+                "solver": solver_name,
+                "timeout_sec": timeout,
+            },
+            timeout_sec=timeout,
         )
     except RuntimeError as exc:
         return fail(str(exc))
     return ok(
         f"Started {solver_name} for case '{case_name}' as job {rec.job_id}. "
+        f"Time limit {timeout} seconds. "
         "I will not block; use get_job_status to monitor progress.",
         job_id=rec.job_id,
         data=rec.to_dict(),
@@ -406,17 +485,24 @@ def summarize_results(case_name: str) -> dict[str, Any]:
     except (FileNotFoundError, ValueError) as exc:
         return fail(str(exc))
     status = case_ops.case_status(path)
+    meta = case_ops.read_meta(path)
     params = status.get("parameters") or {}
+    physics = meta.get("physics") or {}
+    curle = read_curle_observers(path)
     latest = status.get("latest_time")
-    if not latest or latest in {"0", "0.orig"}:
-        return ok(
-            f"Case '{case_name}' has no solved time directories yet. Run start_solver first.",
-            data=status,
+    acoustics = physics.get("acoustics")
+    if (not latest or latest in {"0", "0.orig"}) and not curle:
+        summary = (
+            f"Case '{case_name}' has no solved time directories yet. Run start_solver first."
         )
+        if acoustics == "curle":
+            summary += " Curle observer files are not in postProcessing yet."
+        return ok(summary, data={**status, "curle": curle})
     p = _pipe_from_params(params)
     dp = pressure_drop(p) if p else None
+    shown = latest if latest and latest not in {"0", "0.orig"} else "none"
     summary = (
-        f"Case '{case_name}' latest time is {latest}. "
+        f"Case '{case_name}' latest time is {shown}. "
         f"Meshed: {status['meshed']}. "
     )
     if p and dp is not None:
@@ -425,7 +511,19 @@ def summarize_results(case_name: str) -> dict[str, Any]:
             f"{p.bulk_velocity} m/s. Centerline velocity should be near "
             f"{2 * p.bulk_velocity:.4g} m/s."
         )
-    return ok(summary, data={"status": status, "delta_p_analytical_pa": dp})
+    pressures = [row["p_curle"] for row in curle if row.get("p_curle") is not None]
+    times = [row["time"] for row in curle if row.get("time") is not None]
+    if pressures and times:
+        summary += (
+            f" Curle observers: {len(curle)}. Latest sample time {max(times):.4g} s. "
+            f"Acoustic pressure from {min(pressures):.4g} to {max(pressures):.4g}."
+        )
+    elif acoustics == "curle":
+        summary += " Curle observer files are not in postProcessing yet."
+    return ok(
+        summary,
+        data={"status": status, "delta_p_analytical_pa": dp, "curle": curle},
+    )
 
 
 @mcp.tool
@@ -441,7 +539,16 @@ def compare_to_analytical(case_name: str) -> dict[str, Any]:
         return fail(str(exc))
     meta = case_ops.read_meta(path)
     params = meta.get("parameters") or {}
+    physics = meta.get("physics") or {}
     p = _pipe_from_params(params)
+    if not p and (
+        physics.get("acoustics") == "curle"
+        or meta.get("template") == "cylinder_aeroacoustic"
+    ):
+        return fail(
+            "Analytical comparison is the Hagen–Poiseuille pipe. "
+            "For this cylinder, Curle pressures come from summarize_results."
+        )
     if not p:
         return fail(
             "Case is missing pipe parameters. Call set_pipe_parameters first."
@@ -523,14 +630,24 @@ def export_for_paraview(
     result = _r().run(path, ["foamToVTK"])
     vtk_dir = path / "VTK"
     zip_path = None
+    n_curle = 0
     if make_zip:
         zip_path = path.parent / f"{case_name}_paraview.zip"
         with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as zf:
-            # Include OpenFOAM case essentials + VTK
-            for pattern in ("0/**/*", "constant/**/*", "system/**/*", "VTK/**/*"):
+            # Include OpenFOAM case essentials, VTK, and Curle observer files.
+            patterns = (
+                "0/**/*",
+                "constant/**/*",
+                "system/**/*",
+                "VTK/**/*",
+                "postProcessing/**/*",
+            )
+            for pattern in patterns:
                 for f in path.glob(pattern):
                     if f.is_file():
                         zf.write(f, arcname=str(f.relative_to(path.parent)))
+                        if f.name.startswith("observer"):
+                            n_curle += 1
             for t in case_ops.time_directories(path):
                 if t in {"0", "0.orig"}:
                     continue
@@ -560,6 +677,7 @@ def export_for_paraview(
         f"Exported '{case_name}' for ParaView.",
         f"VTK dir: {vtk_dir}." if vtk_dir.exists() else "",
         f"Zip package: {zip_path}." if zip_path else "",
+        f"Packed {n_curle} Curle observer files." if n_curle else "",
     ]
     if s3_info and s3_info.get("presigned_url"):
         hours = max(1, int((s3_info.get("presign_expiry_sec") or 3600) / 3600))
@@ -586,6 +704,7 @@ def export_for_paraview(
         "s3": s3_info,
         "download_url": (s3_info or {}).get("presigned_url"),
         "s3_uri": (s3_info or {}).get("s3_uri"),
+        "curle_files": n_curle,
     }
     warnings = list(s3_warnings)
     if not result.ok:
