@@ -1,0 +1,6 @@
+# Illustrative Curle file for the tandem demo. Not a measured 30 m/s solve.
+# Observer    : 0
+# Position    : (2.000000e-01 2.000000e+00 5.000000e-03)
+# Time        p(Curle)
+0.05          1.200000e-07
+0.2           -4.500000e-07

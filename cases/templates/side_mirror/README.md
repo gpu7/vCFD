@@ -25,3 +25,13 @@ start_solver(case_name="mirror1")
 ```
 
 `check_mesh` can run after the mesh. `summarize_results` reads Curle pressures when those files exist.
+
+## Validation
+
+Mesh strategy. `blockMesh` only. Semicircle on a plate, upper half, 568 cells. `mesh_density=fine` doubles the in-plane counts and is not the default demo.
+
+Expected behavior. Laminar Re 150 at 1 m/s along the plate. The default `endTime` of 0.2 s is about two convective times. Expect a developing separation off the housing, not a spectrum.
+
+Acoustic output. Curle samples the mirror arc and writes `postProcessing/curleObservers/0/observerN.dat`. Observers sit in the fluid half-space at (0, 5, 0.005), (5, 0, 0.005), and (−5, 0, 0.005). `summarize_results` reads those files. `export_for_paraview` packs `postProcessing/` into `{case}_paraview.zip`.
+
+Known limits. The mesh is coarse and the setup is laminar. The plate and the mirror are walls; the top is symmetry. Observers lie outside the mesh. The 0.2 s run is a tool demo, not an acoustic design result. Above Reynolds number 300 the adaptation summary warns that this laminar template may not apply. `opencfd/openfoam-default:2506` has no CUDA. The voice AMI stays on that CPU image.

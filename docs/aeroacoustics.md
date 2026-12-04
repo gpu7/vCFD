@@ -64,6 +64,8 @@ Same tools on a Mac and on the voice AMI, after that host is running a rebuilt M
 
 For the commented 8 s acoustic window, edit `controlDict`, then call `start_solver` with `timeout_sec` of at least 7200. That window is not the voice demo.
 
+The packaged tandem walk-through (baseline, 30 m/s adaptation, summary, and ParaView zip) is [demos/tandem-adapted/README.md](demos/tandem-adapted/README.md). Service scope is [service-offerings.md](service-offerings.md).
+
 ## Parameter adaptation
 
 `create_adapted_case` copies `cylinder_aeroacoustic`, `tandem_cylinders`, or `side_mirror` and writes a ready-to-run case. Omitted arguments keep the template values: diameter 0.1 m, freestream 1 m/s, Reynolds number 150, `endTime` 0.2 s, `deltaT` 0.005 s, observers at 50 diameters, coarse mesh. Tandem center spacing defaults to 4 diameters and must be at least 3. Spacing is accepted only for `tandem_cylinders`.

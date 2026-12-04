@@ -30,6 +30,8 @@ Or from the shell, in one confirm step, after `VCFD_S3_BUCKET` is set:
   --confirm
 ```
 
+That adapt config is the tandem demo: [demos/tandem-adapted/README.md](demos/tandem-adapted/README.md). Service scope and the fee sketch are in [service-offerings.md](service-offerings.md).
+
 S3 layout, separate from `paraview/`:
 
 ```text
