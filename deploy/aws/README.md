@@ -77,6 +77,19 @@ Internet → :80/:443 Caddy → vcfd-mcp:8000 (/mcp)
                          /data/vcfd/cases
 ```
 
+## Voice-agent AMI
+
+The voice agent uses a private AMI, not the Canonical image that `launch-ec2.sh` selects on every run.
+
+| | Voice AMI | `launch-ec2.sh` |
+|--|-----------|-----------------|
+| ID | `ami-0e0b252141e2c2dbf` (`vcfd-mcp-08102026`, arm64, baked 2026-08-10) | Latest Ubuntu 24.04 from Canonical SSM |
+| Bootstrap | None. The disk already has Docker, images, and `/opt/vcfd`. | `user-data.sh` clones the repo and writes a **new** `VCFD_AUTH_TOKEN`. |
+
+Do not point the voice agent at a host built by `launch-ec2.sh` unless you intend to rotate the bearer token and reconfigure the voice client. Do not run `user-data.sh` on a copy of `ami-0e0b252141e2c2dbf`. That script overwrites `/etc/vcfd/vcfd.env` and the Caddyfile.
+
+Inspection notes and the keep-versus-replace recommendation: [docs/ami-vcfd-mcp-08102026.md](../../docs/ami-vcfd-mcp-08102026.md).
+
 ## Grok Voice remote MCP
 
 After the stack is up:
