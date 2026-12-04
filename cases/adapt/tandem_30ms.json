@@ -1,0 +1,5 @@
+{
+  "template": "tandem_cylinders",
+  "freestream_velocity": 30,
+  "observer_distance_diameters": 20
+}

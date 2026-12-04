@@ -7,6 +7,8 @@ from typing import Any
 
 from fastmcp import FastMCP
 
+from vcfd.aero.adapt import adapt_case, summary_for
+from vcfd.aero.adapt import validate_setup as check_aero_setup
 from vcfd.analytics.poiseuille import PipeParams, compare_velocity_profile, pressure_drop
 from vcfd.config import Settings, clamp_job_timeout, get_settings
 from vcfd.mcp_server import cases as case_ops
@@ -28,6 +30,8 @@ mcp = FastMCP(
         "Long runs return job_id; poll with get_job_status. "
         "cylinder_aeroacoustic is a coarse 2D circular cylinder with Curle "
         "observers, not FW-H. "
+        "For a different speed, size, tandem spacing, observer distance, or "
+        "coarse/fine mesh, call create_adapted_case, then validate_setup. "
         "Call describe_openfoam_runtime before claiming a GPU or a different image. "
         "Always confirm before delete_case or clean_case with confirm=true."
     ),
@@ -154,6 +158,62 @@ def create_case(
     return ok(
         summary,
         data={"name": name, "path": str(path), "template": template},
+    )
+
+
+@mcp.tool
+def create_adapted_case(
+    name: str,
+    template: str,
+    freestream_velocity: float | None = None,
+    diameter: float | None = None,
+    spacing: float | None = None,
+    spacing_over_diameter: float | None = None,
+    observer_distance_diameters: float | None = None,
+    end_time: float | None = None,
+    delta_t: float | None = None,
+    mesh_density: str | None = None,
+    reynolds_number: float | None = None,
+    description: str = "",
+) -> dict[str, Any]:
+    """Create an aeroacoustic case and apply parameter overrides.
+
+    Templates: cylinder_aeroacoustic, tandem_cylinders, side_mirror.
+    Omitted numbers keep the template value. Reynolds number stays at the
+    template value unless reynolds_number is set, and viscosity changes so
+    that U * D / nu matches that Reynolds number. spacing is meters and is
+    only for tandem_cylinders. mesh_density is coarse or fine.
+    """
+    overrides = {
+        key: value
+        for key, value in {
+            "freestream_velocity": freestream_velocity,
+            "diameter": diameter,
+            "spacing": spacing,
+            "spacing_over_diameter": spacing_over_diameter,
+            "observer_distance_diameters": observer_distance_diameters,
+            "end_time": end_time,
+            "delta_t": delta_t,
+            "mesh_density": mesh_density,
+            "reynolds_number": reynolds_number,
+        }.items()
+        if value is not None
+    }
+    try:
+        path, params, warnings = adapt_case(
+            _s().cases_root,
+            _s().templates_root,
+            name,
+            template,
+            overrides=overrides,
+            description=description,
+        )
+    except (FileExistsError, FileNotFoundError, ValueError) as exc:
+        return fail(str(exc))
+    return ok(
+        summary_for(params, warnings),
+        data={"name": name, "path": str(path), "template": template, "parameters": params},
+        warnings=warnings,
     )
 
 
@@ -404,6 +464,17 @@ def start_solver(
     except (FileNotFoundError, ValueError) as exc:
         return fail(str(exc))
     meta = case_ops.read_meta(path)
+    setup_warnings: list[str] = []
+    if meta.get("template") in {
+        "cylinder_aeroacoustic",
+        "tandem_cylinders",
+        "side_mirror",
+    }:
+        report = check_aero_setup(path)
+        if not report["ok"]:
+            detail = " ".join(report["errors"])
+            return fail(f"Setup check failed for '{case_name}'. {detail}", data=report)
+        setup_warnings = list(report["warnings"])
     solver_name = solver or meta.get("solver") or "simpleFoam"
     timeout = clamp_job_timeout(timeout_sec, _s().default_job_timeout_sec)
     try:
@@ -427,7 +498,38 @@ def start_solver(
         "I will not block; use get_job_status to monitor progress.",
         job_id=rec.job_id,
         data=rec.to_dict(),
+        warnings=setup_warnings,
     )
+
+
+@mcp.tool
+def validate_setup(case_name: str) -> dict[str, Any]:
+    """Check an aeroacoustic case before start_solver.
+
+    Confirms dictionaries, patch names, time controls, and that Curle observers
+    sit outside the mesh. This does not run checkMesh.
+    """
+    try:
+        path = resolve_case_dir(_s().cases_root, case_name, must_exist=True)
+    except (FileNotFoundError, ValueError) as exc:
+        return fail(str(exc))
+    report = check_aero_setup(path)
+    if not report["ok"]:
+        return fail(
+            f"Setup check failed for '{case_name}'. " + " ".join(report["errors"]),
+            data=report,
+        )
+    cells = report.get("cells_estimated")
+    summary = f"Setup check passed for '{case_name}'."
+    if cells:
+        summary += f" Estimated cells {cells}."
+    if report["warnings"]:
+        summary += " " + " ".join(report["warnings"])
+    else:
+        summary += (
+            " Next: generate_mesh and check_mesh if the mesh is not built, then start_solver."
+        )
+    return ok(summary, data=report, warnings=report["warnings"])
 
 
 @mcp.tool

@@ -101,6 +101,20 @@ Through MCP tools (or voice):
 3. `start_solver(case_name="mirror1")` → `get_job_status(job_id=...)`
 4. `summarize_results`
 
+### Adapted aeroacoustic cases
+
+`create_adapted_case` writes a variation of those three templates: freestream, diameter, tandem spacing, observer distance, end time, time step, and coarse or fine mesh. When Reynolds number is omitted it stays 150 and the viscosity changes with `U * D / Re`. `validate_setup` checks the dictionaries before `start_solver`. Example: “create a tandem cylinder case with 30 m/s freestream and observers at 20 diameters.”
+
+```text
+create_adapted_case(name="tandem30", template="tandem_cylinders", freestream_velocity=30, observer_distance_diameters=20)
+validate_setup(case_name="tandem30")
+generate_mesh(case_name="tandem30")
+check_mesh(case_name="tandem30")
+start_solver(case_name="tandem30")
+```
+
+Configs: [`cases/adapt/`](cases/adapt/). Helper: `uv run python scripts/adapt_case.py`. Details: [Parameter adaptation](docs/aeroacoustics.md#parameter-adaptation).
+
 ## OpenFOAM modes
 
 | Mode | Env | Use when |
