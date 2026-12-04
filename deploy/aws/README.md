@@ -88,6 +88,18 @@ The voice agent uses a private AMI, not the Canonical image that `launch-ec2.sh`
 
 Do not point the voice agent at a host built by `launch-ec2.sh` unless you intend to rotate the bearer token and reconfigure the voice client. Do not run `user-data.sh` on a copy of `ami-0e0b252141e2c2dbf`. That script overwrites `/etc/vcfd/vcfd.env` and the Caddyfile.
 
+A new instance from this AMI does not start the stopped compose containers, and the 2026-08-10 `vcfd-mcp:local` image does not contain `cylinder_aeroacoustic`. Run `voice-ami-boot.sh` once as root (SSH, or as user-data on a launch you start yourself). It keeps the env file and the Caddyfile, rebuilds the MCP image from `origin/master`, and runs `docker compose up -d`. It also enables `vcfd-compose.service` so a later reboot of that instance only starts compose. The unit is not on the AMI, so each new instance from the original AMI needs the script once.
+
+```bash
+# Example only. Do not pass user-data.sh here.
+aws ec2 run-instances --image-id ami-0e0b252141e2c2dbf \
+  --user-data file://deploy/aws/voice-ami-boot.sh ...
+```
+
+`./deploy/aws/status.sh` reads the state file from `launch-ec2.sh`. For the voice host, copy `voice-ami.env.example` outside git and pass that path. The script prints an approximate on-demand compute note. It is not a bill.
+
+Cylinder tool order: [docs/aeroacoustics.md](../../docs/aeroacoustics.md). The voice agent speaks `prompts/voice_agent_system.md` only after that text is pasted again into Voice Agent Builder.
+
 Inspection notes and the keep-versus-replace recommendation: [docs/ami-vcfd-mcp-08102026.md](../../docs/ami-vcfd-mcp-08102026.md).
 
 ## Aeroacoustics and a future GPU host
