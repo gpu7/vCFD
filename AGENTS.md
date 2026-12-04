@@ -33,7 +33,8 @@ Adapted from the agent-bitcoin agent rules. Payment, Lightning, LND, and mainnet
 | `src/vcfd/mcp_server/jobs.py` | Async job records under `.vcfd/jobs/` |
 | `src/vcfd/config.py` | `VCFD_*` settings |
 | `src/vcfd/analytics/poiseuille.py` | Hagen–Poiseuille checks |
-| `cases/templates/hagen_poiseuille/` | Only built-in case template |
+| `cases/templates/hagen_poiseuille/` | Validated laminar pipe template |
+| `cases/templates/cylinder_aeroacoustic/` | Curle stub (not FW-H). See `docs/aeroacoustics.md` |
 | `cases/workspace/` | Runtime cases (gitignored) |
 | `tests/` | pytest against mock OpenFOAM |
 | `deploy/aws/` | EC2 launch, Caddy, status, teardown |
@@ -47,7 +48,7 @@ Adapted from the agent-bitcoin agent rules. Payment, Lightning, LND, and mainnet
 | Mode | When |
 |------|------|
 | `mock` | Unit tests and offline work. Default in `.env.example`. |
-| `docker` | Real OpenFOAM (`opencfd/openfoam-default:2506`). Verified path on Mac Silicon. |
+| `docker` | Real OpenFOAM (`opencfd/openfoam-default:2506`). Verified path on Mac Silicon. Default runtime is CPU. `VCFD_OPENFOAM_RUNTIME=gpu` is a future x86_64 host only. Do not set it on the voice AMI. |
 | `native` | Host OpenFOAM install. Do not assume it exists. |
 
 Remote HTTP MCP requires a long random `VCFD_AUTH_TOKEN` and TLS. An empty token is for local mock or local Docker only.

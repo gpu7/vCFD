@@ -79,6 +79,10 @@ Through MCP tools (or voice):
 5. `summarize_results` / `compare_to_analytical`
 6. `export_for_paraview` → open zip/VTK in ParaView
 
+### Aeroacoustic stub
+
+`cylinder_aeroacoustic` is a short `pimpleFoam` case with the stock Curle function object. It is not FW-H and it is not a circular cylinder. The voice AMI stays on `opencfd/openfoam-default:2506` (no CUDA). A future GPU host is a separate machine. Details: [`docs/aeroacoustics.md`](docs/aeroacoustics.md). Call `describe_openfoam_runtime` before talking about the image.
+
 ## OpenFOAM modes
 
 | Mode | Env | Use when |

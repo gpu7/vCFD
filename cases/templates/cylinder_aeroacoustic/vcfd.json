@@ -1,0 +1,11 @@
+{
+  "template": "cylinder_aeroacoustic",
+  "solver": "pimpleFoam",
+  "status": "stub",
+  "physics": {
+    "flow": "laminar_incompressible_unsteady",
+    "geometry": "square_obstacle_stand_in",
+    "acoustics": "curle"
+  },
+  "notes": "Not a circular cylinder and not FW-H. Stock OpenFOAM v2506 has the Curle function object only. endTime is intentionally short."
+}
