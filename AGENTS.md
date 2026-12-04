@@ -37,6 +37,8 @@ Adapted from the agent-bitcoin agent rules. Payment, Lightning, LND, and mainnet
 | `cases/templates/cylinder_aeroacoustic/` | Coarse 2D cylinder, Curle, not FW-H. See `docs/aeroacoustics.md` |
 | `cases/templates/tandem_cylinders/` | Coarse 2D tandem cylinders, spacing 4 D, Curle on both walls |
 | `cases/templates/side_mirror/` | Coarse 2D semicircular side mirror on a plate, Curle on the arc |
+| `src/vcfd/aero/adapt.py` | Parameter overrides for the three Curle templates |
+| `scripts/adapt_case.py` | CLI for the same overrides. JSON examples in `cases/adapt/` |
 | `cases/workspace/` | Runtime cases (gitignored) |
 | `tests/` | pytest against mock OpenFOAM |
 | `deploy/aws/` | EC2 launch, Caddy, status, teardown |

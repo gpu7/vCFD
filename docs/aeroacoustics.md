@@ -64,6 +64,51 @@ Same tools on a Mac and on the voice AMI, after that host is running a rebuilt M
 
 For the commented 8 s acoustic window, edit `controlDict`, then call `start_solver` with `timeout_sec` of at least 7200. That window is not the voice demo.
 
+## Parameter adaptation
+
+`create_adapted_case` copies `cylinder_aeroacoustic`, `tandem_cylinders`, or `side_mirror` and writes a ready-to-run case. Omitted arguments keep the template values: diameter 0.1 m, freestream 1 m/s, Reynolds number 150, `endTime` 0.2 s, `deltaT` 0.005 s, observers at 50 diameters, coarse mesh. Tandem center spacing defaults to 4 diameters and must be at least 3. Spacing is accepted only for `tandem_cylinders`.
+
+When `reynolds_number` is omitted, the Reynolds number stays 150 and the kinematic viscosity is set to `U * D / 150`. A freestream of 30 m/s at diameter 0.1 m therefore uses `nu = 0.02`. The tool summary states velocity, diameter, Reynolds number, and viscosity. Above Reynolds number 300 the summary warns that these laminar setups may not apply.
+
+`mesh_density` `coarse` keeps the template cell counts (1024, 1248, and 568). `fine` doubles the cylinder hex counts from `(16 8 1)` to `(32 16 1)` and doubles the in-plane counts of the tandem and side-mirror meshes. The span stays 0.01 m.
+
+A cylinder diameter change scales the polar O-grid in x and y. Tandem and side-mirror cases rebuild the same topology with lengths in units of the diameter, so the far field stays the same number of diameters. Curle observers move with the diameter and the requested distance, at mid-span `z = 0.005`. Tandem observers sit about the midpoint between the two centers. Side-mirror observers are the three fluid-side points `+y`, `+x`, and `−x`.
+
+`validate_setup` checks the dictionaries, patch names, time controls, estimated cell count, and that every Curle observer lies outside the mesh bounding box. It does not run `checkMesh`. `start_solver` runs that check for these three templates and refuses to launch when the check reports an error. Pipe cases are unchanged. `check_mesh` remains the OpenFOAM quality check after `generate_mesh`.
+
+Spoken request: “create a tandem cylinder case with 30 m/s freestream and observers at 20 diameters.”
+
+```text
+create_adapted_case(name="tandem30", template="tandem_cylinders", freestream_velocity=30, observer_distance_diameters=20)
+validate_setup(case_name="tandem30")
+generate_mesh(case_name="tandem30")
+check_mesh(case_name="tandem30")
+start_solver(case_name="tandem30")
+get_job_status(job_id=...)
+summarize_results(case_name="tandem30")
+```
+
+The shell helper writes the same case:
+
+```bash
+uv run python scripts/adapt_case.py tandem30 --config cases/adapt/tandem_30ms.json
+```
+
+A finer side-mirror mesh:
+
+```bash
+uv run python scripts/adapt_case.py mirrorFine --config cases/adapt/side_mirror_fine.json
+```
+
+```text
+create_adapted_case(name="mirrorFine", template="side_mirror", mesh_density="fine")
+validate_setup(case_name="mirrorFine")
+generate_mesh(case_name="mirrorFine")
+check_mesh(case_name="mirrorFine")
+```
+
+The JSON files in `cases/adapt/` are examples. They are not case templates. `list_templates` does not show them.
+
 ## Mac M1 and the voice AMI
 
 | | Mac M1 | Voice AMI |
