@@ -83,6 +83,15 @@ Through MCP tools (or voice):
 
 `cylinder_aeroacoustic` is a coarse 2D circular cylinder (`pimpleFoam`, Re 150, 1024 cells) with Curle observers. The default run is 0.2 s. It is not FW-H. The voice AMI stays on `opencfd/openfoam-default:2506` (no CUDA). A future GPU host is a separate machine. Details: [`docs/aeroacoustics.md`](docs/aeroacoustics.md). Call `describe_openfoam_runtime` before talking about the image.
 
+### Tandem cylinders
+
+`tandem_cylinders` is two circular cylinders in a line (`pimpleFoam`, Re 150, spacing 4 diameters, 1248 cells) with Curle observers on both walls. The default run is 0.2 s. It is not FW-H. Details: [`cases/templates/tandem_cylinders/README.md`](cases/templates/tandem_cylinders/README.md).
+
+1. `create_case(name="tandem1", template="tandem_cylinders")`
+2. `generate_mesh(case_name="tandem1")` → `check_mesh(...)`
+3. `start_solver(case_name="tandem1")` → `get_job_status(job_id=...)`
+4. `summarize_results`
+
 ## OpenFOAM modes
 
 | Mode | Env | Use when |

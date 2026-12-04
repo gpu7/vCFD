@@ -1,0 +1,19 @@
+{
+  "template": "tandem_cylinders",
+  "solver": "pimpleFoam",
+  "status": "reference",
+  "physics": {
+    "flow": "laminar_incompressible_unsteady",
+    "geometry": "tandem_cylinders_2d",
+    "acoustics": "curle",
+    "diameter_m": 0.1,
+    "spacing_m": 0.4,
+    "spacing_over_diameter": 4.0,
+    "freestream_velocity_m_s": 1.0,
+    "reynolds_number": 150,
+    "mesh": "blockMesh_tandem_o_grid",
+    "mesh_tier": "coarse",
+    "cells_expected": 1248
+  },
+  "notes": "Two circular cylinders in tandem, center spacing 4 diameters, Re 150, Curle observers on both walls. Default endTime 0.2 s."
+}
