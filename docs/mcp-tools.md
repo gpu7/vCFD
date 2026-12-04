@@ -19,5 +19,9 @@
 | `compare_to_analytical` | Hagen–Poiseuille comparison |
 | `export_for_paraview` | foamToVTK + zip, including Curle files |
 | `describe_openfoam_runtime` | Image, CPU/GPU runtime, platform |
+| `create_adapted_case` | Write a Curle case from parameter overrides |
+| `validate_setup` | Dictionary and Curle check before `start_solver` |
+| `stage_gpu_run` | Price and upload a case for a separate GPU worker. Does not launch |
+| `get_gpu_run_status` | Read that worker's status |
 
 The short cylinder demo (`create_case` → `generate_mesh` → `check_mesh` → `start_solver` → `summarize_results` → `export_for_paraview`) is in [aeroacoustics.md](aeroacoustics.md).

@@ -14,9 +14,9 @@ The `noise` utility and `pointNoise` need FFTW. Whether that library is present 
 
 ## Voice AMI and a GPU host
 
-| | Voice AMI (keep) | Future GPU host |
+| | Voice AMI (keep) | GPU worker |
 |--|------------------|-----------------|
-| Machine | Graviton, arm64, `ami-0e0b252141e2c2dbf` | Separate Nvidia instance, x86_64 |
+| Machine | Graviton, arm64, `ami-0e0b252141e2c2dbf` | Separate x86_64 Nvidia instance. See [GPU worker](#gpu-worker) |
 | Role | MCP and voice control plane | Heavy unsteady cases |
 | Runtime | `VCFD_OPENFOAM_RUNTIME=cpu` (default) | `VCFD_OPENFOAM_RUNTIME=gpu` |
 | Image | `opencfd/openfoam-default:2506` | `VCFD_OPENFOAM_GPU_IMAGE` (a CUDA image you choose later) |
@@ -135,7 +135,39 @@ Empty values count as unset.
 
 Compose interpolates those names from the shell (or a compose project `.env`) and writes them into the MCP container. An empty default keeps the voice host on CPU. Those keys override the same names in `/etc/vcfd/vcfd.env`. On a GPU host, export them before `docker compose up`.
 
-Tool `describe_openfoam_runtime` reports the runtime, image, platform, GPU request, and extra mounts.
+Tool `describe_openfoam_runtime` reports the runtime, image, platform, GPU request, and extra mounts. On the voice AMI that report stays CPU. It does not describe a GPU worker.
+
+## GPU worker
+
+A heavy case can run on a separate x86_64 Nvidia instance. The voice AMI `ami-0e0b252141e2c2dbf` is not that instance. `stage_gpu_run` prices the case and, when `VCFD_S3_BUCKET` is set, uploads it. It does not call `RunInstances`. The operator starts the worker with `deploy/aws/gpu/launch-gpu.sh --confirm`.
+
+| | Voice AMI (keep) | GPU worker |
+|--|------------------|------------|
+| Machine | Graviton, arm64, `ami-0e0b252141e2c2dbf` | x86_64, default `g6.xlarge` (1× L4, 16 GiB). Also `g6.2xlarge`, `g5.xlarge`, `g5.2xlarge` |
+| Role | MCP and voice control plane | One case, then terminate |
+| Runtime | `VCFD_OPENFOAM_RUNTIME=cpu` | `docker run --gpus all` on the worker only |
+| Image | `opencfd/openfoam-default:2506` | `VCFD_OPENFOAM_GPU_IMAGE`. Empty stops after `nvidia-smi` |
+| Ports | MCP through Caddy | SSH from the operator `/32` only. No port 8000 |
+
+`opencfd/openfoam-default:2506` has no CUDA. No maintained CUDA image runs these `pimpleFoam` cases. The worker probes the driver with `nvidia/cuda:12.4.1-base-ubuntu22.04`. Set `VCFD_OPENFOAM_GPU_IMAGE` only when you have an image that can run the case. Do not point the voice AMI at that image, and do not add `--gpus` to the voice compose file.
+
+Approximate Linux on-demand prices in us-east-1 as of 2026-12-04, not a bill: `g6.xlarge` $0.8048/h, `g6.2xlarge` $0.9776/h, `g5.xlarge` $1.006/h, `g5.2xlarge` $1.212/h.
+
+Adapt, then stage:
+
+```bash
+uv run python scripts/adapt_case.py tandem30 --config cases/adapt/tandem_30ms.json
+./deploy/aws/gpu/launch-gpu.sh --dry-run
+./deploy/aws/gpu/launch-gpu.sh \
+  --adapt-config cases/adapt/tandem_30ms.json \
+  --case-name tandem30 \
+  --bucket "$VCFD_S3_BUCKET" \
+  --confirm
+```
+
+`stage_gpu_run` is the same staging step from the voice agent. Objects land under `s3://BUCKET/projects/<project>/clients/<client>/cases/<case>/runs/<run_id>/`, not under the `paraview/` prefix. `get_gpu_run_status` reads `status.json`.
+
+Checkpoint and restart, mesh failure, divergence, out-of-memory, and cleanup: [gpu-runbook.md](gpu-runbook.md). Launch details: [deploy/aws/README.md](../deploy/aws/README.md).
 
 ## Verification
 
@@ -156,5 +188,5 @@ That covers the Hagen–Poiseuille mock pipeline, the circular-cylinder template
 4. On a fresh voice-AMI instance, run `deploy/aws/voice-ami-boot.sh` once so compose is up and the MCP image contains `cylinder_aeroacoustic`. Then `create_case`, `generate_mesh`, `check_mesh`, `start_solver`. The default endTime is 0.2 s. No OpenFOAM image tag change is required.
 5. Call `describe_openfoam_runtime` before claiming a GPU or a different image.
 6. For a longer run, edit `endTime` / `deltaT` and pass `start_solver` `timeout_sec`.
-7. When a CUDA-capable OpenFOAM image exists, launch a separate x86_64 Nvidia host. Set `VCFD_OPENFOAM_RUNTIME=gpu`, `VCFD_OPENFOAM_GPU_IMAGE`, and `VCFD_OPENFOAM_GPUS` there. Keep the Graviton AMI as the voice control plane.
+7. For a separate GPU worker, stage with `stage_gpu_run` or `deploy/aws/gpu/launch-gpu.sh --confirm`. Keep this AMI on CPU. See [gpu-runbook.md](gpu-runbook.md).
 8. FW-H and a noise/FFT post-step are later work. They are not in this template.

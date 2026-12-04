@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import zipfile
+from pathlib import Path
 from typing import Any
 
 from fastmcp import FastMCP
@@ -11,6 +12,8 @@ from vcfd.aero.adapt import adapt_case, summary_for
 from vcfd.aero.adapt import validate_setup as check_aero_setup
 from vcfd.analytics.poiseuille import PipeParams, compare_velocity_profile, pressure_drop
 from vcfd.config import Settings, clamp_job_timeout, get_settings
+from vcfd.gpu_run import stage_case, status_for_run, upload_run
+from vcfd.gpu_run import summary_for as gpu_summary
 from vcfd.mcp_server import cases as case_ops
 from vcfd.mcp_server.curle import read_curle_observers
 from vcfd.mcp_server.field_sample import sample_pipe_results
@@ -32,6 +35,9 @@ mcp = FastMCP(
         "observers, not FW-H. "
         "For a different speed, size, tandem spacing, observer distance, or "
         "coarse/fine mesh, call create_adapted_case, then validate_setup. "
+        "To price a separate GPU worker, call stage_gpu_run. That does not "
+        "start an instance and does not change the voice host. Poll with "
+        "get_gpu_run_status. "
         "Call describe_openfoam_runtime before claiming a GPU or a different image. "
         "Always confirm before delete_case or clean_case with confirm=true."
     ),
@@ -445,6 +451,79 @@ def describe_openfoam_runtime() -> dict[str, Any]:
             "voice_ami_image": "opencfd/openfoam-default:2506",
         },
     )
+
+
+def _gpu_record_root() -> Path:
+    root = _s().jobs_root.parent / "gpu-runs"
+    root.mkdir(parents=True, exist_ok=True)
+    return root
+
+
+@mcp.tool
+def stage_gpu_run(
+    case_name: str,
+    project: str = "default",
+    client: str = "default",
+    instance_type: str = "g6.xlarge",
+    expected_hours: float = 1.0,
+    checkpoint: bool = False,
+) -> dict[str, Any]:
+    """Price and stage a case for a separate GPU worker. Does not start an instance.
+
+    The voice host stays on CPU. When VCFD_S3_BUCKET is set, the case archive
+    and manifest are uploaded. Start the worker with launch-gpu.sh --confirm
+    on a machine that has AWS credentials.
+    """
+    settings = _s()
+    try:
+        path = resolve_case_dir(settings.cases_root, case_name, must_exist=True)
+        manifest = stage_case(
+            path,
+            _gpu_record_root(),
+            project=project,
+            client=client,
+            instance_type=instance_type,
+            expected_hours=expected_hours,
+            checkpoint=checkpoint,
+            gpu_image=settings.openfoam_gpu_image,
+            bucket=settings.s3_bucket,
+            region=settings.s3_region,
+        )
+    except (FileExistsError, FileNotFoundError, ValueError) as exc:
+        return fail(str(exc))
+    warnings = list(manifest["cost"].get("warnings") or [])
+    if settings.s3_bucket:
+        try:
+            upload_run(
+                _gpu_record_root() / manifest["run_id"],
+                bucket=settings.s3_bucket,
+                region=settings.s3_region,
+            )
+        except (RuntimeError, ValueError) as exc:
+            return fail(str(exc), data=manifest)
+    return ok(gpu_summary(manifest), data=manifest, warnings=warnings)
+
+
+@mcp.tool
+def get_gpu_run_status(run_id: str) -> dict[str, Any]:
+    """Read a staged or worker status. Does not start an instance."""
+    settings = _s()
+    try:
+        status, warnings = status_for_run(
+            _gpu_record_root(),
+            run_id,
+            bucket=settings.s3_bucket,
+            region=settings.s3_region,
+        )
+    except (FileNotFoundError, ValueError) as exc:
+        return fail(str(exc))
+    state = status.get("status") or "unknown"
+    message = status.get("message") or ""
+    summary = f"GPU run {run_id} is {state}."
+    if message:
+        summary += f" {message}"
+    summary += " No new instance was started by this check."
+    return ok(summary, data=status, warnings=warnings)
 
 
 @mcp.tool

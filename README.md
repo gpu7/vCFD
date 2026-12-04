@@ -115,6 +115,10 @@ start_solver(case_name="tandem30")
 
 Configs: [`cases/adapt/`](cases/adapt/). Helper: `uv run python scripts/adapt_case.py`. Details: [Parameter adaptation](docs/aeroacoustics.md#parameter-adaptation).
 
+### GPU worker
+
+`stage_gpu_run` prices a case for a separate Nvidia instance and can upload it to S3. It does not start the instance, and the voice AMI stays on CPU. The operator launches with `./deploy/aws/gpu/launch-gpu.sh --confirm`. Default type `g6.xlarge`. `opencfd/openfoam-default:2506` has no CUDA, so the worker runs the solver only when `VCFD_OPENFOAM_GPU_IMAGE` is set. Details: [docs/gpu-runbook.md](docs/gpu-runbook.md).
+
 ## OpenFOAM modes
 
 | Mode | Env | Use when |
