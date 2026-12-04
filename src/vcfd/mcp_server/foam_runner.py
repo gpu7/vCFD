@@ -7,7 +7,7 @@ import subprocess
 from dataclasses import dataclass
 from pathlib import Path
 
-from vcfd.config import OpenFOAMMode, Settings
+from vcfd.config import OpenFOAMMode, OpenFOAMRuntime, Settings
 
 
 @dataclass
@@ -116,7 +116,8 @@ class FoamRunner:
             "from pathlib import Path\n"
             "from vcfd.config import Settings, OpenFOAMMode\n"
             "from vcfd.mcp_server.foam_runner import FoamRunner\n"
-            f"s = Settings(openfoam_mode=OpenFOAMMode.MOCK, cases_root=Path({str(case_dir.parent)!r}))\n"
+            f"s = Settings(openfoam_mode=OpenFOAMMode.MOCK, "
+            f"cases_root=Path({str(case_dir.parent)!r}))\n"
             f"r = FoamRunner(s).run(Path({str(case_dir)!r}), {args!r})\n"
             "print(r.stdout)\n"
             "raise SystemExit(r.returncode)\n"
@@ -126,8 +127,9 @@ class FoamRunner:
         if not shutil.which("docker"):
             raise RuntimeError("docker not found on PATH; install Docker or use mock/native mode.")
         case_dir = case_dir.resolve()
-        image = self.settings.openfoam_docker_image
+        image = self.settings.resolve_openfoam_image()
         # Mount the case parent so each case is /work/<case_name> inside the container.
+        # Curle and probe output stay under the case (postProcessing/) on that mount.
         mount = str(case_dir.parent)
         inner = f"/work/{case_dir.name}"
         foam_cmd = " ".join(shlex_quote(a) for a in args)
@@ -140,17 +142,21 @@ class FoamRunner:
             f"cd {shlex_quote(inner)}; "
             f"{foam_cmd}"
         )
-        return [
-            "docker",
-            "run",
-            "--rm",
-            "-v",
-            f"{mount}:/work",
-            image,
-            "bash",
-            "-lc",
-            shell,
-        ]
+        cmd = ["docker", "run", "--rm"]
+        platform = self.settings.openfoam_docker_platform
+        if platform:
+            cmd.extend(["--platform", platform])
+        # --gpus only on an explicit GPU runtime. The voice AMI is CPU.
+        if (
+            self.settings.openfoam_runtime == OpenFOAMRuntime.GPU
+            and self.settings.openfoam_gpus
+        ):
+            cmd.extend(["--gpus", self.settings.openfoam_gpus])
+        cmd.extend(["-v", f"{mount}:/work"])
+        for extra in self.settings.extra_mounts():
+            cmd.extend(["-v", extra])
+        cmd.extend([image, "bash", "-lc", shell])
+        return cmd
 
     def _native_argv(self, case_dir: Path, args: list[str]) -> list[str]:
         bashrc = self.settings.openfoam_bashrc or ""

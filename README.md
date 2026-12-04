@@ -79,6 +79,10 @@ Through MCP tools (or voice):
 5. `summarize_results` / `compare_to_analytical`
 6. `export_for_paraview` → open zip/VTK in ParaView
 
+### Aeroacoustic cylinder
+
+`cylinder_aeroacoustic` is a coarse 2D circular cylinder (`pimpleFoam`, Re 150, 1024 cells) with Curle observers. The default run is 0.2 s. It is not FW-H. The voice AMI stays on `opencfd/openfoam-default:2506` (no CUDA). A future GPU host is a separate machine. Details: [`docs/aeroacoustics.md`](docs/aeroacoustics.md). Call `describe_openfoam_runtime` before talking about the image.
+
 ## OpenFOAM modes
 
 | Mode | Env | Use when |
@@ -150,6 +154,18 @@ docker pull opencfd/openfoam-default:2506
 
 Results land under `cases/workspace/` (gitignored). Open the `.foam` or `VTK/` export in ParaView.
 
+### ParaView via S3 (Mac)
+
+After `export_for_paraview` on a server with `VCFD_S3_BUCKET` configured:
+
+```bash
+# Hands-off: watch S3 → download → open ParaView
+./scripts/install_paraview_s3_watch.sh install
+
+# Or one-shot:
+./scripts/fetch_paraview_from_s3.sh --latest
+```
+
 ### Grok Build MCP
 
 Project config is already set (docker mode):
@@ -158,3 +174,12 @@ Project config is already set (docker mode):
 grok mcp list
 # tools available after restart / new session in this directory
 ```
+
+---
+
+## Support
+
+Dark Factory  
+Richard Casey  
+richardcaseyhpc@protonmail.com  
++1 970-980-5975

@@ -17,4 +17,7 @@
 | `stop_job` | Stop running job |
 | `summarize_results` | Spoken results summary |
 | `compare_to_analytical` | Hagen–Poiseuille comparison |
-| `export_for_paraview` | foamToVTK + zip |
+| `export_for_paraview` | foamToVTK + zip, including Curle files |
+| `describe_openfoam_runtime` | Image, CPU/GPU runtime, platform |
+
+The short cylinder demo (`create_case` → `generate_mesh` → `check_mesh` → `start_solver` → `summarize_results` → `export_for_paraview`) is in [aeroacoustics.md](aeroacoustics.md).
