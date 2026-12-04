@@ -102,13 +102,26 @@ Cylinder tool order: [docs/aeroacoustics.md](../../docs/aeroacoustics.md). The v
 
 Inspection notes and the keep-versus-replace recommendation: [docs/ami-vcfd-mcp-08102026.md](../../docs/ami-vcfd-mcp-08102026.md).
 
-## Aeroacoustics and a future GPU host
+## Aeroacoustics and a GPU worker
 
-The voice AMI remains the MCP control plane on the CPU image `opencfd/openfoam-default:2506`. That image has no CUDA. Curle observers need no new package and no image tag change. FW-H is not in that image.
+The voice AMI remains the MCP control plane on the CPU image `opencfd/openfoam-default:2506`. That image has no CUDA. Curle observers need no new package and no image tag change. FW-H is not in that image. Do not set `VCFD_OPENFOAM_RUNTIME=gpu` on this AMI, and do not add `--gpus` to the compose service.
 
-A heavy case later runs on a separate Nvidia x86_64 host. Set `VCFD_OPENFOAM_RUNTIME=gpu` and `VCFD_OPENFOAM_GPU_IMAGE` there. Do not set those on this AMI, and do not add `--gpus` to the default compose service. The MCP image baked on 2026-08-10 does not contain the `cylinder_aeroacoustic` template until that host is rebuilt from git.
+A separate x86_64 worker is `deploy/aws/gpu/launch-gpu.sh`. Default type is `g6.xlarge` (about $0.8048/h on-demand in us-east-1 as of 2026-12-04, not a bill). Also allowed: `g6.2xlarge`, `g5.xlarge`, `g5.2xlarge`. The script resolves an Ubuntu 22.04 Deep Learning Base AMI with the Nvidia driver, or takes `--ami-id`. It refuses `ami-0e0b252141e2c2dbf`. SSH is the operator's `/32` only. The worker does not run MCP.
 
-Details: [docs/aeroacoustics.md](../../docs/aeroacoustics.md).
+```bash
+./deploy/aws/gpu/launch-gpu.sh --dry-run
+./deploy/aws/gpu/launch-gpu.sh \
+  --adapt-config cases/adapt/tandem_30ms.json \
+  --case-name tandem30 \
+  --bucket "$VCFD_S3_BUCKET" \
+  --confirm
+./deploy/aws/gpu/status-gpu.sh
+./deploy/aws/gpu/teardown-gpu.sh --confirm
+```
+
+`--dry-run` calls no AWS API. `--confirm` uploads the case under `projects/<project>/clients/<client>/...` and launches. `VCFD_OPENFOAM_GPU_IMAGE` empty means the worker checks `nvidia-smi` and does not start `pimpleFoam`. Voice-side staging is `stage_gpu_run` / `get_gpu_run_status`.
+
+Details: [docs/aeroacoustics.md](../../docs/aeroacoustics.md) and [docs/gpu-runbook.md](../../docs/gpu-runbook.md).
 
 ## Grok Voice remote MCP
 
@@ -145,7 +158,7 @@ System prompt: `prompts/voice_agent_system.md`.
 | Demo / small laminar cases | `c7g.large` or `c7g.xlarge` | Arm/Graviton, lower cost |
 | Heavier CFD | `c7g.2xlarge` or `c6i.2xlarge` | More cores for mesh/solve |
 | x86-only images | `c6i.xlarge` | If an OF image is amd64-only |
-| Future GPU aeroacoustics | Nvidia GPU, x86_64 | Separate host. Set `VCFD_OPENFOAM_RUNTIME=gpu` and a CUDA image. Do not use the voice AMI. |
+| GPU worker | `g6.xlarge` (or `g6.2xlarge`, `g5.xlarge`, `g5.2xlarge`) | Separate x86_64 host. `deploy/aws/gpu/launch-gpu.sh`. Do not use the voice AMI. |
 
 Default script: **`c7g.xlarge`**.
 
