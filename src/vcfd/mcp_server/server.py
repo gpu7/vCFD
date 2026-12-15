@@ -862,17 +862,38 @@ def _paraview_candidates() -> list[str]:
     return unique
 
 
-def _open_paraview(vtk_dir: Path) -> tuple[bool, list[str], str | None]:
-    """Try ParaView apps in order. Return opened, tried candidates, and a warning."""
+def _first_vtk_file(vtk_dir: Path) -> Path | None:
+    """First .vtk or .vtu file under the VTK directory, by path."""
     if not vtk_dir.is_dir():
-        return False, [], "ParaView was not launched because the VTK directory is missing."
+        return None
+    matches = [
+        path
+        for path in vtk_dir.rglob("*")
+        if path.is_file() and path.suffix.lower() in {".vtk", ".vtu"}
+    ]
+    matches.sort(key=lambda path: path.as_posix())
+    return matches[0] if matches else None
+
+
+def _ensure_foam_file(case_dir: Path, case_name: str) -> tuple[Path | None, str | None]:
+    """Touch an empty <case>/<name>.foam marker. Return the path, or a warning."""
+    foam = case_dir / f"{case_name}.foam"
+    try:
+        foam.touch(exist_ok=True)
+    except OSError as exc:
+        return None, f"The .foam file could not be created ({exc})."
+    return foam, None
+
+
+def _open_paraview(target: Path) -> tuple[bool, list[str], str | None]:
+    """Try ParaView apps in order. Return opened, tried candidates, and a warning."""
     tried: list[str] = []
     last_detail = "open failed"
     for candidate in _paraview_candidates():
         tried.append(candidate)
         try:
             proc = subprocess.run(
-                ["open", "-a", candidate, str(vtk_dir)],
+                ["open", "-a", candidate, str(target)],
                 capture_output=True,
                 text=True,
                 check=False,
@@ -899,10 +920,11 @@ def export_for_paraview(
     S3 and returns a time-limited presigned HTTPS download URL for the Mac.
 
     When open_paraview is true, or VCFD_AUTO_OPEN_PARAVIEW=1, a successful
-    export runs `open -a` on the VTK directory. It tries PARAVIEW_APP when set,
-    then ParaView, ParaView-6.2.0, /Applications/ParaView-6.2.0.app, and
-    /Applications/ParaView.app. The first success wins. The default does not
-    launch anything.
+    export runs `open -a` on `<case>/<case_name>.foam`. It tries PARAVIEW_APP
+    when set, then ParaView, ParaView-6.2.0, /Applications/ParaView-6.2.0.app,
+    and /Applications/ParaView.app. The first success wins. If the .foam file
+    cannot be created, it opens the first .vtk or .vtu file under VTK instead.
+    The default does not launch anything.
     """
     try:
         path = resolve_case_dir(_s().cases_root, case_name, must_exist=True)
@@ -979,12 +1001,24 @@ def export_for_paraview(
     warnings = list(s3_warnings)
     paraview_opened = False
     paraview_tried: list[str] = []
-    if result.ok and (open_paraview or settings.auto_open_paraview):
-        paraview_opened, paraview_tried, launch_warning = _open_paraview(vtk_dir)
-        if launch_warning:
-            warnings.append(launch_warning)
-        elif paraview_opened:
-            parts.append(f"Launched ParaView on {vtk_dir}.")
+    paraview_target: str | None = None
+    if result.ok:
+        foam, foam_warning = _ensure_foam_file(path, case_name)
+        if foam_warning:
+            warnings.append(foam_warning)
+        if open_paraview or settings.auto_open_paraview:
+            target = foam if foam is not None else _first_vtk_file(vtk_dir)
+            if target is None:
+                warnings.append(
+                    "ParaView was not launched because no .foam, .vtk, or .vtu file was available."
+                )
+            else:
+                paraview_target = str(target)
+                paraview_opened, paraview_tried, launch_warning = _open_paraview(target)
+                if launch_warning:
+                    warnings.append(launch_warning)
+                elif paraview_opened:
+                    parts.append(f"Opened ParaView on {target}.")
     summary = " ".join(p for p in parts if p)
 
     data: dict[str, Any] = {
@@ -997,6 +1031,7 @@ def export_for_paraview(
         "curle_files": n_curle,
         "paraview_opened": paraview_opened,
         "paraview_tried": paraview_tried,
+        "paraview_target": paraview_target,
     }
     if not result.ok:
         warnings.append("foamToVTK non-zero exit")

@@ -124,20 +124,23 @@ def test_export_open_paraview_on_request(tmp_path: Path, monkeypatch):
 
     monkeypatch.setattr(srv.subprocess, "run", fake_run)
     assert srv.create_case(name="pipe_pv", template="hagen_poiseuille")["success"]
-    vtk_dir = str(tmp_path / "workspace" / "pipe_pv" / "VTK")
+    foam = str(tmp_path / "workspace" / "pipe_pv" / "pipe_pv.foam")
 
     quiet = srv.export_for_paraview(case_name="pipe_pv", upload_s3=False)
     assert quiet["success"] is True
     assert quiet["data"]["paraview_opened"] is False
     assert quiet["data"]["paraview_tried"] == []
+    assert quiet["data"]["paraview_target"] is None
+    assert Path(foam).is_file()
     assert calls == []
 
     opened = srv.export_for_paraview(case_name="pipe_pv", upload_s3=False, open_paraview=True)
     assert opened["success"] is True
     assert opened["data"]["paraview_opened"] is True
     assert opened["data"]["paraview_tried"] == ["ParaView"]
-    assert f"Launched ParaView on {vtk_dir}." in opened["summary"]
-    assert calls == [["open", "-a", "ParaView", vtk_dir]]
+    assert opened["data"]["paraview_target"] == foam
+    assert f"Opened ParaView on {foam}." in opened["summary"]
+    assert calls == [["open", "-a", "ParaView", foam]]
 
 
 def test_export_open_paraview_from_env(tmp_path: Path, monkeypatch):
@@ -152,13 +155,15 @@ def test_export_open_paraview_from_env(tmp_path: Path, monkeypatch):
 
     monkeypatch.setattr(srv.subprocess, "run", fake_run)
     assert srv.create_case(name="pipe_env", template="hagen_poiseuille")["success"]
-    vtk_dir = str(tmp_path / "workspace" / "pipe_env" / "VTK")
+    foam = str(tmp_path / "workspace" / "pipe_env" / "pipe_env.foam")
 
     opened = srv.export_for_paraview(case_name="pipe_env", upload_s3=False, open_paraview=False)
     assert opened["success"] is True
     assert opened["data"]["paraview_opened"] is True
     assert opened["data"]["paraview_tried"] == ["ParaView"]
-    assert calls == [["open", "-a", "ParaView", vtk_dir]]
+    assert opened["data"]["paraview_target"] == foam
+    assert f"Opened ParaView on {foam}." in opened["summary"]
+    assert calls == [["open", "-a", "ParaView", foam]]
 
 
 def test_export_open_paraview_falls_back_to_versioned_app(tmp_path: Path, monkeypatch):
@@ -174,16 +179,17 @@ def test_export_open_paraview_falls_back_to_versioned_app(tmp_path: Path, monkey
 
     monkeypatch.setattr(srv.subprocess, "run", fake_run)
     assert srv.create_case(name="pipe_fb", template="hagen_poiseuille")["success"]
-    vtk_dir = str(tmp_path / "workspace" / "pipe_fb" / "VTK")
+    foam = str(tmp_path / "workspace" / "pipe_fb" / "pipe_fb.foam")
 
     opened = srv.export_for_paraview(case_name="pipe_fb", upload_s3=False, open_paraview=True)
     assert opened["success"] is True
     assert opened["data"]["paraview_opened"] is True
     assert opened["data"]["paraview_tried"] == ["ParaView", "ParaView-6.2.0"]
-    assert f"Launched ParaView on {vtk_dir}." in opened["summary"]
+    assert opened["data"]["paraview_target"] == foam
+    assert f"Opened ParaView on {foam}." in opened["summary"]
     assert calls == [
-        ["open", "-a", "ParaView", vtk_dir],
-        ["open", "-a", "ParaView-6.2.0", vtk_dir],
+        ["open", "-a", "ParaView", foam],
+        ["open", "-a", "ParaView-6.2.0", foam],
     ]
 
 
@@ -198,12 +204,13 @@ def test_export_open_paraview_uses_paraview_app_env(tmp_path: Path, monkeypatch)
 
     monkeypatch.setattr(srv.subprocess, "run", fake_run)
     assert srv.create_case(name="pipe_app", template="hagen_poiseuille")["success"]
-    vtk_dir = str(tmp_path / "workspace" / "pipe_app" / "VTK")
+    foam = str(tmp_path / "workspace" / "pipe_app" / "pipe_app.foam")
 
     opened = srv.export_for_paraview(case_name="pipe_app", upload_s3=False, open_paraview=True)
     assert opened["success"] is True
     assert opened["data"]["paraview_tried"] == ["/Applications/ParaView-6.2.0.app"]
-    assert calls == [["open", "-a", "/Applications/ParaView-6.2.0.app", vtk_dir]]
+    assert opened["data"]["paraview_target"] == foam
+    assert calls == [["open", "-a", "/Applications/ParaView-6.2.0.app", foam]]
 
 
 def test_export_open_paraview_failure_keeps_export(tmp_path: Path, monkeypatch):
@@ -218,9 +225,43 @@ def test_export_open_paraview_failure_keeps_export(tmp_path: Path, monkeypatch):
     monkeypatch.setattr(srv.subprocess, "run", fake_run)
     assert srv.create_case(name="pipe_miss", template="hagen_poiseuille")["success"]
     result = srv.export_for_paraview(case_name="pipe_miss", upload_s3=False, open_paraview=True)
+    foam = str(tmp_path / "workspace" / "pipe_miss" / "pipe_miss.foam")
     assert result["success"] is True
     assert result["data"]["paraview_opened"] is False
+    assert result["data"]["paraview_target"] == foam
     assert result["data"]["paraview_tried"] == _DEFAULT_PARAVIEW
     assert [call[2] for call in calls] == _DEFAULT_PARAVIEW
-    assert "Launched ParaView" not in result["summary"]
+    assert [call[3] for call in calls] == [foam] * len(_DEFAULT_PARAVIEW)
+    assert "Opened ParaView" not in result["summary"]
     assert any("not launched" in warning for warning in result["warnings"])
+
+
+def test_export_open_paraview_falls_back_to_vtk_file(tmp_path: Path, monkeypatch):
+    _setup(tmp_path)
+    monkeypatch.delenv("PARAVIEW_APP", raising=False)
+    real_touch = Path.touch
+
+    def fake_touch(self, *args, **kwargs):
+        if self.suffix == ".foam":
+            raise OSError("read-only")
+        return real_touch(self, *args, **kwargs)
+
+    calls: list[list[str]] = []
+
+    def fake_run(cmd, **_kwargs):
+        calls.append(list(cmd))
+        return _Proc(0)
+
+    monkeypatch.setattr(srv.subprocess, "run", fake_run)
+    assert srv.create_case(name="pipe_vtk", template="hagen_poiseuille")["success"]
+    monkeypatch.setattr(Path, "touch", fake_touch)
+    vtk_file = str(tmp_path / "workspace" / "pipe_vtk" / "VTK" / "case.vtk")
+
+    opened = srv.export_for_paraview(case_name="pipe_vtk", upload_s3=False, open_paraview=True)
+    assert opened["success"] is True
+    assert opened["data"]["paraview_opened"] is True
+    assert opened["data"]["paraview_target"] == vtk_file
+    assert f"Opened ParaView on {vtk_file}." in opened["summary"]
+    assert ".foam" not in opened["summary"]
+    assert any("could not be created" in warning for warning in opened["warnings"])
+    assert calls == [["open", "-a", "ParaView", vtk_file]]
