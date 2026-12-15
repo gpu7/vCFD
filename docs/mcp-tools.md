@@ -17,7 +17,7 @@
 | `stop_job` | Stop running job |
 | `summarize_results` | Spoken results summary |
 | `compare_to_analytical` | Hagen–Poiseuille comparison |
-| `export_for_paraview` | foamToVTK + zip, including Curle files |
+| `export_for_paraview` | foamToVTK + zip, including Curle files. `open_paraview=true` launches ParaView on the VTK directory |
 | `describe_openfoam_runtime` | Image, CPU/GPU runtime, platform |
 | `create_adapted_case` | Write a Curle case from parameter overrides |
 | `validate_setup` | Dictionary and Curle check before `start_solver` |
