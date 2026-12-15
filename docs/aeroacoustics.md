@@ -180,7 +180,7 @@ uv run pytest -q
 uv run ruff check src tests
 ```
 
-That covers the Hagen–Poiseuille mock pipeline, the circular-cylinder template, Curle file parsing, the ParaView zip, a mock `pimpleFoam` job, the timeout clamp, and the docker argv. A live Docker solve is not part of CI.
+That covers the Hagen–Poiseuille mock pipeline, the circular-cylinder template, Curle file parsing, the ParaView zip, a mock `pimpleFoam` job, the timeout clamp, and the docker argv. Mock `compare_to_analytical` is marked non-validating. A live Docker solve is not part of CI.
 
 ## Operator checklist
 

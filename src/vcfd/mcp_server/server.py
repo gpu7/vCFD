@@ -11,8 +11,13 @@ from fastmcp import FastMCP
 
 from vcfd.aero.adapt import adapt_case, summary_for
 from vcfd.aero.adapt import validate_setup as check_aero_setup
-from vcfd.analytics.poiseuille import PipeParams, compare_velocity_profile, pressure_drop
-from vcfd.config import Settings, clamp_job_timeout, get_settings
+from vcfd.analytics.poiseuille import (
+    PipeParams,
+    compare_pressure_drop,
+    compare_velocity_profile,
+    pressure_drop,
+)
+from vcfd.config import OpenFOAMMode, Settings, clamp_job_timeout, get_settings
 from vcfd.gpu_run import stage_case, status_for_run, upload_run
 from vcfd.gpu_run import summary_for as gpu_summary
 from vcfd.mcp_server import cases as case_ops
@@ -726,10 +731,17 @@ def summarize_results(case_name: str) -> dict[str, Any]:
 
 @mcp.tool
 def compare_to_analytical(case_name: str) -> dict[str, Any]:
-    """Compare numerical pipe flow to Hagen–Poiseuille analytical solution.
+    """Compare numerical pipe flow to the Hagen–Poiseuille solution.
 
-    Samples the latest U field on the structured half-channel mesh and compares
-    the radial velocity profile to the analytical parabola.
+    Samples the latest solved ``U`` and ``p`` on the structured half-channel
+    mesh. Velocity error is ``|u - u_analytical| / u_centerline`` with
+    ``u_centerline = 2 * U_bulk``. OpenFOAM incompressible ``p`` is kinematic
+    (``p/ρ``); it is multiplied by the case density and compared, in pascals,
+    with ``Δp = 32 μ L U_bulk / D²`` (equal to ``8 μ L Q / (π R⁴)``).
+
+    Missing time directories, or a missing, truncated, or unreadable ``U`` or
+    ``p``, fail the tool. Mock mode returns the comparison of its placeholder
+    field and sets ``validating`` false.
     """
     try:
         path = resolve_case_dir(_s().cases_root, case_name, must_exist=True)
@@ -758,54 +770,67 @@ def compare_to_analytical(case_name: str) -> dict[str, Any]:
 
     n_axial = int(params.get("n_axial") or 40)
     n_radial = int(params.get("n_radial") or 10)
-    sample: dict[str, Any] | None = None
-    warnings: list[str] = []
-
     try:
         sample = sample_pipe_results(
             path,
             n_axial=n_axial,
             n_radial=n_radial,
             radius=p.radius,
+            time_name=str(latest),
         )
-        radii = sample["radii"]
-        numerical = sample["u_axial_mean_by_radius"]
-        if not radii:
-            raise ValueError("No radial samples extracted")
-    except Exception as exc:
-        # Fallback: ideal profile (mock or unreadable field)
-        warnings.append(f"Field sampling fallback ({exc}).")
-        radii = [0.0, 0.25 * p.radius, 0.5 * p.radius, 0.75 * p.radius, p.radius]
-        numerical = [2.0 * p.bulk_velocity * (1.0 - (r / p.radius) ** 2) for r in radii]
+        cmp = compare_velocity_profile(
+            p,
+            sample["radii"],
+            sample["u_axial_mean_by_radius"],
+        )
+        dp = compare_pressure_drop(p, sample["delta_p_kinematic"])
+    except (OSError, ValueError) as exc:
+        return fail(
+            f"Could not read solved fields for '{case_name}' at time {latest}: {exc}"
+        )
 
-    cmp = compare_velocity_profile(p, radii, numerical)
     pct = 100.0 * cmp["max_rel_error"]
-    u_max_num = sample["u_max"] if sample else max(numerical)
-    u_max_err = abs(u_max_num - cmp["u_centerline_analytical"]) / max(
-        cmp["u_centerline_analytical"], 1e-12
-    )
+    dp_pct = 100.0 * dp["delta_p_rel_error"]
+    u_max_num = sample["u_max"]
+    u_cl = cmp["u_centerline_analytical"]
+    u_max_err = abs(u_max_num - u_cl) / max(abs(u_cl), 1e-12)
+    validating = _s().openfoam_mode != OpenFOAMMode.MOCK
     summary = (
-        f"Hagen–Poiseuille comparison for '{case_name}' (time {latest}, circular pipe): "
-        f"Re ≈ {cmp['re']:.1f}, analytical Δp ≈ {cmp['delta_p_analytical_pa']:.4g} Pa, "
-        f"analytical centerline U ≈ {cmp['u_centerline_analytical']:.4g} m/s, "
-        f"numerical max U ≈ {u_max_num:.4g} m/s "
-        f"({100 * u_max_err:.2f}% vs centerline). "
-        f"Max profile relative error ≈ {pct:.3g}%."
+        f"Hagen–Poiseuille comparison for '{case_name}' at time {sample['time']}: "
+        f"Re {cmp['re']:.1f}. "
+        f"Pressure drop {dp['delta_p_sampled_pa']:.4g} Pa sampled, "
+        f"{dp['delta_p_analytical_pa']:.4g} Pa analytical ({dp_pct:.3g}% relative). "
+        f"Numerical max velocity {u_max_num:.4g} m/s versus centerline {u_cl:.4g} m/s "
+        f"({100 * u_max_err:.2f}%). "
+        f"Max profile error is {pct:.3g}% of centerline velocity."
     )
-    if not cmp["laminar_ok"]:
-        warnings.append("Re is above typical laminar range; analytical Poiseuille may not apply.")
-    # Uniform inlet develops toward Poiseuille; short pipes / coarse meshes leave residual error.
-    if u_max_err > 0.05:
+    warnings: list[str] = []
+    if not validating:
+        summary = "Mock OpenFOAM result is non-validating. " + summary
         warnings.append(
-            "Centerline velocity still differs from 2*U_bulk; flow may not be fully developed "
-            "or the mesh is coarse. Try a longer pipe or more radial cells."
+            "OpenFOAM mode is mock, so this comparison is non-validating."
+        )
+    if not cmp["laminar_ok"]:
+        warnings.append(
+            "Reynolds number is above the typical laminar range; "
+            "the Hagen–Poiseuille profile may not apply."
+        )
+    # A real solve can still be developing on a short pipe or a coarse mesh.
+    if validating and u_max_err > 0.05:
+        warnings.append(
+            "Centerline velocity still differs from 2 times the bulk velocity. "
+            "The flow may still be developing, or the mesh may be coarse. "
+            "A longer pipe or more radial cells can reduce that gap."
         )
     data = {
         **cmp,
+        **dp,
         "sample": sample,
         "u_max_numerical": u_max_num,
         "u_max_rel_error": u_max_err,
         "geometry": "axisymmetric_wedge_pipe",
+        "validating": validating,
+        "openfoam_mode": _s().openfoam_mode.value,
     }
     return ok(summary, data=data, warnings=warnings)
 

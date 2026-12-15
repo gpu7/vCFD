@@ -53,11 +53,13 @@ Adapted from the agent-bitcoin agent rules. Payment, Lightning, LND, and mainnet
 
 | Mode | When |
 |------|------|
-| `mock` | Unit tests and offline work. Default in `.env.example`. |
+| `mock` | Unit tests and offline work. Default in `.env.example`. Placeholder `U`/`p`; `compare_to_analytical` sets `validating` false. |
 | `docker` | Real OpenFOAM (`opencfd/openfoam-default:2506`). Verified path on Mac Silicon. Default runtime is CPU. `VCFD_OPENFOAM_RUNTIME=gpu` is a future x86_64 host only. Do not set it on the voice AMI. |
 | `native` | Host OpenFOAM install. Do not assume it exists. |
 
 Remote HTTP MCP requires a long random `VCFD_AUTH_TOKEN` and TLS. An empty token is for local mock or local Docker only.
+
+The mock solver writes a placeholder uniform `U` and `p`. `compare_to_analytical` returns the comparison of that field and sets `validating` to false. A missing or unreadable `U` or `p` fails the tool. Do not treat a mock comparison as evidence that the solver matches Hagen–Poiseuille.
 
 ---
 

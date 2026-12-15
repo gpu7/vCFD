@@ -81,6 +81,8 @@ Through MCP tools (or voice):
 5. `summarize_results` / `compare_to_analytical`
 6. `export_for_paraview` → open zip/VTK in ParaView
 
+`compare_to_analytical` reads the latest solved `U` and `p`. It fails when either field is missing or unreadable, and it does not fill in the analytical parabola. Velocity error is a fraction of the centerline speed `2 U_bulk`. Kinematic pressure is multiplied by density and compared, in pascals, with `Δp = 32 μ L U_bulk / D²` (the same as `8 μ L Q / (π R⁴)`). In mock mode the result is marked non-validating: the mock solver writes a placeholder field. Details: [docs/mcp-tools.md](docs/mcp-tools.md).
+
 ### Aeroacoustic cylinder
 
 `cylinder_aeroacoustic` is a coarse 2D circular cylinder (`pimpleFoam`, Re 150, 1024 cells) with Curle observers. The default run is 0.2 s. It is not FW-H. The voice AMI stays on `opencfd/openfoam-default:2506` (no CUDA). A GPU worker is a separate machine. Details: [`docs/aeroacoustics.md`](docs/aeroacoustics.md) and [`cases/templates/cylinder_aeroacoustic/README.md`](cases/templates/cylinder_aeroacoustic/README.md). Call `describe_openfoam_runtime` before talking about the image.
@@ -129,7 +131,7 @@ The tandem walk-through (baseline, 30 m/s adaptation, summary, and ParaView expo
 
 | Mode | Env | Use when |
 |------|-----|----------|
-| `mock` | `VCFD_OPENFOAM_MODE=mock` | Unit tests, no OF install |
+| `mock` | `VCFD_OPENFOAM_MODE=mock` | Unit tests, no OF install. Placeholder fields; `compare_to_analytical` is non-validating |
 | `docker` | `VCFD_OPENFOAM_MODE=docker` | Mac or EC2 with Docker |
 | `native` | `VCFD_OPENFOAM_MODE=native` | Ubuntu with OF packages |
 

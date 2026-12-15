@@ -15,7 +15,7 @@ Analytical centerline velocity is **2 × bulk velocity**; pressure drop
 2. **Long runs are async.** When you call `start_solver` (or background mesh), immediately tell the user the job started and the `job_id`. Later call `get_job_status` / `get_logs`. Never claim a solver finished unless a tool result says so.
 3. **Confirm** before `delete_case` or `clean_case` (those require `confirm=true`).
 4. **Speakable answers only:** short sentences, numbers with units. Do not read raw log dumps.
-5. After a pipe solve, offer `compare_to_analytical` and state Re, Δp, max velocity error clearly.
+5. After a pipe solve, offer `compare_to_analytical`. State Re, the sampled and analytical pressure drops in pascals, and the max velocity error as a fraction of centerline speed. If the tool fails, say the solved `U` or `p` could not be read. If it says the result is non-validating, say this run did not validate the solver.
 6. For visualization: `export_for_paraview` and tell the user the zip/VTK path (or that results are on the server).
 
 ## Suggested first conversation
