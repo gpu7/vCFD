@@ -67,8 +67,17 @@ def test_full_pipe_pipeline_mock(tmp_path: Path):
     r = srv.compare_to_analytical(case_name="pipe_demo")
     assert r["success"] is True
     assert "re" in r["data"]
-    # Mock U is uniform inlet velocity; profile error vs parabola is expected large.
-    assert r["data"]["max_rel_error"] >= 0
+    # Mock U is a uniform placeholder. The comparison must say so, and the
+    # profile error must stay large so a zero-error stand-in cannot slip through.
+    assert r["data"]["validating"] is False
+    assert r["data"]["openfoam_mode"] == "mock"
+    assert "non-validating" in r["summary"]
+    assert r["data"]["max_rel_error"] > 1.0
+    # Uniform mock pressure is 0 Pa, so the drop error is the full analytical Δp.
+    assert r["data"]["delta_p_sampled_pa"] == 0.0
+    assert r["data"]["delta_p_analytical_pa"] > 0.0
+    assert r["data"]["delta_p_rel_error"] == 1.0
+    assert "Field sampling fallback" not in " ".join(r["warnings"])
 
     r = srv.export_for_paraview(case_name="pipe_demo")
     assert r["success"] is True

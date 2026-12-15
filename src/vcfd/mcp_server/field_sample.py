@@ -66,9 +66,7 @@ def parse_vector_internal_field(path: Path) -> list[tuple[float, float, float]]:
         if len(vectors) >= n:
             break
     if len(vectors) != n:
-        # Allow partial if truncated but have something useful
-        if not vectors:
-            raise ValueError(f"Expected {n} vectors, got {len(vectors)} in {path}")
+        raise ValueError(f"Expected {n} vectors, got {len(vectors)} in {path}")
     return vectors
 
 
@@ -98,6 +96,8 @@ def parse_scalar_internal_field(path: Path) -> list[float]:
             continue
         if len(values) >= n:
             break
+    if len(values) != n:
+        raise ValueError(f"Expected {n} scalars, got {len(values)} in {path}")
     return values
 
 
@@ -107,40 +107,61 @@ def sample_pipe_results(
     n_axial: int,
     n_radial: int,
     radius: float,
+    time_name: str | None = None,
 ) -> dict[str, Any]:
     """Sample structured half-channel results for Poiseuille comparison.
 
-    Assumes blockMesh hex (n_axial, n_radial, 1) cell ordering with i (axial)
-    fastest, then j (radial).
+    Assumes a blockMesh hex ``(n_axial, n_radial, 1)`` with axial index ``i``
+    fastest, then radial index ``j``. A uniform ``internalField`` is applied to
+    every cell. A nonuniform field must contain exactly ``n_axial * n_radial``
+    values. Missing or truncated ``U`` or ``p`` raises.
+
+    ``delta_p_kinematic`` is the inlet-band mean minus the outlet-band mean.
+    Incompressible OpenFOAM stores that difference as ``p/ρ`` (m²/s²).
     """
-    tname = latest_result_time(case_dir)
-    if not tname:
-        raise FileNotFoundError("No result time directories with U field found.")
-    tdir = case_dir / tname
+    if n_axial < 2 or n_radial < 1:
+        raise ValueError(
+            "Need at least 2 axial cells and 1 radial cell to sample the pipe profile "
+            f"(got n_axial={n_axial}, n_radial={n_radial})."
+        )
+    if radius <= 0:
+        raise ValueError("Pipe radius must be positive.")
+
+    tdir = _resolve_time_dir(case_dir, time_name)
     u_path = tdir / "U"
     p_path = tdir / "p"
-    u_field = parse_vector_internal_field(u_path)
-    n_cells = n_axial * n_radial
-    if len(u_field) not in {1, n_cells}:
-        # Fall back: use actual length
-        n_cells = len(u_field)
-        # Try to infer n_axial from meta if mismatch
-        if n_radial > 0 and n_cells % n_radial == 0:
-            n_axial = n_cells // n_radial
-        else:
-            n_radial = max(1, int(n_cells**0.5))
-            n_axial = max(1, n_cells // n_radial)
+    if not u_path.is_file():
+        raise FileNotFoundError(
+            f"Velocity field U is missing in time directory '{tdir.name}'."
+        )
+    if not p_path.is_file():
+        raise FileNotFoundError(
+            f"Pressure field p is missing in time directory '{tdir.name}'."
+        )
 
-    # Cell-center y for uniform radial spacing from 0..radius: j+0.5
-    # Average Ux over axial direction for each radial band.
+    n_cells = n_axial * n_radial
+    try:
+        u_raw = parse_vector_internal_field(u_path)
+    except ValueError as exc:
+        raise ValueError(
+            f"Velocity field U in time directory '{tdir.name}' is unreadable: {exc}"
+        ) from exc
+    try:
+        p_raw = parse_scalar_internal_field(p_path)
+    except ValueError as exc:
+        raise ValueError(
+            f"Pressure field p in time directory '{tdir.name}' is unreadable: {exc}"
+        ) from exc
+
+    u_field = _require_cell_count(u_raw, n_cells, field="U", time_name=tdir.name)
+    p_field = _require_cell_count(p_raw, n_cells, field="p", time_name=tdir.name)
+
+    # Cell-center y for uniform radial spacing from 0..radius: j+0.5.
+    # Average Ux over the axial direction for each radial band.
     ux_by_j: list[list[float]] = [[] for _ in range(n_radial)]
-    for idx, (ux, _uy, _uz) in enumerate(u_field[: n_axial * n_radial]):
-        j = (idx // n_axial) % n_radial if n_axial else idx % n_radial
-        # OpenFOAM blockMesh cell order: i varies fastest
-        i = idx % n_axial
-        j = (idx // n_axial) % n_radial
+    for idx, (ux, _uy, _uz) in enumerate(u_field):
+        j = idx // n_axial
         ux_by_j[j].append(ux)
-        _ = i
 
     radii: list[float] = []
     numerical_u: list[float] = []
@@ -150,38 +171,63 @@ def sample_pipe_results(
         y = (j + 0.5) / n_radial * radius
         radii.append(y)
         numerical_u.append(sum(ux_by_j[j]) / len(ux_by_j[j]))
+    if not radii:
+        raise ValueError(
+            f"No radial velocity samples extracted from time directory '{tdir.name}'."
+        )
 
     ux_all = [u[0] for u in u_field]
-    u_max = max(ux_all) if ux_all else 0.0
-    u_mean = sum(ux_all) / len(ux_all) if ux_all else 0.0
-
-    delta_p_num = None
-    if p_path.is_file():
-        try:
-            p_field = parse_scalar_internal_field(p_path)
-            if len(p_field) >= n_axial * n_radial and n_axial > 1:
-                # Approximate inlet/outlet band averages (i=0 and i=n_axial-1)
-                inlet_p = []
-                outlet_p = []
-                for j in range(n_radial):
-                    base = j * n_axial
-                    inlet_p.append(p_field[base])
-                    outlet_p.append(p_field[base + n_axial - 1])
-                # p in OpenFOAM incompressible is kinematic (p/rho); convert later if needed
-                delta_p_num = (sum(inlet_p) / len(inlet_p)) - (sum(outlet_p) / len(outlet_p))
-            elif p_field:
-                delta_p_num = max(p_field) - min(p_field)
-        except ValueError:
-            pass
+    inlet_p: list[float] = []
+    outlet_p: list[float] = []
+    for j in range(n_radial):
+        base = j * n_axial
+        inlet_p.append(p_field[base])
+        outlet_p.append(p_field[base + n_axial - 1])
+    delta_p_num = (sum(inlet_p) / len(inlet_p)) - (sum(outlet_p) / len(outlet_p))
 
     return {
-        "time": tname,
+        "time": tdir.name,
         "n_cells": len(u_field),
         "n_axial": n_axial,
         "n_radial": n_radial,
         "radii": radii,
         "u_axial_mean_by_radius": numerical_u,
-        "u_max": u_max,
-        "u_mean": u_mean,
+        "u_max": max(ux_all),
+        "u_mean": sum(ux_all) / len(ux_all),
         "delta_p_kinematic": delta_p_num,
     }
+
+
+def _resolve_time_dir(case_dir: Path, time_name: str | None) -> Path:
+    if time_name is None:
+        time_name = latest_result_time(case_dir)
+        if time_name is None:
+            raise FileNotFoundError(
+                "No solved time directory with a velocity field U was found."
+            )
+    if time_name in {"0", "0.orig"}:
+        raise FileNotFoundError(
+            f"Time directory '{time_name}' is the initial condition, not a solved result."
+        )
+    tdir = case_dir / time_name
+    if not tdir.is_dir():
+        raise FileNotFoundError(f"Time directory '{time_name}' does not exist.")
+    return tdir
+
+
+def _require_cell_count(
+    values: list[Any],
+    n_expected: int,
+    *,
+    field: str,
+    time_name: str,
+) -> list[Any]:
+    """Expand a uniform one-entry field, or require a full nonuniform list."""
+    if len(values) == 1:
+        return values * n_expected
+    if len(values) != n_expected:
+        raise ValueError(
+            f"{field} in time directory '{time_name}' has {len(values)} values; "
+            f"expected {n_expected} or a uniform field."
+        )
+    return values
