@@ -105,8 +105,17 @@ class _Proc:
         self.stderr = stderr
 
 
+_DEFAULT_PARAVIEW = [
+    "ParaView",
+    "ParaView-6.2.0",
+    "/Applications/ParaView-6.2.0.app",
+    "/Applications/ParaView.app",
+]
+
+
 def test_export_open_paraview_on_request(tmp_path: Path, monkeypatch):
     _setup(tmp_path)
+    monkeypatch.delenv("PARAVIEW_APP", raising=False)
     calls: list[list[str]] = []
 
     def fake_run(cmd, **_kwargs):
@@ -120,11 +129,13 @@ def test_export_open_paraview_on_request(tmp_path: Path, monkeypatch):
     quiet = srv.export_for_paraview(case_name="pipe_pv", upload_s3=False)
     assert quiet["success"] is True
     assert quiet["data"]["paraview_opened"] is False
+    assert quiet["data"]["paraview_tried"] == []
     assert calls == []
 
     opened = srv.export_for_paraview(case_name="pipe_pv", upload_s3=False, open_paraview=True)
     assert opened["success"] is True
     assert opened["data"]["paraview_opened"] is True
+    assert opened["data"]["paraview_tried"] == ["ParaView"]
     assert f"Launched ParaView on {vtk_dir}." in opened["summary"]
     assert calls == [["open", "-a", "ParaView", vtk_dir]]
 
@@ -132,6 +143,7 @@ def test_export_open_paraview_on_request(tmp_path: Path, monkeypatch):
 def test_export_open_paraview_from_env(tmp_path: Path, monkeypatch):
     settings = _setup(tmp_path)
     settings.auto_open_paraview = True
+    monkeypatch.delenv("PARAVIEW_APP", raising=False)
     calls: list[list[str]] = []
 
     def fake_run(cmd, **_kwargs):
@@ -145,13 +157,62 @@ def test_export_open_paraview_from_env(tmp_path: Path, monkeypatch):
     opened = srv.export_for_paraview(case_name="pipe_env", upload_s3=False, open_paraview=False)
     assert opened["success"] is True
     assert opened["data"]["paraview_opened"] is True
+    assert opened["data"]["paraview_tried"] == ["ParaView"]
     assert calls == [["open", "-a", "ParaView", vtk_dir]]
+
+
+def test_export_open_paraview_falls_back_to_versioned_app(tmp_path: Path, monkeypatch):
+    _setup(tmp_path)
+    monkeypatch.delenv("PARAVIEW_APP", raising=False)
+    calls: list[list[str]] = []
+
+    def fake_run(cmd, **_kwargs):
+        calls.append(list(cmd))
+        if cmd[2] == "ParaView":
+            return _Proc(1, stderr="Unable to find application named ParaView")
+        return _Proc(0)
+
+    monkeypatch.setattr(srv.subprocess, "run", fake_run)
+    assert srv.create_case(name="pipe_fb", template="hagen_poiseuille")["success"]
+    vtk_dir = str(tmp_path / "workspace" / "pipe_fb" / "VTK")
+
+    opened = srv.export_for_paraview(case_name="pipe_fb", upload_s3=False, open_paraview=True)
+    assert opened["success"] is True
+    assert opened["data"]["paraview_opened"] is True
+    assert opened["data"]["paraview_tried"] == ["ParaView", "ParaView-6.2.0"]
+    assert f"Launched ParaView on {vtk_dir}." in opened["summary"]
+    assert calls == [
+        ["open", "-a", "ParaView", vtk_dir],
+        ["open", "-a", "ParaView-6.2.0", vtk_dir],
+    ]
+
+
+def test_export_open_paraview_uses_paraview_app_env(tmp_path: Path, monkeypatch):
+    _setup(tmp_path)
+    monkeypatch.setenv("PARAVIEW_APP", "/Applications/ParaView-6.2.0.app")
+    calls: list[list[str]] = []
+
+    def fake_run(cmd, **_kwargs):
+        calls.append(list(cmd))
+        return _Proc(0)
+
+    monkeypatch.setattr(srv.subprocess, "run", fake_run)
+    assert srv.create_case(name="pipe_app", template="hagen_poiseuille")["success"]
+    vtk_dir = str(tmp_path / "workspace" / "pipe_app" / "VTK")
+
+    opened = srv.export_for_paraview(case_name="pipe_app", upload_s3=False, open_paraview=True)
+    assert opened["success"] is True
+    assert opened["data"]["paraview_tried"] == ["/Applications/ParaView-6.2.0.app"]
+    assert calls == [["open", "-a", "/Applications/ParaView-6.2.0.app", vtk_dir]]
 
 
 def test_export_open_paraview_failure_keeps_export(tmp_path: Path, monkeypatch):
     _setup(tmp_path)
+    monkeypatch.delenv("PARAVIEW_APP", raising=False)
+    calls: list[list[str]] = []
 
-    def fake_run(_cmd, **_kwargs):
+    def fake_run(cmd, **_kwargs):
+        calls.append(list(cmd))
         return _Proc(1, stderr="Unable to find application named ParaView")
 
     monkeypatch.setattr(srv.subprocess, "run", fake_run)
@@ -159,5 +220,7 @@ def test_export_open_paraview_failure_keeps_export(tmp_path: Path, monkeypatch):
     result = srv.export_for_paraview(case_name="pipe_miss", upload_s3=False, open_paraview=True)
     assert result["success"] is True
     assert result["data"]["paraview_opened"] is False
+    assert result["data"]["paraview_tried"] == _DEFAULT_PARAVIEW
+    assert [call[2] for call in calls] == _DEFAULT_PARAVIEW
     assert "Launched ParaView" not in result["summary"]
     assert any("not launched" in warning for warning in result["warnings"])

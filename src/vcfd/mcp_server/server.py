@@ -835,23 +835,55 @@ def compare_to_analytical(case_name: str) -> dict[str, Any]:
     return ok(summary, data=data, warnings=warnings)
 
 
-def _open_paraview(vtk_dir: Path) -> str | None:
-    """Launch ParaView on a resolved VTK directory. Return a warning, or None."""
+_PARAVIEW_CANDIDATES = (
+    "ParaView",
+    "ParaView-6.2.0",
+    "/Applications/ParaView-6.2.0.app",
+    "/Applications/ParaView.app",
+)
+
+
+def _paraview_candidates() -> list[str]:
+    """App names or paths for `open -a`, PARAVIEW_APP first when set."""
+    import os
+
+    ordered: list[str] = []
+    from_env = os.environ.get("PARAVIEW_APP", "").strip()
+    if from_env:
+        ordered.append(from_env)
+    ordered.extend(_PARAVIEW_CANDIDATES)
+    unique: list[str] = []
+    seen: set[str] = set()
+    for candidate in ordered:
+        if candidate in seen:
+            continue
+        seen.add(candidate)
+        unique.append(candidate)
+    return unique
+
+
+def _open_paraview(vtk_dir: Path) -> tuple[bool, list[str], str | None]:
+    """Try ParaView apps in order. Return opened, tried candidates, and a warning."""
     if not vtk_dir.is_dir():
-        return "ParaView was not launched because the VTK directory is missing."
-    try:
-        proc = subprocess.run(
-            ["open", "-a", "ParaView", str(vtk_dir)],
-            capture_output=True,
-            text=True,
-            check=False,
-        )
-    except OSError as exc:
-        return f"ParaView was not launched ({exc})."
-    if proc.returncode != 0:
-        detail = (proc.stderr or proc.stdout or "open failed").strip()
-        return f"ParaView was not launched ({detail})."
-    return None
+        return False, [], "ParaView was not launched because the VTK directory is missing."
+    tried: list[str] = []
+    last_detail = "open failed"
+    for candidate in _paraview_candidates():
+        tried.append(candidate)
+        try:
+            proc = subprocess.run(
+                ["open", "-a", candidate, str(vtk_dir)],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+        except OSError as exc:
+            last_detail = str(exc)
+            continue
+        if proc.returncode == 0:
+            return True, tried, None
+        last_detail = (proc.stderr or proc.stdout or "open failed").strip()
+    return False, tried, f"ParaView was not launched ({last_detail})."
 
 
 @mcp.tool
@@ -867,8 +899,10 @@ def export_for_paraview(
     S3 and returns a time-limited presigned HTTPS download URL for the Mac.
 
     When open_paraview is true, or VCFD_AUTO_OPEN_PARAVIEW=1, a successful
-    export runs `open -a ParaView` on the VTK directory. That launches ParaView
-    on the machine running this server. The default does not launch anything.
+    export runs `open -a` on the VTK directory. It tries PARAVIEW_APP when set,
+    then ParaView, ParaView-6.2.0, /Applications/ParaView-6.2.0.app, and
+    /Applications/ParaView.app. The first success wins. The default does not
+    launch anything.
     """
     try:
         path = resolve_case_dir(_s().cases_root, case_name, must_exist=True)
@@ -944,12 +978,12 @@ def export_for_paraview(
         )
     warnings = list(s3_warnings)
     paraview_opened = False
+    paraview_tried: list[str] = []
     if result.ok and (open_paraview or settings.auto_open_paraview):
-        launch_warning = _open_paraview(vtk_dir)
+        paraview_opened, paraview_tried, launch_warning = _open_paraview(vtk_dir)
         if launch_warning:
             warnings.append(launch_warning)
-        else:
-            paraview_opened = True
+        elif paraview_opened:
             parts.append(f"Launched ParaView on {vtk_dir}.")
     summary = " ".join(p for p in parts if p)
 
@@ -962,6 +996,7 @@ def export_for_paraview(
         "s3_uri": (s3_info or {}).get("s3_uri"),
         "curle_files": n_curle,
         "paraview_opened": paraview_opened,
+        "paraview_tried": paraview_tried,
     }
     if not result.ok:
         warnings.append("foamToVTK non-zero exit")
