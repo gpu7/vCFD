@@ -63,6 +63,8 @@ class Settings(BaseSettings):
     s3_prefix: str = "paraview"
     s3_region: str | None = None
     s3_presign_expiry_sec: int = 86400  # 24h default
+    # Mac only. When true, a successful export_for_paraview runs `open -a ParaView`.
+    auto_open_paraview: bool = False
 
     @field_validator(
         "openfoam_gpu_image",

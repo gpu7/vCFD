@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import subprocess
 import zipfile
 from pathlib import Path
 from typing import Any
@@ -834,16 +835,40 @@ def compare_to_analytical(case_name: str) -> dict[str, Any]:
     return ok(summary, data=data, warnings=warnings)
 
 
+def _open_paraview(vtk_dir: Path) -> str | None:
+    """Launch ParaView on a resolved VTK directory. Return a warning, or None."""
+    if not vtk_dir.is_dir():
+        return "ParaView was not launched because the VTK directory is missing."
+    try:
+        proc = subprocess.run(
+            ["open", "-a", "ParaView", str(vtk_dir)],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+    except OSError as exc:
+        return f"ParaView was not launched ({exc})."
+    if proc.returncode != 0:
+        detail = (proc.stderr or proc.stdout or "open failed").strip()
+        return f"ParaView was not launched ({detail})."
+    return None
+
+
 @mcp.tool
 def export_for_paraview(
     case_name: str,
     make_zip: bool = True,
     upload_s3: bool = True,
+    open_paraview: bool = False,
 ) -> dict[str, Any]:
     """Export case for ParaView (foamToVTK + zip).
 
     When VCFD_S3_BUCKET is configured and upload_s3 is true, uploads the zip to
     S3 and returns a time-limited presigned HTTPS download URL for the Mac.
+
+    When open_paraview is true, or VCFD_AUTO_OPEN_PARAVIEW=1, a successful
+    export runs `open -a ParaView` on the VTK directory. That launches ParaView
+    on the machine running this server. The default does not launch anything.
     """
     try:
         path = resolve_case_dir(_s().cases_root, case_name, must_exist=True)
@@ -917,6 +942,15 @@ def export_for_paraview(
             "Open the case or VTK files in ParaView on your Mac "
             "(or enable VCFD_S3_BUCKET for automatic cloud export)."
         )
+    warnings = list(s3_warnings)
+    paraview_opened = False
+    if result.ok and (open_paraview or settings.auto_open_paraview):
+        launch_warning = _open_paraview(vtk_dir)
+        if launch_warning:
+            warnings.append(launch_warning)
+        else:
+            paraview_opened = True
+            parts.append(f"Launched ParaView on {vtk_dir}.")
     summary = " ".join(p for p in parts if p)
 
     data: dict[str, Any] = {
@@ -927,8 +961,8 @@ def export_for_paraview(
         "download_url": (s3_info or {}).get("presigned_url"),
         "s3_uri": (s3_info or {}).get("s3_uri"),
         "curle_files": n_curle,
+        "paraview_opened": paraview_opened,
     }
-    warnings = list(s3_warnings)
     if not result.ok:
         warnings.append("foamToVTK non-zero exit")
         return fail(
