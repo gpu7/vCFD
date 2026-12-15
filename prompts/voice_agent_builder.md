@@ -11,6 +11,18 @@ Code path: Speech-to-Speech WebSocket (`wss://api.x.ai/v1/realtime`) with remote
 2. **Bearer token** from `deploy/aws/out/latest.token` (or launch output)
 3. xAI account with Voice / Agent Builder access
 
+## Local Mac, no EC2
+
+Use this when the solver should stay on the Mac and the voice console should call that process.
+
+1. Export a long `VCFD_AUTH_TOKEN` in the server shell only.
+2. Run `./scripts/dev_http_local.sh` (binds `127.0.0.1:8000`, Docker OpenFOAM, CPU).
+3. Tunnel that address with an HTTPS tunnel you control.
+4. In Voice Agent Builder, set Server URL to `https://<tunnel-host>/mcp` and Authorization to `Bearer <token>`.
+5. Paste `prompts/voice_agent_system.md`. First case is Hagen–Poiseuille.
+
+An empty token must not be tunneled. The script refuses `0.0.0.0` without a token. Full notes, including the later GPU worker: [docs/local-mac-baseline.md](../docs/local-mac-baseline.md).
+
 ## Voice Agent Builder (console) steps
 
 1. Open Voice Agent Builder in the xAI / Grok Voice console.
