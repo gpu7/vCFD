@@ -1,0 +1,40 @@
+name: pipe_validation_12-16-2026
+date: 2026-12-16
+status: validation evidence recorded
+source_template: hagen_poiseuille
+solver: simpleFoam
+openfoam: "2506"
+case: full_test
+time: 2000
+run_date: 2026-12-15
+host: owner Mac M1
+pipeline: >-
+  xAI console voice agent -> local FastMCP ->
+  Docker OpenFOAM opencfd/openfoam-default:2506 ->
+  foamToVTK -> ParaView 6.2.0
+parameters:
+  reynolds_number: 100
+  radius_m: 0.05
+  diameter_m: 0.1
+  length_m: 1.0
+  template_default_length_m: 2.0
+  wedge_half_angle_deg: 5
+  bulk_velocity_m_s: 0.1
+  viscosity_pa_s: 0.1
+  density_kg_m3: 1000
+  n_axial: 50
+  n_radial: 20
+results:
+  centerline_velocity_numerical_m_s: 0.199218
+  centerline_velocity_analytic_m_s: 0.2
+  centerline_velocity_rel_error_percent: 0.391
+  pressure_drop_numerical_pa: 38.255
+  pressure_drop_analytic_pa: 32
+  pressure_drop_rel_error_percent: 19.5
+  max_profile_rel_error: "7.12% of centerline speed"
+inputs:
+  source: cases/templates/hagen_poiseuille
+  note: >-
+    Template dictionaries at the Re=100 defaults, not a copy of the
+    gitignored run directory. blockMeshDict length is the template
+    default 2.0 m; the recorded run length is 1.0 m.
