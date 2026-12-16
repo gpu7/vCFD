@@ -41,7 +41,7 @@ Voice Agent Builder calls remote HTTPS MCP. It does not attach to stdio. Keep th
    ```
 
    That binds `127.0.0.1:8000`, Docker OpenFOAM, CPU runtime. An empty token is localhost-only. The script refuses `0.0.0.0` without a token and does not print the token.
-3. Open an HTTPS tunnel you control to `127.0.0.1:8000` (Cloudflare Tunnel, ngrok, or the same class of tool). Do not tunnel a process that started without `VCFD_AUTH_TOKEN`.
+3. Open an HTTPS tunnel you control to `127.0.0.1:8000`. For ngrok, export the same `VCFD_AUTH_TOKEN` and run `./scripts/tunnel.sh start`. Stop it with `./scripts/tunnel.sh stop` when you are not testing. Details, including a reserved domain and the free-tier URL: [tunnel.md](tunnel.md). Do not tunnel a process that started without `VCFD_AUTH_TOKEN`.
 4. In the existing Voice Agent Builder agent, set Remote MCP:
    - Server URL: `https://<tunnel-host>/mcp`
    - Server label: `vcfd`

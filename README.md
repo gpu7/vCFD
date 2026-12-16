@@ -68,7 +68,7 @@ env = { VCFD_OPENFOAM_MODE = "mock" }
 enabled = true
 ```
 
-For a real solve on this Mac, set that env to `docker` and use image `opencfd/openfoam-default:2506`. To point the xAI voice console at this machine (HTTPS tunnel to localhost, no EC2), run `./scripts/dev_http_local.sh` and follow [docs/local-mac-baseline.md](docs/local-mac-baseline.md).
+For a real solve on this Mac, set that env to `docker` and use image `opencfd/openfoam-default:2506`. To point the xAI voice console at this machine (HTTPS tunnel to localhost, no EC2), run `./scripts/dev_http_local.sh` and follow [docs/local-mac-baseline.md](docs/local-mac-baseline.md). `./scripts/tunnel.sh` opens ngrok only when `VCFD_AUTH_TOKEN` is set. See [docs/tunnel.md](docs/tunnel.md).
 
 ### First case: Hagen–Poiseuille pipe
 
