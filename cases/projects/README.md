@@ -1,0 +1,13 @@
+# Named projects
+
+Three places hold cases:
+
+| Path | What it is |
+| --- | --- |
+| `cases/templates/` | Reusable templates. Committed. |
+| `cases/workspace/` | Live run directories. Gitignored. |
+| `cases/projects/<name>/` | A named project or case we want in Git. |
+
+Run the solver in `cases/workspace/`. Copy into `cases/projects/<name>/` only the files you intend to keep: `README.md`, `case.yaml`, `system/`, `constant/`, `0/`, `0.orig/`, and notes.
+
+This directory ignores transient output: `VTK/`, `processor*`, `*.zip`, `postProcessing/`, `dynamicCode/`, and solved time directories (`0.1/`, `100/`, `2000/`, and the same names one level deeper). `0/` and `0.orig/` stay eligible to commit. A project folder may start with a digit; the time-directory rules apply inside the case, not to the project name.

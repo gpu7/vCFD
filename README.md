@@ -170,6 +170,7 @@ Details: [`deploy/aws/README.md`](deploy/aws/README.md).
 ```
 src/vcfd/           # MCP server, OpenFOAM runner, analytics
 cases/templates/    # OpenFOAM case templates (not OF source)
+cases/projects/     # Named cases kept in Git. See cases/projects/README.md
 docs/demos/         # Tandem baseline and adapted-case walk-through
 tests/              # pytest
 deploy/             # Docker, systemd, AWS notes
