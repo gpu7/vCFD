@@ -64,6 +64,19 @@ Same tools on a Mac and on the voice AMI, after that host is running a rebuilt M
 
 For the commented 8 s acoustic window, edit `controlDict`, then call `start_solver` with `timeout_sec` of at least 7200. That window is not the voice demo.
 
+Local Docker CPU check, no AWS and no GPU:
+
+```bash
+./scripts/e2e_cylinder.sh
+```
+
+That script calls `create_adapted_case` on `cylinder_aeroacoustic` with freestream 2 m/s and observers at 20 diameters, then `validate_setup`, `generate_mesh`, `check_mesh`, `start_solver`, and `summarize_results`. Reynolds number stays 150. The stock path is still `create_case` name `cyl1`, template `cylinder_aeroacoustic`, then the same mesh and solve steps.
+
+Voice lines that exercise this template:
+
+- “Run the short cylinder aeroacoustic demo.”
+- “Create a cylinder case with observers at 20 diameters and a freestream of 2 meters per second.”
+
 The packaged tandem walk-through (baseline, 30 m/s adaptation, summary, and ParaView zip) is [demos/tandem-adapted/README.md](demos/tandem-adapted/README.md). Service scope is [service-offerings.md](service-offerings.md).
 
 ## Parameter adaptation
