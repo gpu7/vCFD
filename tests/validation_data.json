@@ -1,0 +1,40 @@
+{
+  "case": "full_test",
+  "source": "voice-driven OpenFOAM 2506 simpleFoam, latest time 2000",
+  "openfoam": "2506",
+  "solver": "simpleFoam",
+  "time": "2000",
+  "reynolds_number": 100.0,
+  "geometry": {
+    "radius_m": 0.05,
+    "length_m": 1.0,
+    "wedge_half_angle_deg": 5.0
+  },
+  "flow": {
+    "bulk_velocity_m_s": 0.1,
+    "viscosity_pa_s": 0.1,
+    "density_kg_m3": 1000.0
+  },
+  "mesh": {
+    "n_axial": 50,
+    "n_radial": 20,
+    "description": "50 axial × 20 radial"
+  },
+  "centerline_velocity": {
+    "analytical_m_s": 0.2,
+    "numerical_m_s": 0.199218,
+    "rel_error": 0.00391
+  },
+  "pressure_drop": {
+    "analytical_pa": 32.0,
+    "numerical_pa": 38.2550383,
+    "rel_error": 0.195469946875
+  },
+  "max_profile_rel_error": 0.0712495,
+  "tolerances": {
+    "centerline_velocity_rel_error_max": 0.01,
+    "pressure_drop_rel_error_max": 0.25
+  },
+  "passed": true,
+  "notes": "Max profile relative error is recorded and is not a pass gate. Mock results are not this baseline."
+}

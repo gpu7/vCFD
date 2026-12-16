@@ -13,7 +13,7 @@ https://github.com/gpu7/vCFD/security/code-scanning.
 
 | Version | Supported |
 | --- | --- |
-| 0.1.0 | Yes |
+| 1.3.0 | Yes |
 | Older | No |
 
 Security fixes land on the default branch (`master`).
