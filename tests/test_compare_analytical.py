@@ -1,5 +1,6 @@
 """compare_to_analytical reads real fields and fails when it cannot."""
 
+import json
 from pathlib import Path
 
 from vcfd.analytics.poiseuille import PipeParams, axial_velocity, pressure_drop
@@ -147,6 +148,9 @@ def test_corrupt_p_fails(tmp_path: Path):
     assert result["success"] is False
     assert "Pressure field p" in result["summary"]
     assert "unreadable" in result["summary"]
+    stored = json.loads((case / "validation.json").read_text(encoding="utf-8"))
+    assert stored == result
+    assert stored["data"]["validation_path"].endswith("validation.json")
 
 
 def test_synthetic_field_pressure_drop_is_small(tmp_path: Path):
@@ -171,6 +175,10 @@ def test_synthetic_field_in_mock_mode_is_non_validating(tmp_path: Path):
     assert result["success"] is True
     assert result["data"]["validating"] is False
     assert "non-validating" in result["summary"]
+    stored = json.loads((case / "validation.json").read_text(encoding="utf-8"))
+    assert stored == result
+    assert stored["data"]["geometry"] == "axisymmetric_wedge_pipe"
+    assert "delta_p_analytical_pa" in stored["data"]
     assert result["data"]["max_rel_error"] < 1e-9
     assert result["data"]["delta_p_rel_error"] < 1e-9
     assert abs(result["data"]["delta_p_sampled_pa"] - pressure_drop(pipe)) < 1e-8
