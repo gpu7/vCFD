@@ -1,5 +1,6 @@
 """End-to-end MCP tool flow in mock OpenFOAM mode."""
 
+import subprocess
 from pathlib import Path
 
 from vcfd.config import OpenFOAMMode, Settings
@@ -111,10 +112,17 @@ _DEFAULT_PARAVIEW = [
     "/Applications/ParaView-6.2.0.app",
     "/Applications/ParaView.app",
 ]
+_PARAVIEW_GUI = "/Applications/ParaView-6.2.0.app/Contents/MacOS/paraview"
+
+
+def _no_paraview_gui(monkeypatch) -> None:
+    """Keep open -a tests from starting the real ParaView GUI."""
+    monkeypatch.setattr(srv, "_paraview_gui_executable", lambda: None)
 
 
 def test_export_open_paraview_on_request(tmp_path: Path, monkeypatch):
     _setup(tmp_path)
+    _no_paraview_gui(monkeypatch)
     monkeypatch.delenv("PARAVIEW_APP", raising=False)
     calls: list[list[str]] = []
 
@@ -146,6 +154,7 @@ def test_export_open_paraview_on_request(tmp_path: Path, monkeypatch):
 def test_export_open_paraview_from_env(tmp_path: Path, monkeypatch):
     settings = _setup(tmp_path)
     settings.auto_open_paraview = True
+    _no_paraview_gui(monkeypatch)
     monkeypatch.delenv("PARAVIEW_APP", raising=False)
     calls: list[list[str]] = []
 
@@ -168,6 +177,7 @@ def test_export_open_paraview_from_env(tmp_path: Path, monkeypatch):
 
 def test_export_open_paraview_falls_back_to_versioned_app(tmp_path: Path, monkeypatch):
     _setup(tmp_path)
+    _no_paraview_gui(monkeypatch)
     monkeypatch.delenv("PARAVIEW_APP", raising=False)
     calls: list[list[str]] = []
 
@@ -195,6 +205,7 @@ def test_export_open_paraview_falls_back_to_versioned_app(tmp_path: Path, monkey
 
 def test_export_open_paraview_uses_paraview_app_env(tmp_path: Path, monkeypatch):
     _setup(tmp_path)
+    _no_paraview_gui(monkeypatch)
     monkeypatch.setenv("PARAVIEW_APP", "/Applications/ParaView-6.2.0.app")
     calls: list[list[str]] = []
 
@@ -215,6 +226,7 @@ def test_export_open_paraview_uses_paraview_app_env(tmp_path: Path, monkeypatch)
 
 def test_export_open_paraview_failure_keeps_export(tmp_path: Path, monkeypatch):
     _setup(tmp_path)
+    _no_paraview_gui(monkeypatch)
     monkeypatch.delenv("PARAVIEW_APP", raising=False)
     calls: list[list[str]] = []
 
@@ -238,6 +250,7 @@ def test_export_open_paraview_failure_keeps_export(tmp_path: Path, monkeypatch):
 
 def test_export_open_paraview_falls_back_to_vtk_file(tmp_path: Path, monkeypatch):
     _setup(tmp_path)
+    _no_paraview_gui(monkeypatch)
     monkeypatch.delenv("PARAVIEW_APP", raising=False)
     real_touch = Path.touch
 
@@ -265,3 +278,71 @@ def test_export_open_paraview_falls_back_to_vtk_file(tmp_path: Path, monkeypatch
     assert ".foam" not in opened["summary"]
     assert any("could not be created" in warning for warning in opened["warnings"])
     assert calls == [["open", "-a", "ParaView", vtk_file]]
+
+
+class _StillRunning:
+    def wait(self, timeout=None):
+        raise subprocess.TimeoutExpired(cmd="paraview", timeout=timeout or 0.4)
+
+
+def test_export_open_paraview_show_mesh_command(tmp_path: Path, monkeypatch):
+    """Expected GUI launch: MacOS paraview --script=scripts/show_mesh.py."""
+    _setup(tmp_path)
+    monkeypatch.delenv("PARAVIEW_APP", raising=False)
+    monkeypatch.setattr(srv, "_paraview_gui_executable", lambda: Path(_PARAVIEW_GUI))
+    seen: dict[str, object] = {}
+
+    def fake_popen(cmd, **kwargs):
+        seen["cmd"] = list(cmd)
+        seen["env"] = kwargs.get("env")
+        seen["start_new_session"] = kwargs.get("start_new_session")
+        return _StillRunning()
+
+    def fail_run(*_args, **_kwargs):
+        raise AssertionError("open -a should not run when the mesh script stays up")
+
+    monkeypatch.setattr(srv.subprocess, "Popen", fake_popen)
+    monkeypatch.setattr(srv.subprocess, "run", fail_run)
+    assert srv.create_case(name="pipe_mesh", template="hagen_poiseuille")["success"]
+    foam = str(tmp_path / "workspace" / "pipe_mesh" / "pipe_mesh.foam")
+    script = str(REPO / "scripts" / "show_mesh.py")
+    expected = [_PARAVIEW_GUI, f"--script={script}"]
+
+    opened = srv.export_for_paraview(case_name="pipe_mesh", upload_s3=False, open_paraview=True)
+    assert opened["success"] is True
+    assert opened["data"]["paraview_opened"] is True
+    assert opened["data"]["paraview_target"] == foam
+    assert opened["data"]["paraview_command"] == expected
+    assert seen["cmd"] == expected
+    env = seen["env"]
+    assert isinstance(env, dict)
+    assert env["VCFD_PARAVIEW_FOAM"] == foam
+    assert seen["start_new_session"] is True
+    assert f"Opened ParaView on {foam} with the mesh edges visible." in opened["summary"]
+
+
+def test_export_open_paraview_script_failure_uses_open(tmp_path: Path, monkeypatch):
+    _setup(tmp_path)
+    monkeypatch.delenv("PARAVIEW_APP", raising=False)
+    monkeypatch.setattr(srv, "_paraview_gui_executable", lambda: Path(_PARAVIEW_GUI))
+    calls: list[list[str]] = []
+
+    def fake_popen(_cmd, **_kwargs):
+        raise OSError("spawn failed")
+
+    def fake_run(cmd, **_kwargs):
+        calls.append(list(cmd))
+        return _Proc(0)
+
+    monkeypatch.setattr(srv.subprocess, "Popen", fake_popen)
+    monkeypatch.setattr(srv.subprocess, "run", fake_run)
+    assert srv.create_case(name="pipe_fall", template="hagen_poiseuille")["success"]
+    foam = str(tmp_path / "workspace" / "pipe_fall" / "pipe_fall.foam")
+
+    opened = srv.export_for_paraview(case_name="pipe_fall", upload_s3=False, open_paraview=True)
+    assert opened["success"] is True
+    assert opened["data"]["paraview_command"] == ["open", "-a", "ParaView", foam]
+    assert f"Opened ParaView on {foam}." in opened["summary"]
+    assert "mesh edges" not in opened["summary"]
+    assert calls == [["open", "-a", "ParaView", foam]]
+    assert any("did not start" in warning for warning in opened["warnings"])
