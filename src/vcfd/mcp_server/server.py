@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import subprocess
 import zipfile
 from pathlib import Path
@@ -829,8 +830,13 @@ def compare_to_analytical(
     override it. A pipe still uses ``u = 2 U_bulk (1 - (r/R)²)`` and
     ``Δp = 32 μ L U_bulk / D²``.
 
+    The full tool result is written to ``validation.json`` in the case
+    directory (summary, success, data, and warnings). A later call replaces
+    that file. ``data.validation_path`` is the path that was written.
+
     Missing time directories, or a missing, truncated, or unreadable ``U`` or
-    ``p``, fail the tool. Mock mode sets ``validating`` false.
+    ``p``, fail the tool. Those failures are written to the same file when
+    the case directory exists. Mock mode sets ``validating`` false.
     """
     try:
         path = resolve_case_dir(_s().cases_root, case_name, must_exist=True)
@@ -843,34 +849,47 @@ def compare_to_analytical(
         status = case_ops.case_status(path)
         latest = status.get("latest_time")
         if not latest or latest in {"0", "0.orig"}:
-            return fail("No solved results to compare. Run the solver first.")
-        return compare_planar_channel(
+            return _store_validation(
+                path,
+                fail("No solved results to compare. Run the solver first."),
+            )
+        return _store_validation(
             path,
-            case_name=case_name,
-            spec=read_case_spec(path),
-            latest=str(latest),
-            sample_x_min=sample_x_min,
-            sample_x_max=sample_x_max,
-            validating=_s().openfoam_mode != OpenFOAMMode.MOCK,
-            openfoam_mode=_s().openfoam_mode.value,
+            compare_planar_channel(
+                path,
+                case_name=case_name,
+                spec=read_case_spec(path),
+                latest=str(latest),
+                sample_x_min=sample_x_min,
+                sample_x_max=sample_x_max,
+                validating=_s().openfoam_mode != OpenFOAMMode.MOCK,
+                openfoam_mode=_s().openfoam_mode.value,
+            ),
         )
     p = _pipe_from_params(params)
     if not p and (
         physics.get("acoustics") == "curle"
         or meta.get("template") == "cylinder_aeroacoustic"
     ):
-        return fail(
-            "Analytical comparison is the Hagen–Poiseuille pipe. "
-            "For this cylinder, Curle pressures come from summarize_results."
+        return _store_validation(
+            path,
+            fail(
+                "Analytical comparison is the Hagen–Poiseuille pipe. "
+                "For this cylinder, Curle pressures come from summarize_results."
+            ),
         )
     if not p:
-        return fail(
-            "Case is missing pipe parameters. Call set_pipe_parameters first."
+        return _store_validation(
+            path,
+            fail("Case is missing pipe parameters. Call set_pipe_parameters first."),
         )
     status = case_ops.case_status(path)
     latest = status.get("latest_time")
     if not latest or latest in {"0", "0.orig"}:
-        return fail("No solved results to compare. Run the solver first.")
+        return _store_validation(
+            path,
+            fail("No solved results to compare. Run the solver first."),
+        )
 
     n_axial = int(params.get("n_axial") or 40)
     n_radial = int(params.get("n_radial") or 10)
@@ -889,8 +908,11 @@ def compare_to_analytical(
         )
         dp = compare_pressure_drop(p, sample["delta_p_kinematic"])
     except (OSError, ValueError) as exc:
-        return fail(
-            f"Could not read solved fields for '{case_name}' at time {latest}: {exc}"
+        return _store_validation(
+            path,
+            fail(
+                f"Could not read solved fields for '{case_name}' at time {latest}: {exc}"
+            ),
         )
 
     pct = 100.0 * cmp["max_rel_error"]
@@ -936,7 +958,26 @@ def compare_to_analytical(
         "validating": validating,
         "openfoam_mode": _s().openfoam_mode.value,
     }
-    return ok(summary, data=data, warnings=warnings)
+    return _store_validation(path, ok(summary, data=data, warnings=warnings))
+
+
+def _store_validation(case_dir: Path, result: dict[str, Any]) -> dict[str, Any]:
+    """Write the full comparison result to <case>/validation.json."""
+    data = result.get("data")
+    if not isinstance(data, dict):
+        data = {}
+        result["data"] = data
+    dest = case_dir / "validation.json"
+    data["validation_path"] = str(dest)
+    try:
+        dest.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+    except (OSError, TypeError, ValueError) as exc:
+        warnings = result.get("warnings")
+        if not isinstance(warnings, list):
+            warnings = []
+            result["warnings"] = warnings
+        warnings.append(f"Could not write {dest.name}: {exc}")
+    return result
 
 
 _PARAVIEW_CANDIDATES = (

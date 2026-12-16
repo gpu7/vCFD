@@ -187,6 +187,11 @@ def test_planar_sample_window_and_case1_drop(tmp_path: Path):
     assert math.isclose(compared["data"]["delta_p_sampled_pa"], 1.2)
     assert compared["data"]["sample_x_min"] == 8.0
     assert compared["data"]["sample_x_max"] == 9.0
+    stored = json.loads(
+        (tmp_path / "workspace" / "chan" / "validation.json").read_text(encoding="utf-8")
+    )
+    assert stored == compared
+    assert stored["data"]["geometry"] == "planar_channel"
     assert any("density 1" in warning for warning in compared["warnings"])
 
     upstream = srv.compare_to_analytical(
