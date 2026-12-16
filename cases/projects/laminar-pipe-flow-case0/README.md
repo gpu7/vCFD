@@ -1,6 +1,6 @@
 # laminar-pipe-flow-case0
 
-Wolf Dynamics laminar-channel tutorial, case 0. The OpenFOAM dictionaries in this folder are the tutorial files, copied verbatim. vCFD has not run this case.
+Wolf Dynamics laminar-channel tutorial, case 0. The OpenFOAM dictionaries in this folder are the tutorial files, copied verbatim. A voice-driven run on 16 December 2026 is recorded under `results/2026-12-16_voice_run/`.
 
 ## Source
 
@@ -68,6 +68,24 @@ The notebook and gnuplot scripts call the same shape Hagen–Poiseuille and draw
 
 `cases/templates/hagen_poiseuille` is a different case: axisymmetric wedge, radius 0.05 m, length 2.0 m, 50 axial × 20 radial, `simpleFoam`. This project is the Wolf Dynamics planar channel.
 
+## Results
+
+Voice run on 16 December 2026. Full write-up: [`results/2026-12-16_voice_run/RESULTS.md`](results/2026-12-16_voice_run/RESULTS.md).
+
+The solve ran in `cases/workspace/channel0`. Settings were sha256-identical to this project. OpenFOAM 2506 ran in Docker (`icoFoam`). The run reached endTime 20 (400 steps, deltaT 0.05). Max Courant was 0.735. Final residuals were Ux 1.31e-08, Uy 7.84e-09, p 8.80e-07. The field was steady (max |U(15) − U(20)| = 4e-07).
+
+The voice run's own `compare_to_analytical` output was not persisted. The numbers below are a re-run of the repository `compare_to_analytical` (`planar_compare`) on the box against the run's t = 20 fields. Default window x 8–9 m: numerical max velocity 1.4697 m/s vs centerline 1.5 (2.02%); pressure drop 1.181 vs 1.2 Pa (1.56%). Density 1 kg/m³ was assumed (kinematic pressure).
+
+| Window | u_max | profile max error | dp vs 1.2 Pa |
+| --- | --- | --- | --- |
+| 8–9.5 m | 1.4699559 | 1.03% | 1.1807 (1.612%) |
+| 5–10 m | 1.4701556 | 1.21% | 1.1909 (0.758%) |
+| 0–10 m | 1.4701556 | 5.38% | 1.5405 (28.4%, entry region) |
+
+Outlet max Ux was 1.4701556 (−1.99% vs 1.5, −1.00% vs the parabola at the nearest cell centre y = ±0.05). Profile max absolute error was 0.99% of u_max, L2 0.92%. Raw inlet-outlet dp was 1.5310 vs 1.2 (+27.6%, inflated by entry-region development loss). Developed-region (x ≥ 5) gradient was −0.11889 vs −0.12 (−0.92%).
+
+Follow-ups, unchanged in this record: the four tutorial `surfaceRegion` function objects are unknown in OpenFOAM v2506 (the solver logged warnings and wrote no output); `controlDict` still uses deprecated `functionObjectLibs`; `compare_to_analytical` does not save its JSON next to the case; no mesh logs were found.
+
 ## Status
 
-Inputs imported. This case has not been run in vCFD. Follow-up work is a project-based `create_case`, an `icoFoam` run, and a planar analytic comparison. Current MCP tools target the axisymmetric pipe template.
+Validated by voice run 2026-12-16. See Results. Follow-ups are listed there. Current MCP tools target the axisymmetric pipe template.

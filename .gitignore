@@ -45,3 +45,7 @@ results/
 !cases/projects/laminar-pipe-flow-case2/results/
 cases/projects/laminar-pipe-flow-case2/results/*
 !cases/projects/laminar-pipe-flow-case2/results/2026-12-16_voice_run/
+# Same exception for the case0 voice-run notes.
+!cases/projects/laminar-pipe-flow-case0/results/
+cases/projects/laminar-pipe-flow-case0/results/*
+!cases/projects/laminar-pipe-flow-case0/results/2026-12-16_voice_run/
