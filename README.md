@@ -197,9 +197,13 @@ You may charge for applications or services built with vCFD as an external contr
 # Requires Docker Desktop running and image pull once:
 docker pull opencfd/openfoam-default:2506
 ./scripts/e2e_docker.sh
+
+# Same pipe as the validation record. Exits non-zero when the velocity or
+# pressure-drop error exceeds tests/validation_data.json:
+./scripts/regression_pipe.sh
 ```
 
-Results land under `cases/workspace/` (gitignored). Open the `.foam` or `VTK/` export in ParaView.
+Results land under `cases/workspace/` (gitignored). Open the `.foam` or `VTK/` export in ParaView. GitHub Actions workflow `Pipe regression` runs `./scripts/regression_pipe.sh` on demand and nightly. The `CI` workflow stays mock pytest.
 
 ### ParaView via S3 (Mac)
 

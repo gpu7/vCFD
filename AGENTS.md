@@ -99,7 +99,7 @@ When work is multi-step, delegate with Grok subagents. Use `general-purpose` for
 ### 2.5 Testing agent
 
 - `uv run pytest -q` for offline tests.
-- Live Docker only when the user asked and Docker is up (`./scripts/e2e_docker.sh`).
+- Live Docker only when the user asked and Docker is up (`./scripts/e2e_docker.sh`, or `./scripts/regression_pipe.sh` for the gated pipe).
 - Do not require EC2 or a real token for unit tests.
 
 ### 2.6 Docs agent
@@ -183,7 +183,10 @@ Docker end-to-end (optional, needs Docker Desktop and the OpenFOAM image):
 
 ```bash
 ./scripts/e2e_docker.sh
+./scripts/regression_pipe.sh
 ```
+
+`regression_pipe.sh` needs Docker and fails when the pipe errors exceed `tests/validation_data.json`. Mock `uv run pytest` stays the fast CI default. Workflow `Pipe regression` runs the script on demand and nightly.
 
 Definition of done for code changes:
 
@@ -234,6 +237,7 @@ export VCFD_OPENFOAM_MODE=mock
 # Real OpenFOAM (Docker Desktop)
 docker pull opencfd/openfoam-default:2506
 ./scripts/e2e_docker.sh
+./scripts/regression_pipe.sh
 
 # Remote host (only when asked)
 ./deploy/aws/status.sh

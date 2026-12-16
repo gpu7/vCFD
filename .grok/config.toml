@@ -8,12 +8,13 @@
 # No .grok/hooks/: the source repo has none. Hooks fail open, so they are
 # not used as the security boundary. Deny rules and the sandbox profile are.
 
+# VCFD_ROOT overrides the repo root. Unset, "." is the directory Grok starts in.
 [mcp_servers.vcfd]
 command = "uv"
 args = [
     "run",
     "--directory",
-    "/Users/richardcasey/vCFD",
+    "${VCFD_ROOT:-.}",
     "vcfd-mcp",
 ]
 enabled = true
@@ -21,9 +22,9 @@ enabled = true
 [mcp_servers.vcfd.env]
 VCFD_OPENFOAM_MODE = "docker"
 VCFD_OPENFOAM_DOCKER_IMAGE = "opencfd/openfoam-default:2506"
-VCFD_CASES_ROOT = "/Users/richardcasey/vCFD/cases/workspace"
-VCFD_TEMPLATES_ROOT = "/Users/richardcasey/vCFD/cases/templates"
-VCFD_JOBS_ROOT = "/Users/richardcasey/vCFD/.vcfd/jobs"
+VCFD_CASES_ROOT = "${VCFD_ROOT:-.}/cases/workspace"
+VCFD_TEMPLATES_ROOT = "${VCFD_ROOT:-.}/cases/templates"
+VCFD_JOBS_ROOT = "${VCFD_ROOT:-.}/.vcfd/jobs"
 
 # Allow rules are not a closed allowlist. Unlisted commands fall through to
 # the session permission mode. Deny always wins over allow and over always-approve.

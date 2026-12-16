@@ -36,3 +36,5 @@ On this coarse mesh a run passes when both of these hold:
 - Pressure-drop relative error is under 25%.
 
 The recorded profile error is evidence, not a gate. This baseline passes both gates.
+
+`./scripts/regression_pipe.sh` runs this geometry with Docker OpenFOAM and exits non-zero when either gate fails. Workflow `Pipe regression` runs that script on demand and nightly. Mock pytest does not.

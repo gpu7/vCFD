@@ -16,7 +16,10 @@ Hagen–Poiseuille end to end (mesh, `simpleFoam`, analytical compare, ParaView 
 
 ```bash
 ./scripts/e2e_docker.sh
+./scripts/regression_pipe.sh
 ```
+
+`regression_pipe.sh` uses the official `full_test` geometry and exits non-zero when the velocity or pressure-drop error exceeds [validation/hagen_poiseuille.md](validation/hagen_poiseuille.md).
 
 Grok Build on this machine already attaches over stdio. Set `VCFD_OPENFOAM_MODE=docker` in that server's env. See `./scripts/dev_stdio.sh` for the offline mock default.
 
