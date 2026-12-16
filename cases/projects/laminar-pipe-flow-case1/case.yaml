@@ -1,0 +1,99 @@
+name: laminar-pipe-flow-case1
+case: case1
+status: inputs imported, not yet run
+source:
+  tutorial: T2_hagen_poiseuille.pdf
+  author: Wolf Dynamics (joegi)
+  year: 2017
+  tutorial_path: $PTOFC/101OF/laminar_pipe/case1
+  imported_from: owner laminar_pipe/case1
+  archive_sha256: 3d03d49560353ca2f84656c2c8d8e8abdda7f5fdc952984608324152c13e0c29
+  openfoam_header: "4.x"
+  readme_cases: Pressure BC
+geometry: planar_channel
+dimensions:
+  x_m: [0, 10]
+  y_m: [-0.5, 0.5]
+  z_m: [0, 0.1]
+  height_m: 1.0
+  half_height_m: 0.5
+  length_m: 10
+  pdf_diameter_note: >-
+    The tutorial PDF says diameter 0.5 m. The mesh spans y = -0.5 to 0.5,
+    so 0.5 m is the half-height and the channel height is H = 1.0 m.
+mesh:
+  generator: blockMesh
+  blocks: 1
+  cells: [100, 10, 1]
+  grading: uniform
+  patches:
+    walls: [top, bottom]
+    inlet_outlet: [inlet, outlet]
+    empty: [front, back]
+solver:
+  application: icoFoam
+  endTime: 20
+  deltaT: 0.05
+  writeControl: runTime
+  writeInterval: 1
+  writePrecision: 8
+  commented_write_alternative: timeStep / writeInterval 100
+  ddt: Euler
+  div_phi_U: Gauss linear
+  piso:
+    nCorrectors: 1
+    nNonOrthogonalCorrectors: 0
+    pRefCell: 0
+    pRefValue: 0
+nu: 0.01
+U_in_m_s: null
+U_in_note: >-
+  Inlet velocity is not prescribed. The design point quoted with the
+  other cases is 1 m/s (Re_H = 100 on H = 1 m). This case drives the
+  flow with pressure.
+Re: 100
+Re_basis: >-
+  Design point U = 1 m/s, H = 1.0 m, nu = 0.01. The pressure drop in
+  0/p implies a higher fully developed mean speed; see analytic.Re_H.
+boundary_conditions:
+  inlet:
+    U: pressureNormalInletOutletVelocity, value (0 0 0)
+    p: fixedValue 1.53103
+    p_commented_alternative: totalPressure, p0 uniform 2.025
+  outlet:
+    U: zeroGradient
+    p: fixedValue 0
+  walls:
+    U: no-slip fixedValue (0 0 0)
+    p: zeroGradient
+  front_back:
+    U: empty
+    p: empty
+  pressure: kinematic, dimensions [0 2 -2 0 0 0 0]
+analytic:
+  model: planar_poiseuille
+  relation: u_max = 1.5 * U_mean
+  formula: U_mean = H^2 * (p_in - p_out) / (12 * nu * L)
+  p_in: 1.53103
+  p_out: 0
+  U_mean_m_s: 1.275858333
+  u_max_m_s: 1.9137875
+  Re_H: 127.5858333
+  profile: "u(y) = 1.9137875 * (1 - (y / 0.5)^2)"
+  design_delta_p_for_U_mean_1: 1.2
+  plot_scripts: >-
+    gnuplot overlays 1.6230534 * (1 - (y/0.5)^2). The notebook sets the
+    parabola peak to max(sampled U). Neither constant is the planar
+    centerline for p_in = 1.53103.
+modify_mesh:
+  present: false
+vcfd_template:
+  name: hagen_poiseuille
+  geometry: axisymmetric_wedge
+  radius_m: 0.05
+  mesh: 50 axial x 20 radial
+  solver: simpleFoam
+  note: >-
+    Separate case from this planar channel. Current MCP tools target
+    that template. Project-based create_case, icoFoam, and a planar
+    analytic comparison are follow-up work.
