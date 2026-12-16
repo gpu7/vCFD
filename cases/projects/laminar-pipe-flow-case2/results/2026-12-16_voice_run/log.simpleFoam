@@ -1,0 +1,2135 @@
+/*---------------------------------------------------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  2506                                  |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+Build  : _615aae61-20250627 OPENFOAM=2506 version=2506
+Arch   : "LSB;label=32;scalar=64"
+Exec   : simpleFoam
+Date   : Dec 16 2026
+Time   : 21:00:04
+Host   : 0fffb9d1de07
+PID    : 1
+I/O    : uncollated
+Case   : /work/channel2
+nProcs : 1
+trapFpe: Floating point exception trapping enabled (FOAM_SIGFPE).
+fileModificationChecking : Monitoring run-time modified files using timeStampMaster (fileModificationSkew 5, maxFileModificationPolls 20)
+allowSystemOperations : Allowing user-supplied system call operations
+
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+Create time
+
+Create mesh for time = 0
+
+
+SIMPLE: convergence criteria
+    field p	 tolerance 0.0001
+    field U	 tolerance 0.0001
+    field nuTilda	 tolerance 0.0001
+    field k	 tolerance 0.0001
+    field omega	 tolerance 0.0001
+
+Reading field p
+
+Reading field U
+
+Reading/calculating face flux field phi
+
+Selecting incompressible transport model Newtonian
+Selecting turbulence model type laminar
+Selecting laminar stress model Stokes
+No MRF models present
+
+No finite volume options present
+
+Starting time loop
+
+--> FOAM IOWarning :
+    Found [v1612] 'functionObjectLibs' entry instead of 'libs' in dictionary "system/controlDict/functions/minmaxdomain"
+
+    This keyword is 102 months old.
+
+--> FOAM IOWarning :
+    Found [v1612] 'functionObjectLibs' entry instead of 'libs' in dictionary "system/controlDict/functions/inMassFlow"
+
+    This keyword is 102 months old.
+
+--> FOAM IOWarning :
+    Found [v1612] 'functionObjectLibs' entry instead of 'libs' in dictionary "system/controlDict/functions/outMassFlow"
+
+    This keyword is 102 months old.
+
+--> FOAM Warning : 
+Unknown function type surfaceRegion
+
+Valid function types :
+
+94
+(
+AMIWeights
+BilgerMixtureFraction
+CourantNo
+Curle
+DESModelRegions
+DMD
+LambVector
+Lambda2
+MachNo
+ObukhovLength
+PecletNo
+Q
+XiReactionRate
+add
+age
+binField
+blendingFactor
+cellDecomposer
+columnAverage
+comfort
+components
+continuityError
+ddt
+ddt2
+derivedFields
+div
+enstrophy
+exprField
+externalCoupled
+extractEulerianParticles
+fieldAverage
+fieldCoordinateSystemTransform
+fieldExtents
+fieldMinMax
+fieldStatistics
+flowType
+flux
+fluxSummary
+grad
+heatTransferCoeff
+histogram
+interfaceHeight
+limitFields
+log
+mag
+magSqr
+mapFields
+momentum
+momentumError
+multiFieldValue
+multiphaseInterHtcModel
+multiply
+nearWallFields
+norm
+particleDistribution
+patchProbes
+pow
+pressure
+probes
+processorField
+proudmanAcousticPower
+psiReactionThermoMoleFractions
+psiReactionsSensitivityAnalysis
+psiSpecieReactionRates
+randomise
+reactingEulerHtcModel
+readFields
+reference
+regionSizeDistribution
+resolutionIndex
+rhoReactionThermoMoleFractions
+rhoReactionsSensitivityAnalysis
+rhoSpecieReactionRates
+setFlow
+sets
+stabilityBlendingFactor
+streamFunction
+streamLine
+subtract
+surfaceDistance
+surfaceFieldValue
+surfaceInterpolate
+surfaces
+turbulenceFields
+valueAverage
+volFieldValue
+vorticity
+wallBoundedStreamLine
+wallHeatFlux
+wallShearStress
+writeCellCentres
+writeCellVolumes
+yPlus
+zeroGradient
+)
+
+
+
+    From static Foam::autoPtr<Foam::functionObject> Foam::functionObject::New(const Foam::word&, const Foam::Time&, const Foam::dictionary&)
+    in file db/functionObjects/functionObject/functionObject.C at line 129.
+--> loading function object 'inMassFlow'
+
+--> FOAM Warning : 
+Unknown function type surfaceRegion
+
+Valid function types :
+
+94
+(
+AMIWeights
+BilgerMixtureFraction
+CourantNo
+Curle
+DESModelRegions
+DMD
+LambVector
+Lambda2
+MachNo
+ObukhovLength
+PecletNo
+Q
+XiReactionRate
+add
+age
+binField
+blendingFactor
+cellDecomposer
+columnAverage
+comfort
+components
+continuityError
+ddt
+ddt2
+derivedFields
+div
+enstrophy
+exprField
+externalCoupled
+extractEulerianParticles
+fieldAverage
+fieldCoordinateSystemTransform
+fieldExtents
+fieldMinMax
+fieldStatistics
+flowType
+flux
+fluxSummary
+grad
+heatTransferCoeff
+histogram
+interfaceHeight
+limitFields
+log
+mag
+magSqr
+mapFields
+momentum
+momentumError
+multiFieldValue
+multiphaseInterHtcModel
+multiply
+nearWallFields
+norm
+particleDistribution
+patchProbes
+pow
+pressure
+probes
+processorField
+proudmanAcousticPower
+psiReactionThermoMoleFractions
+psiReactionsSensitivityAnalysis
+psiSpecieReactionRates
+randomise
+reactingEulerHtcModel
+readFields
+reference
+regionSizeDistribution
+resolutionIndex
+rhoReactionThermoMoleFractions
+rhoReactionsSensitivityAnalysis
+rhoSpecieReactionRates
+setFlow
+sets
+stabilityBlendingFactor
+streamFunction
+streamLine
+subtract
+surfaceDistance
+surfaceFieldValue
+surfaceInterpolate
+surfaces
+turbulenceFields
+valueAverage
+volFieldValue
+vorticity
+wallBoundedStreamLine
+wallHeatFlux
+wallShearStress
+writeCellCentres
+writeCellVolumes
+yPlus
+zeroGradient
+)
+
+
+
+    From static Foam::autoPtr<Foam::functionObject> Foam::functionObject::New(const Foam::word&, const Foam::Time&, const Foam::dictionary&)
+    in file db/functionObjects/functionObject/functionObject.C at line 129.
+--> loading function object 'outMassFlow'
+
+--> FOAM Warning : 
+Unknown function type surfaceRegion
+
+Valid function types :
+
+94
+(
+AMIWeights
+BilgerMixtureFraction
+CourantNo
+Curle
+DESModelRegions
+DMD
+LambVector
+Lambda2
+MachNo
+ObukhovLength
+PecletNo
+Q
+XiReactionRate
+add
+age
+binField
+blendingFactor
+cellDecomposer
+columnAverage
+comfort
+components
+continuityError
+ddt
+ddt2
+derivedFields
+div
+enstrophy
+exprField
+externalCoupled
+extractEulerianParticles
+fieldAverage
+fieldCoordinateSystemTransform
+fieldExtents
+fieldMinMax
+fieldStatistics
+flowType
+flux
+fluxSummary
+grad
+heatTransferCoeff
+histogram
+interfaceHeight
+limitFields
+log
+mag
+magSqr
+mapFields
+momentum
+momentumError
+multiFieldValue
+multiphaseInterHtcModel
+multiply
+nearWallFields
+norm
+particleDistribution
+patchProbes
+pow
+pressure
+probes
+processorField
+proudmanAcousticPower
+psiReactionThermoMoleFractions
+psiReactionsSensitivityAnalysis
+psiSpecieReactionRates
+randomise
+reactingEulerHtcModel
+readFields
+reference
+regionSizeDistribution
+resolutionIndex
+rhoReactionThermoMoleFractions
+rhoReactionsSensitivityAnalysis
+rhoSpecieReactionRates
+setFlow
+sets
+stabilityBlendingFactor
+streamFunction
+streamLine
+subtract
+surfaceDistance
+surfaceFieldValue
+surfaceInterpolate
+surfaces
+turbulenceFields
+valueAverage
+volFieldValue
+vorticity
+wallBoundedStreamLine
+wallHeatFlux
+wallShearStress
+writeCellCentres
+writeCellVolumes
+yPlus
+zeroGradient
+)
+
+
+
+    From static Foam::autoPtr<Foam::functionObject> Foam::functionObject::New(const Foam::word&, const Foam::Time&, const Foam::dictionary&)
+    in file db/functionObjects/functionObject/functionObject.C at line 129.
+--> loading function object 'inPre'
+
+--> FOAM IOWarning :
+    Found [v1612] 'functionObjectLibs' entry instead of 'libs' in dictionary "system/controlDict/functions/inPre"
+
+    This keyword is 102 months old.
+
+--> FOAM IOWarning :
+    Found [v1612] 'functionObjectLibs' entry instead of 'libs' in dictionary "system/controlDict/functions/outMax"
+
+    This keyword is 102 months old.
+
+--> FOAM Warning : 
+Unknown function type surfaceRegion
+
+Valid function types :
+
+94
+(
+AMIWeights
+BilgerMixtureFraction
+CourantNo
+Curle
+DESModelRegions
+DMD
+LambVector
+Lambda2
+MachNo
+ObukhovLength
+PecletNo
+Q
+XiReactionRate
+add
+age
+binField
+blendingFactor
+cellDecomposer
+columnAverage
+comfort
+components
+continuityError
+ddt
+ddt2
+derivedFields
+div
+enstrophy
+exprField
+externalCoupled
+extractEulerianParticles
+fieldAverage
+fieldCoordinateSystemTransform
+fieldExtents
+fieldMinMax
+fieldStatistics
+flowType
+flux
+fluxSummary
+grad
+heatTransferCoeff
+histogram
+interfaceHeight
+limitFields
+log
+mag
+magSqr
+mapFields
+momentum
+momentumError
+multiFieldValue
+multiphaseInterHtcModel
+multiply
+nearWallFields
+norm
+particleDistribution
+patchProbes
+pow
+pressure
+probes
+processorField
+proudmanAcousticPower
+psiReactionThermoMoleFractions
+psiReactionsSensitivityAnalysis
+psiSpecieReactionRates
+randomise
+reactingEulerHtcModel
+readFields
+reference
+regionSizeDistribution
+resolutionIndex
+rhoReactionThermoMoleFractions
+rhoReactionsSensitivityAnalysis
+rhoSpecieReactionRates
+setFlow
+sets
+stabilityBlendingFactor
+streamFunction
+streamLine
+subtract
+surfaceDistance
+surfaceFieldValue
+surfaceInterpolate
+surfaces
+turbulenceFields
+valueAverage
+volFieldValue
+vorticity
+wallBoundedStreamLine
+wallHeatFlux
+wallShearStress
+writeCellCentres
+writeCellVolumes
+yPlus
+zeroGradient
+)
+
+
+
+    From static Foam::autoPtr<Foam::functionObject> Foam::functionObject::New(const Foam::word&, const Foam::Time&, const Foam::dictionary&)
+    in file db/functionObjects/functionObject/functionObject.C at line 129.
+--> loading function object 'outMax'
+
+Time = 1
+
+DILUPBiCG:  Solving for Ux, Initial residual = 1, Final residual = 9.3937805e-09, No Iterations 6
+DILUPBiCG:  Solving for Uy, Initial residual = 0.98486044, Final residual = 7.9846867e-10, No Iterations 7
+GAMG:  Solving for p, Initial residual = 1, Final residual = 5.6557162e-07, No Iterations 9
+GAMG:  Solving for p, Initial residual = 2.1382422e-09, Final residual = 2.1382422e-09, No Iterations 0
+time step continuity errors : sum local = 5.6557166e-08, global = -3.8274554e-09, cumulative = -3.8274554e-09
+ExecutionTime = 0.08 s  ClockTime = 1 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.62275606 0.0089288595 0) in cell 0 at location (0.05 -0.45 0.05)
+    max(U) = (0.62275606 0.0089288595 0) in cell 0 at location (0.05 -0.45 0.05)
+    min(p) = 0 in cell 99 at location (10 -0.45 0.05)
+    max(p) = 17.718957 in cell 900 at location (0.05 0.45 0.05)
+
+Time = 2
+
+DILUPBiCG:  Solving for Ux, Initial residual = 0.85873494, Final residual = 5.4266168e-11, No Iterations 6
+DILUPBiCG:  Solving for Uy, Initial residual = 0.26507224, Final residual = 1.1576222e-10, No Iterations 6
+GAMG:  Solving for p, Initial residual = 0.021234167, Final residual = 2.0364931e-07, No Iterations 7
+GAMG:  Solving for p, Initial residual = 3.2989611e-08, Final residual = 3.2989611e-08, No Iterations 0
+time step continuity errors : sum local = 6.3595863e-07, global = -8.9890273e-08, cumulative = -9.3717728e-08
+ExecutionTime = 0.08 s  ClockTime = 1 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.9280283 0.0075805134 0) in cell 0 at location (0.05 -0.45 0.05)
+    max(U) = (0.9280283 0.0075805134 0) in cell 0 at location (0.05 -0.45 0.05)
+    min(p) = 0 in cell 99 at location (10 -0.45 0.05)
+    max(p) = 45.526853 in cell 0 at location (0.05 -0.45 0.05)
+
+Time = 3
+
+DILUPBiCG:  Solving for Ux, Initial residual = 0.96334186, Final residual = 4.4150682e-09, No Iterations 5
+DILUPBiCG:  Solving for Uy, Initial residual = 0.30108865, Final residual = 2.9708538e-09, No Iterations 5
+GAMG:  Solving for p, Initial residual = 0.0046766411, Final residual = 1.6193514e-07, No Iterations 6
+GAMG:  Solving for p, Initial residual = 1.3286692e-07, Final residual = 1.3286692e-07, No Iterations 0
+time step continuity errors : sum local = 1.2892671e-06, global = -4.7547282e-08, cumulative = -1.4126501e-07
+ExecutionTime = 0.09 s  ClockTime = 1 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.9516064 0.016234484 0) in cell 0 at location (0.05 -0.45 0.05)
+    max(U) = (0.9516064 0.016234484 0) in cell 0 at location (0.05 -0.45 0.05)
+    min(p) = 0 in cell 99 at location (10 -0.45 0.05)
+    max(p) = 48.466175 in cell 0 at location (0.05 -0.45 0.05)
+
+Time = 4
+
+DILUPBiCG:  Solving for Ux, Initial residual = 0.88996896, Final residual = 2.821198e-09, No Iterations 5
+DILUPBiCG:  Solving for Uy, Initial residual = 0.1671779, Final residual = 1.3683263e-09, No Iterations 5
+GAMG:  Solving for p, Initial residual = 0.0056752601, Final residual = 3.0012782e-07, No Iterations 6
+GAMG:  Solving for p, Initial residual = 6.2614635e-06, Final residual = 2.8084267e-07, No Iterations 2
+time step continuity errors : sum local = 1.137098e-07, global = 1.8756192e-08, cumulative = -1.2250882e-07
+ExecutionTime = 0.09 s  ClockTime = 1 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.93101046 0.02649767 0) in cell 0 at location (0.05 -0.45 0.05)
+    max(U) = (0.93101046 0.02649767 0) in cell 0 at location (0.05 -0.45 0.05)
+    min(p) = 0 in cell 99 at location (10 -0.45 0.05)
+    max(p) = 33.423936 in cell 0 at location (0.05 -0.45 0.05)
+
+Time = 5
+
+DILUPBiCG:  Solving for Ux, Initial residual = 0.69715243, Final residual = 1.3469682e-10, No Iterations 6
+DILUPBiCG:  Solving for Uy, Initial residual = 0.19782944, Final residual = 2.2629913e-09, No Iterations 5
+GAMG:  Solving for p, Initial residual = 0.0089676937, Final residual = 3.6162342e-07, No Iterations 6
+GAMG:  Solving for p, Initial residual = 3.1702223e-07, Final residual = 3.1702223e-07, No Iterations 0
+time step continuity errors : sum local = 2.1090633e-06, global = 2.9391483e-07, cumulative = 1.7140602e-07
+ExecutionTime = 0.09 s  ClockTime = 1 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.91938269 0.033282452 0) in cell 0 at location (0.05 -0.45 0.05)
+    max(U) = (0.91938269 0.033282452 0) in cell 0 at location (0.05 -0.45 0.05)
+    min(p) = -0.010527439 in cell 599 at location (9.95 0.05 0.05)
+    max(p) = 12.284712 in cell 900 at location (0.05 0.45 0.05)
+
+Time = 6
+
+DILUPBiCG:  Solving for Ux, Initial residual = 0.26106056, Final residual = 3.1827456e-09, No Iterations 5
+DILUPBiCG:  Solving for Uy, Initial residual = 0.24370014, Final residual = 4.6766428e-09, No Iterations 5
+GAMG:  Solving for p, Initial residual = 0.023247274, Final residual = 2.4453472e-07, No Iterations 7
+GAMG:  Solving for p, Initial residual = 6.6876658e-08, Final residual = 6.6876658e-08, No Iterations 0
+time step continuity errors : sum local = 5.2080647e-07, global = 7.7355841e-08, cumulative = 2.4876186e-07
+ExecutionTime = 0.09 s  ClockTime = 1 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.91691417 0.036629213 0) in cell 0 at location (0.05 -0.45 0.05)
+    max(U) = (0.91691417 0.036629213 0) in cell 0 at location (0.05 -0.45 0.05)
+    min(p) = -4.8370525 in cell 404 at location (0.45 -0.05 0.05)
+    max(p) = 0 in cell 99 at location (10 -0.45 0.05)
+
+Time = 7
+
+DILUPBiCG:  Solving for Ux, Initial residual = 0.21542823, Final residual = 1.2343498e-09, No Iterations 5
+DILUPBiCG:  Solving for Uy, Initial residual = 0.21694443, Final residual = 5.9650934e-11, No Iterations 6
+GAMG:  Solving for p, Initial residual = 0.038734944, Final residual = 5.6437791e-07, No Iterations 7
+GAMG:  Solving for p, Initial residual = 1.0869391e-07, Final residual = 1.0869391e-07, No Iterations 0
+time step continuity errors : sum local = 5.2896865e-07, global = 9.2650084e-08, cumulative = 3.4141194e-07
+ExecutionTime = 0.1 s  ClockTime = 1 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.91804717 0.03802752 0) in cell 0 at location (0.05 -0.45 0.05)
+    max(U) = (0.91804717 0.03802752 0) in cell 0 at location (0.05 -0.45 0.05)
+    min(p) = -11.430144 in cell 402 at location (0.25 -0.05 0.05)
+    max(p) = 0 in cell 99 at location (10 -0.45 0.05)
+
+Time = 8
+
+DILUPBiCG:  Solving for Ux, Initial residual = 0.2594667, Final residual = 9.3907454e-10, No Iterations 5
+DILUPBiCG:  Solving for Uy, Initial residual = 0.17521125, Final residual = 2.5749225e-09, No Iterations 5
+GAMG:  Solving for p, Initial residual = 0.013478565, Final residual = 2.2790263e-07, No Iterations 7
+GAMG:  Solving for p, Initial residual = 3.0102735e-07, Final residual = 3.0102735e-07, No Iterations 0
+time step continuity errors : sum local = 4.8896743e-07, global = 7.2352456e-09, cumulative = 3.4864719e-07
+ExecutionTime = 0.1 s  ClockTime = 1 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.92008794 0.03809736 0) in cell 0 at location (0.05 -0.45 0.05)
+    max(U) = (0.92008794 0.03809736 0) in cell 0 at location (0.05 -0.45 0.05)
+    min(p) = -10.61264 in cell 502 at location (0.25 0.05 0.05)
+    max(p) = 0 in cell 99 at location (10 -0.45 0.05)
+
+Time = 9
+
+DILUPBiCG:  Solving for Ux, Initial residual = 0.18233409, Final residual = 5.8140373e-10, No Iterations 5
+DILUPBiCG:  Solving for Uy, Initial residual = 0.12120789, Final residual = 1.0823008e-09, No Iterations 5
+GAMG:  Solving for p, Initial residual = 0.014601227, Final residual = 8.206679e-07, No Iterations 6
+GAMG:  Solving for p, Initial residual = 1.8292758e-06, Final residual = 4.0753019e-07, No Iterations 1
+time step continuity errors : sum local = 3.6592006e-07, global = -7.2898535e-09, cumulative = 3.4135733e-07
+ExecutionTime = 0.1 s  ClockTime = 1 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.9220651 0.03719817 0) in cell 0 at location (0.05 -0.45 0.05)
+    max(U) = (0.9220651 0.03719817 0) in cell 0 at location (0.05 -0.45 0.05)
+    min(p) = -6.0507762 in cell 502 at location (0.25 0.05 0.05)
+    max(p) = 0 in cell 99 at location (10 -0.45 0.05)
+
+Time = 10
+
+DILUPBiCG:  Solving for Ux, Initial residual = 0.10206033, Final residual = 4.1220942e-10, No Iterations 5
+DILUPBiCG:  Solving for Uy, Initial residual = 0.067622448, Final residual = 2.4323859e-09, No Iterations 5
+GAMG:  Solving for p, Initial residual = 0.022812586, Final residual = 3.373197e-07, No Iterations 7
+GAMG:  Solving for p, Initial residual = 1.8945655e-07, Final residual = 1.8945655e-07, No Iterations 0
+time step continuity errors : sum local = 3.8863337e-07, global = -1.4534261e-08, cumulative = 3.2682307e-07
+ExecutionTime = 0.11 s  ClockTime = 1 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.92341721 0.035923155 0) in cell 0 at location (0.05 -0.45 0.05)
+    max(U) = (0.92341721 0.035923155 0) in cell 0 at location (0.05 -0.45 0.05)
+    min(p) = -0.9390241 in cell 501 at location (0.15 0.05 0.05)
+    max(p) = 0.0069130714 in cell 199 at location (9.95 -0.35 0.05)
+
+Time = 11
+
+DILUPBiCG:  Solving for Ux, Initial residual = 0.046106639, Final residual = 4.605575e-10, No Iterations 5
+DILUPBiCG:  Solving for Uy, Initial residual = 0.030618452, Final residual = 5.1803616e-10, No Iterations 5
+GAMG:  Solving for p, Initial residual = 0.092814707, Final residual = 2.9579476e-07, No Iterations 8
+GAMG:  Solving for p, Initial residual = 2.9823157e-08, Final residual = 2.9823157e-08, No Iterations 0
+time step continuity errors : sum local = 6.3202979e-08, global = -6.7452848e-09, cumulative = 3.2007779e-07
+ExecutionTime = 0.11 s  ClockTime = 1 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.92395905 0.034792002 0) in cell 0 at location (0.05 -0.45 0.05)
+    max(U) = (0.92395905 0.034792002 0) in cell 0 at location (0.05 -0.45 0.05)
+    min(p) = 0 in cell 99 at location (10 -0.45 0.05)
+    max(p) = 3.0584147 in cell 0 at location (0.05 -0.45 0.05)
+
+Time = 12
+
+DILUPBiCG:  Solving for Ux, Initial residual = 0.035416998, Final residual = 3.4199022e-10, No Iterations 5
+DILUPBiCG:  Solving for Uy, Initial residual = 0.045588757, Final residual = 5.7631052e-10, No Iterations 5
+GAMG:  Solving for p, Initial residual = 0.028934896, Final residual = 3.9138621e-07, No Iterations 7
+GAMG:  Solving for p, Initial residual = 1.3401647e-07, Final residual = 1.3401647e-07, No Iterations 0
+time step continuity errors : sum local = 2.1062333e-07, global = -1.5203141e-08, cumulative = 3.0487465e-07
+ExecutionTime = 0.11 s  ClockTime = 1 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.92387257 0.034054962 0) in cell 0 at location (0.05 -0.45 0.05)
+    max(U) = (0.92387257 0.034054962 0) in cell 0 at location (0.05 -0.45 0.05)
+    min(p) = 0 in cell 99 at location (10 -0.45 0.05)
+    max(p) = 4.7895377 in cell 0 at location (0.05 -0.45 0.05)
+
+Time = 13
+
+DILUPBiCG:  Solving for Ux, Initial residual = 0.051871029, Final residual = 3.4143225e-10, No Iterations 5
+DILUPBiCG:  Solving for Uy, Initial residual = 0.075965673, Final residual = 1.3432869e-09, No Iterations 5
+GAMG:  Solving for p, Initial residual = 0.015802849, Final residual = 2.7090552e-07, No Iterations 6
+GAMG:  Solving for p, Initial residual = 2.6016345e-07, Final residual = 2.6016345e-07, No Iterations 0
+time step continuity errors : sum local = 2.2823484e-07, global = -1.0856913e-08, cumulative = 2.9401773e-07
+ExecutionTime = 0.11 s  ClockTime = 1 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.9234704 0.033729186 0) in cell 0 at location (0.05 -0.45 0.05)
+    max(U) = (0.9234704 0.033729186 0) in cell 0 at location (0.05 -0.45 0.05)
+    min(p) = 0 in cell 99 at location (10 -0.45 0.05)
+    max(p) = 4.8770439 in cell 0 at location (0.05 -0.45 0.05)
+
+Time = 14
+
+DILUPBiCG:  Solving for Ux, Initial residual = 0.049652737, Final residual = 5.197178e-10, No Iterations 5
+DILUPBiCG:  Solving for Uy, Initial residual = 0.07356123, Final residual = 1.7792304e-09, No Iterations 5
+GAMG:  Solving for p, Initial residual = 0.014285902, Final residual = 6.8338235e-07, No Iterations 6
+GAMG:  Solving for p, Initial residual = 2.0441364e-06, Final residual = 5.7618884e-07, No Iterations 1
+time step continuity errors : sum local = 1.637209e-07, global = -3.226271e-09, cumulative = 2.9079146e-07
+ExecutionTime = 0.12 s  ClockTime = 1 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.92299561 0.033721239 0) in cell 0 at location (0.05 -0.45 0.05)
+    max(U) = (0.92299561 0.033721239 0) in cell 0 at location (0.05 -0.45 0.05)
+    min(p) = 0 in cell 99 at location (10 -0.45 0.05)
+    max(p) = 3.967861 in cell 900 at location (0.05 0.45 0.05)
+
+Time = 15
+
+DILUPBiCG:  Solving for Ux, Initial residual = 0.032431376, Final residual = 5.09857e-10, No Iterations 5
+DILUPBiCG:  Solving for Uy, Initial residual = 0.063451727, Final residual = 3.512036e-09, No Iterations 5
+GAMG:  Solving for p, Initial residual = 0.015299519, Final residual = 6.76005e-07, No Iterations 6
+GAMG:  Solving for p, Initial residual = 5.1961057e-06, Final residual = 2.2874132e-07, No Iterations 2
+time step continuity errors : sum local = 2.0194464e-08, global = 2.1859039e-09, cumulative = 2.9297737e-07
+ExecutionTime = 0.12 s  ClockTime = 1 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.92259235 0.033901362 0) in cell 0 at location (0.05 -0.45 0.05)
+    max(U) = (0.92259235 0.033901362 0) in cell 0 at location (0.05 -0.45 0.05)
+    min(p) = 0 in cell 99 at location (10 -0.45 0.05)
+    max(p) = 2.8064781 in cell 900 at location (0.05 0.45 0.05)
+
+Time = 16
+
+DILUPBiCG:  Solving for Ux, Initial residual = 0.018536207, Final residual = 6.9781886e-09, No Iterations 4
+DILUPBiCG:  Solving for Uy, Initial residual = 0.056708049, Final residual = 5.9274223e-10, No Iterations 5
+GAMG:  Solving for p, Initial residual = 0.01823281, Final residual = 9.3887198e-07, No Iterations 6
+GAMG:  Solving for p, Initial residual = 2.9365235e-06, Final residual = 7.9464352e-07, No Iterations 1
+time step continuity errors : sum local = 1.1765218e-07, global = 3.4352468e-09, cumulative = 2.9641261e-07
+ExecutionTime = 0.12 s  ClockTime = 1 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.9223247 0.034149016 0) in cell 0 at location (0.05 -0.45 0.05)
+    max(U) = (0.9223247 0.034149016 0) in cell 0 at location (0.05 -0.45 0.05)
+    min(p) = 0 in cell 99 at location (10 -0.45 0.05)
+    max(p) = 1.8857442 in cell 900 at location (0.05 0.45 0.05)
+
+Time = 17
+
+DILUPBiCG:  Solving for Ux, Initial residual = 0.014111787, Final residual = 4.7908411e-09, No Iterations 4
+DILUPBiCG:  Solving for Uy, Initial residual = 0.050292096, Final residual = 5.6219096e-10, No Iterations 5
+GAMG:  Solving for p, Initial residual = 0.025087766, Final residual = 4.7630757e-07, No Iterations 7
+GAMG:  Solving for p, Initial residual = 2.9992017e-06, Final residual = 4.8683101e-07, No Iterations 1
+time step continuity errors : sum local = 2.2668565e-08, global = 2.6768562e-09, cumulative = 2.9908947e-07
+ExecutionTime = 0.12 s  ClockTime = 1 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.92219913 0.034376947 0) in cell 0 at location (0.05 -0.45 0.05)
+    max(U) = (0.92219913 0.034376947 0) in cell 0 at location (0.05 -0.45 0.05)
+    min(p) = 0 in cell 99 at location (10 -0.45 0.05)
+    max(p) = 1.4003194 in cell 900 at location (0.05 0.45 0.05)
+
+Time = 18
+
+DILUPBiCG:  Solving for Ux, Initial residual = 0.013334873, Final residual = 2.5336021e-10, No Iterations 5
+DILUPBiCG:  Solving for Uy, Initial residual = 0.046737597, Final residual = 1.4240565e-09, No Iterations 5
+GAMG:  Solving for p, Initial residual = 0.03236703, Final residual = 8.3936841e-07, No Iterations 6
+GAMG:  Solving for p, Initial residual = 1.0913715e-06, Final residual = 2.7771775e-07, No Iterations 1
+time step continuity errors : sum local = 4.363743e-08, global = 2.5600147e-09, cumulative = 3.0164948e-07
+ExecutionTime = 0.13 s  ClockTime = 1 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.92218631 0.034538466 0) in cell 0 at location (0.05 -0.45 0.05)
+    max(U) = (0.92218631 0.034538466 0) in cell 0 at location (0.05 -0.45 0.05)
+    min(p) = 0 in cell 99 at location (10 -0.45 0.05)
+    max(p) = 1.3149968 in cell 900 at location (0.05 0.45 0.05)
+
+Time = 19
+
+DILUPBiCG:  Solving for Ux, Initial residual = 0.011808062, Final residual = 5.2433288e-09, No Iterations 4
+DILUPBiCG:  Solving for Uy, Initial residual = 0.039646562, Final residual = 3.1794426e-10, No Iterations 5
+GAMG:  Solving for p, Initial residual = 0.030575844, Final residual = 1.211833e-07, No Iterations 7
+GAMG:  Solving for p, Initial residual = 7.8382474e-08, Final residual = 7.8382474e-08, No Iterations 0
+time step continuity errors : sum local = 2.2994246e-08, global = -2.9773832e-09, cumulative = 2.986721e-07
+ExecutionTime = 0.13 s  ClockTime = 1 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.9222415 0.034622259 0) in cell 0 at location (0.05 -0.45 0.05)
+    max(U) = (0.9222415 0.034622259 0) in cell 0 at location (0.05 -0.45 0.05)
+    min(p) = 0 in cell 99 at location (10 -0.45 0.05)
+    max(p) = 1.476397 in cell 0 at location (0.05 -0.45 0.05)
+
+Time = 20
+
+DILUPBiCG:  Solving for Ux, Initial residual = 0.0099969905, Final residual = 6.8911985e-09, No Iterations 4
+DILUPBiCG:  Solving for Uy, Initial residual = 0.026194929, Final residual = 3.1606617e-10, No Iterations 5
+GAMG:  Solving for p, Initial residual = 0.021780029, Final residual = 1.8879124e-07, No Iterations 7
+GAMG:  Solving for p, Initial residual = 1.1234501e-07, Final residual = 1.1234501e-07, No Iterations 0
+time step continuity errors : sum local = 4.1618318e-08, global = -4.082825e-09, cumulative = 2.9458928e-07
+ExecutionTime = 0.13 s  ClockTime = 1 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.92232169 0.034640564 0) in cell 0 at location (0.05 -0.45 0.05)
+    max(U) = (0.92232169 0.034640564 0) in cell 0 at location (0.05 -0.45 0.05)
+    min(p) = 0 in cell 99 at location (10 -0.45 0.05)
+    max(p) = 1.716662 in cell 0 at location (0.05 -0.45 0.05)
+
+Time = 21
+
+DILUPBiCG:  Solving for Ux, Initial residual = 0.0087818079, Final residual = 2.2851902e-09, No Iterations 4
+DILUPBiCG:  Solving for Uy, Initial residual = 0.016882463, Final residual = 4.5546269e-10, No Iterations 5
+GAMG:  Solving for p, Initial residual = 0.014667317, Final residual = 8.7820379e-07, No Iterations 6
+GAMG:  Solving for p, Initial residual = 6.0094398e-07, Final residual = 6.0094398e-07, No Iterations 0
+time step continuity errors : sum local = 2.3261103e-07, global = -1.2729975e-08, cumulative = 2.818593e-07
+ExecutionTime = 0.14 s  ClockTime = 1 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.92239565 0.034616247 0) in cell 0 at location (0.05 -0.45 0.05)
+    max(U) = (0.92239565 0.034616247 0) in cell 0 at location (0.05 -0.45 0.05)
+    min(p) = 0 in cell 99 at location (10 -0.45 0.05)
+    max(p) = 1.9159775 in cell 0 at location (0.05 -0.45 0.05)
+
+Time = 22
+
+DILUPBiCG:  Solving for Ux, Initial residual = 0.0080748187, Final residual = 1.8537262e-09, No Iterations 4
+DILUPBiCG:  Solving for Uy, Initial residual = 0.019226421, Final residual = 7.7782831e-09, No Iterations 4
+GAMG:  Solving for p, Initial residual = 0.010780182, Final residual = 3.9257557e-07, No Iterations 6
+GAMG:  Solving for p, Initial residual = 3.2526047e-07, Final residual = 3.2526047e-07, No Iterations 0
+time step continuity errors : sum local = 1.1814147e-07, global = -4.9817077e-09, cumulative = 2.7687759e-07
+ExecutionTime = 0.14 s  ClockTime = 1 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.92244722 0.034572684 0) in cell 0 at location (0.05 -0.45 0.05)
+    max(U) = (0.92244722 0.034572684 0) in cell 0 at location (0.05 -0.45 0.05)
+    min(p) = 0 in cell 99 at location (10 -0.45 0.05)
+    max(p) = 2.0213482 in cell 0 at location (0.05 -0.45 0.05)
+
+Time = 23
+
+DILUPBiCG:  Solving for Ux, Initial residual = 0.0073964212, Final residual = 2.291775e-09, No Iterations 4
+DILUPBiCG:  Solving for Uy, Initial residual = 0.020984446, Final residual = 2.3561553e-10, No Iterations 5
+GAMG:  Solving for p, Initial residual = 0.009285499, Final residual = 6.4288472e-07, No Iterations 5
+GAMG:  Solving for p, Initial residual = 6.3374077e-07, Final residual = 6.3374077e-07, No Iterations 0
+time step continuity errors : sum local = 2.0506436e-07, global = -1.9440962e-08, cumulative = 2.5743663e-07
+ExecutionTime = 0.14 s  ClockTime = 1 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.92247269 0.034527955 0) in cell 0 at location (0.05 -0.45 0.05)
+    max(U) = (0.92247269 0.034527955 0) in cell 0 at location (0.05 -0.45 0.05)
+    min(p) = 0 in cell 99 at location (10 -0.45 0.05)
+    max(p) = 2.0347705 in cell 0 at location (0.05 -0.45 0.05)
+
+Time = 24
+
+DILUPBiCG:  Solving for Ux, Initial residual = 0.0067159427, Final residual = 2.4245167e-09, No Iterations 4
+DILUPBiCG:  Solving for Uy, Initial residual = 0.020382397, Final residual = 2.3959461e-10, No Iterations 5
+GAMG:  Solving for p, Initial residual = 0.0084958666, Final residual = 2.4950206e-07, No Iterations 6
+GAMG:  Solving for p, Initial residual = 2.7747603e-07, Final residual = 2.7747603e-07, No Iterations 0
+time step continuity errors : sum local = 7.9812021e-08, global = 8.064361e-09, cumulative = 2.6550099e-07
+ExecutionTime = 0.14 s  ClockTime = 1 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.92247634 0.034492815 0) in cell 0 at location (0.05 -0.45 0.05)
+    max(U) = (0.92247634 0.034492815 0) in cell 0 at location (0.05 -0.45 0.05)
+    min(p) = 0 in cell 99 at location (10 -0.45 0.05)
+    max(p) = 1.9883374 in cell 900 at location (0.05 0.45 0.05)
+
+Time = 25
+
+DILUPBiCG:  Solving for Ux, Initial residual = 0.0062504434, Final residual = 2.0928894e-09, No Iterations 4
+DILUPBiCG:  Solving for Uy, Initial residual = 0.018570651, Final residual = 2.4055209e-10, No Iterations 5
+GAMG:  Solving for p, Initial residual = 0.0079217349, Final residual = 9.2530807e-07, No Iterations 5
+GAMG:  Solving for p, Initial residual = 1.0818358e-06, Final residual = 3.3130433e-07, No Iterations 1
+time step continuity errors : sum local = 8.7812817e-08, global = 4.3511691e-09, cumulative = 2.6985216e-07
+ExecutionTime = 0.14 s  ClockTime = 1 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.92246605 0.034471303 0) in cell 0 at location (0.05 -0.45 0.05)
+    max(U) = (0.92246605 0.034471303 0) in cell 0 at location (0.05 -0.45 0.05)
+    min(p) = 0 in cell 99 at location (10 -0.45 0.05)
+    max(p) = 1.9201872 in cell 900 at location (0.05 0.45 0.05)
+
+Time = 26
+
+DILUPBiCG:  Solving for Ux, Initial residual = 0.0059252447, Final residual = 1.7126248e-09, No Iterations 4
+DILUPBiCG:  Solving for Uy, Initial residual = 0.015745935, Final residual = 4.4678518e-10, No Iterations 5
+GAMG:  Solving for p, Initial residual = 0.0072730497, Final residual = 7.2793861e-07, No Iterations 5
+GAMG:  Solving for p, Initial residual = 8.3959469e-07, Final residual = 8.3959469e-07, No Iterations 0
+time step continuity errors : sum local = 2.1564445e-07, global = 3.4014811e-08, cumulative = 3.0386697e-07
+ExecutionTime = 0.15 s  ClockTime = 1 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.92244968 0.03446263 0) in cell 0 at location (0.05 -0.45 0.05)
+    max(U) = (0.92244968 0.03446263 0) in cell 0 at location (0.05 -0.45 0.05)
+    min(p) = 0 in cell 99 at location (10 -0.45 0.05)
+    max(p) = 1.8591201 in cell 900 at location (0.05 0.45 0.05)
+
+Time = 27
+
+DILUPBiCG:  Solving for Ux, Initial residual = 0.0055914438, Final residual = 1.4497997e-09, No Iterations 4
+DILUPBiCG:  Solving for Uy, Initial residual = 0.013463114, Final residual = 4.5919855e-09, No Iterations 4
+GAMG:  Solving for p, Initial residual = 0.0066206544, Final residual = 9.7685359e-07, No Iterations 5
+GAMG:  Solving for p, Initial residual = 1.0733881e-06, Final residual = 2.7837486e-07, No Iterations 1
+time step continuity errors : sum local = 7.2024579e-08, global = 4.8191409e-09, cumulative = 3.0868611e-07
+ExecutionTime = 0.15 s  ClockTime = 1 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.92243344 0.034463406 0) in cell 0 at location (0.05 -0.45 0.05)
+    max(U) = (0.92243344 0.034463406 0) in cell 0 at location (0.05 -0.45 0.05)
+    min(p) = 0 in cell 99 at location (10 -0.45 0.05)
+    max(p) = 1.8190156 in cell 900 at location (0.05 0.45 0.05)
+
+Time = 28
+
+DILUPBiCG:  Solving for Ux, Initial residual = 0.0052348388, Final residual = 1.2961329e-09, No Iterations 4
+DILUPBiCG:  Solving for Uy, Initial residual = 0.012830643, Final residual = 5.7049748e-09, No Iterations 4
+GAMG:  Solving for p, Initial residual = 0.0058174864, Final residual = 6.7463397e-07, No Iterations 5
+GAMG:  Solving for p, Initial residual = 7.0409517e-07, Final residual = 7.0409517e-07, No Iterations 0
+time step continuity errors : sum local = 1.8656789e-07, global = 1.095057e-08, cumulative = 3.1963668e-07
+ExecutionTime = 0.15 s  ClockTime = 1 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.92242074 0.034469497 0) in cell 0 at location (0.05 -0.45 0.05)
+    max(U) = (0.92242074 0.034469497 0) in cell 0 at location (0.05 -0.45 0.05)
+    min(p) = 0 in cell 99 at location (10 -0.45 0.05)
+    max(p) = 1.8008198 in cell 900 at location (0.05 0.45 0.05)
+
+Time = 29
+
+DILUPBiCG:  Solving for Ux, Initial residual = 0.004868982, Final residual = 1.1781157e-09, No Iterations 4
+DILUPBiCG:  Solving for Uy, Initial residual = 0.011118698, Final residual = 4.3355366e-09, No Iterations 4
+GAMG:  Solving for p, Initial residual = 0.0051427623, Final residual = 3.2454078e-07, No Iterations 5
+GAMG:  Solving for p, Initial residual = 3.2703041e-07, Final residual = 3.2703041e-07, No Iterations 0
+time step continuity errors : sum local = 8.8622206e-08, global = 9.0979301e-09, cumulative = 3.2873461e-07
+ExecutionTime = 0.15 s  ClockTime = 1 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.92241305 0.034477285 0) in cell 0 at location (0.05 -0.45 0.05)
+    max(U) = (0.92241305 0.034477285 0) in cell 0 at location (0.05 -0.45 0.05)
+    min(p) = 0 in cell 99 at location (10 -0.45 0.05)
+    max(p) = 1.7979002 in cell 900 at location (0.05 0.45 0.05)
+
+Time = 30
+
+DILUPBiCG:  Solving for Ux, Initial residual = 0.0045083138, Final residual = 1.0864738e-09, No Iterations 4
+DILUPBiCG:  Solving for Uy, Initial residual = 0.0094829672, Final residual = 3.9915355e-09, No Iterations 4
+GAMG:  Solving for p, Initial residual = 0.0045775888, Final residual = 3.5724232e-07, No Iterations 5
+GAMG:  Solving for p, Initial residual = 3.5483241e-07, Final residual = 3.5483241e-07, No Iterations 0
+time step continuity errors : sum local = 9.7326859e-08, global = -3.1822039e-09, cumulative = 3.2555241e-07
+ExecutionTime = 0.16 s  ClockTime = 1 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.92240992 0.034484265 0) in cell 0 at location (0.05 -0.45 0.05)
+    max(U) = (0.92240992 0.034484265 0) in cell 0 at location (0.05 -0.45 0.05)
+    min(p) = 0 in cell 99 at location (10 -0.45 0.05)
+    max(p) = 1.8016261 in cell 900 at location (0.05 0.45 0.05)
+
+Time = 31
+
+DILUPBiCG:  Solving for Ux, Initial residual = 0.0041794877, Final residual = 1.0265585e-09, No Iterations 4
+DILUPBiCG:  Solving for Uy, Initial residual = 0.0089569606, Final residual = 3.2271249e-09, No Iterations 4
+GAMG:  Solving for p, Initial residual = 0.0041333662, Final residual = 3.9986077e-07, No Iterations 5
+GAMG:  Solving for p, Initial residual = 3.978153e-07, Final residual = 3.978153e-07, No Iterations 0
+time step continuity errors : sum local = 1.0916139e-07, global = -2.0825871e-09, cumulative = 3.2346982e-07
+ExecutionTime = 0.16 s  ClockTime = 1 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.92241017 0.034489166 0) in cell 0 at location (0.05 -0.45 0.05)
+    max(U) = (0.92241017 0.034489166 0) in cell 0 at location (0.05 -0.45 0.05)
+    min(p) = 0 in cell 99 at location (10 -0.45 0.05)
+    max(p) = 1.8051535 in cell 900 at location (0.05 0.45 0.05)
+
+Time = 32
+
+DILUPBiCG:  Solving for Ux, Initial residual = 0.0038858558, Final residual = 9.7247449e-10, No Iterations 4
+DILUPBiCG:  Solving for Uy, Initial residual = 0.008647474, Final residual = 2.994543e-09, No Iterations 4
+GAMG:  Solving for p, Initial residual = 0.0037675741, Final residual = 3.8853651e-07, No Iterations 5
+GAMG:  Solving for p, Initial residual = 3.9028029e-07, Final residual = 3.9028029e-07, No Iterations 0
+time step continuity errors : sum local = 1.0621906e-07, global = 8.8183668e-09, cumulative = 3.3228819e-07
+ExecutionTime = 0.16 s  ClockTime = 1 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.92241234 0.034491711 0) in cell 0 at location (0.05 -0.45 0.05)
+    max(U) = (0.92241234 0.034491711 0) in cell 0 at location (0.05 -0.45 0.05)
+    min(p) = 0 in cell 99 at location (10 -0.45 0.05)
+    max(p) = 1.8049131 in cell 900 at location (0.05 0.45 0.05)
+
+Time = 33
+
+DILUPBiCG:  Solving for Ux, Initial residual = 0.003635011, Final residual = 9.2091074e-10, No Iterations 4
+DILUPBiCG:  Solving for Uy, Initial residual = 0.0080728442, Final residual = 9.0636072e-11, No Iterations 5
+GAMG:  Solving for p, Initial residual = 0.0034664504, Final residual = 3.4299871e-07, No Iterations 5
+GAMG:  Solving for p, Initial residual = 3.4819569e-07, Final residual = 3.4819569e-07, No Iterations 0
+time step continuity errors : sum local = 9.3635656e-08, global = 6.657524e-09, cumulative = 3.3894571e-07
+ExecutionTime = 0.16 s  ClockTime = 1 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.92241514 0.034492271 0) in cell 0 at location (0.05 -0.45 0.05)
+    max(U) = (0.92241514 0.034492271 0) in cell 0 at location (0.05 -0.45 0.05)
+    min(p) = 0 in cell 99 at location (10 -0.45 0.05)
+    max(p) = 1.8003386 in cell 900 at location (0.05 0.45 0.05)
+
+Time = 34
+
+DILUPBiCG:  Solving for Ux, Initial residual = 0.0034162876, Final residual = 8.6905058e-10, No Iterations 4
+DILUPBiCG:  Solving for Uy, Initial residual = 0.0073170032, Final residual = 8.3463449e-11, No Iterations 5
+GAMG:  Solving for p, Initial residual = 0.0031212872, Final residual = 3.7791788e-07, No Iterations 5
+GAMG:  Solving for p, Initial residual = 3.8644909e-07, Final residual = 3.8644909e-07, No Iterations 0
+time step continuity errors : sum local = 1.0269788e-07, global = 5.4278641e-09, cumulative = 3.4437358e-07
+ExecutionTime = 0.17 s  ClockTime = 1 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.9224177 0.034491514 0) in cell 0 at location (0.05 -0.45 0.05)
+    max(U) = (0.9224177 0.034491514 0) in cell 0 at location (0.05 -0.45 0.05)
+    min(p) = 0 in cell 99 at location (10 -0.45 0.05)
+    max(p) = 1.7927208 in cell 900 at location (0.05 0.45 0.05)
+
+Time = 35
+
+DILUPBiCG:  Solving for Ux, Initial residual = 0.0032120334, Final residual = 8.1675858e-10, No Iterations 4
+DILUPBiCG:  Solving for Uy, Initial residual = 0.0064138084, Final residual = 9.0210758e-11, No Iterations 5
+GAMG:  Solving for p, Initial residual = 0.002753354, Final residual = 4.2705342e-07, No Iterations 5
+GAMG:  Solving for p, Initial residual = 4.3781395e-07, Final residual = 4.3781395e-07, No Iterations 0
+time step continuity errors : sum local = 1.1528104e-07, global = 7.8614742e-09, cumulative = 3.5223505e-07
+ExecutionTime = 0.17 s  ClockTime = 1 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.92241953 0.034490133 0) in cell 0 at location (0.05 -0.45 0.05)
+    max(U) = (0.92241953 0.034490133 0) in cell 0 at location (0.05 -0.45 0.05)
+    min(p) = 0 in cell 99 at location (10 -0.45 0.05)
+    max(p) = 1.783936 in cell 900 at location (0.05 0.45 0.05)
+
+Time = 36
+
+DILUPBiCG:  Solving for Ux, Initial residual = 0.0030188772, Final residual = 7.6588114e-10, No Iterations 4
+DILUPBiCG:  Solving for Uy, Initial residual = 0.0054829996, Final residual = 6.3383223e-09, No Iterations 4
+GAMG:  Solving for p, Initial residual = 0.0024897854, Final residual = 3.8774695e-07, No Iterations 5
+GAMG:  Solving for p, Initial residual = 3.9703729e-07, Final residual = 3.9703729e-07, No Iterations 0
+time step continuity errors : sum local = 1.0389789e-07, global = 8.4249357e-09, cumulative = 3.6065999e-07
+ExecutionTime = 0.18 s  ClockTime = 1 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.92242053 0.034488682 0) in cell 0 at location (0.05 -0.45 0.05)
+    max(U) = (0.92242053 0.034488682 0) in cell 0 at location (0.05 -0.45 0.05)
+    min(p) = 0 in cell 99 at location (10 -0.45 0.05)
+    max(p) = 1.7755398 in cell 900 at location (0.05 0.45 0.05)
+
+Time = 37
+
+DILUPBiCG:  Solving for Ux, Initial residual = 0.0028349815, Final residual = 7.1825806e-10, No Iterations 4
+DILUPBiCG:  Solving for Uy, Initial residual = 0.0050914121, Final residual = 2.1393958e-09, No Iterations 4
+GAMG:  Solving for p, Initial residual = 0.0021996318, Final residual = 3.3724774e-07, No Iterations 5
+GAMG:  Solving for p, Initial residual = 3.4422301e-07, Final residual = 3.4422301e-07, No Iterations 0
+time step continuity errors : sum local = 8.9737134e-08, global = 7.624307e-09, cumulative = 3.6828429e-07
+ExecutionTime = 0.18 s  ClockTime = 1 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.9224208 0.034487505 0) in cell 0 at location (0.05 -0.45 0.05)
+    max(U) = (0.9224208 0.034487505 0) in cell 0 at location (0.05 -0.45 0.05)
+    min(p) = 0 in cell 99 at location (10 -0.45 0.05)
+    max(p) = 1.7683781 in cell 900 at location (0.05 0.45 0.05)
+
+Time = 38
+
+DILUPBiCG:  Solving for Ux, Initial residual = 0.0026629301, Final residual = 6.7304324e-10, No Iterations 4
+DILUPBiCG:  Solving for Uy, Initial residual = 0.0048055345, Final residual = 2.4859751e-09, No Iterations 4
+GAMG:  Solving for p, Initial residual = 0.0019563713, Final residual = 2.860432e-07, No Iterations 5
+GAMG:  Solving for p, Initial residual = 2.9092877e-07, Final residual = 2.9092877e-07, No Iterations 0
+time step continuity errors : sum local = 7.5653785e-08, global = 6.0807534e-09, cumulative = 3.7436505e-07
+ExecutionTime = 0.18 s  ClockTime = 1 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.92242059 0.034486745 0) in cell 0 at location (0.05 -0.45 0.05)
+    max(U) = (0.92242059 0.034486745 0) in cell 0 at location (0.05 -0.45 0.05)
+    min(p) = 0 in cell 99 at location (10 -0.45 0.05)
+    max(p) = 1.7626104 in cell 0 at location (0.05 -0.45 0.05)
+
+Time = 39
+
+DILUPBiCG:  Solving for Ux, Initial residual = 0.0024990222, Final residual = 6.3253902e-10, No Iterations 4
+DILUPBiCG:  Solving for Uy, Initial residual = 0.0045943776, Final residual = 2.0842054e-09, No Iterations 4
+GAMG:  Solving for p, Initial residual = 0.001799871, Final residual = 2.5347816e-07, No Iterations 5
+GAMG:  Solving for p, Initial residual = 2.5709041e-07, Final residual = 2.5709041e-07, No Iterations 0
+time step continuity errors : sum local = 6.6709766e-08, global = 4.6662132e-09, cumulative = 3.7903126e-07
+ExecutionTime = 0.18 s  ClockTime = 1 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.92242014 0.034486396 0) in cell 0 at location (0.05 -0.45 0.05)
+    max(U) = (0.92242014 0.034486396 0) in cell 0 at location (0.05 -0.45 0.05)
+    min(p) = 0 in cell 99 at location (10 -0.45 0.05)
+    max(p) = 1.7579551 in cell 0 at location (0.05 -0.45 0.05)
+
+Time = 40
+
+DILUPBiCG:  Solving for Ux, Initial residual = 0.0023450816, Final residual = 5.9552865e-10, No Iterations 4
+DILUPBiCG:  Solving for Uy, Initial residual = 0.004365946, Final residual = 1.5957155e-09, No Iterations 4
+GAMG:  Solving for p, Initial residual = 0.0016570897, Final residual = 9.8080998e-07, No Iterations 4
+GAMG:  Solving for p, Initial residual = 9.9315402e-07, Final residual = 9.9315402e-07, No Iterations 0
+time step continuity errors : sum local = 2.5706552e-07, global = 2.5066192e-08, cumulative = 4.0409745e-07
+ExecutionTime = 0.19 s  ClockTime = 1 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.92241962 0.034486368 0) in cell 0 at location (0.05 -0.45 0.05)
+    max(U) = (0.92241962 0.034486368 0) in cell 0 at location (0.05 -0.45 0.05)
+    min(p) = 0 in cell 99 at location (10 -0.45 0.05)
+    max(p) = 1.7539826 in cell 900 at location (0.05 0.45 0.05)
+
+Time = 41
+
+DILUPBiCG:  Solving for Ux, Initial residual = 0.0021997913, Final residual = 5.6100033e-10, No Iterations 4
+DILUPBiCG:  Solving for Uy, Initial residual = 0.0040495238, Final residual = 1.4034582e-09, No Iterations 4
+GAMG:  Solving for p, Initial residual = 0.0015163604, Final residual = 2.3805556e-07, No Iterations 5
+GAMG:  Solving for p, Initial residual = 2.4089769e-07, Final residual = 2.4089769e-07, No Iterations 0
+time step continuity errors : sum local = 6.2169335e-08, global = 4.5745813e-09, cumulative = 4.0867203e-07
+ExecutionTime = 0.19 s  ClockTime = 1 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.92241922 0.034486524 0) in cell 0 at location (0.05 -0.45 0.05)
+    max(U) = (0.92241922 0.034486524 0) in cell 0 at location (0.05 -0.45 0.05)
+    min(p) = 0 in cell 99 at location (10 -0.45 0.05)
+    max(p) = 1.7502953 in cell 900 at location (0.05 0.45 0.05)
+
+Time = 42
+
+DILUPBiCG:  Solving for Ux, Initial residual = 0.0020672153, Final residual = 5.2905068e-10, No Iterations 4
+DILUPBiCG:  Solving for Uy, Initial residual = 0.00373279, Final residual = 1.2680686e-09, No Iterations 4
+GAMG:  Solving for p, Initial residual = 0.0014081511, Final residual = 2.3069806e-07, No Iterations 5
+GAMG:  Solving for p, Initial residual = 2.3342196e-07, Final residual = 2.3342196e-07, No Iterations 0
+time step continuity errors : sum local = 6.0044252e-08, global = 5.4662973e-09, cumulative = 4.1413833e-07
+ExecutionTime = 0.19 s  ClockTime = 1 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.92241895 0.034486755 0) in cell 0 at location (0.05 -0.45 0.05)
+    max(U) = (0.92241895 0.034486755 0) in cell 0 at location (0.05 -0.45 0.05)
+    min(p) = 0 in cell 99 at location (10 -0.45 0.05)
+    max(p) = 1.7466798 in cell 0 at location (0.05 -0.45 0.05)
+
+Time = 43
+
+DILUPBiCG:  Solving for Ux, Initial residual = 0.0019456246, Final residual = 4.9990891e-10, No Iterations 4
+DILUPBiCG:  Solving for Uy, Initial residual = 0.0034178157, Final residual = 1.1522846e-09, No Iterations 4
+GAMG:  Solving for p, Initial residual = 0.0012628405, Final residual = 9.8901459e-07, No Iterations 4
+GAMG:  Solving for p, Initial residual = 1.0006644e-06, Final residual = 1.7853468e-07, No Iterations 1
+time step continuity errors : sum local = 4.5774685e-08, global = 5.0926065e-09, cumulative = 4.1923094e-07
+ExecutionTime = 0.19 s  ClockTime = 1 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.92241882 0.034486977 0) in cell 0 at location (0.05 -0.45 0.05)
+    max(U) = (0.92241882 0.034486977 0) in cell 0 at location (0.05 -0.45 0.05)
+    min(p) = 0 in cell 99 at location (10 -0.45 0.05)
+    max(p) = 1.7430676 in cell 0 at location (0.05 -0.45 0.05)
+
+Time = 44
+
+DILUPBiCG:  Solving for Ux, Initial residual = 0.0018309329, Final residual = 4.7179614e-10, No Iterations 4
+DILUPBiCG:  Solving for Uy, Initial residual = 0.0030858331, Final residual = 1.0486895e-09, No Iterations 4
+GAMG:  Solving for p, Initial residual = 0.001125798, Final residual = 8.2702641e-07, No Iterations 4
+GAMG:  Solving for p, Initial residual = 8.3663603e-07, Final residual = 8.3663603e-07, No Iterations 0
+time step continuity errors : sum local = 2.1383219e-07, global = 1.1517501e-08, cumulative = 4.3074844e-07
+ExecutionTime = 0.2 s  ClockTime = 1 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.92241883 0.034487139 0) in cell 0 at location (0.05 -0.45 0.05)
+    max(U) = (0.92241883 0.034487139 0) in cell 0 at location (0.05 -0.45 0.05)
+    min(p) = 0 in cell 99 at location (10 -0.45 0.05)
+    max(p) = 1.7394971 in cell 0 at location (0.05 -0.45 0.05)
+
+Time = 45
+
+DILUPBiCG:  Solving for Ux, Initial residual = 0.0017227409, Final residual = 4.4502333e-10, No Iterations 4
+DILUPBiCG:  Solving for Uy, Initial residual = 0.0027752086, Final residual = 9.8892604e-10, No Iterations 4
+GAMG:  Solving for p, Initial residual = 0.0010080453, Final residual = 7.3293707e-07, No Iterations 4
+GAMG:  Solving for p, Initial residual = 7.4119665e-07, Final residual = 7.4119665e-07, No Iterations 0
+time step continuity errors : sum local = 1.8888458e-07, global = 1.0033378e-08, cumulative = 4.4078182e-07
+ExecutionTime = 0.2 s  ClockTime = 1 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.92241887 0.034487234 0) in cell 0 at location (0.05 -0.45 0.05)
+    max(U) = (0.92241887 0.034487234 0) in cell 0 at location (0.05 -0.45 0.05)
+    min(p) = 0 in cell 99 at location (10 -0.45 0.05)
+    max(p) = 1.7360399 in cell 0 at location (0.05 -0.45 0.05)
+
+Time = 46
+
+DILUPBiCG:  Solving for Ux, Initial residual = 0.0016211349, Final residual = 4.1939012e-10, No Iterations 4
+DILUPBiCG:  Solving for Uy, Initial residual = 0.0026138478, Final residual = 1.0197541e-09, No Iterations 4
+GAMG:  Solving for p, Initial residual = 0.00090551171, Final residual = 6.5047987e-07, No Iterations 4
+GAMG:  Solving for p, Initial residual = 6.5746212e-07, Final residual = 6.5746212e-07, No Iterations 0
+time step continuity errors : sum local = 1.6710436e-07, global = 9.7145206e-09, cumulative = 4.5049634e-07
+ExecutionTime = 0.2 s  ClockTime = 1 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.92241893 0.034487269 0) in cell 0 at location (0.05 -0.45 0.05)
+    max(U) = (0.92241893 0.034487269 0) in cell 0 at location (0.05 -0.45 0.05)
+    min(p) = 0 in cell 99 at location (10 -0.45 0.05)
+    max(p) = 1.7327652 in cell 0 at location (0.05 -0.45 0.05)
+
+Time = 47
+
+DILUPBiCG:  Solving for Ux, Initial residual = 0.0015257712, Final residual = 3.9510954e-10, No Iterations 4
+DILUPBiCG:  Solving for Uy, Initial residual = 0.0025001247, Final residual = 1.1118287e-09, No Iterations 4
+GAMG:  Solving for p, Initial residual = 0.00082485485, Final residual = 5.7828505e-07, No Iterations 4
+GAMG:  Solving for p, Initial residual = 5.8412992e-07, Final residual = 5.8412992e-07, No Iterations 0
+time step continuity errors : sum local = 1.4810777e-07, global = 9.7152603e-09, cumulative = 4.602116e-07
+ExecutionTime = 0.2 s  ClockTime = 1 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.92241899 0.034487259 0) in cell 0 at location (0.05 -0.45 0.05)
+    max(U) = (0.92241899 0.034487259 0) in cell 0 at location (0.05 -0.45 0.05)
+    min(p) = 0 in cell 99 at location (10 -0.45 0.05)
+    max(p) = 1.7297103 in cell 0 at location (0.05 -0.45 0.05)
+
+Time = 48
+
+DILUPBiCG:  Solving for Ux, Initial residual = 0.001436016, Final residual = 3.7217898e-10, No Iterations 4
+DILUPBiCG:  Solving for Uy, Initial residual = 0.0023827582, Final residual = 1.0658638e-09, No Iterations 4
+GAMG:  Solving for p, Initial residual = 0.00076973864, Final residual = 5.4087863e-07, No Iterations 4
+GAMG:  Solving for p, Initial residual = 5.4599812e-07, Final residual = 5.4599812e-07, No Iterations 0
+time step continuity errors : sum local = 1.3813301e-07, global = 9.4502307e-09, cumulative = 4.6966183e-07
+ExecutionTime = 0.2 s  ClockTime = 1 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.92241904 0.034487224 0) in cell 0 at location (0.05 -0.45 0.05)
+    max(U) = (0.92241904 0.034487224 0) in cell 0 at location (0.05 -0.45 0.05)
+    min(p) = 0 in cell 99 at location (10 -0.45 0.05)
+    max(p) = 1.7268781 in cell 0 at location (0.05 -0.45 0.05)
+
+Time = 49
+
+DILUPBiCG:  Solving for Ux, Initial residual = 0.0013519432, Final residual = 3.5077452e-10, No Iterations 4
+DILUPBiCG:  Solving for Uy, Initial residual = 0.002247322, Final residual = 9.4770223e-10, No Iterations 4
+GAMG:  Solving for p, Initial residual = 0.00070579827, Final residual = 4.9473155e-07, No Iterations 4
+GAMG:  Solving for p, Initial residual = 4.9911954e-07, Final residual = 4.9911954e-07, No Iterations 0
+time step continuity errors : sum local = 1.2601202e-07, global = 8.8661289e-09, cumulative = 4.7852796e-07
+ExecutionTime = 0.21 s  ClockTime = 1 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.92241907 0.034487181 0) in cell 0 at location (0.05 -0.45 0.05)
+    max(U) = (0.92241907 0.034487181 0) in cell 0 at location (0.05 -0.45 0.05)
+    min(p) = 0 in cell 99 at location (10 -0.45 0.05)
+    max(p) = 1.7242486 in cell 0 at location (0.05 -0.45 0.05)
+
+Time = 50
+
+DILUPBiCG:  Solving for Ux, Initial residual = 0.0012724595, Final residual = 3.3060202e-10, No Iterations 4
+DILUPBiCG:  Solving for Uy, Initial residual = 0.0021032452, Final residual = 8.1317783e-10, No Iterations 4
+GAMG:  Solving for p, Initial residual = 0.00064983946, Final residual = 4.6157398e-07, No Iterations 4
+GAMG:  Solving for p, Initial residual = 4.6542992e-07, Final residual = 4.6542992e-07, No Iterations 0
+time step continuity errors : sum local = 1.172739e-07, global = 8.0952938e-09, cumulative = 4.8662325e-07
+ExecutionTime = 0.21 s  ClockTime = 1 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.92241908 0.034487145 0) in cell 0 at location (0.05 -0.45 0.05)
+    max(U) = (0.92241908 0.034487145 0) in cell 0 at location (0.05 -0.45 0.05)
+    min(p) = 0 in cell 99 at location (10 -0.45 0.05)
+    max(p) = 1.7217926 in cell 900 at location (0.05 0.45 0.05)
+
+Time = 51
+
+DILUPBiCG:  Solving for Ux, Initial residual = 0.0011984267, Final residual = 3.118071e-10, No Iterations 4
+DILUPBiCG:  Solving for Uy, Initial residual = 0.0019548396, Final residual = 7.1406731e-10, No Iterations 4
+GAMG:  Solving for p, Initial residual = 0.00059340407, Final residual = 4.3148049e-07, No Iterations 4
+GAMG:  Solving for p, Initial residual = 4.3490187e-07, Final residual = 4.3490187e-07, No Iterations 0
+time step continuity errors : sum local = 1.0937085e-07, global = 7.2338403e-09, cumulative = 4.9385709e-07
+ExecutionTime = 0.21 s  ClockTime = 1 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.92241908 0.03448712 0) in cell 0 at location (0.05 -0.45 0.05)
+    max(U) = (0.92241908 0.03448712 0) in cell 0 at location (0.05 -0.45 0.05)
+    min(p) = 0 in cell 99 at location (10 -0.45 0.05)
+    max(p) = 1.7194831 in cell 900 at location (0.05 0.45 0.05)
+
+Time = 52
+
+DILUPBiCG:  Solving for Ux, Initial residual = 0.0011291998, Final residual = 2.942937e-10, No Iterations 4
+DILUPBiCG:  Solving for Uy, Initial residual = 0.0018186642, Final residual = 6.3776622e-10, No Iterations 4
+GAMG:  Solving for p, Initial residual = 0.00053517215, Final residual = 4.0307572e-07, No Iterations 4
+GAMG:  Solving for p, Initial residual = 4.0612158e-07, Final residual = 4.0612158e-07, No Iterations 0
+time step continuity errors : sum local = 1.0194494e-07, global = 6.3869908e-09, cumulative = 5.0024408e-07
+ExecutionTime = 0.21 s  ClockTime = 1 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.92241907 0.034487109 0) in cell 0 at location (0.05 -0.45 0.05)
+    max(U) = (0.92241907 0.034487109 0) in cell 0 at location (0.05 -0.45 0.05)
+    min(p) = 0 in cell 99 at location (10 -0.45 0.05)
+    max(p) = 1.7173007 in cell 900 at location (0.05 0.45 0.05)
+
+Time = 53
+
+DILUPBiCG:  Solving for Ux, Initial residual = 0.0010639559, Final residual = 2.7768171e-10, No Iterations 4
+DILUPBiCG:  Solving for Uy, Initial residual = 0.0016863008, Final residual = 5.7947689e-10, No Iterations 4
+GAMG:  Solving for p, Initial residual = 0.0004823096, Final residual = 3.9249514e-07, No Iterations 4
+GAMG:  Solving for p, Initial residual = 3.9532112e-07, Final residual = 3.9532112e-07, No Iterations 0
+time step continuity errors : sum local = 9.9060566e-08, global = 5.6978134e-09, cumulative = 5.0594189e-07
+ExecutionTime = 0.21 s  ClockTime = 1 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.92241905 0.034487109 0) in cell 0 at location (0.05 -0.45 0.05)
+    max(U) = (0.92241905 0.034487109 0) in cell 0 at location (0.05 -0.45 0.05)
+    min(p) = 0 in cell 99 at location (10 -0.45 0.05)
+    max(p) = 1.7152342 in cell 900 at location (0.05 0.45 0.05)
+
+Time = 54
+
+DILUPBiCG:  Solving for Ux, Initial residual = 0.0010021963, Final residual = 2.6196659e-10, No Iterations 4
+DILUPBiCG:  Solving for Uy, Initial residual = 0.0015692285, Final residual = 5.3749934e-10, No Iterations 4
+GAMG:  Solving for p, Initial residual = 0.00043980391, Final residual = 3.9647434e-07, No Iterations 4
+GAMG:  Solving for p, Initial residual = 3.9919187e-07, Final residual = 3.9919187e-07, No Iterations 0
+time step continuity errors : sum local = 9.9865065e-08, global = 5.2826732e-09, cumulative = 5.1122457e-07
+ExecutionTime = 0.22 s  ClockTime = 1 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.92241904 0.034487115 0) in cell 0 at location (0.05 -0.45 0.05)
+    max(U) = (0.92241904 0.034487115 0) in cell 0 at location (0.05 -0.45 0.05)
+    min(p) = 0 in cell 99 at location (10 -0.45 0.05)
+    max(p) = 1.7132785 in cell 900 at location (0.05 0.45 0.05)
+
+Time = 55
+
+DILUPBiCG:  Solving for Ux, Initial residual = 0.00094422628, Final residual = 2.4707239e-10, No Iterations 4
+DILUPBiCG:  Solving for Uy, Initial residual = 0.0014842539, Final residual = 5.0504499e-10, No Iterations 4
+GAMG:  Solving for p, Initial residual = 0.00040214879, Final residual = 4.1544878e-07, No Iterations 4
+GAMG:  Solving for p, Initial residual = 4.1815738e-07, Final residual = 4.1815738e-07, No Iterations 0
+time step continuity errors : sum local = 1.0444629e-07, global = 5.1956209e-09, cumulative = 5.1642019e-07
+ExecutionTime = 0.22 s  ClockTime = 1 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.92241904 0.034487124 0) in cell 0 at location (0.05 -0.45 0.05)
+    max(U) = (0.92241904 0.034487124 0) in cell 0 at location (0.05 -0.45 0.05)
+    min(p) = 0 in cell 99 at location (10 -0.45 0.05)
+    max(p) = 1.711431 in cell 900 at location (0.05 0.45 0.05)
+
+Time = 56
+
+DILUPBiCG:  Solving for Ux, Initial residual = 0.00088969762, Final residual = 2.3295883e-10, No Iterations 4
+DILUPBiCG:  Solving for Uy, Initial residual = 0.0014097275, Final residual = 4.775972e-10, No Iterations 4
+GAMG:  Solving for p, Initial residual = 0.00036949325, Final residual = 4.5008208e-07, No Iterations 4
+GAMG:  Solving for p, Initial residual = 4.5286744e-07, Final residual = 4.5286744e-07, No Iterations 0
+time step continuity errors : sum local = 1.1294901e-07, global = 5.4276845e-09, cumulative = 5.2184787e-07
+ExecutionTime = 0.22 s  ClockTime = 1 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.92241904 0.034487133 0) in cell 0 at location (0.05 -0.45 0.05)
+    max(U) = (0.92241904 0.034487133 0) in cell 0 at location (0.05 -0.45 0.05)
+    min(p) = 0 in cell 99 at location (10 -0.45 0.05)
+    max(p) = 1.7096895 in cell 0 at location (0.05 -0.45 0.05)
+
+Time = 57
+
+DILUPBiCG:  Solving for Ux, Initial residual = 0.00083822511, Final residual = 2.1960465e-10, No Iterations 4
+DILUPBiCG:  Solving for Uy, Initial residual = 0.0013388785, Final residual = 4.4948993e-10, No Iterations 4
+GAMG:  Solving for p, Initial residual = 0.00034477371, Final residual = 4.6819409e-07, No Iterations 4
+GAMG:  Solving for p, Initial residual = 4.7093964e-07, Final residual = 4.7093964e-07, No Iterations 0
+time step continuity errors : sum local = 1.1729342e-07, global = 5.8641501e-09, cumulative = 5.2771202e-07
+ExecutionTime = 0.22 s  ClockTime = 1 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.92241904 0.03448714 0) in cell 0 at location (0.05 -0.45 0.05)
+    max(U) = (0.92241904 0.03448714 0) in cell 0 at location (0.05 -0.45 0.05)
+    min(p) = 0 in cell 99 at location (10 -0.45 0.05)
+    max(p) = 1.7080501 in cell 0 at location (0.05 -0.45 0.05)
+
+Time = 58
+
+DILUPBiCG:  Solving for Ux, Initial residual = 0.00078996857, Final residual = 2.0702244e-10, No Iterations 4
+DILUPBiCG:  Solving for Uy, Initial residual = 0.001264476, Final residual = 4.2023438e-10, No Iterations 4
+GAMG:  Solving for p, Initial residual = 0.00031642952, Final residual = 4.7172233e-07, No Iterations 4
+GAMG:  Solving for p, Initial residual = 4.7434374e-07, Final residual = 4.7434374e-07, No Iterations 0
+time step continuity errors : sum local = 1.1798539e-07, global = 6.30139e-09, cumulative = 5.3401341e-07
+ExecutionTime = 0.22 s  ClockTime = 1 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.92241904 0.034487144 0) in cell 0 at location (0.05 -0.45 0.05)
+    max(U) = (0.92241904 0.034487144 0) in cell 0 at location (0.05 -0.45 0.05)
+    min(p) = 0 in cell 99 at location (10 -0.45 0.05)
+    max(p) = 1.706508 in cell 0 at location (0.05 -0.45 0.05)
+
+Time = 59
+
+DILUPBiCG:  Solving for Ux, Initial residual = 0.00074431981, Final residual = 1.9519304e-10, No Iterations 4
+DILUPBiCG:  Solving for Uy, Initial residual = 0.0011912153, Final residual = 3.920933e-10, No Iterations 4
+GAMG:  Solving for p, Initial residual = 0.00029251139, Final residual = 4.5150626e-07, No Iterations 4
+GAMG:  Solving for p, Initial residual = 4.5388253e-07, Final residual = 4.5388253e-07, No Iterations 0
+time step continuity errors : sum local = 1.1275556e-07, global = 6.5716519e-09, cumulative = 5.4058506e-07
+ExecutionTime = 0.23 s  ClockTime = 1 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.92241904 0.034487145 0) in cell 0 at location (0.05 -0.45 0.05)
+    max(U) = (0.92241904 0.034487145 0) in cell 0 at location (0.05 -0.45 0.05)
+    min(p) = 0 in cell 99 at location (10 -0.45 0.05)
+    max(p) = 1.7050571 in cell 0 at location (0.05 -0.45 0.05)
+
+Time = 60
+
+DILUPBiCG:  Solving for Ux, Initial residual = 0.00070144689, Final residual = 1.8407865e-10, No Iterations 4
+DILUPBiCG:  Solving for Uy, Initial residual = 0.0011198529, Final residual = 3.6612885e-10, No Iterations 4
+GAMG:  Solving for p, Initial residual = 0.00026763501, Final residual = 4.1982723e-07, No Iterations 4
+GAMG:  Solving for p, Initial residual = 4.2191965e-07, Final residual = 4.2191965e-07, No Iterations 0
+time step continuity errors : sum local = 1.0469188e-07, global = 6.6369532e-09, cumulative = 5.4722202e-07
+ExecutionTime = 0.23 s  ClockTime = 1 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.92241905 0.034487144 0) in cell 0 at location (0.05 -0.45 0.05)
+    max(U) = (0.92241905 0.034487144 0) in cell 0 at location (0.05 -0.45 0.05)
+    min(p) = 0 in cell 99 at location (10 -0.45 0.05)
+    max(p) = 1.7036914 in cell 0 at location (0.05 -0.45 0.05)
+
+Time = 61
+
+DILUPBiCG:  Solving for Ux, Initial residual = 0.0006611653, Final residual = 1.7359146e-10, No Iterations 4
+DILUPBiCG:  Solving for Uy, Initial residual = 0.0010535, Final residual = 3.4358177e-10, No Iterations 4
+GAMG:  Solving for p, Initial residual = 0.00024424418, Final residual = 3.8713715e-07, No Iterations 4
+GAMG:  Solving for p, Initial residual = 3.8896518e-07, Final residual = 3.8896518e-07, No Iterations 0
+time step continuity errors : sum local = 9.6407556e-08, global = 6.5741142e-09, cumulative = 5.5379613e-07
+ExecutionTime = 0.23 s  ClockTime = 1 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.92241905 0.034487142 0) in cell 0 at location (0.05 -0.45 0.05)
+    max(U) = (0.92241905 0.034487142 0) in cell 0 at location (0.05 -0.45 0.05)
+    min(p) = 0 in cell 99 at location (10 -0.45 0.05)
+    max(p) = 1.7024052 in cell 0 at location (0.05 -0.45 0.05)
+
+Time = 62
+
+DILUPBiCG:  Solving for Ux, Initial residual = 0.00062314853, Final residual = 1.6372036e-10, No Iterations 4
+DILUPBiCG:  Solving for Uy, Initial residual = 0.00098990685, Final residual = 3.2536129e-10, No Iterations 4
+GAMG:  Solving for p, Initial residual = 0.00022199048, Final residual = 3.6313954e-07, No Iterations 4
+GAMG:  Solving for p, Initial residual = 3.6476416e-07, Final residual = 3.6476416e-07, No Iterations 0
+time step continuity errors : sum local = 9.0314371e-08, global = 6.4902045e-09, cumulative = 5.6028634e-07
+ExecutionTime = 0.23 s  ClockTime = 1 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.92241905 0.03448714 0) in cell 0 at location (0.05 -0.45 0.05)
+    max(U) = (0.92241905 0.03448714 0) in cell 0 at location (0.05 -0.45 0.05)
+    min(p) = 0 in cell 99 at location (10 -0.45 0.05)
+    max(p) = 1.7011934 in cell 900 at location (0.05 0.45 0.05)
+
+Time = 63
+
+DILUPBiCG:  Solving for Ux, Initial residual = 0.00058721715, Final residual = 1.5434765e-10, No Iterations 4
+DILUPBiCG:  Solving for Uy, Initial residual = 0.00093477586, Final residual = 3.0924451e-10, No Iterations 4
+GAMG:  Solving for p, Initial residual = 0.00020656778, Final residual = 3.4606987e-07, No Iterations 4
+GAMG:  Solving for p, Initial residual = 3.4753644e-07, Final residual = 3.4753644e-07, No Iterations 0
+time step continuity errors : sum local = 8.5963795e-08, global = 6.4322113e-09, cumulative = 5.6671855e-07
+ExecutionTime = 0.24 s  ClockTime = 1 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.92241905 0.034487138 0) in cell 0 at location (0.05 -0.45 0.05)
+    max(U) = (0.92241905 0.034487138 0) in cell 0 at location (0.05 -0.45 0.05)
+    min(p) = 0 in cell 99 at location (10 -0.45 0.05)
+    max(p) = 1.7000519 in cell 900 at location (0.05 0.45 0.05)
+
+Time = 64
+
+DILUPBiCG:  Solving for Ux, Initial residual = 0.00055338137, Final residual = 1.4550754e-10, No Iterations 4
+DILUPBiCG:  Solving for Uy, Initial residual = 0.00088601601, Final residual = 2.9330149e-10, No Iterations 4
+GAMG:  Solving for p, Initial residual = 0.00018928532, Final residual = 3.2721139e-07, No Iterations 4
+GAMG:  Solving for p, Initial residual = 3.2852491e-07, Final residual = 3.2852491e-07, No Iterations 0
+time step continuity errors : sum local = 8.1185316e-08, global = 6.3559524e-09, cumulative = 5.730745e-07
+ExecutionTime = 0.24 s  ClockTime = 1 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.92241905 0.034487137 0) in cell 0 at location (0.05 -0.45 0.05)
+    max(U) = (0.92241905 0.034487137 0) in cell 0 at location (0.05 -0.45 0.05)
+    min(p) = 0 in cell 99 at location (10 -0.45 0.05)
+    max(p) = 1.6989766 in cell 900 at location (0.05 0.45 0.05)
+
+Time = 65
+
+DILUPBiCG:  Solving for Ux, Initial residual = 0.00052152645, Final residual = 1.3713415e-10, No Iterations 4
+DILUPBiCG:  Solving for Uy, Initial residual = 0.00084152545, Final residual = 2.7707329e-10, No Iterations 4
+GAMG:  Solving for p, Initial residual = 0.00017670502, Final residual = 3.0192673e-07, No Iterations 4
+GAMG:  Solving for p, Initial residual = 3.0307439e-07, Final residual = 3.0307439e-07, No Iterations 0
+time step continuity errors : sum local = 7.4829778e-08, global = 6.1788358e-09, cumulative = 5.7925334e-07
+ExecutionTime = 0.24 s  ClockTime = 1 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.92241905 0.034487136 0) in cell 0 at location (0.05 -0.45 0.05)
+    max(U) = (0.92241905 0.034487136 0) in cell 0 at location (0.05 -0.45 0.05)
+    min(p) = 0 in cell 99 at location (10 -0.45 0.05)
+    max(p) = 1.697964 in cell 900 at location (0.05 0.45 0.05)
+
+Time = 66
+
+DILUPBiCG:  Solving for Ux, Initial residual = 0.00049137073, Final residual = 1.2923286e-10, No Iterations 4
+DILUPBiCG:  Solving for Uy, Initial residual = 0.00079911003, Final residual = 2.6027129e-10, No Iterations 4
+GAMG:  Solving for p, Initial residual = 0.00016385305, Final residual = 2.7121557e-07, No Iterations 4
+GAMG:  Solving for p, Initial residual = 2.7219101e-07, Final residual = 2.7219101e-07, No Iterations 0
+time step continuity errors : sum local = 6.7148713e-08, global = 5.8544455e-09, cumulative = 5.8510778e-07
+ExecutionTime = 0.24 s  ClockTime = 1 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.92241905 0.034487136 0) in cell 0 at location (0.05 -0.45 0.05)
+    max(U) = (0.92241905 0.034487136 0) in cell 0 at location (0.05 -0.45 0.05)
+    min(p) = 0 in cell 99 at location (10 -0.45 0.05)
+    max(p) = 1.6970108 in cell 900 at location (0.05 0.45 0.05)
+
+Time = 67
+
+DILUPBiCG:  Solving for Ux, Initial residual = 0.00046309935, Final residual = 1.2176936e-10, No Iterations 4
+DILUPBiCG:  Solving for Uy, Initial residual = 0.00075660288, Final residual = 9.6491752e-09, No Iterations 3
+GAMG:  Solving for p, Initial residual = 0.00015257602, Final residual = 2.367624e-07, No Iterations 4
+GAMG:  Solving for p, Initial residual = 2.3756791e-07, Final residual = 2.3756791e-07, No Iterations 0
+time step continuity errors : sum local = 5.8561185e-08, global = 5.4022696e-09, cumulative = 5.9051005e-07
+ExecutionTime = 0.24 s  ClockTime = 1 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.92241905 0.034487136 0) in cell 0 at location (0.05 -0.45 0.05)
+    max(U) = (0.92241905 0.034487136 0) in cell 0 at location (0.05 -0.45 0.05)
+    min(p) = 0 in cell 99 at location (10 -0.45 0.05)
+    max(p) = 1.6961137 in cell 900 at location (0.05 0.45 0.05)
+
+Time = 68
+
+DILUPBiCG:  Solving for Ux, Initial residual = 0.00043632186, Final residual = 1.1473997e-10, No Iterations 4
+DILUPBiCG:  Solving for Uy, Initial residual = 0.00071681154, Final residual = 9.0940233e-09, No Iterations 3
+GAMG:  Solving for p, Initial residual = 0.00014050612, Final residual = 2.0517656e-07, No Iterations 4
+GAMG:  Solving for p, Initial residual = 2.0583676e-07, Final residual = 2.0583676e-07, No Iterations 0
+time step continuity errors : sum local = 5.070173e-08, global = 4.8886897e-09, cumulative = 5.9539874e-07
+ExecutionTime = 0.25 s  ClockTime = 1 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.92241905 0.034487137 0) in cell 0 at location (0.05 -0.45 0.05)
+    max(U) = (0.92241905 0.034487137 0) in cell 0 at location (0.05 -0.45 0.05)
+    min(p) = 0 in cell 99 at location (10 -0.45 0.05)
+    max(p) = 1.6952698 in cell 0 at location (0.05 -0.45 0.05)
+
+Time = 69
+
+DILUPBiCG:  Solving for Ux, Initial residual = 0.0004111091, Final residual = 1.0812875e-10, No Iterations 4
+DILUPBiCG:  Solving for Uy, Initial residual = 0.00067797198, Final residual = 8.5720187e-09, No Iterations 3
+GAMG:  Solving for p, Initial residual = 0.00013047932, Final residual = 9.1064901e-07, No Iterations 3
+GAMG:  Solving for p, Initial residual = 9.1341324e-07, Final residual = 9.1341324e-07, No Iterations 0
+time step continuity errors : sum local = 2.248359e-07, global = 1.0237479e-08, cumulative = 6.0563622e-07
+ExecutionTime = 0.26 s  ClockTime = 1 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.92241905 0.034487137 0) in cell 0 at location (0.05 -0.45 0.05)
+    max(U) = (0.92241905 0.034487137 0) in cell 0 at location (0.05 -0.45 0.05)
+    min(p) = 0 in cell 99 at location (10 -0.45 0.05)
+    max(p) = 1.6944778 in cell 0 at location (0.05 -0.45 0.05)
+
+Time = 70
+
+DILUPBiCG:  Solving for Ux, Initial residual = 0.0003873719, Final residual = 1.0187673e-10, No Iterations 4
+DILUPBiCG:  Solving for Uy, Initial residual = 0.00064214758, Final residual = 8.1047038e-09, No Iterations 3
+GAMG:  Solving for p, Initial residual = 0.00011970691, Final residual = 8.2135226e-07, No Iterations 3
+GAMG:  Solving for p, Initial residual = 8.2371446e-07, Final residual = 8.2371446e-07, No Iterations 0
+time step continuity errors : sum local = 2.0262157e-07, global = 8.6012642e-09, cumulative = 6.1423748e-07
+ExecutionTime = 0.26 s  ClockTime = 1 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.92241904 0.034487138 0) in cell 0 at location (0.05 -0.45 0.05)
+    max(U) = (0.92241904 0.034487138 0) in cell 0 at location (0.05 -0.45 0.05)
+    min(p) = 0 in cell 99 at location (10 -0.45 0.05)
+    max(p) = 1.6937316 in cell 0 at location (0.05 -0.45 0.05)
+
+Time = 71
+
+DILUPBiCG:  Solving for Ux, Initial residual = 0.00036491774, Final residual = 9.5983095e-11, No Iterations 4
+DILUPBiCG:  Solving for Uy, Initial residual = 0.00060830571, Final residual = 7.6766479e-09, No Iterations 3
+GAMG:  Solving for p, Initial residual = 0.00011091051, Final residual = 7.6278739e-07, No Iterations 3
+GAMG:  Solving for p, Initial residual = 7.64864e-07, Final residual = 7.64864e-07, No Iterations 0
+time step continuity errors : sum local = 1.8802727e-07, global = 7.5162508e-09, cumulative = 6.2175373e-07
+ExecutionTime = 0.26 s  ClockTime = 1 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.92241904 0.034487138 0) in cell 0 at location (0.05 -0.45 0.05)
+    max(U) = (0.92241904 0.034487138 0) in cell 0 at location (0.05 -0.45 0.05)
+    min(p) = 0 in cell 99 at location (10 -0.45 0.05)
+    max(p) = 1.6930288 in cell 900 at location (0.05 0.45 0.05)
+
+Time = 72
+
+DILUPBiCG:  Solving for Ux, Initial residual = 0.0003437754, Final residual = 9.0401866e-11, No Iterations 4
+DILUPBiCG:  Solving for Uy, Initial residual = 0.00057711083, Final residual = 7.2782374e-09, No Iterations 3
+GAMG:  Solving for p, Initial residual = 0.00010322087, Final residual = 7.1684735e-07, No Iterations 3
+GAMG:  Solving for p, Initial residual = 7.186927e-07, Final residual = 7.186927e-07, No Iterations 0
+time step continuity errors : sum local = 1.7657282e-07, global = 6.8011272e-09, cumulative = 6.2855486e-07
+ExecutionTime = 0.26 s  ClockTime = 1 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.92241904 0.034487138 0) in cell 0 at location (0.05 -0.45 0.05)
+    max(U) = (0.92241904 0.034487138 0) in cell 0 at location (0.05 -0.45 0.05)
+    min(p) = 0 in cell 99 at location (10 -0.45 0.05)
+    max(p) = 1.6923676 in cell 900 at location (0.05 0.45 0.05)
+
+Time = 73
+
+DILUPBiCG:  Solving for Ux, Initial residual = 0.00032376885, Final residual = 8.5122321e-11, No Iterations 4
+DILUPBiCG:  Solving for Uy, Initial residual = 0.00054854992, Final residual = 6.894174e-09, No Iterations 3
+GAMG:  Solving for p, Initial residual = 9.643197e-05, Final residual = 6.6338302e-07, No Iterations 3
+GAMG:  Solving for p, Initial residual = 6.6499634e-07, Final residual = 6.6499634e-07, No Iterations 0
+time step continuity errors : sum local = 1.6328973e-07, global = 6.231535e-09, cumulative = 6.347864e-07
+ExecutionTime = 0.26 s  ClockTime = 1 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.92241905 0.034487138 0) in cell 0 at location (0.05 -0.45 0.05)
+    max(U) = (0.92241905 0.034487138 0) in cell 0 at location (0.05 -0.45 0.05)
+    min(p) = 0 in cell 99 at location (10 -0.45 0.05)
+    max(p) = 1.6917462 in cell 900 at location (0.05 0.45 0.05)
+
+Time = 74
+
+DILUPBiCG:  Solving for Ux, Initial residual = 0.00030496207, Final residual = 8.0149895e-11, No Iterations 4
+DILUPBiCG:  Solving for Uy, Initial residual = 0.00052134168, Final residual = 6.5234574e-09, No Iterations 3
+GAMG:  Solving for p, Initial residual = 8.9948133e-05, Final residual = 6.0570446e-07, No Iterations 3
+GAMG:  Solving for p, Initial residual = 6.0709517e-07, Final residual = 6.0709517e-07, No Iterations 0
+time step continuity errors : sum local = 1.4899426e-07, global = 5.671969e-09, cumulative = 6.4045837e-07
+ExecutionTime = 0.27 s  ClockTime = 1 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.92241905 0.034487138 0) in cell 0 at location (0.05 -0.45 0.05)
+    max(U) = (0.92241905 0.034487138 0) in cell 0 at location (0.05 -0.45 0.05)
+    min(p) = 0 in cell 99 at location (10 -0.45 0.05)
+    max(p) = 1.6911624 in cell 900 at location (0.05 0.45 0.05)
+
+Time = 75
+
+DILUPBiCG:  Solving for Ux, Initial residual = 0.00028717708, Final residual = 7.544534e-11, No Iterations 4
+DILUPBiCG:  Solving for Uy, Initial residual = 0.00049604102, Final residual = 6.1688268e-09, No Iterations 3
+GAMG:  Solving for p, Initial residual = 8.4250992e-05, Final residual = 5.4005483e-07, No Iterations 3
+GAMG:  Solving for p, Initial residual = 5.4122503e-07, Final residual = 5.4122503e-07, No Iterations 0
+time step continuity errors : sum local = 1.3276302e-07, global = 5.0842962e-09, cumulative = 6.4554266e-07
+ExecutionTime = 0.27 s  ClockTime = 1 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.92241905 0.034487138 0) in cell 0 at location (0.05 -0.45 0.05)
+    max(U) = (0.92241905 0.034487138 0) in cell 0 at location (0.05 -0.45 0.05)
+    min(p) = 0 in cell 99 at location (10 -0.45 0.05)
+    max(p) = 1.6906142 in cell 0 at location (0.05 -0.45 0.05)
+
+Time = 76
+
+DILUPBiCG:  Solving for Ux, Initial residual = 0.00027040812, Final residual = 7.1016116e-11, No Iterations 4
+DILUPBiCG:  Solving for Uy, Initial residual = 0.00047080515, Final residual = 5.8317815e-09, No Iterations 3
+GAMG:  Solving for p, Initial residual = 7.8568076e-05, Final residual = 4.8105088e-07, No Iterations 3
+GAMG:  Solving for p, Initial residual = 4.8203443e-07, Final residual = 4.8203443e-07, No Iterations 0
+time step continuity errors : sum local = 1.1818877e-07, global = 4.4918809e-09, cumulative = 6.5003454e-07
+ExecutionTime = 0.27 s  ClockTime = 1 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.92241905 0.034487138 0) in cell 0 at location (0.05 -0.45 0.05)
+    max(U) = (0.92241905 0.034487138 0) in cell 0 at location (0.05 -0.45 0.05)
+    min(p) = 0 in cell 99 at location (10 -0.45 0.05)
+    max(p) = 1.6900995 in cell 0 at location (0.05 -0.45 0.05)
+
+Time = 77
+
+DILUPBiCG:  Solving for Ux, Initial residual = 0.00025460425, Final residual = 6.6834454e-11, No Iterations 4
+DILUPBiCG:  Solving for Uy, Initial residual = 0.00044751986, Final residual = 5.5154946e-09, No Iterations 3
+GAMG:  Solving for p, Initial residual = 7.3022208e-05, Final residual = 4.2444061e-07, No Iterations 3
+GAMG:  Solving for p, Initial residual = 4.2525935e-07, Final residual = 4.2525935e-07, No Iterations 0
+time step continuity errors : sum local = 1.0422281e-07, global = 3.948488e-09, cumulative = 6.5398303e-07
+ExecutionTime = 0.27 s  ClockTime = 1 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.92241905 0.034487138 0) in cell 0 at location (0.05 -0.45 0.05)
+    max(U) = (0.92241905 0.034487138 0) in cell 0 at location (0.05 -0.45 0.05)
+    min(p) = 0 in cell 99 at location (10 -0.45 0.05)
+    max(p) = 1.6896161 in cell 0 at location (0.05 -0.45 0.05)
+
+Time = 78
+
+DILUPBiCG:  Solving for Ux, Initial residual = 0.00023965427, Final residual = 6.2894889e-11, No Iterations 4
+DILUPBiCG:  Solving for Uy, Initial residual = 0.00042508585, Final residual = 5.2265313e-09, No Iterations 3
+GAMG:  Solving for p, Initial residual = 6.8144005e-05, Final residual = 3.8686778e-07, No Iterations 3
+GAMG:  Solving for p, Initial residual = 3.8757167e-07, Final residual = 3.8757167e-07, No Iterations 0
+time step continuity errors : sum local = 9.4947377e-08, global = 3.5098161e-09, cumulative = 6.5749285e-07
+ExecutionTime = 0.27 s  ClockTime = 1 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.92241905 0.034487138 0) in cell 0 at location (0.05 -0.45 0.05)
+    max(U) = (0.92241905 0.034487138 0) in cell 0 at location (0.05 -0.45 0.05)
+    min(p) = 0 in cell 99 at location (10 -0.45 0.05)
+    max(p) = 1.6891624 in cell 0 at location (0.05 -0.45 0.05)
+
+Time = 79
+
+DILUPBiCG:  Solving for Ux, Initial residual = 0.00022559391, Final residual = 5.9175266e-11, No Iterations 4
+DILUPBiCG:  Solving for Uy, Initial residual = 0.00040382647, Final residual = 4.9565054e-09, No Iterations 3
+GAMG:  Solving for p, Initial residual = 6.337135e-05, Final residual = 3.5907487e-07, No Iterations 3
+GAMG:  Solving for p, Initial residual = 3.5969088e-07, Final residual = 3.5969088e-07, No Iterations 0
+time step continuity errors : sum local = 8.8083252e-08, global = 3.2014693e-09, cumulative = 6.6069432e-07
+ExecutionTime = 0.28 s  ClockTime = 1 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.92241905 0.034487138 0) in cell 0 at location (0.05 -0.45 0.05)
+    max(U) = (0.92241905 0.034487138 0) in cell 0 at location (0.05 -0.45 0.05)
+    min(p) = 0 in cell 99 at location (10 -0.45 0.05)
+    max(p) = 1.6887365 in cell 0 at location (0.05 -0.45 0.05)
+
+Time = 80
+
+DILUPBiCG:  Solving for Ux, Initial residual = 0.00021230687, Final residual = 5.5660692e-11, No Iterations 4
+DILUPBiCG:  Solving for Uy, Initial residual = 0.00038411955, Final residual = 4.7067479e-09, No Iterations 3
+GAMG:  Solving for p, Initial residual = 5.9216107e-05, Final residual = 3.3776757e-07, No Iterations 3
+GAMG:  Solving for p, Initial residual = 3.3831374e-07, Final residual = 3.3831374e-07, No Iterations 0
+time step continuity errors : sum local = 8.281839e-08, global = 2.9997071e-09, cumulative = 6.6369402e-07
+ExecutionTime = 0.28 s  ClockTime = 1 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.92241905 0.034487138 0) in cell 0 at location (0.05 -0.45 0.05)
+    max(U) = (0.92241905 0.034487138 0) in cell 0 at location (0.05 -0.45 0.05)
+    min(p) = 0 in cell 99 at location (10 -0.45 0.05)
+    max(p) = 1.6883368 in cell 0 at location (0.05 -0.45 0.05)
+
+Time = 81
+
+DILUPBiCG:  Solving for Ux, Initial residual = 0.00019977002, Final residual = 5.2350211e-11, No Iterations 4
+DILUPBiCG:  Solving for Uy, Initial residual = 0.00036509998, Final residual = 4.4677754e-09, No Iterations 3
+GAMG:  Solving for p, Initial residual = 5.5531446e-05, Final residual = 3.1564729e-07, No Iterations 3
+GAMG:  Solving for p, Initial residual = 3.1612821e-07, Final residual = 3.1612821e-07, No Iterations 0
+time step continuity errors : sum local = 7.7361181e-08, global = 2.8460608e-09, cumulative = 6.6654008e-07
+ExecutionTime = 0.28 s  ClockTime = 1 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.92241905 0.034487138 0) in cell 0 at location (0.05 -0.45 0.05)
+    max(U) = (0.92241905 0.034487138 0) in cell 0 at location (0.05 -0.45 0.05)
+    min(p) = 0 in cell 99 at location (10 -0.45 0.05)
+    max(p) = 1.6879618 in cell 900 at location (0.05 0.45 0.05)
+
+Time = 82
+
+DILUPBiCG:  Solving for Ux, Initial residual = 0.00018794703, Final residual = 4.9214986e-11, No Iterations 4
+DILUPBiCG:  Solving for Uy, Initial residual = 0.00034779619, Final residual = 4.2372471e-09, No Iterations 3
+GAMG:  Solving for p, Initial residual = 5.2246499e-05, Final residual = 2.9337162e-07, No Iterations 3
+GAMG:  Solving for p, Initial residual = 2.937927e-07, Final residual = 2.937927e-07, No Iterations 0
+time step continuity errors : sum local = 7.1872445e-08, global = 2.6849299e-09, cumulative = 6.6922501e-07
+ExecutionTime = 0.28 s  ClockTime = 1 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.92241905 0.034487138 0) in cell 0 at location (0.05 -0.45 0.05)
+    max(U) = (0.92241905 0.034487138 0) in cell 0 at location (0.05 -0.45 0.05)
+    min(p) = 0 in cell 99 at location (10 -0.45 0.05)
+    max(p) = 1.6876101 in cell 900 at location (0.05 0.45 0.05)
+
+Time = 83
+
+DILUPBiCG:  Solving for Ux, Initial residual = 0.00017678694, Final residual = 4.626374e-11, No Iterations 4
+DILUPBiCG:  Solving for Uy, Initial residual = 0.00033105829, Final residual = 4.0222785e-09, No Iterations 3
+GAMG:  Solving for p, Initial residual = 4.8918231e-05, Final residual = 2.6655444e-07, No Iterations 3
+GAMG:  Solving for p, Initial residual = 2.6691474e-07, Final residual = 2.6691474e-07, No Iterations 0
+time step continuity errors : sum local = 6.5277568e-08, global = 2.4907138e-09, cumulative = 6.7171573e-07
+ExecutionTime = 0.29 s  ClockTime = 1 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.92241905 0.034487138 0) in cell 0 at location (0.05 -0.45 0.05)
+    max(U) = (0.92241905 0.034487138 0) in cell 0 at location (0.05 -0.45 0.05)
+    min(p) = 0 in cell 99 at location (10 -0.45 0.05)
+    max(p) = 1.6872804 in cell 900 at location (0.05 0.45 0.05)
+
+Time = 84
+
+DILUPBiCG:  Solving for Ux, Initial residual = 0.00016626882, Final residual = 4.3480206e-11, No Iterations 4
+DILUPBiCG:  Solving for Uy, Initial residual = 0.00031522172, Final residual = 3.8151228e-09, No Iterations 3
+GAMG:  Solving for p, Initial residual = 4.6003278e-05, Final residual = 2.417355e-07, No Iterations 3
+GAMG:  Solving for p, Initial residual = 2.4204312e-07, Final residual = 2.4204312e-07, No Iterations 0
+time step continuity errors : sum local = 5.9178251e-08, global = 2.2702322e-09, cumulative = 6.7398596e-07
+ExecutionTime = 0.29 s  ClockTime = 1 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.92241905 0.034487138 0) in cell 0 at location (0.05 -0.45 0.05)
+    max(U) = (0.92241905 0.034487138 0) in cell 0 at location (0.05 -0.45 0.05)
+    min(p) = 0 in cell 99 at location (10 -0.45 0.05)
+    max(p) = 1.6869715 in cell 900 at location (0.05 0.45 0.05)
+
+Time = 85
+
+DILUPBiCG:  Solving for Ux, Initial residual = 0.00015633562, Final residual = 4.0850756e-11, No Iterations 4
+DILUPBiCG:  Solving for Uy, Initial residual = 0.00029999568, Final residual = 3.6180785e-09, No Iterations 3
+GAMG:  Solving for p, Initial residual = 4.3112454e-05, Final residual = 9.8240452e-07, No Iterations 2
+GAMG:  Solving for p, Initial residual = 9.835669e-07, Final residual = 9.835669e-07, No Iterations 0
+time step continuity errors : sum local = 2.4041691e-07, global = 3.4344596e-08, cumulative = 7.0833056e-07
+ExecutionTime = 0.29 s  ClockTime = 1 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.92241905 0.034487138 0) in cell 0 at location (0.05 -0.45 0.05)
+    max(U) = (0.92241905 0.034487138 0) in cell 0 at location (0.05 -0.45 0.05)
+    min(p) = 0 in cell 99 at location (10 -0.45 0.05)
+    max(p) = 1.6866858 in cell 900 at location (0.05 0.45 0.05)
+
+Time = 86
+
+DILUPBiCG:  Solving for Ux, Initial residual = 0.00014697321, Final residual = 3.839277e-11, No Iterations 4
+DILUPBiCG:  Solving for Uy, Initial residual = 0.00028535642, Final residual = 3.4352453e-09, No Iterations 3
+GAMG:  Solving for p, Initial residual = 4.036966e-05, Final residual = 9.2643437e-07, No Iterations 2
+GAMG:  Solving for p, Initial residual = 9.2747443e-07, Final residual = 9.2747443e-07, No Iterations 0
+time step continuity errors : sum local = 2.2664856e-07, global = 3.2902273e-08, cumulative = 7.4123283e-07
+ExecutionTime = 0.29 s  ClockTime = 1 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.92241905 0.034487138 0) in cell 0 at location (0.05 -0.45 0.05)
+    max(U) = (0.92241905 0.034487138 0) in cell 0 at location (0.05 -0.45 0.05)
+    min(p) = 0 in cell 99 at location (10 -0.45 0.05)
+    max(p) = 1.6864158 in cell 0 at location (0.05 -0.45 0.05)
+
+Time = 87
+
+DILUPBiCG:  Solving for Ux, Initial residual = 0.00013813528, Final residual = 3.6055157e-11, No Iterations 4
+DILUPBiCG:  Solving for Uy, Initial residual = 0.00027177464, Final residual = 3.2620212e-09, No Iterations 3
+GAMG:  Solving for p, Initial residual = 3.777539e-05, Final residual = 8.6328378e-07, No Iterations 2
+GAMG:  Solving for p, Initial residual = 8.6420157e-07, Final residual = 8.6420157e-07, No Iterations 0
+time step continuity errors : sum local = 2.1113621e-07, global = 3.1370315e-08, cumulative = 7.7260314e-07
+ExecutionTime = 0.29 s  ClockTime = 1 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.92241905 0.034487138 0) in cell 0 at location (0.05 -0.45 0.05)
+    max(U) = (0.92241905 0.034487138 0) in cell 0 at location (0.05 -0.45 0.05)
+    min(p) = 0 in cell 99 at location (10 -0.45 0.05)
+    max(p) = 1.6861612 in cell 0 at location (0.05 -0.45 0.05)
+
+Time = 88
+
+DILUPBiCG:  Solving for Ux, Initial residual = 0.00012981652, Final residual = 3.3845493e-11, No Iterations 4
+DILUPBiCG:  Solving for Uy, Initial residual = 0.0002586635, Final residual = 3.0987177e-09, No Iterations 3
+GAMG:  Solving for p, Initial residual = 3.5550671e-05, Final residual = 8.0487519e-07, No Iterations 2
+GAMG:  Solving for p, Initial residual = 8.0568203e-07, Final residual = 8.0568203e-07, No Iterations 0
+time step continuity errors : sum local = 1.9679568e-07, global = 2.9856444e-08, cumulative = 8.0245959e-07
+ExecutionTime = 0.29 s  ClockTime = 1 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.92241905 0.034487138 0) in cell 0 at location (0.05 -0.45 0.05)
+    max(U) = (0.92241905 0.034487138 0) in cell 0 at location (0.05 -0.45 0.05)
+    min(p) = 0 in cell 99 at location (10 -0.45 0.05)
+    max(p) = 1.6859222 in cell 0 at location (0.05 -0.45 0.05)
+
+Time = 89
+
+DILUPBiCG:  Solving for Ux, Initial residual = 0.00012197299, Final residual = 3.176397e-11, No Iterations 4
+DILUPBiCG:  Solving for Uy, Initial residual = 0.00024655648, Final residual = 2.9465187e-09, No Iterations 3
+GAMG:  Solving for p, Initial residual = 3.3402125e-05, Final residual = 7.6001107e-07, No Iterations 2
+GAMG:  Solving for p, Initial residual = 7.6072633e-07, Final residual = 7.6072633e-07, No Iterations 0
+time step continuity errors : sum local = 1.8577705e-07, global = 2.846946e-08, cumulative = 8.3092905e-07
+ExecutionTime = 0.3 s  ClockTime = 1 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.92241905 0.034487138 0) in cell 0 at location (0.05 -0.45 0.05)
+    max(U) = (0.92241905 0.034487138 0) in cell 0 at location (0.05 -0.45 0.05)
+    min(p) = 0 in cell 99 at location (10 -0.45 0.05)
+    max(p) = 1.6856986 in cell 0 at location (0.05 -0.45 0.05)
+
+Time = 90
+
+DILUPBiCG:  Solving for Ux, Initial residual = 0.0001145655, Final residual = 2.9802523e-11, No Iterations 4
+DILUPBiCG:  Solving for Uy, Initial residual = 0.00023491969, Final residual = 2.7974087e-09, No Iterations 3
+GAMG:  Solving for p, Initial residual = 3.1549033e-05, Final residual = 7.1750691e-07, No Iterations 2
+GAMG:  Solving for p, Initial residual = 7.1813907e-07, Final residual = 7.1813907e-07, No Iterations 0
+time step continuity errors : sum local = 1.7534388e-07, global = 2.7210763e-08, cumulative = 8.5813981e-07
+ExecutionTime = 0.3 s  ClockTime = 1 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.92241905 0.034487138 0) in cell 0 at location (0.05 -0.45 0.05)
+    max(U) = (0.92241905 0.034487138 0) in cell 0 at location (0.05 -0.45 0.05)
+    min(p) = 0 in cell 99 at location (10 -0.45 0.05)
+    max(p) = 1.6854902 in cell 0 at location (0.05 -0.45 0.05)
+
+Time = 91
+
+DILUPBiCG:  Solving for Ux, Initial residual = 0.00010758829, Final residual = 2.7954694e-11, No Iterations 4
+DILUPBiCG:  Solving for Uy, Initial residual = 0.0002238435, Final residual = 2.6584961e-09, No Iterations 3
+GAMG:  Solving for p, Initial residual = 2.9742228e-05, Final residual = 6.7558594e-07, No Iterations 2
+GAMG:  Solving for p, Initial residual = 6.761427e-07, Final residual = 6.761427e-07, No Iterations 0
+time step continuity errors : sum local = 1.6506111e-07, global = 2.6030745e-08, cumulative = 8.8417056e-07
+ExecutionTime = 0.3 s  ClockTime = 1 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.92241905 0.034487138 0) in cell 0 at location (0.05 -0.45 0.05)
+    max(U) = (0.92241905 0.034487138 0) in cell 0 at location (0.05 -0.45 0.05)
+    min(p) = 0 in cell 99 at location (10 -0.45 0.05)
+    max(p) = 1.6852961 in cell 900 at location (0.05 0.45 0.05)
+
+Time = 92
+
+DILUPBiCG:  Solving for Ux, Initial residual = 0.00010099791, Final residual = 2.6216059e-11, No Iterations 4
+DILUPBiCG:  Solving for Uy, Initial residual = 0.00021341982, Final residual = 2.5263505e-09, No Iterations 3
+GAMG:  Solving for p, Initial residual = 2.8075086e-05, Final residual = 6.2875794e-07, No Iterations 2
+GAMG:  Solving for p, Initial residual = 6.2924272e-07, Final residual = 6.2924272e-07, No Iterations 0
+time step continuity errors : sum local = 1.5358685e-07, global = 2.4896065e-08, cumulative = 9.0906662e-07
+ExecutionTime = 0.3 s  ClockTime = 1 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.92241905 0.034487138 0) in cell 0 at location (0.05 -0.45 0.05)
+    max(U) = (0.92241905 0.034487138 0) in cell 0 at location (0.05 -0.45 0.05)
+    min(p) = 0 in cell 99 at location (10 -0.45 0.05)
+    max(p) = 1.6851153 in cell 900 at location (0.05 0.45 0.05)
+
+Time = 93
+
+DILUPBiCG:  Solving for Ux, Initial residual = 9.4796895e-05, Final residual = 2.4578845e-11, No Iterations 4
+DILUPBiCG:  Solving for Uy, Initial residual = 0.00020329088, Final residual = 2.399495e-09, No Iterations 3
+GAMG:  Solving for p, Initial residual = 2.6469642e-05, Final residual = 5.8691763e-07, No Iterations 2
+GAMG:  Solving for p, Initial residual = 5.8734129e-07, Final residual = 5.8734129e-07, No Iterations 0
+time step continuity errors : sum local = 1.4333768e-07, global = 2.3803549e-08, cumulative = 9.3287017e-07
+ExecutionTime = 0.3 s  ClockTime = 1 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.92241905 0.034487138 0) in cell 0 at location (0.05 -0.45 0.05)
+    max(U) = (0.92241905 0.034487138 0) in cell 0 at location (0.05 -0.45 0.05)
+    min(p) = 0 in cell 99 at location (10 -0.45 0.05)
+    max(p) = 1.6849468 in cell 900 at location (0.05 0.45 0.05)
+
+Time = 94
+
+DILUPBiCG:  Solving for Ux, Initial residual = 8.8947472e-05, Final residual = 2.3035028e-11, No Iterations 4
+DILUPBiCG:  Solving for Uy, Initial residual = 0.00019377267, Final residual = 2.2821365e-09, No Iterations 3
+GAMG:  Solving for p, Initial residual = 2.4972365e-05, Final residual = 5.4007503e-07, No Iterations 2
+GAMG:  Solving for p, Initial residual = 5.4044021e-07, Final residual = 5.4044021e-07, No Iterations 0
+time step continuity errors : sum local = 1.3187298e-07, global = 2.2761883e-08, cumulative = 9.5563205e-07
+ExecutionTime = 0.3 s  ClockTime = 1 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.92241905 0.034487138 0) in cell 0 at location (0.05 -0.45 0.05)
+    max(U) = (0.92241905 0.034487138 0) in cell 0 at location (0.05 -0.45 0.05)
+    min(p) = 0 in cell 99 at location (10 -0.45 0.05)
+    max(p) = 1.6847895 in cell 0 at location (0.05 -0.45 0.05)
+
+Time = 95
+
+DILUPBiCG:  Solving for Ux, Initial residual = 8.3435068e-05, Final residual = 2.1582271e-11, No Iterations 4
+DILUPBiCG:  Solving for Uy, Initial residual = 0.0001846214, Final residual = 2.1699512e-09, No Iterations 3
+GAMG:  Solving for p, Initial residual = 2.3566728e-05, Final residual = 5.040727e-07, No Iterations 2
+GAMG:  Solving for p, Initial residual = 5.0439202e-07, Final residual = 5.0439202e-07, No Iterations 0
+time step continuity errors : sum local = 1.2306052e-07, global = 2.1776438e-08, cumulative = 9.7740849e-07
+ExecutionTime = 0.31 s  ClockTime = 1 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.92241905 0.034487138 0) in cell 0 at location (0.05 -0.45 0.05)
+    max(U) = (0.92241905 0.034487138 0) in cell 0 at location (0.05 -0.45 0.05)
+    min(p) = 0 in cell 99 at location (10 -0.45 0.05)
+    max(p) = 1.6846429 in cell 0 at location (0.05 -0.45 0.05)
+
+Time = 96
+
+DILUPBiCG:  Solving for Ux, Initial residual = 7.8243106e-05, Final residual = 9.9094349e-09, No Iterations 3
+DILUPBiCG:  Solving for Uy, Initial residual = 0.00017597116, Final residual = 2.0641567e-09, No Iterations 3
+GAMG:  Solving for p, Initial residual = 2.2251037e-05, Final residual = 4.6817745e-07, No Iterations 2
+GAMG:  Solving for p, Initial residual = 4.6845522e-07, Final residual = 4.6845522e-07, No Iterations 0
+time step continuity errors : sum local = 1.142786e-07, global = 2.0844424e-08, cumulative = 9.9825292e-07
+ExecutionTime = 0.31 s  ClockTime = 1 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.92241905 0.034487138 0) in cell 0 at location (0.05 -0.45 0.05)
+    max(U) = (0.92241905 0.034487138 0) in cell 0 at location (0.05 -0.45 0.05)
+    min(p) = 0 in cell 99 at location (10 -0.45 0.05)
+    max(p) = 1.6845061 in cell 0 at location (0.05 -0.45 0.05)
+
+Time = 97
+
+DILUPBiCG:  Solving for Ux, Initial residual = 7.3342321e-05, Final residual = 9.2653493e-09, No Iterations 3
+DILUPBiCG:  Solving for Uy, Initial residual = 0.00016775042, Final residual = 1.963776e-09, No Iterations 3
+GAMG:  Solving for p, Initial residual = 2.1045391e-05, Final residual = 4.3995708e-07, No Iterations 2
+GAMG:  Solving for p, Initial residual = 4.4020135e-07, Final residual = 4.4020135e-07, No Iterations 0
+time step continuity errors : sum local = 1.073738e-07, global = 1.9967733e-08, cumulative = 1.0182206e-06
+ExecutionTime = 0.31 s  ClockTime = 1 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.92241905 0.034487138 0) in cell 0 at location (0.05 -0.45 0.05)
+    max(U) = (0.92241905 0.034487138 0) in cell 0 at location (0.05 -0.45 0.05)
+    min(p) = 0 in cell 99 at location (10 -0.45 0.05)
+    max(p) = 1.6843786 in cell 0 at location (0.05 -0.45 0.05)
+
+Time = 98
+
+DILUPBiCG:  Solving for Ux, Initial residual = 6.873719e-05, Final residual = 8.6605338e-09, No Iterations 3
+DILUPBiCG:  Solving for Uy, Initial residual = 0.00015989385, Final residual = 1.8677782e-09, No Iterations 3
+GAMG:  Solving for p, Initial residual = 1.9874709e-05, Final residual = 4.1230023e-07, No Iterations 2
+GAMG:  Solving for p, Initial residual = 4.1251424e-07, Final residual = 4.1251424e-07, No Iterations 0
+time step continuity errors : sum local = 1.0060965e-07, global = 1.9137791e-08, cumulative = 1.0373584e-06
+ExecutionTime = 0.31 s  ClockTime = 1 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.92241905 0.034487138 0) in cell 0 at location (0.05 -0.45 0.05)
+    max(U) = (0.92241905 0.034487138 0) in cell 0 at location (0.05 -0.45 0.05)
+    min(p) = 0 in cell 99 at location (10 -0.45 0.05)
+    max(p) = 1.6842599 in cell 0 at location (0.05 -0.45 0.05)
+
+Time = 99
+
+DILUPBiCG:  Solving for Ux, Initial residual = 6.4392531e-05, Final residual = 8.0930202e-09, No Iterations 3
+DILUPBiCG:  Solving for Uy, Initial residual = 0.00015252645, Final residual = 1.776924e-09, No Iterations 3
+GAMG:  Solving for p, Initial residual = 1.8831406e-05, Final residual = 3.8988876e-07, No Iterations 2
+GAMG:  Solving for p, Initial residual = 3.9007778e-07, Final residual = 3.9007778e-07, No Iterations 0
+time step continuity errors : sum local = 9.5128144e-08, global = 1.8347244e-08, cumulative = 1.0557057e-06
+ExecutionTime = 0.31 s  ClockTime = 1 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.92241905 0.034487138 0) in cell 0 at location (0.05 -0.45 0.05)
+    max(U) = (0.92241905 0.034487138 0) in cell 0 at location (0.05 -0.45 0.05)
+    min(p) = 0 in cell 99 at location (10 -0.45 0.05)
+    max(p) = 1.6841495 in cell 900 at location (0.05 0.45 0.05)
+
+Time = 100
+
+DILUPBiCG:  Solving for Ux, Initial residual = 6.0300851e-05, Final residual = 7.5605353e-09, No Iterations 3
+DILUPBiCG:  Solving for Uy, Initial residual = 0.00014539297, Final residual = 1.6902153e-09, No Iterations 3
+GAMG:  Solving for p, Initial residual = 1.7801026e-05, Final residual = 3.6503292e-07, No Iterations 2
+GAMG:  Solving for p, Initial residual = 3.6519804e-07, Final residual = 3.6519804e-07, No Iterations 0
+time step continuity errors : sum local = 8.9052605e-08, global = 1.7589296e-08, cumulative = 1.073295e-06
+ExecutionTime = 0.31 s  ClockTime = 1 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.92241905 0.034487138 0) in cell 0 at location (0.05 -0.45 0.05)
+    max(U) = (0.92241905 0.034487138 0) in cell 0 at location (0.05 -0.45 0.05)
+    min(p) = 0 in cell 99 at location (10 -0.45 0.05)
+    max(p) = 1.684047 in cell 900 at location (0.05 0.45 0.05)
+
+Time = 101
+
+DILUPBiCG:  Solving for Ux, Initial residual = 5.6451385e-05, Final residual = 7.061572e-09, No Iterations 3
+DILUPBiCG:  Solving for Uy, Initial residual = 0.00013869843, Final residual = 1.6081264e-09, No Iterations 3
+GAMG:  Solving for p, Initial residual = 1.6876278e-05, Final residual = 3.4089003e-07, No Iterations 2
+GAMG:  Solving for p, Initial residual = 3.4103377e-07, Final residual = 3.4103377e-07, No Iterations 0
+time step continuity errors : sum local = 8.3153206e-08, global = 1.6858862e-08, cumulative = 1.0901538e-06
+ExecutionTime = 0.32 s  ClockTime = 1 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.92241905 0.034487138 0) in cell 0 at location (0.05 -0.45 0.05)
+    max(U) = (0.92241905 0.034487138 0) in cell 0 at location (0.05 -0.45 0.05)
+    min(p) = 0 in cell 99 at location (10 -0.45 0.05)
+    max(p) = 1.6839518 in cell 900 at location (0.05 0.45 0.05)
+
+Time = 102
+
+DILUPBiCG:  Solving for Ux, Initial residual = 5.2819152e-05, Final residual = 6.5934791e-09, No Iterations 3
+DILUPBiCG:  Solving for Uy, Initial residual = 0.00013228384, Final residual = 1.5297499e-09, No Iterations 3
+GAMG:  Solving for p, Initial residual = 1.5951434e-05, Final residual = 3.180141e-07, No Iterations 2
+GAMG:  Solving for p, Initial residual = 3.1813899e-07, Final residual = 3.1813899e-07, No Iterations 0
+time step continuity errors : sum local = 7.7564816e-08, global = 1.6153125e-08, cumulative = 1.106307e-06
+ExecutionTime = 0.32 s  ClockTime = 1 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.92241905 0.034487138 0) in cell 0 at location (0.05 -0.45 0.05)
+    max(U) = (0.92241905 0.034487138 0) in cell 0 at location (0.05 -0.45 0.05)
+    min(p) = 0 in cell 99 at location (10 -0.45 0.05)
+    max(p) = 1.6838635 in cell 900 at location (0.05 0.45 0.05)
+
+Time = 103
+
+DILUPBiCG:  Solving for Ux, Initial residual = 4.9409537e-05, Final residual = 6.154668e-09, No Iterations 3
+DILUPBiCG:  Solving for Uy, Initial residual = 0.00012610216, Final residual = 1.4554088e-09, No Iterations 3
+GAMG:  Solving for p, Initial residual = 1.5128216e-05, Final residual = 2.9571767e-07, No Iterations 2
+GAMG:  Solving for p, Initial residual = 2.9582572e-07, Final residual = 2.9582572e-07, No Iterations 0
+time step continuity errors : sum local = 7.2119512e-08, global = 1.5470587e-08, cumulative = 1.1217776e-06
+ExecutionTime = 0.32 s  ClockTime = 1 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.92241905 0.034487138 0) in cell 0 at location (0.05 -0.45 0.05)
+    max(U) = (0.92241905 0.034487138 0) in cell 0 at location (0.05 -0.45 0.05)
+    min(p) = 0 in cell 99 at location (10 -0.45 0.05)
+    max(p) = 1.6837817 in cell 900 at location (0.05 0.45 0.05)
+
+Time = 104
+
+DILUPBiCG:  Solving for Ux, Initial residual = 4.6195456e-05, Final residual = 5.7430451e-09, No Iterations 3
+DILUPBiCG:  Solving for Uy, Initial residual = 0.00012030038, Final residual = 1.3856218e-09, No Iterations 3
+GAMG:  Solving for p, Initial residual = 1.4306226e-05, Final residual = 2.7572389e-07, No Iterations 2
+GAMG:  Solving for p, Initial residual = 2.7581754e-07, Final residual = 2.7581754e-07, No Iterations 0
+time step continuity errors : sum local = 6.7237293e-08, global = 1.4809544e-08, cumulative = 1.1365871e-06
+ExecutionTime = 0.32 s  ClockTime = 1 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.92241905 0.034487138 0) in cell 0 at location (0.05 -0.45 0.05)
+    max(U) = (0.92241905 0.034487138 0) in cell 0 at location (0.05 -0.45 0.05)
+    min(p) = 0 in cell 99 at location (10 -0.45 0.05)
+    max(p) = 1.683706 in cell 900 at location (0.05 0.45 0.05)
+
+Time = 105
+
+DILUPBiCG:  Solving for Ux, Initial residual = 4.3170997e-05, Final residual = 5.3567963e-09, No Iterations 3
+DILUPBiCG:  Solving for Uy, Initial residual = 0.00011470063, Final residual = 1.3184777e-09, No Iterations 3
+GAMG:  Solving for p, Initial residual = 1.356273e-05, Final residual = 2.5727612e-07, No Iterations 2
+GAMG:  Solving for p, Initial residual = 2.5735727e-07, Final residual = 2.5735727e-07, No Iterations 0
+time step continuity errors : sum local = 6.2733369e-08, global = 1.4167255e-08, cumulative = 1.1507544e-06
+ExecutionTime = 0.32 s  ClockTime = 1 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.92241905 0.034487138 0) in cell 0 at location (0.05 -0.45 0.05)
+    max(U) = (0.92241905 0.034487138 0) in cell 0 at location (0.05 -0.45 0.05)
+    min(p) = 0 in cell 99 at location (10 -0.45 0.05)
+    max(p) = 1.6836359 in cell 0 at location (0.05 -0.45 0.05)
+
+Time = 106
+
+DILUPBiCG:  Solving for Ux, Initial residual = 4.0328315e-05, Final residual = 4.9943902e-09, No Iterations 3
+DILUPBiCG:  Solving for Uy, Initial residual = 0.0001094226, Final residual = 1.2556458e-09, No Iterations 3
+GAMG:  Solving for p, Initial residual = 1.285251e-05, Final residual = 2.4193041e-07, No Iterations 2
+GAMG:  Solving for p, Initial residual = 2.4200121e-07, Final residual = 2.4200121e-07, No Iterations 0
+time step continuity errors : sum local = 5.8986922e-08, global = 1.3540299e-08, cumulative = 1.1642947e-06
+ExecutionTime = 0.32 s  ClockTime = 1 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.92241905 0.034487138 0) in cell 0 at location (0.05 -0.45 0.05)
+    max(U) = (0.92241905 0.034487138 0) in cell 0 at location (0.05 -0.45 0.05)
+    min(p) = 0 in cell 99 at location (10 -0.45 0.05)
+    max(p) = 1.6835711 in cell 0 at location (0.05 -0.45 0.05)
+
+Time = 107
+
+DILUPBiCG:  Solving for Ux, Initial residual = 3.7648869e-05, Final residual = 4.6542287e-09, No Iterations 3
+DILUPBiCG:  Solving for Uy, Initial residual = 0.00010440167, Final residual = 1.1953774e-09, No Iterations 3
+GAMG:  Solving for p, Initial residual = 1.2182575e-05, Final residual = 2.2674612e-07, No Iterations 2
+GAMG:  Solving for p, Initial residual = 2.2680762e-07, Final residual = 2.2680762e-07, No Iterations 0
+time step continuity errors : sum local = 5.5280749e-08, global = 1.2925622e-08, cumulative = 1.1772203e-06
+ExecutionTime = 0.32 s  ClockTime = 1 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.92241905 0.034487138 0) in cell 0 at location (0.05 -0.45 0.05)
+    max(U) = (0.92241905 0.034487138 0) in cell 0 at location (0.05 -0.45 0.05)
+    min(p) = 0 in cell 99 at location (10 -0.45 0.05)
+    max(p) = 1.6835114 in cell 0 at location (0.05 -0.45 0.05)
+
+Time = 108
+
+DILUPBiCG:  Solving for Ux, Initial residual = 3.513443e-05, Final residual = 4.3351414e-09, No Iterations 3
+DILUPBiCG:  Solving for Uy, Initial residual = 9.9603816e-05, Final residual = 1.1378912e-09, No Iterations 3
+GAMG:  Solving for p, Initial residual = 1.1547183e-05, Final residual = 2.1385308e-07, No Iterations 2
+GAMG:  Solving for p, Initial residual = 2.1390677e-07, Final residual = 2.1390677e-07, No Iterations 0
+time step continuity errors : sum local = 5.213397e-08, global = 1.2321552e-08, cumulative = 1.1895418e-06
+ExecutionTime = 0.33 s  ClockTime = 1 s
+
+
+SIMPLE solution converged in 108 iterations
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.92241905 0.034487138 0) in cell 0 at location (0.05 -0.45 0.05)
+    max(U) = (0.92241905 0.034487138 0) in cell 0 at location (0.05 -0.45 0.05)
+    min(p) = 0 in cell 99 at location (10 -0.45 0.05)
+    max(p) = 1.6834563 in cell 0 at location (0.05 -0.45 0.05)
+
+End
+

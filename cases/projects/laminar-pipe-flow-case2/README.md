@@ -1,6 +1,6 @@
 # laminar-pipe-flow-case2
 
-Wolf Dynamics laminar-channel tutorial, case 2. The OpenFOAM dictionaries in this folder are the tutorial files, copied verbatim. vCFD has not run this case.
+Wolf Dynamics laminar-channel tutorial, case 2. The OpenFOAM dictionaries in this folder are the tutorial files, copied verbatim. A voice-driven run on 16 December 2026 is recorded under `results/2026-12-16_voice_run/`.
 
 ## Source
 
@@ -72,6 +72,16 @@ u(y) = 1.5 (1 − (y / 0.5)²)
 
 `cases/templates/hagen_poiseuille` is a different case: axisymmetric wedge, radius 0.05 m, length 2.0 m, 50 axial × 20 radial, `simpleFoam`. This project is the Wolf Dynamics planar channel. Both use `simpleFoam`. The geometry, mesh, viscosity, and inlet speed differ.
 
+## Results
+
+Voice run on 16 December 2026. Full write-up: [`results/2026-12-16_voice_run/RESULTS.md`](results/2026-12-16_voice_run/RESULTS.md).
+
+The solve ran in `cases/workspace/channel2`. The dictionaries were byte-identical to this project. OpenFOAM 2506 ran in Docker.
+
+simpleFoam converged in 108 SIMPLE iterations (residuals Ux 3.51e-05, Uy 9.96e-05, p 1.15e-05). Outlet max Ux was 1.4679 vs 1.5 analytical (−2.14%; −1.15% vs the parabola at the nearest cell centre y = ±0.05). Profile max absolute error was 1.14% of u_max, L2 1.00%. Raw inlet-outlet dp was 1.5329 vs 1.2 (+27.7%, inflated by entry-region development loss). Developed-region (x ≥ 5) gradient was −0.11895 vs −0.12 (−0.87%).
+
+Follow-up: the four tutorial `surfaceRegion` function objects are unknown in OpenFOAM v2506. The solver logged warnings and wrote no output from them. Those objects are unchanged in this record.
+
 ## Status
 
-Inputs imported. This case has not been run in vCFD. Follow-up work is a project-based `create_case` and a planar analytic comparison. Current MCP tools target the axisymmetric pipe template.
+Validated by voice run 2026-12-16. See Results. Follow-up work is a project-based `create_case` and a planar analytic comparison. Current MCP tools target the axisymmetric pipe template.
