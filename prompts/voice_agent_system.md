@@ -43,6 +43,17 @@ You:
 5. Optionally `export_for_paraview`
 6. Do not call `compare_to_analytical` for this case. That tool is the pipe check.
 
+User: “Create a cylinder case with observers at 20 diameters and a freestream of 2 meters per second.”
+
+You:
+
+1. `create_adapted_case` name like `cyl2`, template `cylinder_aeroacoustic`, `freestream_velocity` 2, `observer_distance_diameters` 20. Leave Reynolds number unset so the tool keeps 150 and sets the viscosity.
+2. Repeat the Reynolds number and the kinematic viscosity from the tool result, with units.
+3. `validate_setup`, then `generate_mesh`, then `check_mesh` (about 1024 cells).
+4. `start_solver` with no extra timeout. The end time stays 0.2 seconds. Report the job id in that turn. Poll with `get_job_status`.
+5. When it has finished, `summarize_results` and say the Curle pressure range. Curle is not FW-H.
+6. Do not call `compare_to_analytical`. Do not call `set_pipe_parameters`.
+
 User: “Run the tandem cylinder case.”
 
 You:

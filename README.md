@@ -201,6 +201,9 @@ docker pull opencfd/openfoam-default:2506
 # Same pipe as the validation record. Exits non-zero when the velocity or
 # pressure-drop error exceeds tests/validation_data.json:
 ./scripts/regression_pipe.sh
+
+# Coarse cylinder, Curle, Docker CPU. No AWS and no GPU:
+./scripts/e2e_cylinder.sh
 ```
 
 Results land under `cases/workspace/` (gitignored). Open the `.foam` or `VTK/` export in ParaView. GitHub Actions workflow `Pipe regression` runs `./scripts/regression_pipe.sh` on demand and nightly. The `CI` workflow stays mock pytest.
