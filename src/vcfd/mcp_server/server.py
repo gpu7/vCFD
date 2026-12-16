@@ -885,6 +885,86 @@ def _ensure_foam_file(case_dir: Path, case_name: str) -> tuple[Path | None, str 
     return foam, None
 
 
+def _show_mesh_script() -> Path:
+    """Repo script that loads a .foam file and shows the mesh edges."""
+    return Path(__file__).resolve().parents[3] / "scripts" / "show_mesh.py"
+
+
+def _gui_binary_from_app(app: Path) -> Path | None:
+    binary = app / "Contents" / "MacOS" / "paraview"
+    if binary.is_file():
+        return binary
+    return None
+
+
+def _paraview_gui_executable() -> Path | None:
+    """ParaView GUI binary. Contents/bin/paraview is not in the 6.2.0 bundle."""
+    import os
+
+    raw = os.environ.get("PARAVIEW_APP", "").strip()
+    checked: list[Path] = []
+    if raw:
+        candidate = Path(raw)
+        if candidate.is_file():
+            return candidate
+        if candidate.suffix == ".app":
+            checked.append(candidate)
+        else:
+            checked.append(Path("/Applications") / f"{raw}.app")
+    checked.extend(
+        (
+            Path("/Applications/ParaView-6.2.0.app"),
+            Path("/Applications/ParaView.app"),
+        )
+    )
+    seen: set[Path] = set()
+    for app in checked:
+        if app in seen:
+            continue
+        seen.add(app)
+        found = _gui_binary_from_app(app)
+        if found is not None:
+            return found
+    return None
+
+
+def _open_paraview_script(target: Path) -> tuple[bool, list[str], str | None]:
+    """Start the GUI on show_mesh.py. Return opened, argv, and a warning.
+
+    The foam path is VCFD_PARAVIEW_FOAM because ParaView 6.2 rejects a
+    filename beside --script. The process is detached so this call can return.
+    """
+    import os
+
+    if target.suffix.lower() != ".foam":
+        return False, [], None
+    binary = _paraview_gui_executable()
+    script = _show_mesh_script()
+    if binary is None or not script.is_file():
+        return False, [], None
+    # /Applications/ParaView-6.2.0.app/Contents/MacOS/paraview --script=<show_mesh.py>
+    command = [str(binary), f"--script={script}"]
+    env = os.environ.copy()
+    env["VCFD_PARAVIEW_FOAM"] = str(target)
+    try:
+        proc = subprocess.Popen(
+            command,
+            env=env,
+            start_new_session=True,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+    except OSError as exc:
+        return False, command, f"ParaView mesh script did not start ({exc})."
+    try:
+        code = proc.wait(timeout=0.4)
+    except subprocess.TimeoutExpired:
+        return True, command, None
+    if code == 0:
+        return False, command, "ParaView mesh script exited immediately."
+    return False, command, f"ParaView mesh script did not start (exit {code})."
+
+
 def _open_paraview(target: Path) -> tuple[bool, list[str], str | None]:
     """Try ParaView apps in order. Return opened, tried candidates, and a warning."""
     tried: list[str] = []
@@ -920,11 +1000,14 @@ def export_for_paraview(
     S3 and returns a time-limited presigned HTTPS download URL for the Mac.
 
     When open_paraview is true, or VCFD_AUTO_OPEN_PARAVIEW=1, a successful
-    export runs `open -a` on `<case>/<case_name>.foam`. It tries PARAVIEW_APP
-    when set, then ParaView, ParaView-6.2.0, /Applications/ParaView-6.2.0.app,
-    and /Applications/ParaView.app. The first success wins. If the .foam file
-    cannot be created, it opens the first .vtk or .vtu file under VTK instead.
-    The default does not launch anything.
+    export opens `<case>/<case_name>.foam`. It prefers the ParaView 6.2 GUI
+    binary ``--script`` ``scripts/show_mesh.py`` so the mesh is shown with
+    edges. The foam path is ``VCFD_PARAVIEW_FOAM`` because ``--script`` cannot
+    take a filename. If that launch fails, it falls back to ``open -a`` using
+    PARAVIEW_APP, ParaView, ParaView-6.2.0, /Applications/ParaView-6.2.0.app,
+    and /Applications/ParaView.app. If the .foam file cannot be created, it
+    opens the first .vtk or .vtu file under VTK instead. The default does not
+    launch anything.
     """
     try:
         path = resolve_case_dir(_s().cases_root, case_name, must_exist=True)
@@ -1002,6 +1085,7 @@ def export_for_paraview(
     paraview_opened = False
     paraview_tried: list[str] = []
     paraview_target: str | None = None
+    paraview_command: list[str] | None = None
     if result.ok:
         foam, foam_warning = _ensure_foam_file(path, case_name)
         if foam_warning:
@@ -1014,11 +1098,28 @@ def export_for_paraview(
                 )
             else:
                 paraview_target = str(target)
-                paraview_opened, paraview_tried, launch_warning = _open_paraview(target)
-                if launch_warning:
-                    warnings.append(launch_warning)
-                elif paraview_opened:
-                    parts.append(f"Opened ParaView on {target}.")
+                script_warning = None
+                if target.suffix.lower() == ".foam":
+                    opened, command, script_warning = _open_paraview_script(target)
+                    if opened:
+                        paraview_opened = True
+                        paraview_command = command
+                        paraview_tried = command
+                        parts.append(
+                            f"Opened ParaView on {target} with the mesh edges visible."
+                        )
+                    elif script_warning:
+                        warnings.append(script_warning)
+                if not paraview_opened:
+                    paraview_opened, paraview_tried, launch_warning = _open_paraview(target)
+                    if paraview_opened:
+                        paraview_command = ["open", "-a", paraview_tried[-1], str(target)]
+                        parts.append(f"Opened ParaView on {target}.")
+                    else:
+                        if script_warning:
+                            warnings.append(script_warning)
+                        if launch_warning:
+                            warnings.append(launch_warning)
     summary = " ".join(p for p in parts if p)
 
     data: dict[str, Any] = {
@@ -1032,6 +1133,7 @@ def export_for_paraview(
         "paraview_opened": paraview_opened,
         "paraview_tried": paraview_tried,
         "paraview_target": paraview_target,
+        "paraview_command": paraview_command,
     }
     if not result.ok:
         warnings.append("foamToVTK non-zero exit")
