@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass
 
 
@@ -124,3 +125,33 @@ def compare_pressure_drop(p: PipeParams, delta_p_kinematic: float) -> dict:
         "delta_p_abs_error_pa": abs_err,
         "delta_p_rel_error": rel,
     }
+
+
+def validation_gate_failures(
+    *,
+    u_max_rel_error: float,
+    delta_p_rel_error: float,
+    tolerances: Mapping[str, float],
+    validating: bool,
+) -> list[str]:
+    """Reasons the coarse-mesh gates reject a comparison.
+
+    An empty list means the centerline velocity and pressure-drop errors are
+    under the recorded limits and the comparison is from a real OpenFOAM mode.
+    """
+    failures: list[str] = []
+    if not validating:
+        failures.append("comparison is non-validating (mock OpenFOAM)")
+    u_limit = float(tolerances["centerline_velocity_rel_error_max"])
+    dp_limit = float(tolerances["pressure_drop_rel_error_max"])
+    if float(u_max_rel_error) >= u_limit:
+        failures.append(
+            f"centerline velocity relative error {float(u_max_rel_error):.4g} "
+            f"is not under {u_limit:.4g}"
+        )
+    if float(delta_p_rel_error) >= dp_limit:
+        failures.append(
+            f"pressure-drop relative error {float(delta_p_rel_error):.4g} "
+            f"is not under {dp_limit:.4g}"
+        )
+    return failures
