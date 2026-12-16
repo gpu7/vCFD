@@ -198,6 +198,134 @@ def sample_pipe_results(
     }
 
 
+def sample_planar_channel(
+    case_dir: Path,
+    *,
+    n_x: int,
+    n_y: int,
+    n_z: int,
+    x_bounds: tuple[float, float],
+    y_bounds: tuple[float, float],
+    sample_x_min: float,
+    sample_x_max: float,
+    time_name: str | None = None,
+) -> dict[str, Any]:
+    """Average Ux on y-bands inside an x window of a structured channel.
+
+    Cell order matches blockMesh for one hex: x index is fastest, then y,
+    then z. Index is ``i + n_x * (j + n_y * k)``. A uniform field is expanded
+    to every cell. A nonuniform field must contain ``n_x * n_y * n_z`` values.
+    Missing or truncated ``U`` or ``p`` raises.
+
+    Pressure uses the first and last axial stations in the window. Those are
+    cell centers, so the span is smaller than the requested x limits.
+    """
+    if n_x < 2 or n_y < 1 or n_z < 1:
+        raise ValueError(
+            "Need at least 2 axial cells and 1 cell in y and z "
+            f"(got {n_x} x {n_y} x {n_z})."
+        )
+    if sample_x_max <= sample_x_min:
+        raise ValueError("Sample window max must be greater than min.")
+    x0, x1 = x_bounds
+    y0, y1 = y_bounds
+    if x1 <= x0 or y1 == y0:
+        raise ValueError("Channel x and y bounds must have a positive span.")
+
+    tdir = _resolve_time_dir(case_dir, time_name)
+    u_path = tdir / "U"
+    p_path = tdir / "p"
+    if not u_path.is_file():
+        raise FileNotFoundError(
+            f"Velocity field U is missing in time directory '{tdir.name}'."
+        )
+    if not p_path.is_file():
+        raise FileNotFoundError(
+            f"Pressure field p is missing in time directory '{tdir.name}'."
+        )
+
+    n_cells = n_x * n_y * n_z
+    try:
+        u_raw = parse_vector_internal_field(u_path)
+    except ValueError as exc:
+        raise ValueError(
+            f"Velocity field U in time directory '{tdir.name}' is unreadable: {exc}"
+        ) from exc
+    try:
+        p_raw = parse_scalar_internal_field(p_path)
+    except ValueError as exc:
+        raise ValueError(
+            f"Pressure field p in time directory '{tdir.name}' is unreadable: {exc}"
+        ) from exc
+    u_field = _require_cell_count(u_raw, n_cells, field="U", time_name=tdir.name)
+    p_field = _require_cell_count(p_raw, n_cells, field="p", time_name=tdir.name)
+
+    def x_center(i: int) -> float:
+        return x0 + (i + 0.5) / n_x * (x1 - x0)
+
+    window_i = [
+        i
+        for i in range(n_x)
+        if sample_x_min <= x_center(i) <= sample_x_max
+    ]
+    if len(window_i) < 2:
+        raise ValueError(
+            f"Sample window x=[{sample_x_min:g}, {sample_x_max:g}] contains "
+            f"{len(window_i)} axial cell(s); need at least 2."
+        )
+
+    y_positions: list[float] = []
+    numerical_u: list[float] = []
+    for j in range(n_y):
+        samples: list[float] = []
+        for k in range(n_z):
+            for i in window_i:
+                idx = i + n_x * (j + n_y * k)
+                samples.append(u_field[idx][0])
+        y_positions.append(y0 + (j + 0.5) / n_y * (y1 - y0))
+        numerical_u.append(sum(samples) / len(samples))
+
+    def mean_p(i: int) -> float:
+        values = [
+            p_field[i + n_x * (j + n_y * k)]
+            for k in range(n_z)
+            for j in range(n_y)
+        ]
+        return sum(values) / len(values)
+
+    i_up = window_i[0]
+    i_down = window_i[-1]
+    x_up = x_center(i_up)
+    x_down = x_center(i_down)
+    window_dx = x_down - x_up
+    if window_dx <= 0:
+        raise ValueError("Sample window has no axial span between cell centers.")
+
+    window_speed = [
+        u_field[i + n_x * (j + n_y * k)][0]
+        for k in range(n_z)
+        for j in range(n_y)
+        for i in window_i
+    ]
+    return {
+        "time": tdir.name,
+        "n_cells": n_cells,
+        "n_x": n_x,
+        "n_y": n_y,
+        "n_z": n_z,
+        "y": y_positions,
+        "u_axial_mean_by_y": numerical_u,
+        "u_max": max(window_speed),
+        "sample_x_min": sample_x_min,
+        "sample_x_max": sample_x_max,
+        "x_up": x_up,
+        "x_down": x_down,
+        "delta_p_window_kinematic": mean_p(i_up) - mean_p(i_down),
+        "window_dx": window_dx,
+        "n_axial_in_window": len(window_i),
+    }
+
+
 def _resolve_time_dir(case_dir: Path, time_name: str | None) -> Path:
     if time_name is None:
         time_name = latest_result_time(case_dir)

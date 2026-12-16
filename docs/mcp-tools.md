@@ -3,8 +3,9 @@
 | Tool | Description |
 |------|-------------|
 | `list_templates` | Available case templates |
+| `list_projects` | Committed projects under `cases/projects/` |
 | `list_cases` | Workspace cases + status |
-| `create_case` | Create from template |
+| `create_case` | Create from a template, or copy a committed project with `project` |
 | `describe_case` | Overview of one case |
 | `delete_case` | Delete (confirm) |
 | `clean_case` | Remove times/VTK (confirm) |
@@ -16,7 +17,7 @@
 | `get_logs` | Log tail |
 | `stop_job` | Stop running job |
 | `summarize_results` | Spoken results summary |
-| `compare_to_analytical` | Hagen–Poiseuille velocity and pressure comparison. Fails if `U` or `p` cannot be read |
+| `compare_to_analytical` | Pipe or planar Poiseuille comparison. Fails if `U` or `p` cannot be read |
 | `export_for_paraview` | foamToVTK + zip, including Curle files. `open_paraview=true` opens `<case>/<case>.foam` as a wireframe in a solid color |
 | `describe_openfoam_runtime` | Image, CPU/GPU runtime, platform |
 | `create_adapted_case` | Write a Curle case from parameter overrides |
@@ -24,13 +25,25 @@
 | `stage_gpu_run` | Price and upload a case for a separate GPU worker. Does not launch |
 | `get_gpu_run_status` | Read that worker's status |
 
+## `create_case` from a project
+
+`list_projects` names the directories under `cases/projects/`. `create_case(name, project="laminar-pipe-flow-case0")` copies that directory into the workspace. The workspace name can differ from the project name. Dictionaries are copied as stored: `blockMeshDict`, boundary conditions, and `controlDict` are not rewritten, and `modifyMeshDict` is not run. `generate_mesh` still runs `blockMesh` only.
+
+When `project` is set, `template` is ignored. `start_solver` runs the `application` in `system/controlDict` (`icoFoam` or `simpleFoam` for these channels) unless the call passes `solver`. The name must be a single solver token.
+
+`set_pipe_parameters` refuses a case whose `case.yaml` geometry is `planar_channel`.
+
 ## `compare_to_analytical`
 
-Compares a solved Hagen–Poiseuille pipe with the laminar analytical solution. The tool reads the latest solved time directory.
+Compares a solved case with laminar pipe or planar-channel theory. The model comes from `case.yaml` `geometry` (`planar_channel` or `axisymmetric_pipe`) or from `vcfd.json`. The tool reads the latest solved time directory.
 
 - A missing solved time, or a missing, truncated, or unreadable `U` or `p`, returns `success: false`. The analytical parabola is not substituted for a field that could not be read.
 - Velocity samples are axial speed on each radial band. `max_rel_error` is the maximum of `|u_numerical − u_analytical| / u_centerline`, with `u_centerline = 2 U_bulk`. The local analytical speed is not the denominator, because it is zero at the wall. `rel_error_normalization` is `centerline_velocity`.
 - Incompressible OpenFOAM stores kinematic pressure `p/ρ` (m²/s²), dimensions `[0 2 -2 0 0 0 0]`. The sampled inlet-to-outlet drop is multiplied by the case density and compared, in pascals, with `Δp = 32 μ L U_bulk / D²`. That is the same as `8 μ L Q / (π R⁴)` with `Q = U_bulk π R²`. The result includes `delta_p_sampled_pa`, `delta_p_analytical_pa`, and `delta_p_rel_error`.
 - Mock mode writes a placeholder uniform field. The tool still returns those numbers and sets `validating` to false. A mock comparison is not evidence that a solver matched the theory. Docker and native runs set `validating` to true when the fields were read. A large error on a real run means the profile or the pressure drop disagreed with theory.
+
+A `planar_channel` case uses a different solution. `h = H/2` and `u(y) = 1.5 U_mean (1 - (y/h)²)`. The pressure gradient is `dp/dx = -12 μ U_mean / H²`, with `μ = ρ nu`, reported in pascals. These channel projects store kinematic `nu` and no density, so `ρ = 1 kg/m³` unless `case.yaml` sets `density` or `rho`. Velocity-driven cases (case0 and case2) take `U_mean` from `U_in_m_s`. A pressure-driven case (`U_in_m_s: null` and `analytic.p_in`, case1) uses `U_mean = H² (p_in - p_out) / (12 nu L)` and compares the profile with that speed. The imposed drop in pascals is `ρ (p_in - p_out)`.
+
+Samples are cell-center `Ux` bands inside an x window, with x the fastest blockMesh index. The default window is 80% to 90% of the length (8 m to 9 m on the 10 m channel). `analytic.sample_x_m` overrides that default. `sample_x_min` and `sample_x_max` override both. Profile error is `|u - u(y)| / u_centerline` with `u_centerline = 1.5 U_mean`. The sampled pressure drop is taken between the first and last cell centers in the window and scaled to the full length.
 
 The short cylinder demo (`create_case` → `generate_mesh` → `check_mesh` → `start_solver` → `summarize_results` → `export_for_paraview`) is in [aeroacoustics.md](aeroacoustics.md). The tandem baseline plus the 30 m/s adaptation is in [demos/tandem-adapted/README.md](demos/tandem-adapted/README.md). `create_adapted_case` and `stage_gpu_run` are the adaptation and GPU staging steps. Staging does not launch an instance.

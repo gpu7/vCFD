@@ -43,6 +43,7 @@ class Settings(BaseSettings):
 
     cases_root: Path = Field(default=Path("./cases/workspace"))
     templates_root: Path = Field(default=Path("./cases/templates"))
+    projects_root: Path = Field(default=Path("./cases/projects"))
     jobs_root: Path = Field(default=Path("./.vcfd/jobs"))
     openfoam_mode: OpenFOAMMode = OpenFOAMMode.MOCK
     openfoam_docker_image: str = "opencfd/openfoam-default:2506"

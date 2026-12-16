@@ -82,7 +82,7 @@ class FoamRunner:
                 "Mesh OK.\n"
             )
             return RunResult(0, out, ["mock", *args], "mock")
-        if cmd in {"simpleFoam", "foamRun", "pimpleFoam"}:
+        if cmd in {"simpleFoam", "foamRun", "pimpleFoam", "icoFoam"}:
             # Write a fake time directory with minimal U/p so post tools can run.
             tdir = case_dir / "1000"
             tdir.mkdir(parents=True, exist_ok=True)

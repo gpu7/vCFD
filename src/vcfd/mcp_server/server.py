@@ -21,12 +21,14 @@ from vcfd.config import OpenFOAMMode, Settings, clamp_job_timeout, get_settings
 from vcfd.gpu_run import stage_case, status_for_run, upload_run
 from vcfd.gpu_run import summary_for as gpu_summary
 from vcfd.mcp_server import cases as case_ops
+from vcfd.mcp_server.case_spec import is_planar_channel, read_case_spec, resolve_solver_name
 from vcfd.mcp_server.curle import read_curle_observers
 from vcfd.mcp_server.field_sample import sample_pipe_results
 from vcfd.mcp_server.foam_runner import FoamRunner
 from vcfd.mcp_server.jobs import JobManager
 from vcfd.mcp_server.paths import resolve_case_dir
 from vcfd.mcp_server.pipe_params import set_pipe_parameters as apply_pipe_params
+from vcfd.mcp_server.planar_compare import compare_planar_channel
 from vcfd.mcp_server.responses import fail, ok
 
 mcp = FastMCP(
@@ -36,6 +38,8 @@ mcp = FastMCP(
         "(create_case with template hagen_poiseuille, set_pipe_parameters, "
         "generate_mesh, start_solver, get_job_status, summarize_results, "
         "compare_to_analytical, export_for_paraview). "
+        "Committed projects are listed with list_projects and copied with "
+        "create_case(project=the name). "
         "Long runs return job_id; poll with get_job_status. "
         "cylinder_aeroacoustic is a coarse 2D circular cylinder with Curle "
         "observers, not FW-H. "
@@ -107,6 +111,29 @@ def list_templates() -> dict[str, Any]:
 
 
 @mcp.tool
+def list_projects() -> dict[str, Any]:
+    """List committed projects under cases/projects. These are not workspace runs."""
+    items = case_ops.list_projects(_s().projects_root)
+    if not items:
+        return ok(
+            "No committed projects. Add a directory under cases/projects.",
+            data={"projects": []},
+        )
+    parts = []
+    for item in items:
+        detail = ", ".join(
+            bit
+            for bit in (item.get("geometry"), item.get("application"))
+            if bit
+        )
+        parts.append(f"{item['name']} ({detail})" if detail else item["name"])
+    return ok(
+        f"Found {len(items)} project(s): {', '.join(parts)}.",
+        data={"projects": items},
+    )
+
+
+@mcp.tool
 def list_cases() -> dict[str, Any]:
     """List CFD cases in the workspace with mesh and time status."""
     items = case_ops.list_cases(_s().cases_root)
@@ -121,14 +148,19 @@ def create_case(
     name: str,
     template: str = "hagen_poiseuille",
     description: str = "",
+    project: str | None = None,
 ) -> dict[str, Any]:
-    """Create a new OpenFOAM case from a template.
+    """Create a workspace case from a template or a committed project.
 
     Args:
         name: Case directory name (letters, digits, ._-).
         template: Template name (default: hagen_poiseuille laminar pipe).
         description: Optional human description.
+        project: Name under cases/projects. When set, dictionaries are copied
+            as stored and template is not used.
     """
+    if project is not None and project.strip():
+        return _create_from_project(name, project.strip(), template, description)
     try:
         path = case_ops.create_case_from_template(
             _s().cases_root,
@@ -170,6 +202,46 @@ def create_case(
     return ok(
         summary,
         data={"name": name, "path": str(path), "template": template},
+    )
+
+
+def _create_from_project(
+    name: str,
+    project: str,
+    template: str,
+    description: str,
+) -> dict[str, Any]:
+    try:
+        path, warnings = case_ops.create_case_from_project(
+            _s().cases_root,
+            _s().projects_root,
+            name,
+            project,
+            description=description,
+        )
+    except (FileExistsError, FileNotFoundError, ValueError) as exc:
+        return fail(str(exc))
+    meta = case_ops.read_meta(path)
+    solver_name = meta.get("solver") or "simpleFoam"
+    if template != "hagen_poiseuille":
+        warnings.append(
+            f"Template '{template}' was not used because project '{project}' was set."
+        )
+    summary = (
+        f"Created case '{name}' from project '{project}'. "
+        f"Solver is {solver_name}. "
+        "Next: generate_mesh, check_mesh, then start_solver. "
+        "Dictionaries were copied as stored. modifyMesh is not run."
+    )
+    return ok(
+        summary,
+        data={
+            "name": name,
+            "path": str(path),
+            "project": project,
+            "solver": solver_name,
+        },
+        warnings=warnings,
     )
 
 
@@ -240,9 +312,13 @@ def describe_case(case_name: str) -> dict[str, Any]:
     meshed = "meshed" if status["meshed"] else "not meshed yet"
     latest = status["latest_time"] or "no results"
     params = status.get("parameters") or {}
+    if status.get("project"):
+        origin = f"Project: {status['project']}."
+    else:
+        origin = f"Template: {status.get('template')}."
     summary = (
         f"Case '{case_name}' is {meshed}. Latest time: {latest}. "
-        f"Template: {status.get('template')}. Solver: {status.get('solver')}."
+        f"{origin} Solver: {status.get('solver')}."
     )
     if params:
         summary += (
@@ -560,7 +636,15 @@ def start_solver(
             detail = " ".join(report["errors"])
             return fail(f"Setup check failed for '{case_name}'. {detail}", data=report)
         setup_warnings = list(report["warnings"])
-    solver_name = solver or meta.get("solver") or "simpleFoam"
+    meta_solver = meta.get("solver") if isinstance(meta.get("solver"), str) else None
+    try:
+        solver_name = resolve_solver_name(
+            path,
+            explicit=solver,
+            meta_solver=meta_solver,
+        )
+    except ValueError as exc:
+        return fail(str(exc))
     timeout = clamp_job_timeout(timeout_sec, _s().default_job_timeout_sec)
     try:
         cmd = _r().build_command(path, [solver_name])
@@ -730,18 +814,23 @@ def summarize_results(case_name: str) -> dict[str, Any]:
 
 
 @mcp.tool
-def compare_to_analytical(case_name: str) -> dict[str, Any]:
-    """Compare numerical pipe flow to the Hagen–Poiseuille solution.
+def compare_to_analytical(
+    case_name: str,
+    sample_x_min: float | None = None,
+    sample_x_max: float | None = None,
+) -> dict[str, Any]:
+    """Compare a solved case with pipe or planar Poiseuille theory.
 
-    Samples the latest solved ``U`` and ``p`` on the structured half-channel
-    mesh. Velocity error is ``|u - u_analytical| / u_centerline`` with
-    ``u_centerline = 2 * U_bulk``. OpenFOAM incompressible ``p`` is kinematic
-    (``p/ρ``); it is multiplied by the case density and compared, in pascals,
-    with ``Δp = 32 μ L U_bulk / D²`` (equal to ``8 μ L Q / (π R⁴)``).
+    The model comes from case.yaml ``geometry`` (``planar_channel`` or
+    ``axisymmetric_pipe``) or from vcfd.json. A planar channel uses
+    ``u(y) = 1.5 U_mean (1 - (y/h)²)`` with ``h = H/2``, and
+    ``dp/dx = -12 μ U_mean / H²`` reported in pascals. The sample window
+    defaults to 80–90% of the length. ``sample_x_min`` and ``sample_x_max``
+    override it. A pipe still uses ``u = 2 U_bulk (1 - (r/R)²)`` and
+    ``Δp = 32 μ L U_bulk / D²``.
 
     Missing time directories, or a missing, truncated, or unreadable ``U`` or
-    ``p``, fail the tool. Mock mode returns the comparison of its placeholder
-    field and sets ``validating`` false.
+    ``p``, fail the tool. Mock mode sets ``validating`` false.
     """
     try:
         path = resolve_case_dir(_s().cases_root, case_name, must_exist=True)
@@ -750,6 +839,21 @@ def compare_to_analytical(case_name: str) -> dict[str, Any]:
     meta = case_ops.read_meta(path)
     params = meta.get("parameters") or {}
     physics = meta.get("physics") or {}
+    if is_planar_channel(path):
+        status = case_ops.case_status(path)
+        latest = status.get("latest_time")
+        if not latest or latest in {"0", "0.orig"}:
+            return fail("No solved results to compare. Run the solver first.")
+        return compare_planar_channel(
+            path,
+            case_name=case_name,
+            spec=read_case_spec(path),
+            latest=str(latest),
+            sample_x_min=sample_x_min,
+            sample_x_max=sample_x_max,
+            validating=_s().openfoam_mode != OpenFOAMMode.MOCK,
+            openfoam_mode=_s().openfoam_mode.value,
+        )
     p = _pipe_from_params(params)
     if not p and (
         physics.get("acoustics") == "curle"
