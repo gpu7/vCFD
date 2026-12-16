@@ -1,0 +1,102 @@
+name: laminar-pipe-flow-case2
+case: case2
+status: inputs imported, not yet run
+source:
+  tutorial: T2_hagen_poiseuille.pdf
+  author: Wolf Dynamics (joegi)
+  year: 2017
+  tutorial_path: $PTOFC/101OF/laminar_pipe/case2
+  imported_from: owner laminar_pipe/case2
+  archive_sha256: 3d03d49560353ca2f84656c2c8d8e8abdda7f5fdc952984608324152c13e0c29
+  openfoam_header: "4.x"
+  readme_cases: Velocity BC + simpleFoam
+geometry: planar_channel
+dimensions:
+  x_m: [0, 10]
+  y_m: [-0.5, 0.5]
+  z_m: [0, 0.1]
+  height_m: 1.0
+  half_height_m: 0.5
+  length_m: 10
+  pdf_diameter_note: >-
+    The tutorial PDF says diameter 0.5 m. The mesh spans y = -0.5 to 0.5,
+    so 0.5 m is the half-height and the channel height is H = 1.0 m.
+mesh:
+  generator: blockMesh
+  blocks: 1
+  cells: [100, 10, 1]
+  grading: uniform
+  patches:
+    walls: [top, bottom]
+    inlet_outlet: [inlet, outlet]
+    empty: [front, back]
+solver:
+  application: simpleFoam
+  endTime: 1000
+  deltaT: 1
+  writeControl: runTime
+  writeInterval: 10
+  writePrecision: 8
+  ddt: steadyState
+  div_phi_U: bounded Gauss linear
+  simple:
+    nNonOrthogonalCorrectors: 1
+    pRefCell: 0
+    pRefValue: 0
+    residualControl: 1.0e-4
+    relaxation:
+      p: 0.3
+      U: 0.7
+  turbulence: laminar
+  turbulence_note: >-
+    simulationType is laminar. The RAS sub-dictionary still names
+    kOmegaSST with turbulence on, and SIMPLE residuals and relaxation
+    still list k, omega, and nuTilda. The selected model is laminar.
+nu: 0.01
+U_in_m_s: 1.0
+Re: 100
+Re_basis: U_in * H / nu with H = 1.0 m
+boundary_conditions:
+  inlet:
+    U: fixedValue (1 0 0)
+    p: zeroGradient
+  outlet:
+    U: zeroGradient
+    p: fixedValue 0
+  walls:
+    U: no-slip fixedValue (0 0 0)
+    p: zeroGradient
+  front_back:
+    U: empty
+    p: empty
+  pressure: kinematic, dimensions [0 2 -2 0 0 0 0]
+analytic:
+  model: planar_poiseuille
+  relation: u_max = 1.5 * U_mean
+  U_mean_m_s: 1.0
+  u_max_m_s: 1.5
+  profile: "u(y) = 1.5 * (1 - (y / 0.5)^2)"
+  plot_scripts: >-
+    gnuplot reads sampleDict time 108 and overlays coefficient 1.468,
+    while the plot title still says 20 s. The notebook intro still
+    says icoFoam and uses vmax = 1.4 in one cell. The planar result
+    for this inlet velocity is u_max = 1.5 m/s.
+modify_mesh:
+  present: true
+  applies_only_if_modifyMesh_is_run: true
+  move:
+    - from: [8, 0, 0.1]
+      to: [8.098, 0.085, 0.1]
+    - from: [8, 0, 0]
+      to: [8.098, 0.085, 0]
+vcfd_template:
+  name: hagen_poiseuille
+  geometry: axisymmetric_wedge
+  radius_m: 0.05
+  mesh: 50 axial x 20 radial
+  solver: simpleFoam
+  note: >-
+    Separate case from this planar channel (different radius, mesh,
+    and boundary geometry). Current MCP tools target that template.
+    Project-based create_case and a planar analytic comparison are
+    follow-up work.
