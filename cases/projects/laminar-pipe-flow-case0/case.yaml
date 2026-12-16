@@ -1,6 +1,7 @@
 name: laminar-pipe-flow-case0
 case: case0
-status: inputs imported, not yet run
+status: validated by voice run 2026-12-16
+results: results/2026-12-16_voice_run/RESULTS.md
 source:
   tutorial: T2_hagen_poiseuille.pdf
   author: Wolf Dynamics (joegi)
