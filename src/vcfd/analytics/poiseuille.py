@@ -155,3 +155,158 @@ def validation_gate_failures(
             f"is not under {dp_limit:.4g}"
         )
     return failures
+
+
+@dataclass(frozen=True)
+class PlanarChannelParams:
+    """2D planar channel, SI units. Pressure in OpenFOAM is kinematic."""
+
+    height: float  # H, m, full wall-to-wall height
+    length: float  # m
+    kinematic_viscosity: float  # nu, m²/s
+    density: float  # kg/m³, used to report pascals
+    mean_velocity: float  # m/s, bulk speed through the channel
+    pressure_driven: bool = False
+    imposed_delta_p_kinematic: float | None = None
+
+
+def half_height(p: PlanarChannelParams) -> float:
+    """h = H/2."""
+    return 0.5 * p.height
+
+
+def planar_centerline_velocity(p: PlanarChannelParams) -> float:
+    """u_max = 1.5 * U_mean for laminar planar Poiseuille flow."""
+    return 1.5 * p.mean_velocity
+
+
+def planar_axial_velocity(p: PlanarChannelParams, y: float) -> float:
+    """u(y) = 1.5 U_mean (1 - (y/h)²), with y measured from the centerline."""
+    h = half_height(p)
+    if h <= 0:
+        raise ValueError("Channel height must be positive.")
+    if abs(y) > h + 1e-9:
+        raise ValueError(f"y={y} is outside the channel half-height {h}.")
+    return planar_centerline_velocity(p) * (1.0 - (y / h) ** 2)
+
+
+def mean_velocity_from_kinematic_drop(
+    *,
+    height: float,
+    length: float,
+    nu: float,
+    delta_p_kinematic: float,
+) -> float:
+    """U_mean from an imposed kinematic drop: H² (p_in - p_out) / (12 nu L)."""
+    if height <= 0 or length <= 0 or nu <= 0:
+        raise ValueError("Height, length, and nu must be positive.")
+    return (height**2) * float(delta_p_kinematic) / (12.0 * nu * length)
+
+
+def dynamic_viscosity(p: PlanarChannelParams) -> float:
+    """μ = ρ nu."""
+    return p.density * p.kinematic_viscosity
+
+
+def pressure_gradient(p: PlanarChannelParams) -> float:
+    """dp/dx in Pa/m. Negative when the mean velocity is positive.
+
+    dp/dx = -12 μ U_mean / H².
+    """
+    if p.height <= 0:
+        raise ValueError("Channel height must be positive.")
+    return -12.0 * dynamic_viscosity(p) * p.mean_velocity / (p.height**2)
+
+
+def planar_pressure_drop(p: PlanarChannelParams) -> float:
+    """Inlet-to-outlet drop in pascals over the full length.
+
+    A pressure-driven case uses ρ times the imposed kinematic drop. A
+    velocity-driven case uses -dp/dx * L from the mean velocity.
+    """
+    if p.density <= 0:
+        raise ValueError("Density must be positive to report pascals.")
+    if p.pressure_driven:
+        if p.imposed_delta_p_kinematic is None:
+            raise ValueError("Pressure-driven channel is missing the imposed drop.")
+        return p.density * float(p.imposed_delta_p_kinematic)
+    return -pressure_gradient(p) * p.length
+
+
+def planar_reynolds_number(p: PlanarChannelParams) -> float:
+    """Re_H = U_mean H / nu."""
+    if p.kinematic_viscosity <= 0:
+        raise ValueError("nu must be positive.")
+    return p.mean_velocity * p.height / p.kinematic_viscosity
+
+
+def compare_planar_velocity_profile(
+    p: PlanarChannelParams,
+    y_positions: list[float],
+    numerical_u: list[float],
+) -> dict:
+    """Compare axial speed with u(y). Error is normalized by the centerline.
+
+    The local analytical speed is zero at the wall, so the denominator is
+    u_centerline = 1.5 U_mean.
+    """
+    if len(y_positions) != len(numerical_u):
+        raise ValueError("y positions and numerical_u must have the same length.")
+    if not y_positions:
+        raise ValueError("Need at least one sample point.")
+
+    u_center = planar_centerline_velocity(p)
+    u_scale = max(abs(u_center), 1e-12)
+    errors: list[dict] = []
+    abs_errors: list[float] = []
+    for y, u_num in zip(y_positions, numerical_u, strict=True):
+        u_an = planar_axial_velocity(p, y)
+        err = abs(u_num - u_an)
+        abs_errors.append(err)
+        errors.append(
+            {
+                "y": y,
+                "u_numerical": u_num,
+                "u_analytical": u_an,
+                "abs_error": err,
+                "rel_error": err / u_scale,
+            }
+        )
+    return {
+        "re": planar_reynolds_number(p),
+        "u_centerline_analytical": u_center,
+        "u_mean": p.mean_velocity,
+        "max_abs_error": max(abs_errors),
+        "mean_abs_error": sum(abs_errors) / len(abs_errors),
+        "max_rel_error": max(point["rel_error"] for point in errors),
+        "rel_error_normalization": "centerline_velocity",
+        "points": errors,
+        "laminar_ok": planar_reynolds_number(p) < 2300,
+    }
+
+
+def compare_planar_pressure_drop(
+    p: PlanarChannelParams,
+    delta_p_window_kinematic: float,
+    window_dx: float,
+) -> dict:
+    """Scale a cell-centered window drop to length L and compare in pascals."""
+    if window_dx <= 0:
+        raise ValueError("Pressure window must span a positive distance.")
+    if p.length <= 0:
+        raise ValueError("Channel length must be positive.")
+    kinematic_full = float(delta_p_window_kinematic) * (p.length / window_dx)
+    analytical = planar_pressure_drop(p)
+    sampled_pa = p.density * kinematic_full
+    abs_err = abs(sampled_pa - analytical)
+    rel = abs_err / max(abs(analytical), 1e-12)
+    return {
+        "delta_p_window_kinematic": float(delta_p_window_kinematic),
+        "window_dx": window_dx,
+        "delta_p_kinematic": kinematic_full,
+        "delta_p_sampled_pa": sampled_pa,
+        "delta_p_analytical_pa": analytical,
+        "delta_p_abs_error_pa": abs_err,
+        "delta_p_rel_error": rel,
+        "dp_dx_analytical_pa_per_m": pressure_gradient(p),
+    }

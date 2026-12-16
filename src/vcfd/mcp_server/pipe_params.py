@@ -7,6 +7,7 @@ import re
 from pathlib import Path
 from typing import Any
 
+from vcfd.mcp_server.case_spec import is_planar_channel
 from vcfd.mcp_server.cases import read_meta, write_meta
 
 
@@ -23,6 +24,11 @@ def set_pipe_parameters(
     wedge_half_angle_deg: float | None = None,
 ) -> dict[str, Any]:
     """Write physical and mesh parameters into case files + vcfd.json."""
+    if is_planar_channel(case_dir):
+        raise ValueError(
+            "Case is a planar channel. Pipe parameters would rewrite the mesh. "
+            "This case keeps the project dictionaries."
+        )
     meta = read_meta(case_dir)
     params: dict[str, Any] = dict(meta.get("parameters") or {})
 

@@ -8,9 +8,101 @@ import shutil
 from pathlib import Path
 from typing import Any
 
+from vcfd.mcp_server.case_spec import (
+    read_case_spec,
+    read_control_dict_application,
+)
 from vcfd.mcp_server.paths import resolve_case_dir, validate_case_name
 
 META_NAME = "vcfd.json"
+
+
+def list_projects(projects_root: Path) -> list[dict[str, Any]]:
+    """Committed project directories, with geometry and application when readable."""
+    if not projects_root.is_dir():
+        return []
+    items: list[dict[str, Any]] = []
+    for path in sorted(projects_root.iterdir()):
+        if not path.is_dir() or path.name.startswith("."):
+            continue
+        geometry = None
+        application = None
+        try:
+            geometry = read_case_spec(path).geometry
+        except OSError:
+            geometry = None
+        try:
+            application = read_control_dict_application(path)
+        except (OSError, ValueError):
+            application = None
+        items.append(
+            {
+                "name": path.name,
+                "geometry": geometry,
+                "application": application,
+            }
+        )
+    return items
+
+
+def create_case_from_project(
+    cases_root: Path,
+    projects_root: Path,
+    name: str,
+    project: str,
+    description: str = "",
+) -> tuple[Path, list[str]]:
+    """Copy a committed project into the workspace without rewriting dictionaries.
+
+    Returns the destination and any warnings. An illegal controlDict application
+    removes the copy and raises ValueError.
+    """
+    validate_case_name(name)
+    validate_case_name(project)
+    dest = resolve_case_dir(cases_root, name, must_exist=False)
+    if dest.exists():
+        raise FileExistsError(f"Case '{name}' already exists.")
+    src = _resolve_project_dir(projects_root, project)
+    warnings: list[str] = []
+    shutil.copytree(src, dest)
+    try:
+        application = read_control_dict_application(dest)
+    except ValueError:
+        shutil.rmtree(dest)
+        raise
+    if application is None:
+        application = "simpleFoam"
+        warnings.append(
+            "No controlDict application found. Solver recorded as simpleFoam."
+        )
+    spec = read_case_spec(dest)
+    physics: dict[str, Any] = {}
+    if spec.geometry:
+        physics["geometry"] = spec.geometry
+    meta: dict[str, Any] = {
+        "name": name,
+        "project": project,
+        "description": description,
+        "solver": application,
+        "parameters": {},
+        "physics": physics,
+    }
+    write_meta(dest, meta)
+    return dest, warnings
+
+
+def _resolve_project_dir(projects_root: Path, name: str) -> Path:
+    validate_case_name(name)
+    root = projects_root.resolve()
+    path = (root / name).resolve()
+    if not path.is_relative_to(root):
+        raise ValueError("Path escapes projects root.")
+    if not path.is_dir():
+        available = ", ".join(item["name"] for item in list_projects(projects_root))
+        raise FileNotFoundError(
+            f"Project '{name}' not found. Available: {available or '(none)'}"
+        )
+    return path
 
 
 def list_templates(templates_root: Path) -> list[str]:
@@ -94,15 +186,32 @@ def case_status(case_dir: Path) -> dict[str, Any]:
     meta = read_meta(case_dir)
     meshed = (case_dir / "constant" / "polyMesh" / "points").is_file()
     times = time_directories(case_dir)
+    physics = meta.get("physics") if isinstance(meta.get("physics"), dict) else {}
+    geometry = physics.get("geometry")
+    try:
+        spec = read_case_spec(case_dir)
+    except OSError:
+        spec = None
+    if spec is not None and spec.geometry:
+        geometry = spec.geometry
+    solver = meta.get("solver") or "simpleFoam"
+    try:
+        application = read_control_dict_application(case_dir)
+    except (OSError, ValueError):
+        application = None
+    if application:
+        solver = application
     return {
         "name": case_dir.name,
         "template": meta.get("template"),
+        "project": meta.get("project"),
+        "geometry": geometry,
         "description": meta.get("description", ""),
         "meshed": meshed,
         "latest_time": times[-1] if times else None,
         "n_time_dirs": len(times),
         "parameters": meta.get("parameters", {}),
-        "solver": meta.get("solver", "simpleFoam"),
+        "solver": solver,
     }
 
 
