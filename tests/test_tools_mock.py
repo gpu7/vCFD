@@ -318,7 +318,7 @@ def test_export_open_paraview_show_mesh_command(tmp_path: Path, monkeypatch):
     assert isinstance(env, dict)
     assert env["VCFD_PARAVIEW_FOAM"] == foam
     assert seen["start_new_session"] is True
-    assert f"Opened ParaView on {foam} with the mesh edges visible." in opened["summary"]
+    assert f"Opened ParaView on {foam} in wireframe, solid color." in opened["summary"]
 
 
 def test_export_open_paraview_script_failure_uses_open(tmp_path: Path, monkeypatch):
@@ -343,6 +343,6 @@ def test_export_open_paraview_script_failure_uses_open(tmp_path: Path, monkeypat
     assert opened["success"] is True
     assert opened["data"]["paraview_command"] == ["open", "-a", "ParaView", foam]
     assert f"Opened ParaView on {foam}." in opened["summary"]
-    assert "mesh edges" not in opened["summary"]
+    assert "wireframe" not in opened["summary"]
     assert calls == [["open", "-a", "ParaView", foam]]
     assert any("did not start" in warning for warning in opened["warnings"])

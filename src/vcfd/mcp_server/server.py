@@ -886,7 +886,7 @@ def _ensure_foam_file(case_dir: Path, case_name: str) -> tuple[Path | None, str 
 
 
 def _show_mesh_script() -> Path:
-    """Repo script that loads a .foam file and shows the mesh edges."""
+    """Repo script that loads a .foam file and shows a wireframe in a solid color."""
     return Path(__file__).resolve().parents[3] / "scripts" / "show_mesh.py"
 
 
@@ -1001,8 +1001,8 @@ def export_for_paraview(
 
     When open_paraview is true, or VCFD_AUTO_OPEN_PARAVIEW=1, a successful
     export opens `<case>/<case_name>.foam`. It prefers the ParaView 6.2 GUI
-    binary ``--script`` ``scripts/show_mesh.py`` so the mesh is shown with
-    edges. The foam path is ``VCFD_PARAVIEW_FOAM`` because ``--script`` cannot
+    binary ``--script`` ``scripts/show_mesh.py`` so the mesh is a wireframe
+    in a solid color. The foam path is ``VCFD_PARAVIEW_FOAM`` because ``--script`` cannot
     take a filename. If that launch fails, it falls back to ``open -a`` using
     PARAVIEW_APP, ParaView, ParaView-6.2.0, /Applications/ParaView-6.2.0.app,
     and /Applications/ParaView.app. If the .foam file cannot be created, it
@@ -1106,7 +1106,7 @@ def export_for_paraview(
                         paraview_command = command
                         paraview_tried = command
                         parts.append(
-                            f"Opened ParaView on {target} with the mesh edges visible."
+                            f"Opened ParaView on {target} in wireframe, solid color."
                         )
                     elif script_warning:
                         warnings.append(script_warning)

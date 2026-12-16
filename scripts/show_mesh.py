@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Open an OpenFOAM .foam file in ParaView with the mesh edges visible.
+"""Open an OpenFOAM .foam file in ParaView as a wireframe in a solid color.
 
 ParaView 6.2 rejects a data filename next to ``--script``. The GUI launch is::
 
@@ -29,6 +29,7 @@ def foam_path() -> str:
 def main() -> None:
     foam = foam_path()
     from paraview.simple import (
+        ColorBy,
         GetActiveViewOrCreate,
         OpenFOAMReader,
         Render,
@@ -40,7 +41,9 @@ def main() -> None:
     reader.MeshRegions = ["internalMesh"]
     view = GetActiveViewOrCreate("RenderView")
     display = Show(reader, view)
-    display.SetRepresentationType("Surface With Edges")
+    # Default view: Wireframe, Solid Color (no scalar coloring).
+    display.SetRepresentationType("Wireframe")
+    ColorBy(display, None)
     ResetCamera(view)
     Render(view)
 
