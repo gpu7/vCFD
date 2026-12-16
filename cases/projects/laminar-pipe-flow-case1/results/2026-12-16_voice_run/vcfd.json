@@ -1,0 +1,10 @@
+{
+  "name": "channel1",
+  "project": "laminar-pipe-flow-case1",
+  "description": "Laminar planar channel, T2 case 1, pressure-driven",
+  "solver": "icoFoam",
+  "parameters": {},
+  "physics": {
+    "geometry": "planar_channel"
+  }
+}

@@ -1,0 +1,591 @@
+{
+  "default_window": {
+    "summary": "Planar Poiseuille comparison for 'channel1' at time 20: mean velocity 1.27586 m/s, centerline 1.91379 m/s. Numerical max velocity 1.62305 m/s (15.19% from centerline). Pressure drop 1.522 Pa sampled, 1.531 Pa analytical (0.572% relative). Sampled x from 8 to 9 m. Density 1 kg/m\u00b3. Mean velocity comes from the imposed pressure drop.",
+    "success": true,
+    "job_id": null,
+    "data": {
+      "re": 127.58583333333333,
+      "u_centerline_analytical": 1.9137875,
+      "u_mean": 1.2758583333333333,
+      "max_abs_error": 0.27161240499999995,
+      "mean_abs_error": 0.16939939669999998,
+      "max_rel_error": 0.14192401455229484,
+      "rel_error_normalization": "centerline_velocity",
+      "points": [
+        {
+          "y": -0.45,
+          "u_numerical": 0.336242697,
+          "u_analytical": 0.3636196249999999,
+          "abs_error": 0.02737692799999991,
+          "rel_error": 0.014305103361789076
+        },
+        {
+          "y": -0.35,
+          "u_numerical": 0.860859087,
+          "u_analytical": 0.976031625,
+          "abs_error": 0.11517253799999994,
+          "rel_error": 0.060180421285017244
+        },
+        {
+          "y": -0.25,
+          "u_numerical": 1.24584666,
+          "u_analytical": 1.435340625,
+          "abs_error": 0.18949396500000004,
+          "rel_error": 0.09901515450383078
+        },
+        {
+          "y": -0.15000000000000002,
+          "u_numerical": 1.49820555,
+          "u_analytical": 1.7415466249999998,
+          "abs_error": 0.2433410749999998,
+          "rel_error": 0.1271515646329594
+        },
+        {
+          "y": -0.04999999999999999,
+          "u_numerical": 1.62303724,
+          "u_analytical": 1.894649625,
+          "abs_error": 0.27161238500000007,
+          "rel_error": 0.14192400410181386
+        },
+        {
+          "y": 0.050000000000000044,
+          "u_numerical": 1.62303722,
+          "u_analytical": 1.894649625,
+          "abs_error": 0.27161240499999995,
+          "rel_error": 0.14192401455229484
+        },
+        {
+          "y": 0.15000000000000002,
+          "u_numerical": 1.49820551,
+          "u_analytical": 1.7415466249999998,
+          "abs_error": 0.24334111499999977,
+          "rel_error": 0.1271515855339215
+        },
+        {
+          "y": 0.25,
+          "u_numerical": 1.2458466099999999,
+          "u_analytical": 1.435340625,
+          "abs_error": 0.18949401500000018,
+          "rel_error": 0.09901518063003348
+        },
+        {
+          "y": 0.35,
+          "u_numerical": 0.8608590319999999,
+          "u_analytical": 0.976031625,
+          "abs_error": 0.11517259300000005,
+          "rel_error": 0.06018045002384018
+        },
+        {
+          "y": 0.44999999999999996,
+          "u_numerical": 0.336242677,
+          "u_analytical": 0.36361962500000033,
+          "abs_error": 0.027376948000000345,
+          "rel_error": 0.014305113812270351
+        }
+      ],
+      "laminar_ok": true,
+      "delta_p_window_kinematic": 0.13700398399999997,
+      "window_dx": 0.8999999999999986,
+      "delta_p_kinematic": 1.5222664888888908,
+      "delta_p_sampled_pa": 1.5222664888888908,
+      "delta_p_analytical_pa": 1.53103,
+      "delta_p_abs_error_pa": 0.008763511111109068,
+      "delta_p_rel_error": 0.005723931674172987,
+      "dp_dx_analytical_pa_per_m": -0.153103,
+      "sample": {
+        "time": "20",
+        "n_cells": 1000,
+        "n_x": 100,
+        "n_y": 10,
+        "n_z": 1,
+        "y": [
+          -0.45,
+          -0.35,
+          -0.25,
+          -0.15000000000000002,
+          -0.04999999999999999,
+          0.050000000000000044,
+          0.15000000000000002,
+          0.25,
+          0.35,
+          0.44999999999999996
+        ],
+        "u_axial_mean_by_y": [
+          0.336242697,
+          0.860859087,
+          1.24584666,
+          1.49820555,
+          1.62303724,
+          1.62303722,
+          1.49820551,
+          1.2458466099999999,
+          0.8608590319999999,
+          0.336242677
+        ],
+        "u_max": 1.6230522,
+        "sample_x_min": 8.0,
+        "sample_x_max": 9.0,
+        "x_up": 8.05,
+        "x_down": 8.95,
+        "delta_p_window_kinematic": 0.13700398399999997,
+        "window_dx": 0.8999999999999986,
+        "n_axial_in_window": 10
+      },
+      "u_max_numerical": 1.6230522,
+      "u_max_rel_error": 0.15191618714198935,
+      "geometry": "planar_channel",
+      "pressure_driven": true,
+      "density": 1.0,
+      "sample_x_min": 8.0,
+      "sample_x_max": 9.0,
+      "validating": true,
+      "openfoam_mode": "docker",
+      "validation_path": "/workspace/case1_rerun/channel1/validation.json"
+    },
+    "warnings": [
+      "No density in case.yaml. Kinematic pressure is reported in pascals at density 1 kg/m\u00b3."
+    ]
+  },
+  "window_5.0_10.0": {
+    "summary": "Planar Poiseuille comparison for 'channel1' at time 20: mean velocity 1.27586 m/s, centerline 1.91379 m/s. Numerical max velocity 1.62307 m/s (15.19% from centerline). Pressure drop 1.523 Pa sampled, 1.531 Pa analytical (0.547% relative). Sampled x from 5 to 10 m. Density 1 kg/m\u00b3. Mean velocity comes from the imposed pressure drop.",
+    "success": true,
+    "job_id": null,
+    "data": {
+      "re": 127.58583333333333,
+      "u_centerline_analytical": 1.9137875,
+      "u_mean": 1.2758583333333333,
+      "max_abs_error": 0.27171263700000003,
+      "mean_abs_error": 0.16939938795999998,
+      "max_rel_error": 0.14197638818311858,
+      "rel_error_normalization": "centerline_velocity",
+      "points": [
+        {
+          "y": -0.45,
+          "u_numerical": 0.336277612,
+          "u_analytical": 0.3636196249999999,
+          "abs_error": 0.027342012999999887,
+          "rel_error": 0.014286859434498285
+        },
+        {
+          "y": -0.35,
+          "u_numerical": 0.8609230582,
+          "u_analytical": 0.976031625,
+          "abs_error": 0.11510856679999992,
+          "rel_error": 0.060146994794354085
+        },
+        {
+          "y": -0.25,
+          "u_numerical": 1.245883644,
+          "u_analytical": 1.435340625,
+          "abs_error": 0.18945698099999997,
+          "rel_error": 0.09899582947427547
+        },
+        {
+          "y": -0.15000000000000002,
+          "u_numerical": 1.498169946,
+          "u_analytical": 1.7415466249999998,
+          "abs_error": 0.24337667899999982,
+          "rel_error": 0.1271701685793223
+        },
+        {
+          "y": -0.04999999999999999,
+          "u_numerical": 1.622937008,
+          "u_analytical": 1.894649625,
+          "abs_error": 0.27171261699999993,
+          "rel_error": 0.14197637773263747
+        },
+        {
+          "y": 0.050000000000000044,
+          "u_numerical": 1.622936988,
+          "u_analytical": 1.894649625,
+          "abs_error": 0.27171263700000003,
+          "rel_error": 0.14197638818311858
+        },
+        {
+          "y": 0.15000000000000002,
+          "u_numerical": 1.4981699019999999,
+          "u_analytical": 1.7415466249999998,
+          "abs_error": 0.2433767229999999,
+          "rel_error": 0.12717019157038068
+        },
+        {
+          "y": 0.25,
+          "u_numerical": 1.2458836,
+          "u_analytical": 1.435340625,
+          "abs_error": 0.18945702500000006,
+          "rel_error": 0.09899585246533382
+        },
+        {
+          "y": 0.35,
+          "u_numerical": 0.860923015,
+          "u_analytical": 0.976031625,
+          "abs_error": 0.11510860999999994,
+          "rel_error": 0.06014701736739316
+        },
+        {
+          "y": 0.44999999999999996,
+          "u_numerical": 0.3362775972,
+          "u_analytical": 0.36361962500000033,
+          "abs_error": 0.027342027800000335,
+          "rel_error": 0.014286867167854496
+        }
+      ],
+      "laminar_ok": true,
+      "delta_p_window_kinematic": 0.7461013993300001,
+      "window_dx": 4.8999999999999995,
+      "delta_p_kinematic": 1.5226559170000002,
+      "delta_p_sampled_pa": 1.5226559170000002,
+      "delta_p_analytical_pa": 1.53103,
+      "delta_p_abs_error_pa": 0.008374082999999644,
+      "delta_p_rel_error": 0.0054695747307365915,
+      "dp_dx_analytical_pa_per_m": -0.153103,
+      "sample": {
+        "time": "20",
+        "n_cells": 1000,
+        "n_x": 100,
+        "n_y": 10,
+        "n_z": 1,
+        "y": [
+          -0.45,
+          -0.35,
+          -0.25,
+          -0.15000000000000002,
+          -0.04999999999999999,
+          0.050000000000000044,
+          0.15000000000000002,
+          0.25,
+          0.35,
+          0.44999999999999996
+        ],
+        "u_axial_mean_by_y": [
+          0.336277612,
+          0.8609230582,
+          1.245883644,
+          1.498169946,
+          1.622937008,
+          1.622936988,
+          1.4981699019999999,
+          1.2458836,
+          0.860923015,
+          0.3362775972
+        ],
+        "u_max": 1.6230721,
+        "sample_x_min": 5.0,
+        "sample_x_max": 10.0,
+        "x_up": 5.05,
+        "x_down": 9.95,
+        "delta_p_window_kinematic": 0.7461013993300001,
+        "window_dx": 4.8999999999999995,
+        "n_axial_in_window": 50
+      },
+      "u_max_numerical": 1.6230721,
+      "u_max_rel_error": 0.15190578891334597,
+      "geometry": "planar_channel",
+      "pressure_driven": true,
+      "density": 1.0,
+      "sample_x_min": 5.0,
+      "sample_x_max": 10.0,
+      "validating": true,
+      "openfoam_mode": "docker",
+      "validation_path": "/workspace/case1_rerun/channel1/validation.json"
+    },
+    "warnings": [
+      "No density in case.yaml. Kinematic pressure is reported in pascals at density 1 kg/m\u00b3."
+    ]
+  },
+  "window_8.0_9.5": {
+    "summary": "Planar Poiseuille comparison for 'channel1' at time 20: mean velocity 1.27586 m/s, centerline 1.91379 m/s. Numerical max velocity 1.62306 m/s (15.19% from centerline). Pressure drop 1.522 Pa sampled, 1.531 Pa analytical (0.574% relative). Sampled x from 8 to 9.5 m. Density 1 kg/m\u00b3. Mean velocity comes from the imposed pressure drop.",
+    "success": true,
+    "job_id": null,
+    "data": {
+      "re": 127.58583333333333,
+      "u_centerline_analytical": 1.9137875,
+      "u_mean": 1.2758583333333333,
+      "max_abs_error": 0.2716050716666667,
+      "mean_abs_error": 0.1693993992,
+      "max_rel_error": 0.1419201827092437,
+      "rel_error_normalization": "centerline_velocity",
+      "points": [
+        {
+          "y": -0.45,
+          "u_numerical": 0.3362401573333333,
+          "u_analytical": 0.3636196249999999,
+          "abs_error": 0.0273794676666666,
+          "rel_error": 0.01430643039870759
+        },
+        {
+          "y": -0.35,
+          "u_numerical": 0.8608544366666667,
+          "u_analytical": 0.976031625,
+          "abs_error": 0.11517718833333324,
+          "rel_error": 0.06018285119603573
+        },
+        {
+          "y": -0.25,
+          "u_numerical": 1.2458439466666666,
+          "u_analytical": 1.435340625,
+          "abs_error": 0.1894966783333334,
+          "rel_error": 0.09901657228575973
+        },
+        {
+          "y": -0.15000000000000002,
+          "u_numerical": 1.4982081266666667,
+          "u_analytical": 1.7415466249999998,
+          "abs_error": 0.2433384983333331,
+          "rel_error": 0.12715021826265094
+        },
+        {
+          "y": -0.04999999999999999,
+          "u_numerical": 1.6230445666666666,
+          "u_analytical": 1.894649625,
+          "abs_error": 0.27160505833333337,
+          "rel_error": 0.14192017574225632
+        },
+        {
+          "y": 0.050000000000000044,
+          "u_numerical": 1.6230445533333333,
+          "u_analytical": 1.894649625,
+          "abs_error": 0.2716050716666667,
+          "rel_error": 0.1419201827092437
+        },
+        {
+          "y": 0.15000000000000002,
+          "u_numerical": 1.4982080666666666,
+          "u_analytical": 1.7415466249999998,
+          "abs_error": 0.24333855833333318,
+          "rel_error": 0.12715024961409413
+        },
+        {
+          "y": 0.25,
+          "u_numerical": 1.2458438866666666,
+          "u_analytical": 1.435340625,
+          "abs_error": 0.18949673833333347,
+          "rel_error": 0.09901660363720291
+        },
+        {
+          "y": 0.35,
+          "u_numerical": 0.8608543799999999,
+          "u_analytical": 0.976031625,
+          "abs_error": 0.11517724500000004,
+          "rel_error": 0.06018288080573211
+        },
+        {
+          "y": 0.44999999999999996,
+          "u_numerical": 0.33624013733333336,
+          "u_analytical": 0.36361962500000033,
+          "abs_error": 0.02737948766666698,
+          "rel_error": 0.014306440849188836
+        }
+      ],
+      "laminar_ok": true,
+      "delta_p_window_kinematic": 0.21311302989999997,
+      "window_dx": 1.3999999999999986,
+      "delta_p_kinematic": 1.5222359278571442,
+      "delta_p_sampled_pa": 1.5222359278571442,
+      "delta_p_analytical_pa": 1.53103,
+      "delta_p_abs_error_pa": 0.008794072142855658,
+      "delta_p_rel_error": 0.0057438927668665265,
+      "dp_dx_analytical_pa_per_m": -0.153103,
+      "sample": {
+        "time": "20",
+        "n_cells": 1000,
+        "n_x": 100,
+        "n_y": 10,
+        "n_z": 1,
+        "y": [
+          -0.45,
+          -0.35,
+          -0.25,
+          -0.15000000000000002,
+          -0.04999999999999999,
+          0.050000000000000044,
+          0.15000000000000002,
+          0.25,
+          0.35,
+          0.44999999999999996
+        ],
+        "u_axial_mean_by_y": [
+          0.3362401573333333,
+          0.8608544366666667,
+          1.2458439466666666,
+          1.4982081266666667,
+          1.6230445666666666,
+          1.6230445533333333,
+          1.4982080666666666,
+          1.2458438866666666,
+          0.8608543799999999,
+          0.33624013733333336
+        ],
+        "u_max": 1.6230633,
+        "sample_x_min": 8.0,
+        "sample_x_max": 9.5,
+        "x_up": 8.05,
+        "x_down": 9.45,
+        "delta_p_window_kinematic": 0.21311302989999997,
+        "window_dx": 1.3999999999999986,
+        "n_axial_in_window": 15
+      },
+      "u_max_numerical": 1.6230633,
+      "u_max_rel_error": 0.1519103871250073,
+      "geometry": "planar_channel",
+      "pressure_driven": true,
+      "density": 1.0,
+      "sample_x_min": 8.0,
+      "sample_x_max": 9.5,
+      "validating": true,
+      "openfoam_mode": "docker",
+      "validation_path": "/workspace/case1_rerun/channel1/validation.json"
+    },
+    "warnings": [
+      "No density in case.yaml. Kinematic pressure is reported in pascals at density 1 kg/m\u00b3."
+    ]
+  },
+  "window_0.0_10.0": {
+    "summary": "Planar Poiseuille comparison for 'channel1' at time 20: mean velocity 1.27586 m/s, centerline 1.91379 m/s. Numerical max velocity 1.62307 m/s (15.19% from centerline). Pressure drop 1.53 Pa sampled, 1.531 Pa analytical (0.0671% relative). Sampled x from 0 to 10 m. Density 1 kg/m\u00b3. Mean velocity comes from the imposed pressure drop.",
+    "success": true,
+    "job_id": null,
+    "data": {
+      "re": 127.58583333333333,
+      "u_centerline_analytical": 1.9137875,
+      "u_mean": 1.2758583333333333,
+      "max_abs_error": 0.27321671999999997,
+      "mean_abs_error": 0.16939545889000002,
+      "max_rel_error": 0.14276230772747756,
+      "rel_error_normalization": "centerline_velocity",
+      "points": [
+        {
+          "y": -0.45,
+          "u_numerical": 0.3369334153,
+          "u_analytical": 0.3636196249999999,
+          "abs_error": 0.026686209699999908,
+          "rel_error": 0.01394418643658186
+        },
+        {
+          "y": -0.35,
+          "u_numerical": 0.8619855033,
+          "u_analytical": 0.976031625,
+          "abs_error": 0.11404612169999995,
+          "rel_error": 0.05959184167521209
+        },
+        {
+          "y": -0.25,
+          "u_numerical": 1.246346638,
+          "u_analytical": 1.435340625,
+          "abs_error": 0.18899398700000014,
+          "rel_error": 0.09875390397314233
+        },
+        {
+          "y": -0.15000000000000002,
+          "u_numerical": 1.4975123769999998,
+          "u_analytical": 1.7415466249999998,
+          "abs_error": 0.24403424799999995,
+          "rel_error": 0.1275137641979582
+        },
+        {
+          "y": -0.04999999999999999,
+          "u_numerical": 1.62143292,
+          "u_analytical": 1.894649625,
+          "abs_error": 0.27321670500000006,
+          "rel_error": 0.14276229988961683
+        },
+        {
+          "y": 0.050000000000000044,
+          "u_numerical": 1.621432905,
+          "u_analytical": 1.894649625,
+          "abs_error": 0.27321671999999997,
+          "rel_error": 0.14276230772747756
+        },
+        {
+          "y": 0.15000000000000002,
+          "u_numerical": 1.497512362,
+          "u_analytical": 1.7415466249999998,
+          "abs_error": 0.24403426299999986,
+          "rel_error": 0.12751377203581896
+        },
+        {
+          "y": 0.25,
+          "u_numerical": 1.246346628,
+          "u_analytical": 1.435340625,
+          "abs_error": 0.18899399700000008,
+          "rel_error": 0.09875390919838282
+        },
+        {
+          "y": 0.35,
+          "u_numerical": 0.8619854991,
+          "u_analytical": 0.976031625,
+          "abs_error": 0.11404612589999996,
+          "rel_error": 0.059591843869813116
+        },
+        {
+          "y": 0.44999999999999996,
+          "u_numerical": 0.33693341340000005,
+          "u_analytical": 0.36361962500000033,
+          "abs_error": 0.026686211600000287,
+          "rel_error": 0.01394418742937776
+        }
+      ],
+      "laminar_ok": true,
+      "delta_p_window_kinematic": 1.51470315933,
+      "window_dx": 9.899999999999999,
+      "delta_p_kinematic": 1.5300031912424243,
+      "delta_p_sampled_pa": 1.5300031912424243,
+      "delta_p_analytical_pa": 1.53103,
+      "delta_p_abs_error_pa": 0.001026808757575548,
+      "delta_p_rel_error": 0.0006706653413555241,
+      "dp_dx_analytical_pa_per_m": -0.153103,
+      "sample": {
+        "time": "20",
+        "n_cells": 1000,
+        "n_x": 100,
+        "n_y": 10,
+        "n_z": 1,
+        "y": [
+          -0.45,
+          -0.35,
+          -0.25,
+          -0.15000000000000002,
+          -0.04999999999999999,
+          0.050000000000000044,
+          0.15000000000000002,
+          0.25,
+          0.35,
+          0.44999999999999996
+        ],
+        "u_axial_mean_by_y": [
+          0.3369334153,
+          0.8619855033,
+          1.246346638,
+          1.4975123769999998,
+          1.62143292,
+          1.621432905,
+          1.497512362,
+          1.246346628,
+          0.8619854991,
+          0.33693341340000005
+        ],
+        "u_max": 1.6230721,
+        "sample_x_min": 0.0,
+        "sample_x_max": 10.0,
+        "x_up": 0.05,
+        "x_down": 9.95,
+        "delta_p_window_kinematic": 1.51470315933,
+        "window_dx": 9.899999999999999,
+        "n_axial_in_window": 100
+      },
+      "u_max_numerical": 1.6230721,
+      "u_max_rel_error": 0.15190578891334597,
+      "geometry": "planar_channel",
+      "pressure_driven": true,
+      "density": 1.0,
+      "sample_x_min": 0.0,
+      "sample_x_max": 10.0,
+      "validating": true,
+      "openfoam_mode": "docker",
+      "validation_path": "/workspace/case1_rerun/channel1/validation.json"
+    },
+    "warnings": [
+      "No density in case.yaml. Kinematic pressure is reported in pascals at density 1 kg/m\u00b3."
+    ]
+  },
+  "_default_window_file_sha256": "df194d6f48b395fa5330846b7650100b2400cbf7e2e82e2db5be32b3fdba074f"
+}

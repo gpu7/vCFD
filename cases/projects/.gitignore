@@ -14,3 +14,4 @@ dynamicCode/
 # Date-prefixed validation notes. Solved time directories stay ignored.
 !laminar-pipe-flow-case2/results/2026-12-16_voice_run/
 !laminar-pipe-flow-case0/results/2026-12-16_voice_run/
+!laminar-pipe-flow-case1/results/2026-12-16_voice_run/

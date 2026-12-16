@@ -1,6 +1,6 @@
 # laminar-pipe-flow-case1
 
-Wolf Dynamics laminar-channel tutorial, case 1. The OpenFOAM dictionaries in this folder are the tutorial files, copied verbatim. vCFD has not run this case.
+Wolf Dynamics laminar-channel tutorial, case 1. The OpenFOAM dictionaries in this folder are the tutorial files, copied verbatim. A voice-driven run on 16 December 2026 is recorded under `results/2026-12-16_voice_run/`.
 
 ## Source
 
@@ -74,6 +74,22 @@ The design point shared with the velocity-driven cases is U = 1 m/s and Re_H = 1
 
 `cases/templates/hagen_poiseuille` is a different case: axisymmetric wedge, radius 0.05 m, length 2.0 m, 50 axial × 20 radial, `simpleFoam`. This project is the Wolf Dynamics planar channel, pressure-driven, `icoFoam`.
 
+## Results
+
+Voice run on 16 December 2026. Full write-up: [`results/2026-12-16_voice_run/RESULTS.md`](results/2026-12-16_voice_run/RESULTS.md).
+
+The solve finished in `cases/workspace/channel1` (return code 0, OpenFOAM 2506 in Docker, `icoFoam`) and reached endTime 20. It had **not** reached steady state. Outlet mean Ux was 0.9995 at t = 15, 1.0739 at t = 18, 1.0943 at t = 19, and 1.1128 at t = 20, still rising by about 0.0185 m/s per second. Final initial residuals were about 1e-3 (Ux 1.03e-3, Uy 1.83e-3). Max |U(19) − U(20)| was 0.0293. At t = 20 the outlet mean is 1.1128 m/s (Re_H 111.3), not the steady mean implied by the imposed drop. A rough extrapolation gives a steady mean of about 1.30 m/s. That figure is an estimate, not a measurement. This run is not validated. Follow-up is a rerun with a longer endTime.
+
+Settings were sha256-identical to this project at collection. The voice run's `compare_to_analytical` JSON is saved as `results/2026-12-16_voice_run/validation.json`. Verbatim summary:
+
+> Planar Poiseuille comparison for 'channel1' at time 20: mean velocity 1.27586 m/s, centerline 1.91379 m/s. Numerical max velocity 1.62305 m/s (15.19% from centerline). Pressure drop 1.522 Pa sampled, 1.531 Pa analytical (0.572% relative). Sampled x from 8 to 9 m. Density 1 kg/m³. Mean velocity comes from the imposed pressure drop.
+
+`validating` is true, `pressure_driven` is true, and Re is 127.5858. The tool's mean and centerline come from the imposed drop, H²·Δp/(12·ν·L). That reference assumes steady fully developed flow. The tool does not check steadiness, so the 15.19% velocity gap is the unsteady state measured against that steady reference. A box re-run at `de5b189` matched all 113 leaf values except `validation_path`.
+
+Supporting field comparison at t = 20: outlet max Ux 1.623072, which is −2.77% versus the parabola on the computed mean (peak 1.66926), max absolute error 1.77% of that peak. max/mean is 1.4585 versus 1.4706 for the exact discrete solution on this 10-cell mesh. Developed gradient for x ≥ 5 is −0.15226 versus the imposed −0.153103 (−0.55%). Case 0, which was steady, had outlet max 1.4702, mean 1.0000, and developed gradient −0.11889.
+
+Further follow-ups, unchanged in this record: `compare_to_analytical` could warn when the field is not steady; the four tutorial `surfaceRegion` function objects are unknown in OpenFOAM v2506; no mesh logs were found.
+
 ## Status
 
-Inputs imported. This case has not been run in vCFD. Follow-up work is a project-based `create_case`, an `icoFoam` run, and a planar analytic comparison. Current MCP tools target the axisymmetric pipe template.
+Run completed 2026-12-16; not steady at t=20, not validated. See Results. Follow-up is a rerun with a longer endTime. Current MCP tools target the axisymmetric pipe template.
