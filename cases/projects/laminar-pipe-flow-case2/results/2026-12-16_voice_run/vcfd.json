@@ -1,0 +1,10 @@
+{
+  "name": "channel2",
+  "project": "laminar-pipe-flow-case2",
+  "description": "Laminar planar channel, T2 case 2, simpleFoam",
+  "solver": "simpleFoam",
+  "parameters": {},
+  "physics": {
+    "geometry": "planar_channel"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "job_id": "0ed04e5fa8c2",
+  "case_name": "channel2",
+  "command": [
+    "docker",
+    "run",
+    "--rm",
+    "-v",
+    "/Users/richardcasey/vcfd/cases/workspace:/work",
+    "opencfd/openfoam-default:2506",
+    "bash",
+    "-lc",
+    "set -e; if [ -f /openfoam/bash.rc ]; then . /openfoam/bash.rc; elif [ -f /usr/lib/openfoam/openfoam2506/etc/bashrc ]; then . /usr/lib/openfoam/openfoam2506/etc/bashrc; fi; cd '/work/channel2'; 'simpleFoam'"
+  ],
+  "state": "finished",
+  "pid": 20507,
+  "created_at": 1797454804.123439,
+  "started_at": 1797454804.122777,
+  "finished_at": 1797454805.590067,
+  "returncode": 0,
+  "log_path": "/Users/richardcasey/vcfd/.vcfd/jobs/0ed04e5fa8c2/stdout.log",
+  "error": null,
+  "meta": {
+    "action": "solve",
+    "solver": "simpleFoam",
+    "timeout_sec": 3600
+  }
+}
