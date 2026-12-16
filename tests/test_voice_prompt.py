@@ -1,0 +1,17 @@
+"""The xAI voice prompt keeps the proven pipe phrasing and the safety lines."""
+
+from pathlib import Path
+
+PROMPT = Path(__file__).resolve().parents[1] / "prompts" / "voice_agent_system.md"
+
+
+def test_voice_prompt_has_proven_pipe_phrasing():
+    text = PROMPT.read_text()
+    assert "Voice Agent Builder" in text
+    assert "Run the full Hagen–Poiseuille test." in text
+    assert "full_test" in text
+    assert "confirm=true" in text
+    assert "job_id" in text
+    assert "get_job_status" in text
+    assert "compare_to_analytical" in text
+    assert "export_for_paraview" in text
