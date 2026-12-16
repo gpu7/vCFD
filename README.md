@@ -83,6 +83,8 @@ Through MCP tools (or voice):
 
 `compare_to_analytical` reads the latest solved `U` and `p`. It fails when either field is missing or unreadable, and it does not fill in the analytical parabola. Velocity error is a fraction of the centerline speed `2 U_bulk`. Kinematic pressure is multiplied by density and compared, in pascals, with `Δp = 32 μ L U_bulk / D²` (the same as `8 μ L Q / (π R⁴)`). In mock mode the result is marked non-validating: the mock solver writes a placeholder field. Details: [docs/mcp-tools.md](docs/mcp-tools.md).
 
+The official coarse-mesh baseline is the voice case `full_test` (Re 100, 50 axial × 20 radial, OpenFOAM 2506): centerline velocity error 0.391% and pressure-drop error 19.5%, inside gates of 1% and 25%. Record: [docs/validation/hagen_poiseuille.md](docs/validation/hagen_poiseuille.md).
+
 ### Aeroacoustic cylinder
 
 `cylinder_aeroacoustic` is a coarse 2D circular cylinder (`pimpleFoam`, Re 150, 1024 cells) with Curle observers. The default run is 0.2 s. It is not FW-H. The voice AMI stays on `opencfd/openfoam-default:2506` (no CUDA). A GPU worker is a separate machine. Details: [`docs/aeroacoustics.md`](docs/aeroacoustics.md) and [`cases/templates/cylinder_aeroacoustic/README.md`](cases/templates/cylinder_aeroacoustic/README.md). Call `describe_openfoam_runtime` before talking about the image.
