@@ -17,7 +17,7 @@
 | `get_logs` | Log tail |
 | `stop_job` | Stop running job |
 | `summarize_results` | Spoken results summary |
-| `compare_to_analytical` | Pipe or planar Poiseuille comparison. Writes `validation.json` in the case. Fails if `U` or `p` cannot be read |
+| `compare_to_analytical` | Wedge pipe, 3D circular pipe, or planar Poiseuille comparison. Writes `validation.json` in the case. Fails if `U` or `p` cannot be read |
 | `export_for_paraview` | foamToVTK + zip, including Curle files. `open_paraview=true` opens `<case>/<case>.foam` as a wireframe in a solid color |
 | `describe_openfoam_runtime` | Image, CPU/GPU runtime, platform |
 | `create_adapted_case` | Write a Curle case from parameter overrides |
@@ -31,11 +31,11 @@
 
 When `project` is set, `template` is ignored. `start_solver` runs the `application` in `system/controlDict` (`icoFoam` or `simpleFoam` for these channels) unless the call passes `solver`. The name must be a single solver token.
 
-`set_pipe_parameters` refuses a case whose `case.yaml` geometry is `planar_channel`.
+`set_pipe_parameters` refuses a case whose `case.yaml` geometry is `planar_channel` or `circular_pipe_3d`.
 
 ## `compare_to_analytical`
 
-Compares a solved case with laminar pipe or planar-channel theory. The model comes from `case.yaml` `geometry` (`planar_channel` or `axisymmetric_pipe`) or from `vcfd.json`. The tool reads the latest solved time directory.
+Compares a solved case with laminar pipe or planar-channel theory. The model comes from `case.yaml` `geometry` (`planar_channel`, `circular_pipe_3d`, or `axisymmetric_pipe`) or from `vcfd.json`. The tool reads the latest solved time directory. A geometry that is none of those, and is not a Curle case, fails with an unsupported-geometry message.
 
 - The full tool result (`summary`, `success`, `data`, `warnings`) is written to `<case>/validation.json`. A later call replaces that file. `data.validation_path` is the path written. The same file is written when the comparison fails after the case directory has been found. A missing case has nowhere to write.
 - A missing solved time, or a missing, truncated, or unreadable `U` or `p`, returns `success: false`. The analytical parabola is not substituted for a field that could not be read.
@@ -46,5 +46,7 @@ Compares a solved case with laminar pipe or planar-channel theory. The model com
 A `planar_channel` case uses a different solution. `h = H/2` and `u(y) = 1.5 U_mean (1 - (y/h)²)`. The pressure gradient is `dp/dx = -12 μ U_mean / H²`, with `μ = ρ nu`, reported in pascals. These channel projects store kinematic `nu` and no density, so `ρ = 1 kg/m³` unless `case.yaml` sets `density` or `rho`. Velocity-driven cases (case0 and case2) take `U_mean` from `U_in_m_s`. A pressure-driven case (`U_in_m_s: null` and `analytic.p_in`, case1) uses `U_mean = H² (p_in - p_out) / (12 nu L)` and compares the profile with that speed. The imposed drop in pascals is `ρ (p_in - p_out)`.
 
 Samples are cell-center `Ux` bands inside an x window, with x the fastest blockMesh index. The default window is 80% to 90% of the length (8 m to 9 m on the 10 m channel). `analytic.sample_x_m` overrides that default. `sample_x_min` and `sample_x_max` override both. Profile error is `|u - u(y)| / u_centerline` with `u_centerline = 1.5 U_mean`. The sampled pressure drop is taken between the first and last cell centers in the window and scaled to the full length.
+
+A `circular_pipe_3d` case is the full pipe, not the wedge. `u(r) = 2 U_mean (1 - (r/R)²)` and the centerline is `2 U_mean`. The same 80% to 90% window is the default. Each cell in the window is compared at its own radius `sqrt(y² + z²)`. Cell centres come from `constant/polyMesh` or from a `C` field when that file is present. The pressure comparison uses the gradient between the first and last cross-section stations in the window, scaled to the full length, because the inlet drop includes entry losses. Kinematic `dp/dx = -8 nu U / R²`. Cross-section pressure means are volume-weighted when cell volumes are available; otherwise they are unweighted and the result says so. `set_pipe_parameters` is refused so the O-grid is not rewritten as a wedge.
 
 The short cylinder demo (`create_case` → `generate_mesh` → `check_mesh` → `start_solver` → `summarize_results` → `export_for_paraview`) is in [aeroacoustics.md](aeroacoustics.md). The tandem baseline plus the 30 m/s adaptation is in [demos/tandem-adapted/README.md](demos/tandem-adapted/README.md). `create_adapted_case` and `stage_gpu_run` are the adaptation and GPU staging steps. Staging does not launch an instance.

@@ -7,7 +7,7 @@ import re
 from pathlib import Path
 from typing import Any
 
-from vcfd.mcp_server.case_spec import is_planar_channel
+from vcfd.mcp_server.case_spec import is_circular_pipe_3d, is_planar_channel
 from vcfd.mcp_server.cases import read_meta, write_meta
 
 
@@ -28,6 +28,11 @@ def set_pipe_parameters(
         raise ValueError(
             "Case is a planar channel. Pipe parameters would rewrite the mesh. "
             "This case keeps the project dictionaries."
+        )
+    if is_circular_pipe_3d(case_dir):
+        raise ValueError(
+            "Case is a 3D circular pipe. Pipe parameters would rewrite the "
+            "O-grid as a wedge. This case keeps the project dictionaries."
         )
     meta = read_meta(case_dir)
     params: dict[str, Any] = dict(meta.get("parameters") or {})

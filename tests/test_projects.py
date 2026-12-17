@@ -60,6 +60,13 @@ def test_committed_project_metadata():
     assert case1.p_in == 1.53103
     assert case1.p_out == 0.0
     assert case2.u_in_m_s == 1.0
+    pipe3d = read_case_spec(PROJECTS / "laminar-pipe-flow-case2-3d")
+    assert pipe3d.geometry == "circular_pipe_3d"
+    assert pipe3d.radius_m == 0.5
+    assert pipe3d.diameter_m == 1.0
+    assert pipe3d.length_m == 10.0
+    assert pipe3d.nu == 0.01
+    assert pipe3d.u_in_m_s == 1.0
     assert read_control_dict_application(PROJECTS / "laminar-pipe-flow-case0") == "icoFoam"
     assert read_control_dict_application(PROJECTS / "laminar-pipe-flow-case1") == "icoFoam"
     assert read_control_dict_application(PROJECTS / "laminar-pipe-flow-case2") == "simpleFoam"
@@ -74,6 +81,8 @@ def test_list_projects(tmp_path: Path):
     assert by_name["laminar-pipe-flow-case0"]["application"] == "icoFoam"
     assert by_name["laminar-pipe-flow-case1"]["application"] == "icoFoam"
     assert by_name["laminar-pipe-flow-case2"]["application"] == "simpleFoam"
+    assert by_name["laminar-pipe-flow-case2-3d"]["geometry"] == "circular_pipe_3d"
+    assert by_name["laminar-pipe-flow-case2-3d"]["application"] == "simpleFoam"
 
 
 def test_create_case_from_project_keeps_dictionaries(tmp_path: Path):

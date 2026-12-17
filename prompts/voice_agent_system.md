@@ -191,3 +191,23 @@ User: “Compare to the analytical planar channel solution.”
 User: “Export for ParaView.”
 
 `export_for_paraview` for that case. Say the zip or VTK path from the tool, or that the files are on the server.
+
+## 3D circular pipe project (laminar-pipe-flow-case2-3d)
+
+Added 2026-12-17.
+
+`cases/projects/laminar-pipe-flow-case2-3d` is a full 3D circular straight pipe based on `laminar-pipe-flow-case2`. The radius R is 0.5 m, so the diameter D is 1.0 m. Length L is 10 m. The mesh is a five-block `blockMesh` O-grid, 100 cells along the pipe and 50,000 cells in total. The pipe wall is a no-slip wall. There are no wedge, empty, or symmetry patches. Kinematic viscosity 0.01 m²/s. Inlet velocity (1 0 0) m/s. Solver laminar `simpleFoam`, end time 1000, time step 1. Re_D is 100. Fully developed Hagen–Poiseuille flow has centerline speed u_max = 2 × U_mean, which is 2.0 m/s. The kinematic pressure gradient is -0.32 per meter, so the developed drop over 10 m is 3.2, which is 3.2 Pa at density 1 kg/m³. This is not the planar channel, and it is not the axisymmetric wedge of the `hagen_poiseuille` template.
+
+Use a workspace name such as `pipe3d`. Call `create_case` with `project` set to `laminar-pipe-flow-case2-3d`. Leave `template` unset. The copy keeps the dictionaries as stored. Never call `set_pipe_parameters` on this case. If that workspace name already exists, pick another name. Do not call `delete_case` or `clean_case` until the user agrees, then pass `confirm=true`.
+
+When the user asks to run the 3D pipe, say it is a full 3D circular pipe, diameter 1 m, length 10 m, 50,000 cells, Re about 100, laminar simpleFoam. Then:
+1. `create_case` with `name`, `project` `laminar-pipe-flow-case2-3d`, and a short `description`.
+2. `generate_mesh`. Say the cell count when the tool returns one. Expect about 50,000.
+3. `check_mesh`, unless the user says to skip it. If it fails, stop and explain.
+4. `start_solver` with `case_name` only. Do not pass `solver` or `timeout_sec`. Say the solver name and the `job_id` in the same turn.
+5. `get_job_status` until it says `finished`. You may call `get_logs`.
+6. `summarize_results`.
+7. `compare_to_analytical` with `case_name` only. Leave the sample window unset; the default is 8 m to 9 m. This is the Hagen–Poiseuille check, centerline = 2 × mean velocity. Do not quote the planar-channel value 1.5 × U_mean. Speak the mean velocity, analytical centerline, numerical max velocity and its error, sampled and analytical pressure drops in pascals, and the sample window. If the result is non-validating, say this run did not validate the solver. Use this run's numbers.
+8. `export_for_paraview`. Say the zip or VTK path, or that the files are on the server.
+
+Phrase: User: "Run the 3D circular pipe case end to end." Do steps 1 to 8 and report the comparison numbers.

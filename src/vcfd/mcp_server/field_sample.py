@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+import math
 import re
 from pathlib import Path
 from typing import Any
+
+from vcfd.mcp_server.polymesh import read_cell_centres_and_volumes
 
 
 def latest_result_time(case_dir: Path) -> str | None:
@@ -324,6 +327,224 @@ def sample_planar_channel(
         "window_dx": window_dx,
         "n_axial_in_window": len(window_i),
     }
+
+
+def sample_pipe_3d(
+    case_dir: Path,
+    *,
+    radius: float,
+    sample_x_min: float,
+    sample_x_max: float,
+    time_name: str | None = None,
+    n_radial_bins: int = 10,
+) -> dict[str, Any]:
+    """Sample a 3D pipe by cell centre, not by block order.
+
+    Cells whose centre x lies in the window are compared at their own
+    radius ``sqrt(y² + z²)``. Pressure uses the first and last axial
+    stations in that window. Volumes from ``constant/polyMesh`` weight
+    those means when the count matches the centres. A ``C`` field, when
+    present, supplies the centres instead of the mesh.
+
+    Missing or truncated ``U``, ``p``, or centres, or a count mismatch,
+    raises.
+    """
+    if radius <= 0:
+        raise ValueError("Pipe radius must be positive.")
+    if sample_x_max <= sample_x_min:
+        raise ValueError("Sample window max must be greater than min.")
+    if n_radial_bins < 1:
+        raise ValueError("Need at least one radial bin.")
+
+    tdir = _resolve_time_dir(case_dir, time_name)
+    u_path = tdir / "U"
+    p_path = tdir / "p"
+    if not u_path.is_file():
+        raise FileNotFoundError(
+            f"Velocity field U is missing in time directory '{tdir.name}'."
+        )
+    if not p_path.is_file():
+        raise FileNotFoundError(
+            f"Pressure field p is missing in time directory '{tdir.name}'."
+        )
+
+    centres, volumes, source = _cell_geometry(case_dir, tdir)
+    n_cells = len(centres)
+    if n_cells < 1:
+        raise ValueError(f"No cell centres found for time directory '{tdir.name}'.")
+    try:
+        u_raw = parse_vector_internal_field(u_path)
+    except ValueError as exc:
+        raise ValueError(
+            f"Velocity field U in time directory '{tdir.name}' is unreadable: {exc}"
+        ) from exc
+    try:
+        p_raw = parse_scalar_internal_field(p_path)
+    except ValueError as exc:
+        raise ValueError(
+            f"Pressure field p in time directory '{tdir.name}' is unreadable: {exc}"
+        ) from exc
+    u_field = _require_cell_count(u_raw, n_cells, field="U", time_name=tdir.name)
+    p_field = _require_cell_count(p_raw, n_cells, field="p", time_name=tdir.name)
+    weighted = volumes is not None and len(volumes) == n_cells
+
+    window = [
+        index
+        for index, centre in enumerate(centres)
+        if sample_x_min <= centre[0] <= sample_x_max
+    ]
+    if len(window) < 2:
+        raise ValueError(
+            f"Sample window x=[{sample_x_min:g}, {sample_x_max:g}] contains "
+            f"{len(window)} cell(s); need at least 2."
+        )
+
+    radii: list[float] = []
+    speeds: list[float] = []
+    bin_members: list[list[int]] = [[] for _ in range(n_radial_bins)]
+    for index in window:
+        centre = centres[index]
+        radial = _pipe_radius(centre[1], centre[2], radius)
+        radii.append(radial)
+        speeds.append(u_field[index][0])
+        bin_index = int(radial / radius * n_radial_bins)
+        if bin_index >= n_radial_bins:
+            bin_index = n_radial_bins - 1
+        bin_members[bin_index].append(len(radii) - 1)
+
+    groups = _group_by_x(window, centres)
+    if len(groups) < 2:
+        raise ValueError(
+            "Sample window has fewer than 2 axial stations. "
+            "Widen the window or check the cell centres."
+        )
+    first = groups[0]
+    last = groups[-1]
+    x_first = sum(centres[index][0] for index in first) / len(first)
+    x_last = sum(centres[index][0] for index in last) / len(last)
+    window_dx = x_last - x_first
+    if window_dx <= 0:
+        raise ValueError("Sample window has no axial span between cell centres.")
+
+    radial_bins: list[dict[str, float | int]] = []
+    width = radius / n_radial_bins
+    for bin_index, members in enumerate(bin_members):
+        if not members:
+            continue
+        r_mean = sum(radii[slot] for slot in members) / len(members)
+        u_mean_bin = sum(speeds[slot] for slot in members) / len(members)
+        radial_bins.append(
+            {
+                "r_min": bin_index * width,
+                "r_max": (bin_index + 1) * width,
+                "r_mean": r_mean,
+                "u_mean": u_mean_bin,
+                "n_cells": len(members),
+            }
+        )
+
+    return {
+        "time": tdir.name,
+        "n_cells": n_cells,
+        "n_cells_window": len(window),
+        "cell_centres_source": source,
+        "pressure_average_weighted": weighted,
+        "radii": radii,
+        "u_axial": speeds,
+        "u_max": max(speeds),
+        "u_mean": sum(speeds) / len(speeds),
+        "radial_bins": radial_bins,
+        "p_first": _station_pressure(first, p_field, volumes, weighted=weighted),
+        "p_last": _station_pressure(last, p_field, volumes, weighted=weighted),
+        "x_first": x_first,
+        "x_last": x_last,
+        "window_dx": window_dx,
+        "sample_x_min": sample_x_min,
+        "sample_x_max": sample_x_max,
+    }
+
+
+def _cell_geometry(
+    case_dir: Path,
+    tdir: Path,
+) -> tuple[list[tuple[float, float, float]], list[float] | None, str]:
+    """Centres from ``C`` when that file exists, otherwise from polyMesh."""
+    c_path = tdir / "C"
+    centres_from_c: list[tuple[float, float, float]] | None = None
+    if c_path.is_file():
+        try:
+            centres_from_c = parse_vector_internal_field(c_path)
+        except ValueError as exc:
+            raise ValueError(
+                f"Cell-centre field C in time directory '{tdir.name}' "
+                f"is unreadable: {exc}"
+            ) from exc
+
+    volumes: list[float] | None = None
+    centres_from_mesh: list[tuple[float, float, float]] | None = None
+    poly = case_dir / "constant" / "polyMesh"
+    mesh_names = ("points", "faces", "owner", "neighbour")
+    if all((poly / name).is_file() for name in mesh_names):
+        try:
+            centres_from_mesh, volumes = read_cell_centres_and_volumes(poly)
+        except (OSError, ValueError) as exc:
+            if centres_from_c is None:
+                raise ValueError(
+                    f"Cell centres in constant/polyMesh are unreadable: {exc}"
+                ) from exc
+            volumes = None
+
+    if centres_from_c is not None:
+        if volumes is not None and len(volumes) != len(centres_from_c):
+            volumes = None
+        return centres_from_c, volumes, "C"
+    if centres_from_mesh is not None:
+        return centres_from_mesh, volumes, "polyMesh"
+    raise FileNotFoundError(
+        f"Cell centres are missing for time directory '{tdir.name}'. "
+        "Need constant/polyMesh (points, faces, owner, neighbour) or a C field."
+    )
+
+
+def _pipe_radius(y: float, z: float, radius: float) -> float:
+    radial = math.hypot(y, z)
+    if radial > radius + 1e-6:
+        raise ValueError(
+            f"Cell centre radius {radial:.6g} m is outside the pipe radius {radius:g} m."
+        )
+    return min(radial, radius)
+
+
+def _group_by_x(
+    indices: list[int],
+    centres: list[tuple[float, float, float]],
+    tol: float = 1e-6,
+) -> list[list[int]]:
+    ordered = sorted(indices, key=lambda index: centres[index][0])
+    groups: list[list[int]] = []
+    for index in ordered:
+        x_value = centres[index][0]
+        if not groups or x_value - centres[groups[-1][0]][0] > tol:
+            groups.append([index])
+        else:
+            groups[-1].append(index)
+    return groups
+
+
+def _station_pressure(
+    indices: list[int],
+    pressure: list[float],
+    volumes: list[float] | None,
+    *,
+    weighted: bool,
+) -> float:
+    if weighted:
+        assert volumes is not None
+        weight = sum(volumes[index] for index in indices)
+        if weight <= 0:
+            raise ValueError("Pressure station has no positive cell volume.")
+        return sum(pressure[index] * volumes[index] for index in indices) / weight
+    return sum(pressure[index] for index in indices) / len(indices)
 
 
 def _resolve_time_dir(case_dir: Path, time_name: str | None) -> Path:
