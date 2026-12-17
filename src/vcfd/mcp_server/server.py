@@ -853,6 +853,10 @@ def compare_to_analytical(
     The full tool result is written to ``validation.json`` in the case
     directory (summary, success, data, and warnings). A later call replaces
     that file. ``data.validation_path`` is the path that was written.
+    For ``circular_pipe_3d`` that file keeps every per-cell ``points``
+    entry. The response omits that list, sets ``points_omitted`` to the
+    count, keeps ``radial_bins``, and notes that the full list is in
+    ``validation.json``.
 
     Missing time directories, or a missing, truncated, or unreadable ``U``,
     ``p``, or cell centres, fail the tool. Those failures are written to
@@ -1015,7 +1019,12 @@ def compare_to_analytical(
 
 
 def _store_validation(case_dir: Path, result: dict[str, Any]) -> dict[str, Any]:
-    """Write the full comparison result to <case>/validation.json."""
+    """Write the full comparison to <case>/validation.json and return it.
+
+    A ``circular_pipe_3d`` result can list thousands of per-cell ``points``.
+    The file keeps that list. The returned copy drops it so the MCP client
+    receives the summary, the scalar fields, and ``radial_bins``.
+    """
     data = result.get("data")
     if not isinstance(data, dict):
         data = {}
@@ -1030,7 +1039,33 @@ def _store_validation(case_dir: Path, result: dict[str, Any]) -> dict[str, Any]:
             warnings = []
             result["warnings"] = warnings
         warnings.append(f"Could not write {dest.name}: {exc}")
-    return result
+    return _client_validation_result(result)
+
+
+def _client_validation_result(result: dict[str, Any]) -> dict[str, Any]:
+    """Drop per-cell points from a circular_pipe_3d client response.
+
+    Planar and wedge results are returned unchanged. The file on disk
+    already holds the full result, including ``points``.
+    """
+    data = result.get("data")
+    if not isinstance(data, dict) or data.get("geometry") != "circular_pipe_3d":
+        return result
+    points = data.get("points")
+    if not isinstance(points, list):
+        return result
+    client = dict(result)
+    client_data = dict(data)
+    count = len(points)
+    del client_data["points"]
+    path = client_data.get("validation_path") or "validation.json"
+    note = f"Full per-cell data ({count} points) is in {path}."
+    client_data["points_omitted"] = count
+    client_data["points_note"] = note
+    warnings = result.get("warnings")
+    client["warnings"] = [*warnings, note] if isinstance(warnings, list) else [note]
+    client["data"] = client_data
+    return client
 
 
 _PARAVIEW_CANDIDATES = (
