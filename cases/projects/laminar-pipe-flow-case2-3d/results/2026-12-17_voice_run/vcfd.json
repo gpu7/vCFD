@@ -1,0 +1,10 @@
+{
+  "name": "pipe3d",
+  "project": "laminar-pipe-flow-case2-3d",
+  "description": "Full 3D circular pipe, T2 case 2 3D, laminar simpleFoam",
+  "solver": "simpleFoam",
+  "parameters": {},
+  "physics": {
+    "geometry": "circular_pipe_3d"
+  }
+}

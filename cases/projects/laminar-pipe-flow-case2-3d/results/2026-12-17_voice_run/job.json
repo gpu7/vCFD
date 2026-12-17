@@ -1,0 +1,28 @@
+{
+  "job_id": "c0c27d8e756e",
+  "case_name": "pipe3d",
+  "command": [
+    "docker",
+    "run",
+    "--rm",
+    "-v",
+    "/Users/richardcasey/vcfd/cases/workspace:/work",
+    "opencfd/openfoam-default:2506",
+    "bash",
+    "-lc",
+    "set -e; if [ -f /openfoam/bash.rc ]; then . /openfoam/bash.rc; elif [ -f /usr/lib/openfoam/openfoam2506/etc/bashrc ]; then . /usr/lib/openfoam/openfoam2506/etc/bashrc; fi; cd '/work/pipe3d'; 'simpleFoam'"
+  ],
+  "state": "finished",
+  "pid": 70352,
+  "created_at": 1797526815.482393,
+  "started_at": 1797526815.4804559,
+  "finished_at": 1797526852.5770109,
+  "returncode": 0,
+  "log_path": "/Users/richardcasey/vcfd/.vcfd/jobs/c0c27d8e756e/stdout.log",
+  "error": null,
+  "meta": {
+    "action": "solve",
+    "solver": "simpleFoam",
+    "timeout_sec": 3600
+  }
+}
