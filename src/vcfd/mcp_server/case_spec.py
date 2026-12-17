@@ -27,6 +27,8 @@ class CaseSpec:
     geometry: str | None = None
     height_m: float | None = None
     length_m: float | None = None
+    radius_m: float | None = None
+    diameter_m: float | None = None
     x_m: tuple[float, float] | None = None
     y_m: tuple[float, float] | None = None
     cells: tuple[int, int, int] | None = None
@@ -48,21 +50,35 @@ def read_case_spec(case_dir: Path) -> CaseSpec:
     return spec_from_scalars(parse_case_yaml_scalars(text))
 
 
-def is_planar_channel(case_dir: Path) -> bool:
-    """True when case.yaml or vcfd.json marks a planar channel."""
-    if read_case_spec(case_dir).geometry == "planar_channel":
-        return True
+def case_geometry(case_dir: Path) -> str | None:
+    """Geometry name from case.yaml, otherwise vcfd.json physics.geometry."""
+    geometry = read_case_spec(case_dir).geometry
+    if geometry:
+        return geometry
     meta_path = case_dir / "vcfd.json"
     if not meta_path.is_file():
-        return False
+        return None
     try:
         data = json.loads(meta_path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError):
-        return False
+        return None
     if not isinstance(data, dict):
-        return False
+        return None
     physics = data.get("physics")
-    return isinstance(physics, dict) and physics.get("geometry") == "planar_channel"
+    if not isinstance(physics, dict):
+        return None
+    name = physics.get("geometry")
+    return name if isinstance(name, str) and name else None
+
+
+def is_planar_channel(case_dir: Path) -> bool:
+    """True when case.yaml or vcfd.json marks a planar channel."""
+    return case_geometry(case_dir) == "planar_channel"
+
+
+def is_circular_pipe_3d(case_dir: Path) -> bool:
+    """True when case.yaml or vcfd.json marks a full 3D circular pipe."""
+    return case_geometry(case_dir) == "circular_pipe_3d"
 
 
 def read_control_dict_application(case_dir: Path) -> str | None:
@@ -151,6 +167,8 @@ def spec_from_scalars(scalars: dict[str, Any]) -> CaseSpec:
     x_m = _as_float_pair(scalars.get("dimensions.x_m"))
     height = _as_float(scalars.get("dimensions.height_m"))
     length = _as_float(scalars.get("dimensions.length_m"))
+    radius = _as_float(scalars.get("dimensions.radius_m"))
+    diameter = _as_float(scalars.get("dimensions.diameter_m"))
     if height is None and y_m is not None:
         height = abs(y_m[1] - y_m[0])
     if length is None and x_m is not None:
@@ -165,6 +183,8 @@ def spec_from_scalars(scalars: dict[str, Any]) -> CaseSpec:
         geometry=geometry if isinstance(geometry, str) else None,
         height_m=height,
         length_m=length,
+        radius_m=radius,
+        diameter_m=diameter,
         x_m=x_m,
         y_m=y_m,
         cells=_as_int_triple(scalars.get("mesh.cells")),

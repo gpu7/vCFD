@@ -22,12 +22,19 @@ from vcfd.config import OpenFOAMMode, Settings, clamp_job_timeout, get_settings
 from vcfd.gpu_run import stage_case, status_for_run, upload_run
 from vcfd.gpu_run import summary_for as gpu_summary
 from vcfd.mcp_server import cases as case_ops
-from vcfd.mcp_server.case_spec import is_planar_channel, read_case_spec, resolve_solver_name
+from vcfd.mcp_server.case_spec import (
+    case_geometry,
+    is_circular_pipe_3d,
+    is_planar_channel,
+    read_case_spec,
+    resolve_solver_name,
+)
 from vcfd.mcp_server.curle import read_curle_observers
 from vcfd.mcp_server.field_sample import sample_pipe_results
 from vcfd.mcp_server.foam_runner import FoamRunner
 from vcfd.mcp_server.jobs import JobManager
 from vcfd.mcp_server.paths import resolve_case_dir
+from vcfd.mcp_server.pipe3d_compare import compare_circular_pipe_3d
 from vcfd.mcp_server.pipe_params import set_pipe_parameters as apply_pipe_params
 from vcfd.mcp_server.planar_compare import compare_planar_channel
 from vcfd.mcp_server.responses import fail, ok
@@ -387,6 +394,8 @@ def set_pipe_parameters(
 
     Units: meters, Pa·s (dynamic viscosity), kg/m³, m/s.
     Geometry is a true circular pipe extruded as a thin wedge about the axis.
+    Refuses a planar channel and a 3D circular O-grid so those meshes stay
+    as stored in the project.
     """
     try:
         path = resolve_case_dir(_s().cases_root, case_name, must_exist=True)
@@ -814,6 +823,12 @@ def summarize_results(case_name: str) -> dict[str, Any]:
     )
 
 
+# Names that still use the axisymmetric wedge sampler and pipe parameters.
+_WEDGE_GEOMETRIES = frozenset(
+    {None, "axisymmetric_pipe", "axisymmetric_wedge", "axisymmetric_wedge_pipe"}
+)
+
+
 @mcp.tool
 def compare_to_analytical(
     case_name: str,
@@ -822,21 +837,27 @@ def compare_to_analytical(
 ) -> dict[str, Any]:
     """Compare a solved case with pipe or planar Poiseuille theory.
 
-    The model comes from case.yaml ``geometry`` (``planar_channel`` or
-    ``axisymmetric_pipe``) or from vcfd.json. A planar channel uses
-    ``u(y) = 1.5 U_mean (1 - (y/h)²)`` with ``h = H/2``, and
-    ``dp/dx = -12 μ U_mean / H²`` reported in pascals. The sample window
-    defaults to 80–90% of the length. ``sample_x_min`` and ``sample_x_max``
-    override it. A pipe still uses ``u = 2 U_bulk (1 - (r/R)²)`` and
-    ``Δp = 32 μ L U_bulk / D²``.
+    The model comes from case.yaml ``geometry`` or from vcfd.json.
+    ``planar_channel`` uses ``u(y) = 1.5 U_mean (1 - (y/h)²)`` with
+    ``h = H/2``. ``circular_pipe_3d`` and the axisymmetric wedge use
+    Hagen–Poiseuille flow, ``u(r) = 2 U_bulk (1 - (r/R)²)``, so the
+    centerline is 2 x the mean velocity. A 3D pipe samples each cell at
+    its own radius and compares the pressure gradient inside the sample
+    window, not the inlet-to-outlet drop. The window defaults to 80–90%
+    of the length. ``sample_x_min`` and ``sample_x_max`` override it.
+    A wedge still uses ``Δp = 32 μ L U_bulk / D²`` from inlet to outlet.
+
+    Any other geometry fails with an unsupported-geometry message. A wedge
+    case with no pipe parameters still asks for ``set_pipe_parameters``.
 
     The full tool result is written to ``validation.json`` in the case
     directory (summary, success, data, and warnings). A later call replaces
     that file. ``data.validation_path`` is the path that was written.
 
-    Missing time directories, or a missing, truncated, or unreadable ``U`` or
-    ``p``, fail the tool. Those failures are written to the same file when
-    the case directory exists. Mock mode sets ``validating`` false.
+    Missing time directories, or a missing, truncated, or unreadable ``U``,
+    ``p``, or cell centres, fail the tool. Those failures are written to
+    the same file when the case directory exists. Mock mode sets
+    ``validating`` false.
     """
     try:
         path = resolve_case_dir(_s().cases_root, case_name, must_exist=True)
@@ -866,16 +887,48 @@ def compare_to_analytical(
                 openfoam_mode=_s().openfoam_mode.value,
             ),
         )
+    if is_circular_pipe_3d(path):
+        status = case_ops.case_status(path)
+        latest = status.get("latest_time")
+        if not latest or latest in {"0", "0.orig"}:
+            return _store_validation(
+                path,
+                fail("No solved results to compare. Run the solver first."),
+            )
+        return _store_validation(
+            path,
+            compare_circular_pipe_3d(
+                path,
+                case_name=case_name,
+                spec=read_case_spec(path),
+                latest=str(latest),
+                sample_x_min=sample_x_min,
+                sample_x_max=sample_x_max,
+                validating=_s().openfoam_mode != OpenFOAMMode.MOCK,
+                openfoam_mode=_s().openfoam_mode.value,
+            ),
+        )
     p = _pipe_from_params(params)
-    if not p and (
+    is_curle = (
         physics.get("acoustics") == "curle"
         or meta.get("template") == "cylinder_aeroacoustic"
-    ):
+    )
+    if not p and is_curle:
         return _store_validation(
             path,
             fail(
                 "Analytical comparison is the Hagen–Poiseuille pipe. "
                 "For this cylinder, Curle pressures come from summarize_results."
+            ),
+        )
+    geometry = case_geometry(path)
+    if geometry not in _WEDGE_GEOMETRIES and not is_curle:
+        return _store_validation(
+            path,
+            fail(
+                f"Geometry '{geometry}' is not supported by compare_to_analytical. "
+                "Supported models are the planar channel, the 3D circular pipe, "
+                "and the axisymmetric wedge pipe."
             ),
         )
     if not p:
