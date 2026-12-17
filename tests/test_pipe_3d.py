@@ -106,7 +106,24 @@ def test_project_copy_compares_without_pipe_parameters(tmp_path: Path):
     assert "2 x mean" in compared["summary"]
     assert "non-validating" in compared["summary"]
     stored = json.loads((case / "validation.json").read_text(encoding="utf-8"))
-    assert stored == compared
+    assert stored["data"]["points"]
+    assert "points" not in data
+    assert data["points_omitted"] == len(stored["data"]["points"])
+    assert data["radial_bins"] == stored["data"]["radial_bins"]
+    assert stored["data"]["validation_path"] in data["points_note"]
+    assert "points_omitted" not in stored["data"]
+    stored_scalars = {
+        key: value for key, value in stored["data"].items() if key != "points"
+    }
+    client_scalars = {
+        key: value
+        for key, value in data.items()
+        if key not in {"points_omitted", "points_note"}
+    }
+    assert stored_scalars == client_scalars
+    assert stored["summary"] == compared["summary"]
+    assert stored["success"] == compared["success"]
+    assert compared["warnings"] == [*stored["warnings"], data["points_note"]]
     assert stored["data"]["geometry"] == "circular_pipe_3d"
     assert str(case / "validation.json") == data["validation_path"]
 
@@ -120,6 +137,62 @@ def test_project_copy_compares_without_pipe_parameters(tmp_path: Path):
     one_side = srv.compare_to_analytical(case_name="pipe3d", sample_x_min=8.0)
     assert one_side["success"] is False
     assert (case / "validation.json").is_file()
+
+
+def test_circular_pipe_3d_response_omits_thousands_of_points(tmp_path: Path):
+    _setup(tmp_path)
+    assert srv.create_case(name="pipe3d", project="laminar-pipe-flow-case2-3d")["success"]
+    case = tmp_path / "workspace" / "pipe3d"
+    n_window = 4000
+    _write_dense_hagen_field(case / "1000", n_window=n_window)
+
+    compared = srv.compare_to_analytical(case_name="pipe3d")
+    assert compared["success"] is True
+    data = compared["data"]
+    assert "points" not in data
+    assert data["points_omitted"] == n_window
+    assert len(data["radial_bins"]) == 10
+    assert data["n_cells_window"] == n_window
+    assert data["n_cells"] == n_window + 1
+    assert compared["summary"]
+    payload = json.dumps(compared).encode("utf-8")
+    assert len(payload) < 20_000
+
+    stored = json.loads((case / "validation.json").read_text(encoding="utf-8"))
+    assert len(stored["data"]["points"]) == n_window
+    assert stored["data"]["radial_bins"] == data["radial_bins"]
+    assert "points_omitted" not in stored["data"]
+    assert stored["data"]["validation_path"] in data["points_note"]
+    assert stored["summary"] == compared["summary"]
+    assert (case / "validation.json").stat().st_size > len(payload)
+    for key in (
+        "geometry",
+        "re",
+        "u_bulk",
+        "u_centerline_analytical",
+        "u_max_numerical",
+        "u_max_rel_error",
+        "max_abs_error",
+        "mean_abs_error",
+        "max_rel_error",
+        "delta_p_sampled_pa",
+        "delta_p_analytical_pa",
+        "delta_p_rel_error",
+        "dpdx_sampled_kinematic",
+        "dpdx_analytical_kinematic",
+        "sample_x_min",
+        "sample_x_max",
+        "n_cells",
+        "n_cells_window",
+        "cell_centres_source",
+        "pressure_average_weighted",
+        "density",
+        "validating",
+        "openfoam_mode",
+        "laminar_ok",
+        "validation_path",
+    ):
+        assert data[key] == stored["data"][key]
 
 
 def test_yaml_window_and_missing_fields(tmp_path: Path):
@@ -229,6 +302,35 @@ def test_volume_weighted_station_pressure(tmp_path: Path):
     expected = (1.0 * 0.00032 + 5.0 * 0.0008) / 0.00112
     assert math.isclose(sample["p_first"], expected, rel_tol=1e-9)
     assert math.isclose(sample["p_last"], 0.0, abs_tol=1e-12)
+
+
+def _write_dense_hagen_field(time_dir: Path, *, n_window: int) -> None:
+    """Exact Hagen–Poiseuille cells on two stations, plus one cell outside."""
+    if n_window < 20 or n_window % 20 != 0:
+        raise ValueError("n_window must be a positive multiple of 20.")
+    radius = 0.5
+    per_bin_per_station = n_window // 20
+    rows: list[tuple[tuple[float, float, float], float, float]] = []
+    for x_value in (8.2, 8.8):
+        for bin_index in range(10):
+            radial = (bin_index + 0.5) * (radius / 10.0)
+            speed = axial_velocity_at(radial, radius)
+            pressure = 0.32 * (10.0 - x_value)
+            centre = (x_value, radial, 0.0)
+            rows.extend((centre, speed, pressure) for _ in range(per_bin_per_station))
+    rows.append(((1.0, 0.0, 0.0), 0.0, 99.0))
+    time_dir.mkdir(parents=True, exist_ok=True)
+    _write_vector_field(
+        time_dir / "C",
+        [row[0] for row in rows],
+        dimensions="[0 1 0 0 0 0 0]",
+    )
+    _write_vector_field(
+        time_dir / "U",
+        [(row[1], 0.0, 0.0) for row in rows],
+        dimensions="[0 1 -1 0 0 0 0]",
+    )
+    _write_scalar_field(time_dir / "p", [row[2] for row in rows])
 
 
 def _write_shuffled_hagen_field(time_dir: Path) -> None:
