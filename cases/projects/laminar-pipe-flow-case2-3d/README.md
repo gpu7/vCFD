@@ -1,6 +1,6 @@
 # laminar-pipe-flow-case2-3d
 
-Full 3D circular straight pipe at the same Reynolds number as `laminar-pipe-flow-case2`. The dictionaries are inputs only. Status: inputs created, not yet run.
+Full 3D circular straight pipe at the same Reynolds number as `laminar-pipe-flow-case2`. The dictionaries are the case inputs. The 17 December 2026 voice run is recorded under Results.
 
 `laminar-pipe-flow-case2` is a 2D planar channel (height H = 1.0 m, front and back `empty`, centerline 1.5 × U_mean). This project is a circular pipe of diameter D = 1.0 m. The wall is one `wall` patch. There is no wedge, no `empty` patch, and no symmetry plane. The analytic check is Hagen–Poiseuille, centerline = 2 × U_mean.
 
@@ -68,6 +68,16 @@ Use a workspace name such as `pipe3d`. Do not call `set_pipe_parameters`; that t
 
 Open the case foam file. Take an axial slice whose plane contains the pipe axis (for example the plane z = 0) and look at Ux. Take a cross-section slice at x = 9 and contour Ux. Plot Ux against r = sqrt(y² + z²) on that slice and compare with u(r) = 2 (1 − (r / 0.5)²).
 
+## Results
+
+Voice run on 17 December 2026. Full write-up: [`results/2026-12-17_voice_run/RESULTS.md`](results/2026-12-17_voice_run/RESULTS.md).
+
+The solve ran in `cases/workspace/pipe3d`. OpenFOAM 2506 ran in Docker (`simpleFoam`, `opencfd/openfoam-default:2506`) and converged in 126 iterations (`residualControl` 1e-4). ExecutionTime was 35.54 s. ClockTime was 36 s.
+
+`compare_to_analytical` wrote `validation.json` at 10:15 MST. `validating` is true and `openfoam_mode` is docker. Over the 8–9 m window (5,000 of 50,000 cells) the numerical max velocity is 1.97272 m/s against the Hagen–Poiseuille centerline 2.0 m/s (1.36% low). The nearest cell centres are 0.035 m off axis, where the analytic speed is 1.99 m/s, so part of that gap is sampling. Mean absolute profile error is 0.01866 m/s. Max absolute profile error is 0.06914 m/s (3.46% of centerline). The sampled pressure drop is 3.2956 Pa against 3.2 Pa (+2.99%). Sampled dp/dx is −0.32956 per metre against −0.32. Cross-section pressure means are volume-weighted. Cell centres come from `polyMesh`. Density is 1 kg/m³.
+
+The first compare call failed with "missing pipe parameters" because the MCP server had not been restarted after PR #51. `vcfd.json` still has empty `parameters`. After a restart at 10:12 MST the call succeeded. The tool returned every window cell (the saved file is 1,063,639 bytes; the voice response was about 1.5 MB) and the voice agent looped on that payload, so these numbers were read from `validation.json`. A separate change makes that response compact. This record does not change the tool.
+
 ## Status
 
-Inputs created, not yet run. Solved time directories, VTK, and logs stay in `cases/workspace/` and are not part of this project.
+Run completed and validated 2026-12-17 (voice run; compare_to_analytical validating). See Results. Solved time directories, VTK, and solver logs stay in `cases/workspace/` and are not part of this project. The voice-run record is [`results/2026-12-17_voice_run/`](results/2026-12-17_voice_run/RESULTS.md).
