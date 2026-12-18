@@ -244,7 +244,7 @@ docker pull opencfd/openfoam-default:2506
 
 # Remote host (only when asked)
 ./deploy/aws/status.sh
-./update-aws-sg-my-ip.sh   # openfoam-gpu TCP 22; see docs/aws.md
+./scripts/update-aws-sg-my-ip.sh   # openfoam-gpu TCP 22; see docs/aws.md
 ```
 
 ---

@@ -69,7 +69,7 @@ Security fixes ship on `master` and are noted in the GitHub release or commit hi
 - Configure secrets with environment variables or a secrets manager, not hard-coded source.
 - Keep `VCFD_AUTH_TOKEN` long and random. Require it on remote MCP HTTP.
 - Prefer HTTPS for remote MCP (domain + Caddy, or a stable tunnel).
-- Restrict SSH to your current `/32`. On the Mac, `./update-aws-sg-my-ip.sh` updates the openfoam-gpu security group. See [docs/aws.md](docs/aws.md).
+- Restrict SSH to your current `/32`. On the Mac, `./scripts/update-aws-sg-my-ip.sh` updates the openfoam-gpu security group. See [docs/aws.md](docs/aws.md).
 - Do not publish the Docker socket. The OpenFOAM container uses the host socket on a single-tenant worker. That mount is high privilege.
 - `delete_case` and `clean_case` require `confirm=true`.
 - Mock mode and an empty auth token are for local development. Do not reuse that setup on a public host.
