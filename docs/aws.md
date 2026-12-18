@@ -25,3 +25,16 @@ If the instance is replaced, associate this allocation with the new instance. Do
 ```bash
 aws ec2 associate-address --instance-id NEW_ID --allocation-id eipalloc-09c534153b7700146
 ```
+
+## Mac public IP
+
+Run this from the Mac when the home address changes, before SSH. The Elastic IP above does not change. The script changes who may connect to it.
+
+The default group is `openfoam-gpu` in `us-east-1`: `sg-0941ac19f0a0f1eea` (name `openfoam-gpu-20261218082702`). Those values live in `deploy/aws/openfoam-gpu.env`. `AWS_REGION`, `SG_ID`, and `SG_NAME` override the file. `SG_NAME` is used only when `SG_ID` is empty. The script does not read `deploy/aws/out/latest.env`.
+
+It discovers the current public IPv4 (`MY_IP` overrides that), authorizes that `/32` on TCP 22 with the description `Mac current public IP`, and revokes other TCP 22 addresses. An address that is already allowed is left as it is. The script does not open port 8000.
+
+```bash
+./update-aws-sg-my-ip.sh --dry-run
+./update-aws-sg-my-ip.sh
+```

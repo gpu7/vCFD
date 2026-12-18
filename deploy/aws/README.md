@@ -41,10 +41,13 @@ deploy/aws/out/latest.token    # bearer token only (gitignored)
 
 ### SSH when your home IP changes
 
+`./update-aws-sg-my-ip.sh` updates TCP 22 on the openfoam-gpu security group. See [docs/aws.md](../../docs/aws.md). It does not open port 8000.
+
+For this voice host, pass its group explicitly:
+
 ```bash
-# from repo root
-./update-aws-sg-my-ip.sh --dry-run
-./update-aws-sg-my-ip.sh   # updates SG port 22 to your current public IP
+SG_ID=sg-052d8e33c3c5145a9 ./update-aws-sg-my-ip.sh --dry-run
+SG_ID=sg-052d8e33c3c5145a9 ./update-aws-sg-my-ip.sh
 ```
 
 ### SSH
