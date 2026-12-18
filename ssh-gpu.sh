@@ -2,20 +2,11 @@
 set -euo pipefail
 
 KEY="$HOME/.ssh/openfoam-gpu.pem"
-REGION="us-east-1"
-KEY_NAME="openfoam-gpu"
+# Permanent Elastic IP for Name=openfoam-gpu. See docs/aws.md.
+IP="44.206.48.112"
 
 if [[ ! -f "$KEY" ]]; then
   echo "Key not found: $KEY" >&2
-  exit 1
-fi
-
-IP=$(aws ec2 describe-instances --region "$REGION" \
-  --filters "Name=key-name,Values=$KEY_NAME" "Name=instance-state-name,Values=running" \
-  --query "Reservations[].Instances[].PublicIpAddress" --output text)
-
-if [[ -z "$IP" || "$IP" == "None" ]]; then
-  echo "No running openfoam-gpu instance found in $REGION." >&2
   exit 1
 fi
 
