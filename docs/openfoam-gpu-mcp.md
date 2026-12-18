@@ -19,10 +19,10 @@ Checked on 2026-12-18. OpenFOAM is the native OpenFOAM 14 install. `nvidia-smi` 
 
 ## Commands that worked
 
-From the operator machine, with the `openfoam-gpu` key:
+From the operator machine, with the `openfoam-gpu` key. The address is the permanent Elastic IP. Allocation and how to re-associate it are in [aws.md](aws.md).
 
 ```bash
-ssh -i ~/.ssh/openfoam-gpu.pem ubuntu@<public-dns>
+ssh -i ~/.ssh/openfoam-gpu.pem ubuntu@44.206.48.112
 ```
 
 On the instance:
