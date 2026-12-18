@@ -1,5 +1,6 @@
 """End-to-end MCP tool flow in mock OpenFOAM mode."""
 
+import json
 import subprocess
 from pathlib import Path
 
@@ -65,21 +66,33 @@ def test_full_pipe_pipeline_mock(tmp_path: Path):
 
     r = srv.summarize_results(case_name="pipe_demo")
     assert r["success"] is True
+    assert r["data"]["latest_time"] == "1000"
+    assert r["data"]["max_residual"] == 1e-6
+    assert "status" not in r["data"]
+    full = srv.summarize_results(case_name="pipe_demo", brief=False)
+    assert "status" in full["data"]
 
     r = srv.compare_to_analytical(case_name="pipe_demo")
     assert r["success"] is True
-    assert "re" in r["data"]
+    assert "re" not in r["data"]
+    assert "points" not in r["data"]
+    assert "sample" not in r["data"]
     # Mock U is a uniform placeholder. The comparison must say so, and the
     # profile error must stay large so a zero-error stand-in cannot slip through.
     assert r["data"]["validating"] is False
-    assert r["data"]["openfoam_mode"] == "mock"
     assert "non-validating" in r["summary"]
-    assert r["data"]["max_rel_error"] > 1.0
+    assert r["data"]["u_max_rel_error"] > 1.0
     # Uniform mock pressure is 0 Pa, so the drop error is the full analytical Δp.
     assert r["data"]["delta_p_sampled_pa"] == 0.0
     assert r["data"]["delta_p_analytical_pa"] > 0.0
     assert r["data"]["delta_p_rel_error"] == 1.0
     assert "Field sampling fallback" not in " ".join(r["warnings"])
+    stored = json.loads(
+        (tmp_path / "workspace" / "pipe_demo" / "validation.json").read_text(encoding="utf-8")
+    )
+    assert stored["data"]["openfoam_mode"] == "mock"
+    assert "re" in stored["data"]
+    assert stored["data"]["points"]
 
     r = srv.export_for_paraview(case_name="pipe_demo")
     assert r["success"] is True

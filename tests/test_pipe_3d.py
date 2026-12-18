@@ -81,7 +81,7 @@ def test_project_copy_compares_without_pipe_parameters(tmp_path: Path):
     assert "template" not in meta
     _write_shuffled_hagen_field(case / "1000")
 
-    compared = srv.compare_to_analytical(case_name="pipe3d")
+    compared = srv.compare_to_analytical(case_name="pipe3d", brief=False)
     assert compared["success"] is True
     data = compared["data"]
     assert data["geometry"] == "circular_pipe_3d"
@@ -131,12 +131,45 @@ def test_project_copy_compares_without_pipe_parameters(tmp_path: Path):
         case_name="pipe3d",
         sample_x_min=0.5,
         sample_x_max=1.6,
+        brief=False,
     )
     assert upstream["success"] is True
     assert upstream["data"]["max_rel_error"] > 0.5
     one_side = srv.compare_to_analytical(case_name="pipe3d", sample_x_min=8.0)
     assert one_side["success"] is False
     assert (case / "validation.json").is_file()
+
+
+def test_compare_brief_keeps_errors_and_stores_points(tmp_path: Path):
+    _setup(tmp_path)
+    assert srv.create_case(name="pipe3d", project="laminar-pipe-flow-case2-3d")["success"]
+    case = tmp_path / "workspace" / "pipe3d"
+    _write_shuffled_hagen_field(case / "1000")
+    compared = srv.compare_to_analytical(case_name="pipe3d")
+    assert compared["success"] is True
+    allowed = {
+        "geometry",
+        "time",
+        "validating",
+        "u_max_rel_error",
+        "u_max_numerical",
+        "u_centerline_analytical",
+        "delta_p_rel_error",
+        "delta_p_sampled_pa",
+        "delta_p_analytical_pa",
+        "sample_x_min",
+        "sample_x_max",
+    }
+    assert set(compared["data"]) <= allowed
+    assert compared["data"]["time"] == "1000"
+    assert compared["data"]["u_max_rel_error"] < 1e-9
+    assert math.isclose(compared["data"]["delta_p_rel_error"], 0.0, abs_tol=1e-9)
+    assert "points" not in compared["data"]
+    assert "radial_bins" not in compared["data"]
+    stored = json.loads((case / "validation.json").read_text(encoding="utf-8"))
+    assert stored["data"]["points"]
+    assert stored["data"]["radial_bins"]
+    assert "per-cell" not in " ".join(compared["warnings"]).lower()
 
 
 def test_circular_pipe_3d_response_omits_thousands_of_points(tmp_path: Path):
@@ -146,7 +179,7 @@ def test_circular_pipe_3d_response_omits_thousands_of_points(tmp_path: Path):
     n_window = 4000
     _write_dense_hagen_field(case / "1000", n_window=n_window)
 
-    compared = srv.compare_to_analytical(case_name="pipe3d")
+    compared = srv.compare_to_analytical(case_name="pipe3d", brief=False)
     assert compared["success"] is True
     data = compared["data"]
     assert "points" not in data
@@ -205,7 +238,7 @@ def test_yaml_window_and_missing_fields(tmp_path: Path):
         yaml_path.read_text(encoding="utf-8") + "analytic:\n  sample_x_m: [0.5, 1.6]\n",
         encoding="utf-8",
     )
-    windowed = srv.compare_to_analytical(case_name="pipe3d")
+    windowed = srv.compare_to_analytical(case_name="pipe3d", brief=False)
     assert windowed["success"] is True
     assert windowed["data"]["sample_x_min"] == 0.5
     assert windowed["data"]["max_rel_error"] > 0.5
@@ -273,7 +306,7 @@ def test_vcfd_json_geometry_dispatches(tmp_path: Path):
     compared = srv.compare_to_analytical(case_name="jsonpipe")
     assert compared["success"] is True
     assert compared["data"]["geometry"] == "circular_pipe_3d"
-    assert compared["data"]["max_rel_error"] < 1e-9
+    assert compared["data"]["u_max_rel_error"] < 1e-9
 
 
 def test_volume_weighted_station_pressure(tmp_path: Path):

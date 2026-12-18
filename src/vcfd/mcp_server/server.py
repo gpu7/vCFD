@@ -773,10 +773,105 @@ def stop_job(job_id: str, force: bool = False) -> dict[str, Any]:
 # Post-processing
 # ---------------------------------------------------------------------------
 
+_BRIEF_COMPARE_KEYS = (
+    "geometry",
+    "time",
+    "validating",
+    "u_max_rel_error",
+    "u_max_numerical",
+    "u_centerline_analytical",
+    "delta_p_rel_error",
+    "delta_p_sampled_pa",
+    "delta_p_analytical_pa",
+    "sample_x_min",
+    "sample_x_max",
+)
+
+
+def _max_residual_for_case(case_name: str) -> float | None:
+    """Last initial residual in the newest job log that contains one."""
+    for job in _j().list_jobs(case_name=case_name):
+        if not job.log_path:
+            continue
+        path = Path(job.log_path)
+        if not path.is_file():
+            continue
+        try:
+            text = path.read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            continue
+        value = case_ops.last_initial_residual(text[-20000:])
+        if value is not None:
+            return value
+    return None
+
+
+def _brief_summary_data(
+    status: dict[str, Any],
+    curle: list[dict[str, Any]],
+    max_residual: float | None,
+) -> dict[str, Any]:
+    data: dict[str, Any] = {
+        "latest_time": status.get("latest_time"),
+        "meshed": status.get("meshed"),
+        "solver": status.get("solver"),
+        "max_residual": max_residual,
+    }
+    if not curle:
+        return data
+    data["n_curle"] = len(curle)
+    pressures = [row["p_curle"] for row in curle if row.get("p_curle") is not None]
+    times = [row["time"] for row in curle if row.get("time") is not None]
+    if times:
+        data["curle_time"] = max(times)
+    if pressures:
+        data["p_curle_min"] = min(pressures)
+        data["p_curle_max"] = max(pressures)
+    return data
+
+
+def _comparison_time(data: dict[str, Any]) -> Any:
+    if data.get("time") is not None:
+        return data["time"]
+    sample = data.get("sample")
+    if isinstance(sample, dict):
+        return sample.get("time")
+    return None
+
+
+def _brief_compare_result(result: dict[str, Any]) -> dict[str, Any]:
+    """Keep the spoken summary and the scalar errors. Drop profile tables."""
+    data = result.get("data")
+    if not isinstance(data, dict):
+        return result
+    brief: dict[str, Any] = {}
+    when = _comparison_time(data)
+    if when is not None:
+        brief["time"] = when
+    for key in _BRIEF_COMPARE_KEYS:
+        if key == "time":
+            continue
+        if key in data:
+            brief[key] = data[key]
+    warnings = result.get("warnings")
+    kept: list[str] = []
+    if isinstance(warnings, list):
+        kept = [item for item in warnings if "per-cell" not in str(item).lower()]
+    client = dict(result)
+    client["data"] = brief
+    client["warnings"] = kept
+    return client
+
 
 @mcp.tool
-def summarize_results(case_name: str) -> dict[str, Any]:
-    """Summarize latest results for spoken delivery (times, parameters, residuals)."""
+def summarize_results(case_name: str, brief: bool = True) -> dict[str, Any]:
+    """Summarize latest results for spoken delivery.
+
+    ``brief`` defaults to true: latest time, meshed flag, solver, the last
+    initial residual, and Curle count with min and max pressure. It does not
+    return the status dictionary, residual history, or observer rows.
+    ``brief=false`` returns that fuller payload.
+    """
     try:
         path = resolve_case_dir(_s().cases_root, case_name, must_exist=True)
     except (FileNotFoundError, ValueError) as exc:
@@ -788,13 +883,17 @@ def summarize_results(case_name: str) -> dict[str, Any]:
     curle = read_curle_observers(path)
     latest = status.get("latest_time")
     acoustics = physics.get("acoustics")
+    max_residual = _max_residual_for_case(case_name)
     if (not latest or latest in {"0", "0.orig"}) and not curle:
         summary = (
             f"Case '{case_name}' has no solved time directories yet. Run start_solver first."
         )
         if acoustics == "curle":
             summary += " Curle observer files are not in postProcessing yet."
-        return ok(summary, data={**status, "curle": curle})
+        full = ok(summary, data={**status, "curle": curle})
+        if not brief:
+            return full
+        return ok(summary, data=_brief_summary_data(status, curle, max_residual))
     p = _pipe_from_params(params)
     dp = pressure_drop(p) if p else None
     shown = latest if latest and latest not in {"0", "0.orig"} else "none"
@@ -808,6 +907,8 @@ def summarize_results(case_name: str) -> dict[str, Any]:
             f"{p.bulk_velocity} m/s. Centerline velocity should be near "
             f"{2 * p.bulk_velocity:.4g} m/s."
         )
+    if max_residual is not None:
+        summary += f" Last initial residual {max_residual:.4g}."
     pressures = [row["p_curle"] for row in curle if row.get("p_curle") is not None]
     times = [row["time"] for row in curle if row.get("time") is not None]
     if pressures and times:
@@ -817,10 +918,10 @@ def summarize_results(case_name: str) -> dict[str, Any]:
         )
     elif acoustics == "curle":
         summary += " Curle observer files are not in postProcessing yet."
-    return ok(
-        summary,
-        data={"status": status, "delta_p_analytical_pa": dp, "curle": curle},
-    )
+    full_data = {"status": status, "delta_p_analytical_pa": dp, "curle": curle}
+    if not brief:
+        return ok(summary, data=full_data)
+    return ok(summary, data=_brief_summary_data(status, curle, max_residual))
 
 
 # Names that still use the axisymmetric wedge sampler and pipe parameters.
@@ -834,6 +935,7 @@ def compare_to_analytical(
     case_name: str,
     sample_x_min: float | None = None,
     sample_x_max: float | None = None,
+    brief: bool = True,
 ) -> dict[str, Any]:
     """Compare a solved case with pipe or planar Poiseuille theory.
 
@@ -854,9 +956,14 @@ def compare_to_analytical(
     directory (summary, success, data, and warnings). A later call replaces
     that file. ``data.validation_path`` is the path that was written.
     For ``circular_pipe_3d`` that file keeps every per-cell ``points``
-    entry. The response omits that list, sets ``points_omitted`` to the
-    count, keeps ``radial_bins``, and notes that the full list is in
-    ``validation.json``.
+    entry.
+
+    ``brief`` defaults to true. The spoken summary stays, and ``data`` keeps
+    only the time, geometry, validating flag, centerline error, and
+    pressure-drop error. Profile tables stay in ``validation.json``.
+    ``brief=false`` returns the fuller client payload. For
+    ``circular_pipe_3d`` that payload still omits ``points``, sets
+    ``points_omitted``, and keeps ``radial_bins``.
 
     Missing time directories, or a missing, truncated, or unreadable ``U``,
     ``p``, or cell centres, fail the tool. Those failures are written to
@@ -867,6 +974,13 @@ def compare_to_analytical(
         path = resolve_case_dir(_s().cases_root, case_name, must_exist=True)
     except (FileNotFoundError, ValueError) as exc:
         return fail(str(exc))
+
+    def publish(case_dir: Path, result: dict[str, Any]) -> dict[str, Any]:
+        client = _store_validation(case_dir, result)
+        if brief and client.get("success"):
+            return _brief_compare_result(client)
+        return client
+
     meta = case_ops.read_meta(path)
     params = meta.get("parameters") or {}
     physics = meta.get("physics") or {}
@@ -874,11 +988,11 @@ def compare_to_analytical(
         status = case_ops.case_status(path)
         latest = status.get("latest_time")
         if not latest or latest in {"0", "0.orig"}:
-            return _store_validation(
+            return publish(
                 path,
                 fail("No solved results to compare. Run the solver first."),
             )
-        return _store_validation(
+        return publish(
             path,
             compare_planar_channel(
                 path,
@@ -895,11 +1009,11 @@ def compare_to_analytical(
         status = case_ops.case_status(path)
         latest = status.get("latest_time")
         if not latest or latest in {"0", "0.orig"}:
-            return _store_validation(
+            return publish(
                 path,
                 fail("No solved results to compare. Run the solver first."),
             )
-        return _store_validation(
+        return publish(
             path,
             compare_circular_pipe_3d(
                 path,
@@ -918,7 +1032,7 @@ def compare_to_analytical(
         or meta.get("template") == "cylinder_aeroacoustic"
     )
     if not p and is_curle:
-        return _store_validation(
+        return publish(
             path,
             fail(
                 "Analytical comparison is the Hagen–Poiseuille pipe. "
@@ -927,7 +1041,7 @@ def compare_to_analytical(
         )
     geometry = case_geometry(path)
     if geometry not in _WEDGE_GEOMETRIES and not is_curle:
-        return _store_validation(
+        return publish(
             path,
             fail(
                 f"Geometry '{geometry}' is not supported by compare_to_analytical. "
@@ -936,14 +1050,14 @@ def compare_to_analytical(
             ),
         )
     if not p:
-        return _store_validation(
+        return publish(
             path,
             fail("Case is missing pipe parameters. Call set_pipe_parameters first."),
         )
     status = case_ops.case_status(path)
     latest = status.get("latest_time")
     if not latest or latest in {"0", "0.orig"}:
-        return _store_validation(
+        return publish(
             path,
             fail("No solved results to compare. Run the solver first."),
         )
@@ -965,7 +1079,7 @@ def compare_to_analytical(
         )
         dp = compare_pressure_drop(p, sample["delta_p_kinematic"])
     except (OSError, ValueError) as exc:
-        return _store_validation(
+        return publish(
             path,
             fail(
                 f"Could not read solved fields for '{case_name}' at time {latest}: {exc}"
@@ -1015,7 +1129,7 @@ def compare_to_analytical(
         "validating": validating,
         "openfoam_mode": _s().openfoam_mode.value,
     }
-    return _store_validation(path, ok(summary, data=data, warnings=warnings))
+    return publish(path, ok(summary, data=data, warnings=warnings))
 
 
 def _store_validation(case_dir: Path, result: dict[str, Any]) -> dict[str, Any]:

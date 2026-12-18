@@ -196,7 +196,7 @@ def test_illegal_application_is_not_copied(tmp_path: Path):
 def test_planar_sample_window_and_case1_drop(tmp_path: Path):
     _setup(tmp_path)
     _write_channel(tmp_path / "workspace" / "chan", pressure_driven=False)
-    compared = srv.compare_to_analytical(case_name="chan")
+    compared = srv.compare_to_analytical(case_name="chan", brief=False)
     assert compared["success"] is True
     assert compared["data"]["geometry"] == "planar_channel"
     assert compared["data"]["validating"] is False
@@ -216,6 +216,7 @@ def test_planar_sample_window_and_case1_drop(tmp_path: Path):
         case_name="chan",
         sample_x_min=0.0,
         sample_x_max=2.0,
+        brief=False,
     )
     assert upstream["success"] is True
     assert math.isclose(upstream["data"]["max_rel_error"], 0.75)
@@ -223,7 +224,7 @@ def test_planar_sample_window_and_case1_drop(tmp_path: Path):
     assert one_side["success"] is False
 
     _write_channel(tmp_path / "workspace" / "driven", pressure_driven=True)
-    driven = srv.compare_to_analytical(case_name="driven")
+    driven = srv.compare_to_analytical(case_name="driven", brief=False)
     assert driven["success"] is True
     assert driven["data"]["pressure_driven"] is True
     mean = mean_velocity_from_kinematic_drop(
@@ -247,7 +248,7 @@ def test_planar_yaml_window_and_unreadable_field(tmp_path: Path):
         yaml_path.read_text(encoding="utf-8") + "analytic:\n  sample_x_m: [0, 2]\n",
         encoding="utf-8",
     )
-    compared = srv.compare_to_analytical(case_name="yaml-window")
+    compared = srv.compare_to_analytical(case_name="yaml-window", brief=False)
     assert compared["success"] is True
     assert compared["data"]["sample_x_min"] == 0.0
     assert compared["data"]["sample_x_max"] == 2.0
@@ -284,7 +285,7 @@ def test_case2_mock_pipeline(tmp_path: Path):
     assert summary["success"] is True
     assert "run2" in summary["summary"]
 
-    compared = srv.compare_to_analytical(case_name="run2")
+    compared = srv.compare_to_analytical(case_name="run2", brief=False)
     assert compared["success"] is True
     assert compared["data"]["geometry"] == "planar_channel"
     assert compared["data"]["validating"] is False

@@ -123,6 +123,7 @@ def compare_circular_pipe_3d(
         "cell_centres_source": sample["cell_centres_source"],
         "pressure_average_weighted": sample["pressure_average_weighted"],
         "density": params.density,
+        "time": sample["time"],
         "validating": validating,
         "openfoam_mode": openfoam_mode,
     }
