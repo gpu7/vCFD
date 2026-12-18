@@ -3,7 +3,7 @@ set -euo pipefail
 
 KEY="$HOME/.ssh/openfoam-gpu.pem"
 # Permanent Elastic IP for Name=openfoam-gpu. See docs/aws.md.
-IP="44.206.48.112"
+IP="${VCFD_GPU_IP:-44.206.48.112}"
 
 if [[ ! -f "$KEY" ]]; then
   echo "Key not found: $KEY" >&2

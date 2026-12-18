@@ -35,15 +35,14 @@ sudo docker compose -f deploy/aws/docker-compose.prod.yml up -d
 
 ## Update SSH when your home IP changes
 
-From the Mac (before SSH if the IP changed overnight):
+`./update-aws-sg-my-ip.sh` defaults to the openfoam-gpu security group. See [docs/aws.md](../../docs/aws.md). It changes TCP 22 only and does not open port 8000. Ports 80 and 443 on this voice host are left as they are.
+
+This voice host uses a different group. Set `SG_ID` explicitly:
 
 ```bash
-# from repo root
-./update-aws-sg-my-ip.sh --dry-run
-./update-aws-sg-my-ip.sh
+SG_ID=sg-052d8e33c3c5145a9 ./update-aws-sg-my-ip.sh --dry-run
+SG_ID=sg-052d8e33c3c5145a9 ./update-aws-sg-my-ip.sh
 ```
-
-Defaults: region `us-east-1`, security group `sg-052d8e33c3c5145a9` (or `SG_ID` from `deploy/aws/out/latest.env`), port **22 only**. Leaves 80/443 world-open for public MCP.
 
 ## Optional next steps (not auto-applied)
 
