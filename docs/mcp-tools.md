@@ -16,8 +16,8 @@
 | `get_job_status` | Poll job |
 | `get_logs` | Log tail |
 | `stop_job` | Stop running job |
-| `summarize_results` | Spoken results summary |
-| `compare_to_analytical` | Wedge pipe, 3D circular pipe, or planar Poiseuille comparison. Writes `validation.json` in the case. Fails if `U` or `p` cannot be read |
+| `summarize_results` | Spoken results summary. `brief` defaults to true (latest time, last residual, Curle min/max) |
+| `compare_to_analytical` | Wedge pipe, 3D circular pipe, or planar Poiseuille comparison. Writes `validation.json` in the case. `brief` defaults to true. Fails if `U` or `p` cannot be read |
 | `export_for_paraview` | foamToVTK + zip, including Curle files. `open_paraview=true` opens `<case>/<case>.foam` as a wireframe in a solid color |
 | `describe_openfoam_runtime` | Image, CPU/GPU runtime, platform |
 | `create_adapted_case` | Write a Curle case from parameter overrides |
@@ -37,7 +37,9 @@ When `project` is set, `template` is ignored. `start_solver` runs the `applicati
 
 Compares a solved case with laminar pipe or planar-channel theory. The model comes from `case.yaml` `geometry` (`planar_channel`, `circular_pipe_3d`, or `axisymmetric_pipe`) or from `vcfd.json`. The tool reads the latest solved time directory. A geometry that is none of those, and is not a Curle case, fails with an unsupported-geometry message.
 
-- The full tool result (`summary`, `success`, `data`, `warnings`) is written to `<case>/validation.json`. A later call replaces that file. `data.validation_path` is the path written. The same file is written when the comparison fails after the case directory has been found. A missing case has nowhere to write. For `circular_pipe_3d`, that file keeps every per-cell `points` entry. The response omits `points`, sets `points_omitted` to that count, keeps `radial_bins`, and notes that the full list is in `validation.json`.
+- The full tool result (`summary`, `success`, `data`, `warnings`) is written to `<case>/validation.json`. A later call replaces that file. `data.validation_path` is the path written. The same file is written when the comparison fails after the case directory has been found. A missing case has nowhere to write. For `circular_pipe_3d`, that file keeps every per-cell `points` entry.
+- `brief` defaults to true. The client then receives the summary plus `time`, `geometry`, `validating`, the centerline error (`u_max_rel_error`), and the pressure-drop error (`delta_p_rel_error`), with the sampled and analytical values. Profile tables stay in `validation.json`. `brief=false` returns the fuller payload. For `circular_pipe_3d` that fuller payload still omits `points`, sets `points_omitted`, and keeps `radial_bins`.
+- `summarize_results` uses the same `brief` default. The client receives `latest_time`, `meshed`, `solver`, and `max_residual` (the last initial residual in the newest job log, or null). Curle results add the observer count and the min and max acoustic pressure, not the observer rows. `brief=false` returns the status dictionary and those rows.
 - A missing solved time, or a missing, truncated, or unreadable `U` or `p`, returns `success: false`. The analytical parabola is not substituted for a field that could not be read.
 - Velocity samples are axial speed on each radial band. `max_rel_error` is the maximum of `|u_numerical − u_analytical| / u_centerline`, with `u_centerline = 2 U_bulk`. The local analytical speed is not the denominator, because it is zero at the wall. `rel_error_normalization` is `centerline_velocity`.
 - Incompressible OpenFOAM stores kinematic pressure `p/ρ` (m²/s²), dimensions `[0 2 -2 0 0 0 0]`. The sampled inlet-to-outlet drop is multiplied by the case density and compared, in pascals, with `Δp = 32 μ L U_bulk / D²`. That is the same as `8 μ L Q / (π R⁴)` with `Q = U_bulk π R²`. The result includes `delta_p_sampled_pa`, `delta_p_analytical_pa`, and `delta_p_rel_error`.

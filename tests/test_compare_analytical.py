@@ -157,7 +157,7 @@ def test_synthetic_field_pressure_drop_is_small(tmp_path: Path):
     _setup(tmp_path, mode=OpenFOAMMode.DOCKER)
     case, pipe = _pipe_case(tmp_path)
     _write_poiseuille(case, pipe)
-    result = srv.compare_to_analytical(case_name="pipe_check")
+    result = srv.compare_to_analytical(case_name="pipe_check", brief=False)
     assert result["success"] is True
     assert result["data"]["validating"] is True
     assert result["data"]["max_rel_error"] < 1e-9
@@ -171,7 +171,7 @@ def test_synthetic_field_in_mock_mode_is_non_validating(tmp_path: Path):
     _setup(tmp_path, mode=OpenFOAMMode.MOCK)
     case, pipe = _pipe_case(tmp_path)
     _write_poiseuille(case, pipe)
-    result = srv.compare_to_analytical(case_name="pipe_check")
+    result = srv.compare_to_analytical(case_name="pipe_check", brief=False)
     assert result["success"] is True
     assert result["data"]["validating"] is False
     assert "non-validating" in result["summary"]

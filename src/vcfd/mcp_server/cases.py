@@ -280,6 +280,22 @@ def parse_residuals_from_log(log: str) -> dict[str, Any]:
     return {"residual_lines": lines[-12:], "n_lines": len(lines)}
 
 
+_INITIAL_RESIDUAL = re.compile(
+    r"Initial residual\s*=\s*([+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?)"
+)
+
+
+def last_initial_residual(log: str) -> float | None:
+    """Last OpenFOAM ``Initial residual`` in a solver log, or None."""
+    matches = _INITIAL_RESIDUAL.findall(log)
+    if not matches:
+        return None
+    try:
+        return float(matches[-1])
+    except ValueError:
+        return None
+
+
 def _search_int(text: str, pattern: str) -> int | None:
     m = re.search(pattern, text, re.IGNORECASE)
     return int(m.group(1)) if m else None

@@ -193,13 +193,18 @@ def test_summarize_reads_curle_observers(tmp_path: Path) -> None:
         "observer1",
         "# Position (5 0 0.005)\n0.2 3.0e-7\n",
     )
-    summary = srv.summarize_results(case_name="cyl_sum")
+    summary = srv.summarize_results(case_name="cyl_sum", brief=False)
     assert summary["success"] is True
     assert "Curle observers: 2" in summary["summary"]
     assert summary["data"]["curle"][0]["position"] == [0.0, 5.0, 0.005]
     assert summary["data"]["curle"][0]["p_curle"] == -2.5e-7
     assert summary["data"]["curle"][1]["p_curle"] == 3.0e-7
     assert "pressure drop" not in summary["summary"]
+    brief = srv.summarize_results(case_name="cyl_sum")
+    assert "curle" not in brief["data"]
+    assert brief["data"]["n_curle"] == 2
+    assert brief["data"]["p_curle_min"] == -2.5e-7
+    assert brief["data"]["p_curle_max"] == 3.0e-7
 
 
 def test_compare_points_cylinder_at_summarize(tmp_path: Path) -> None:
@@ -234,7 +239,7 @@ def test_demo_observer_sample_summarizes(tmp_path: Path) -> None:
     dest.parent.mkdir(parents=True)
     dest.write_text(sample.read_text(encoding="utf-8"), encoding="utf-8")
     (case / "0.2").mkdir()
-    summary = srv.summarize_results(case_name="tandem_demo")
+    summary = srv.summarize_results(case_name="tandem_demo", brief=False)
     assert summary["success"] is True
     assert "Curle observers: 1" in summary["summary"]
     assert "pressure drop" not in summary["summary"]
