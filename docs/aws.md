@@ -32,9 +32,11 @@ Run this from the Mac when the home address changes, before SSH. The Elastic IP 
 
 The default group is `openfoam-gpu` in `us-east-1`: `sg-0941ac19f0a0f1eea` (name `openfoam-gpu-20261218082702`). Those values live in `deploy/aws/openfoam-gpu.env`. `AWS_REGION`, `SG_ID`, and `SG_NAME` override the file. `SG_NAME` is used only when `SG_ID` is empty. The script does not read `deploy/aws/out/latest.env`.
 
-It discovers the current public IPv4 (`MY_IP` overrides that), authorizes that `/32` on TCP 22 with the description `Mac current public IP`, and revokes other TCP 22 addresses. An address that is already allowed is left as it is. The script does not open port 8000.
+It discovers the current public IPv4 (`MY_IP` overrides that), authorizes that `/32` on TCP 22 with the description `operator SSH`, and then revokes older TCP 22 `/32` rules with that same description. Rules with any other description stay in place. An address that already has an `operator SSH` rule is left as it is. The script does not open port 8000. It records the address in `~/.config/vcfd/last-sg-ip`.
 
 ```bash
-./update-aws-sg-my-ip.sh --dry-run
-./update-aws-sg-my-ip.sh
+./scripts/update-aws-sg-my-ip.sh --dry-run
+./scripts/update-aws-sg-my-ip.sh
 ```
+
+`./update-aws-sg-my-ip.sh` runs the same script.

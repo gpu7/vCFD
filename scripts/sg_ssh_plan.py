@@ -6,21 +6,22 @@ The security-group updater calls this. It does not talk to AWS.
 from __future__ import annotations
 
 SSH_PORT = 22
-SSH_DESCRIPTION = "Mac current public IP"
+SSH_DESCRIPTION = "operator SSH"
 
 
 def plan_ssh_update(permissions: list[dict], my_cidr: str) -> dict:
-    """Return whether to authorize ``my_cidr`` and which other TCP 22 CIDRs to revoke.
+    """Return whether to authorize ``my_cidr`` and which older operator SSH rules to revoke.
 
-    Rules on any port other than 22 are left untouched. ``0.0.0.0/0`` is never
-    an address this function will authorize.
+    Only TCP 22 ``/32`` rules whose description is ``operator SSH`` are changed.
+    Any other description, port, or prefix is left untouched. ``0.0.0.0/0`` is
+    never an address this function will authorize.
     """
     if not _single_host(my_cidr):
         raise ValueError(f"Refuse SSH CIDR {my_cidr}. Use one public host as a /32.")
 
     others: list[str] = []
     present = False
-    for cidr in _exact_tcp22(permissions):
+    for cidr in _operator_ssh_cidrs(permissions):
         if cidr == my_cidr:
             present = True
         elif cidr not in others:
@@ -51,7 +52,7 @@ def _single_host(cidr: str) -> bool:
     return True
 
 
-def _exact_tcp22(permissions: list[dict]) -> list[str]:
+def _operator_ssh_cidrs(permissions: list[dict]) -> list[str]:
     found: list[str] = []
     for perm in permissions:
         if perm.get("IpProtocol") not in ("tcp", "6"):
@@ -60,6 +61,10 @@ def _exact_tcp22(permissions: list[dict]) -> list[str]:
             continue
         for rng in perm.get("IpRanges") or []:
             cidr = rng.get("CidrIp")
-            if isinstance(cidr, str) and cidr:
+            if not isinstance(cidr, str) or not cidr.endswith("/32"):
+                continue
+            if rng.get("Description") != SSH_DESCRIPTION:
+                continue
+            if cidr not in found:
                 found.append(cidr)
     return found
