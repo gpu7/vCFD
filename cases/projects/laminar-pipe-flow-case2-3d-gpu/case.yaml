@@ -1,0 +1,68 @@
+name: laminar-pipe-flow-case2-3d-gpu
+status: smoke test, not a validation case
+derived_from: laminar-pipe-flow-case2-3d
+note: Short run to confirm the case finishes with no errors. Not a Hagen-Poiseuille validation.
+geometry: circular_pipe_3d
+dimensions:
+  x_m: [0, 10]
+  radius_m: 0.5
+  diameter_m: 1.0
+  length_m: 10
+  ogrid_inner_half_side_m: 0.25
+mesh:
+  generator: blockMesh
+  blocks: 5
+  cells_per_cross_section: 500
+  total_cells: 50000
+  axial: 100
+  core: [10, 10]
+  radial: 10
+  grading: uniform
+  walls: [walls]
+solver:
+  application: simpleFoam
+  endTime: 20
+  deltaT: 1
+  writeControl: runTime
+  writeInterval: 10
+  writePrecision: 8
+  ddt: steadyState
+  div_phi_U: bounded Gauss linear
+  simple:
+    nNonOrthogonalCorrectors: 1
+    pRefCell: 0
+    pRefValue: 0
+    residualControl: 1.0e-4
+    relaxation:
+      p: 0.3
+      U: 0.7
+  turbulence: laminar
+  turbulence_note: >-
+    simulationType is laminar. The RAS sub-dictionary still names
+    kOmegaSST with turbulence on, and SIMPLE residuals and relaxation
+    still list k, omega, and nuTilda. The selected model is laminar.
+nu: 0.01
+U_in_m_s: 1.0
+Re: 100
+Re_basis: U_in * D / nu with D = 1.0 m
+boundary_conditions:
+  inlet:
+    U: fixedValue (1 0 0)
+    p: zeroGradient
+  outlet:
+    U: zeroGradient
+    p: fixedValue 0
+  walls:
+    U: noSlip
+    p: zeroGradient
+  pressure: kinematic, dimensions [0 2 -2 0 0 0 0]
+analytic:
+  model: hagen_poiseuille
+  relation: u_max = 2 * U_mean
+  U_mean_m_s: 1.0
+  u_max_m_s: 2.0
+  profile: "u(r) = 2 * (1 - (r / 0.5)^2)"
+  dpdx_kinematic_per_m: -0.32
+  developed_drop_over_10_m: 3.2
+  developed_drop_pa_at_density_1: 3.2
+  entry_length_m: 5.0

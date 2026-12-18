@@ -83,6 +83,15 @@ def test_list_projects(tmp_path: Path):
     assert by_name["laminar-pipe-flow-case2"]["application"] == "simpleFoam"
     assert by_name["laminar-pipe-flow-case2-3d"]["geometry"] == "circular_pipe_3d"
     assert by_name["laminar-pipe-flow-case2-3d"]["application"] == "simpleFoam"
+    smoke = by_name["laminar-pipe-flow-case2-3d-gpu"]
+    assert smoke["geometry"] == "circular_pipe_3d"
+    assert smoke["application"] == "simpleFoam"
+    smoke_spec = read_case_spec(PROJECTS / "laminar-pipe-flow-case2-3d-gpu")
+    assert smoke_spec.geometry == "circular_pipe_3d"
+    assert smoke_spec.radius_m == 0.5
+    control = (PROJECTS / "laminar-pipe-flow-case2-3d-gpu" / "system" / "controlDict").read_text()
+    assert "endTime         20;" in control
+    assert "application     simpleFoam;" in control
 
 
 def test_create_case_from_project_keeps_dictionaries(tmp_path: Path):
