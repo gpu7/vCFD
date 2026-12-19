@@ -43,6 +43,7 @@ Adapted from the agent-bitcoin agent rules. Payment, Lightning, LND, and mainnet
 | `docs/demos/` | Tandem baseline and adapted-case walk-through. Service sketches in `docs/service-offerings.md` |
 | `cases/workspace/` | Runtime cases (gitignored) |
 | `cases/projects/` | Named cases kept in Git. No VTK, processor dirs, zips, or solved time dirs. See `cases/projects/README.md` |
+| `scripts/sync-projects-to-s3.sh` | Sync `cases/projects` and `cases/workspace` with `s3://vcfd-projects`. See `docs/aws-sync.md` |
 | `tests/` | pytest against mock OpenFOAM |
 | `deploy/aws/` | EC2 launch, Caddy, status, teardown |
 | `prompts/` | Voice agent system prompt |
