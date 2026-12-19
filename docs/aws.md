@@ -40,3 +40,7 @@ It discovers the current public IPv4 (`MY_IP` overrides that), authorizes that `
 ```
 
 `./update-aws-sg-my-ip.sh` runs the same script.
+
+## Project sync
+
+`scripts/sync-projects-to-s3.sh` and `scripts/sync-projects-from-s3.sh` copy `cases/projects` and `cases/workspace` to and from `s3://vcfd-projects`. On the instance, `scripts/sync-projects-ec2.sh` pulls those prefixes. See [aws-sync.md](aws-sync.md).
