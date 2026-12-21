@@ -237,6 +237,9 @@ def test_build_and_verify_scripts_dry_run() -> None:
     assert "COPY vcfd-openfoam-bashrc /opt/vcfd-openfoam/etc/bashrc" in dockerfile
     assert "<<'EOF'" not in dockerfile
     assert "<<" not in dockerfile
+    assert "https://dl.openfoam.com/source/v2506/OpenFOAM-v2506.tgz" in dockerfile
+    assert "https://dl.openfoam.com/source/v2506/ThirdParty-v2506.tgz" in dockerfile
+    assert "develop.openfoam.com" not in dockerfile
     case = REPO / "cases" / "projects" / "laminar-pipe-flow-case2-3d-gpu"
     before = (case / "system" / "fvSolution").read_text(encoding="utf-8")
     verify = subprocess.run(

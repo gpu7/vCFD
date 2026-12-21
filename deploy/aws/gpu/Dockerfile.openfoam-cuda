@@ -48,15 +48,16 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
 # OpenFOAM.com v2506. Directory names are the version the bashrc expects.
-ARG OPENFOAM_GIT=https://develop.openfoam.com/Development/openfoam.git
-ARG OPENFOAM_TAG=OpenFOAM-v2506
-ARG THIRDPARTY_GIT=https://develop.openfoam.com/Development/ThirdParty-common.git
-ARG THIRDPARTY_TAG=v2506
+ARG OPENFOAM_TARBALL_URL=https://dl.openfoam.com/source/v2506/OpenFOAM-v2506.tgz
+ARG THIRDPARTY_TARBALL_URL=https://dl.openfoam.com/source/v2506/ThirdParty-v2506.tgz
 RUN mkdir -p /opt/OpenFOAM \
-    && git clone --depth 1 --branch "${OPENFOAM_TAG}" "${OPENFOAM_GIT}" \
-        /opt/OpenFOAM/OpenFOAM-v2506 \
-    && git clone --depth 1 --branch "${THIRDPARTY_TAG}" "${THIRDPARTY_GIT}" \
-        /opt/OpenFOAM/ThirdParty-v2506 \
+    && curl -fsSL "${OPENFOAM_TARBALL_URL}" -o /tmp/OpenFOAM-v2506.tgz \
+    && curl -fsSL "${THIRDPARTY_TARBALL_URL}" -o /tmp/ThirdParty-v2506.tgz \
+    && tar -xzf /tmp/OpenFOAM-v2506.tgz -C /opt/OpenFOAM \
+    && tar -xzf /tmp/ThirdParty-v2506.tgz -C /opt/OpenFOAM \
+    && rm -f /tmp/OpenFOAM-v2506.tgz /tmp/ThirdParty-v2506.tgz \
+    && test -d /opt/OpenFOAM/OpenFOAM-v2506 \
+    && test -d /opt/OpenFOAM/ThirdParty-v2506 \
     && bash -lc 'set -euo pipefail; \
         source /opt/OpenFOAM/OpenFOAM-v2506/etc/bashrc; \
         cd /opt/OpenFOAM/ThirdParty-v2506 && ./Allwmake -j; \
