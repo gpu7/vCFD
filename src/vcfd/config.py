@@ -47,7 +47,9 @@ class Settings(BaseSettings):
     jobs_root: Path = Field(default=Path("./.vcfd/jobs"))
     openfoam_mode: OpenFOAMMode = OpenFOAMMode.MOCK
     openfoam_docker_image: str = "opencfd/openfoam-default:2506"
-    # cpu is the voice AMI. gpu is a future x86_64 host with its own image.
+    # cpu is the voice AMI and local Docker. gpu is an x86_64 Nvidia host.
+    # Example after the CUDA image is built: vcfd-openfoam-cuda:v2506.
+    # Leave the image empty. Mac and the voice AMI stay on the CPU image.
     openfoam_runtime: OpenFOAMRuntime = OpenFOAMRuntime.CPU
     openfoam_gpu_image: str | None = None
     openfoam_docker_platform: str | None = None

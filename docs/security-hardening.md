@@ -46,7 +46,7 @@ Do not store the new token in git, in `docs/`, or in a chat log.
 | Docker socket | Local daemon for OpenFOAM | Host socket for the solver container only. Do not publish it |
 | S3 | Optional | Bucket not public. Presigned URLs expire (`VCFD_S3_PRESIGN_EXPIRY_SEC`) |
 
-`./update-aws-sg-my-ip.sh` refreshes SSH for your current IP. It must not open the MCP port to the world without the token and TLS. Review the group after changes:
+`./scripts/update-aws-sg-my-ip.sh` refreshes TCP 22 on the openfoam-gpu security group for the Mac's current public IP. The new rule description is `operator SSH`. It does not open port 8000. See [aws.md](aws.md). Review the group after changes:
 
 ```bash
 aws ec2 describe-security-groups --group-ids "$SG_ID" --query 'SecurityGroups[0].IpPermissions'

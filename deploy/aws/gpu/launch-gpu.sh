@@ -107,7 +107,7 @@ fi
 export AWS_DEFAULT_REGION="$REGION"
 export AWS_REGION="$REGION"
 
-SOLVER="pimpleFoam"
+SOLVER="simpleFoam"
 RECORD_DIR=""
 if [[ -n "$S3_URI" ]]; then
   rest="${S3_URI#s3://}"
@@ -117,7 +117,7 @@ if [[ -n "$S3_URI" ]]; then
   RUN_ID="${PREFIX##*/}"
   CASE_NAME="$(printf '%s\n' "$PREFIX" | awk -F/ '{for(i=1;i<=NF;i++) if($i=="cases") print $(i+1)}')"
   MANIFEST_JSON="$(aws s3 cp "s3://${BUCKET}/${PREFIX}/manifest.json" -)"
-  SOLVER="$(printf '%s' "$MANIFEST_JSON" | "${py[@]}" -c 'import json,sys; print(json.load(sys.stdin).get("solver") or "pimpleFoam")')"
+  SOLVER="$(printf '%s' "$MANIFEST_JSON" | "${py[@]}" -c 'import json,sys; print(json.load(sys.stdin).get("solver") or "simpleFoam")')"
   if [[ -z "$GPU_IMAGE" ]]; then
     GPU_IMAGE="$(printf '%s' "$MANIFEST_JSON" | "${py[@]}" -c 'import json,sys; print(json.load(sys.stdin).get("gpu_image") or "")')"
   fi
@@ -259,6 +259,10 @@ export VCFD_GPU_REGION="$REGION"
 export VCFD_GPU_SOLVER="$SOLVER"
 export VCFD_GPU_RUN_ID="$RUN_ID"
 export VCFD_GPU_RESTART="$RESTART_FLAG"
+export VCFD_GPU_HOURS="$HOURS"
+export VCFD_GPU_MAX_RUNTIME_SEC="$("${py[@]}" -c 'import os
+from vcfd.gpu_run import max_runtime_sec
+print(max_runtime_sec(float(os.environ["VCFD_GPU_HOURS"])))')"
 "${py[@]}" -c '
 import os
 from pathlib import Path
@@ -273,6 +277,7 @@ values = {
     "VCFD_SOLVER": os.environ["VCFD_GPU_SOLVER"],
     "VCFD_RUN_ID": os.environ["VCFD_GPU_RUN_ID"],
     "VCFD_RESTART": os.environ["VCFD_GPU_RESTART"],
+    "VCFD_GPU_MAX_RUNTIME_SEC": os.environ["VCFD_GPU_MAX_RUNTIME_SEC"],
 }
 print(render_user_data(template, values), end="")
 ' > "$RENDERED"

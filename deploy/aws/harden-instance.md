@@ -35,15 +35,7 @@ sudo docker compose -f deploy/aws/docker-compose.prod.yml up -d
 
 ## Update SSH when your home IP changes
 
-From the Mac (before SSH if the IP changed overnight):
-
-```bash
-# from repo root
-./update-aws-sg-my-ip.sh --dry-run
-./update-aws-sg-my-ip.sh
-```
-
-Defaults: region `us-east-1`, security group `sg-052d8e33c3c5145a9` (or `SG_ID` from `deploy/aws/out/latest.env`), port **22 only**. Leaves 80/443 world-open for public MCP.
+`./scripts/update-aws-sg-my-ip.sh` updates TCP 22 on the openfoam-gpu security group. See [docs/aws.md](../../docs/aws.md). It does not open port 8000. Ports 80 and 443 on this voice host are left as they are. The voice-host group id stays in gitignored `deploy/aws/out/latest.env`.
 
 ## Optional next steps (not auto-applied)
 
@@ -58,6 +50,7 @@ Defaults: region `us-east-1`, security group `sg-052d8e33c3c5145a9` (or `SG_ID` 
 ```bash
 aws ec2 describe-instances --instance-ids i-0b37e51bf775cf954 \
   --query 'Reservations[0].Instances[0].{State:State.Name,IMDS:MetadataOptions,Term:DisableApiTermination,IAM:IamInstanceProfile}'
-aws ec2 describe-security-groups --group-ids sg-052d8e33c3c5145a9 \
+# openfoam-gpu group. The voice-host group id is in gitignored deploy/aws/out/latest.env.
+aws ec2 describe-security-groups --group-ids sg-0941ac19f0a0f1eea \
   --query 'SecurityGroups[0].IpPermissions'
 ```

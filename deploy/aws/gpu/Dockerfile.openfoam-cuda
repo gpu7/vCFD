@@ -1,0 +1,111 @@
+# vCFD CUDA OpenFOAM image. CI does not build this file.
+#
+# Tag vcfd-openfoam-cuda:v2506 means the image can run the v2506 pipe
+# dictionaries (simpleFoam, the laminar-pipe-flow-case2-3d family).
+# It compiles OpenFOAM-v2506 from the OpenFOAM.com source, plus CUDA PETSc
+# and petsc4Foam. It is not a retag of opencfd/openfoam-default:2506.
+# Mac and the voice AMI stay on that CPU image.
+#
+# https://gitlab.com/openfoam/modules/external-solver requires OpenFOAM.com
+# (v1912 or newer) and PETSC_ARCH_PATH. Architectures 75, 86, and 89 cover
+# the T4 (g4dn), A10G (g5), and L4 (g6).
+#
+# Build with deploy/aws/gpu/build-gpu-image.sh --build on an x86_64 host.
+# Do not build this on Apple Silicon.
+
+FROM nvidia/cuda:12.4.1-devel-ubuntu22.04
+
+ENV DEBIAN_FRONTEND=noninteractive \
+    NVIDIA_VISIBLE_DEVICES=all \
+    NVIDIA_DRIVER_CAPABILITIES=compute,utility \
+    WM_MPLIB=SYSTEMOPENMPI \
+    WM_LABEL_SIZE=32 \
+    WM_COMPILER_TYPE=system \
+    PETSC_DIR=/opt/petsc \
+    PETSC_ARCH=arch-linux-cuda
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        build-essential \
+        bison \
+        ca-certificates \
+        cmake \
+        curl \
+        flex \
+        git \
+        libboost-system-dev \
+        libfftw3-dev \
+        libgmp-dev \
+        libmpfr-dev \
+        libncurses-dev \
+        libopenmpi-dev \
+        libreadline-dev \
+        openmpi-bin \
+        python3 \
+        python3-dev \
+        time \
+        wget \
+        zlib1g-dev \
+    && rm -rf /var/lib/apt/lists/*
+
+# OpenFOAM.com v2506. Directory names are the version the bashrc expects.
+ARG OPENFOAM_GIT=https://develop.openfoam.com/Development/openfoam.git
+ARG OPENFOAM_TAG=OpenFOAM-v2506
+ARG THIRDPARTY_GIT=https://develop.openfoam.com/Development/ThirdParty-common.git
+ARG THIRDPARTY_TAG=v2506
+RUN mkdir -p /opt/OpenFOAM \
+    && git clone --depth 1 --branch "${OPENFOAM_TAG}" "${OPENFOAM_GIT}" \
+        /opt/OpenFOAM/OpenFOAM-v2506 \
+    && git clone --depth 1 --branch "${THIRDPARTY_TAG}" "${THIRDPARTY_GIT}" \
+        /opt/OpenFOAM/ThirdParty-v2506 \
+    && bash -lc 'set -euo pipefail; \
+        source /opt/OpenFOAM/OpenFOAM-v2506/etc/bashrc; \
+        cd /opt/OpenFOAM/ThirdParty-v2506 && ./Allwmake -j; \
+        cd /opt/OpenFOAM/OpenFOAM-v2506 && ./Allwmake -j -s'
+
+# CUDA PETSc for T4 (sm_75), A10G (sm_86), and L4 (sm_89).
+ARG PETSC_GIT=https://gitlab.com/petsc/petsc.git
+ARG PETSC_TAG=v3.23.7
+RUN git clone --depth 1 --branch "${PETSC_TAG}" "${PETSC_GIT}" /opt/petsc \
+    && cd /opt/petsc \
+    && ./configure \
+        --with-cuda=1 \
+        --with-cuda-arch=75,86,89 \
+        --with-debugging=0 \
+        --with-fc=0 \
+        --with-mpi=1 \
+        --download-f2cblaslapack \
+        PETSC_ARCH=arch-linux-cuda \
+    && make PETSC_DIR=/opt/petsc PETSC_ARCH=arch-linux-cuda all -j"$(nproc)"
+
+# petsc4Foam. -prefix=openfoam installs libpetscFoam.so into FOAM_LIBBIN
+# so `libs (petscFoam);` loads with no extra library path.
+ARG EXTERNAL_SOLVER_GIT=https://gitlab.com/openfoam/modules/external-solver.git
+ARG EXTERNAL_SOLVER_REF=main
+RUN git clone --depth 1 --branch "${EXTERNAL_SOLVER_REF}" \
+        "${EXTERNAL_SOLVER_GIT}" /opt/external-solver \
+    && mkdir -p /opt/vcfd-openfoam/etc /openfoam /usr/lib/openfoam/openfoam2506/etc \
+    && cat > /opt/vcfd-openfoam/etc/bashrc <<'EOF'
+# vCFD entry. Sources OpenFOAM-v2506, then the CUDA PETSc build.
+export WM_MPLIB=SYSTEMOPENMPI
+export WM_LABEL_SIZE=32
+export WM_COMPILER_TYPE=system
+. /opt/OpenFOAM/OpenFOAM-v2506/etc/bashrc
+export PETSC_DIR=/opt/petsc
+export PETSC_ARCH=arch-linux-cuda
+export PETSC_ARCH_PATH="${PETSC_DIR}/${PETSC_ARCH}"
+case ":${LD_LIBRARY_PATH:-}:" in
+  *":${PETSC_ARCH_PATH}/lib:"*) ;;
+  *) export LD_LIBRARY_PATH="${PETSC_ARCH_PATH}/lib${LD_LIBRARY_PATH:+:${LD_LIBRARY_PATH}}" ;;
+esac
+EOF
+    && ln -sfn /opt/vcfd-openfoam/etc/bashrc /openfoam/bash.rc \
+    && ln -sfn /opt/vcfd-openfoam/etc/bashrc /usr/lib/openfoam/openfoam2506/etc/bashrc \
+    && bash -lc 'set -euo pipefail; \
+        . /opt/vcfd-openfoam/etc/bashrc; \
+        cd /opt/external-solver && ./Allwmake -prefix=openfoam; \
+        test -n "${FOAM_LIBBIN}"; \
+        test -f "${FOAM_LIBBIN}/libpetscFoam.so"; \
+        command -v simpleFoam'
+
+WORKDIR /work
+CMD ["bash", "-lc", ". /openfoam/bash.rc && simpleFoam -help"]

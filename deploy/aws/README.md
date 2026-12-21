@@ -41,11 +41,7 @@ deploy/aws/out/latest.token    # bearer token only (gitignored)
 
 ### SSH when your home IP changes
 
-```bash
-# from repo root
-./update-aws-sg-my-ip.sh --dry-run
-./update-aws-sg-my-ip.sh   # updates SG port 22 to your current public IP
-```
+`./scripts/update-aws-sg-my-ip.sh` updates TCP 22 on the openfoam-gpu security group (`sg-0941ac19f0a0f1eea`). See [docs/aws.md](../../docs/aws.md). It does not open port 8000. The voice-host group id stays in gitignored `deploy/aws/out/latest.env`.
 
 ### SSH
 
@@ -119,7 +115,7 @@ A separate x86_64 worker is `deploy/aws/gpu/launch-gpu.sh`. Default type is `g6.
 ./deploy/aws/gpu/teardown-gpu.sh --confirm
 ```
 
-`--dry-run` calls no AWS API. `--confirm` uploads the case under `projects/<project>/clients/<client>/...` and launches. `VCFD_OPENFOAM_GPU_IMAGE` empty means the worker checks `nvidia-smi` and does not start `pimpleFoam`. Voice-side staging is `stage_gpu_run` / `get_gpu_run_status`.
+`--dry-run` calls no AWS API. `--confirm` uploads the case under `projects/<project>/clients/<client>/...` and launches. `VCFD_OPENFOAM_GPU_IMAGE` empty means the worker checks `nvidia-smi` and does not start the case solver. The pinned CUDA tag is `vcfd-openfoam-cuda:v2506`. Voice-side staging is `stage_gpu_run` / `get_gpu_run_status`.
 
 Details: [docs/aeroacoustics.md](../../docs/aeroacoustics.md) and [docs/gpu-runbook.md](../../docs/gpu-runbook.md).
 
