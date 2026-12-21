@@ -227,6 +227,16 @@ def test_build_and_verify_scripts_dry_run() -> None:
     assert "Dockerfile.openfoam-cuda" in dry.stdout
     assert "vcfd-openfoam-cuda:v2506" in dry.stdout
     assert "was not executed" in dry.stdout
+    command_line = dry.stdout.splitlines()[0].strip()
+    assert command_line.endswith("deploy/aws/gpu")
+    assert not command_line.rstrip().endswith(str(REPO))
+    if "buildx" in command_line:
+        assert "--load" in command_line
+        assert "DOCKER_BUILDKIT=1" in command_line
+    dockerfile = (SCRIPTS / "Dockerfile.openfoam-cuda").read_text(encoding="utf-8")
+    assert "COPY vcfd-openfoam-bashrc /opt/vcfd-openfoam/etc/bashrc" in dockerfile
+    assert "<<'EOF'" not in dockerfile
+    assert "<<" not in dockerfile
     case = REPO / "cases" / "projects" / "laminar-pipe-flow-case2-3d-gpu"
     before = (case / "system" / "fvSolution").read_text(encoding="utf-8")
     verify = subprocess.run(

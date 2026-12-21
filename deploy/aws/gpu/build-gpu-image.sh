@@ -12,7 +12,8 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/../../.." && pwd)"
 cd "$ROOT"
-DOCKERFILE="deploy/aws/gpu/Dockerfile.openfoam-cuda"
+CONTEXT="$ROOT/deploy/aws/gpu"
+DOCKERFILE="$CONTEXT/Dockerfile.openfoam-cuda"
 TAG="${VCFD_OPENFOAM_GPU_IMAGE:-vcfd-openfoam-cuda:v2506}"
 DRY=0
 BUILD=0
@@ -39,10 +40,22 @@ if [[ ! -f "$DOCKERFILE" ]]; then
   exit 1
 fi
 
-BUILD_CMD=(docker build -f "$DOCKERFILE" -t "$TAG" "$ROOT")
+# buildx --load puts the image in the local engine so --push can docker tag it.
+# A missing docker binary still prints the legacy command and exits 0.
+if docker buildx version >/dev/null 2>&1; then
+  BUILD_CMD=(docker buildx build --load -f "$DOCKERFILE" -t "$TAG" "$CONTEXT")
+  export DOCKER_BUILDKIT=1
+else
+  BUILD_CMD=(docker build -f "$DOCKERFILE" -t "$TAG" "$CONTEXT")
+  echo "buildx is not installed. On Ubuntu: sudo apt-get install -y docker-buildx-plugin || sudo apt-get install -y docker-buildx" >&2
+fi
 
 if [[ "$DRY" -eq 1 ]]; then
-  printf '%q ' "${BUILD_CMD[@]}"
+  if [[ "${DOCKER_BUILDKIT:-}" == "1" ]]; then
+    printf '%q ' DOCKER_BUILDKIT=1 "${BUILD_CMD[@]}"
+  else
+    printf '%q ' "${BUILD_CMD[@]}"
+  fi
   echo
   echo "Dry run. docker build was not executed. Nothing was pushed."
   exit 0
