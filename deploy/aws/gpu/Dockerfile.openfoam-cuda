@@ -60,10 +60,13 @@ RUN mkdir -p /opt/OpenFOAM \
     && test -d /opt/OpenFOAM/OpenFOAM-v2506 \
     && test -d /opt/OpenFOAM/ThirdParty-v2506
 
-# OpenFOAM etc/bashrc reads unset WM_* names. nounset aborts that source
-# at WM_PROJECT_DIR. Keep set -e and pipefail; leave nounset off.
-RUN bash -lc 'set -eo pipefail; set +u; \
+# OpenFOAM etc/bashrc reads unset WM_* names, and foamEtcFile returns
+# non-zero when the optional prefs.sh is absent. nounset and set -e both
+# abort that source. Restore set -e afterwards so Allwmake still fails the build.
+RUN bash -lc 'set +u; set +e; \
         source /opt/OpenFOAM/OpenFOAM-v2506/etc/bashrc; \
+        set -e; \
+        test -n "${WM_PROJECT_DIR}"; \
         cd /opt/OpenFOAM/ThirdParty-v2506 && ./Allwmake -j; \
         cd /opt/OpenFOAM/OpenFOAM-v2506 && ./Allwmake -j -s'
 
@@ -93,8 +96,10 @@ RUN git clone --depth 1 --branch "${EXTERNAL_SOLVER_REF}" \
 COPY vcfd-openfoam-bashrc /opt/vcfd-openfoam/etc/bashrc
 RUN ln -sfn /opt/vcfd-openfoam/etc/bashrc /openfoam/bash.rc \
     && ln -sfn /opt/vcfd-openfoam/etc/bashrc /usr/lib/openfoam/openfoam2506/etc/bashrc \
-    && bash -lc 'set -eo pipefail; set +u; \
+    && bash -lc 'set +u; set +e; \
         . /opt/vcfd-openfoam/etc/bashrc; \
+        set -e; \
+        test -n "${WM_PROJECT_DIR}"; \
         cd /opt/external-solver && ./Allwmake -prefix=openfoam; \
         test -n "${FOAM_LIBBIN}"; \
         test -f "${FOAM_LIBBIN}/libpetscFoam.so"; \
