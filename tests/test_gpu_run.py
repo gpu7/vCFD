@@ -243,6 +243,7 @@ def test_build_and_verify_scripts_dry_run() -> None:
     assert "set -euo pipefail" not in dockerfile
     assert dockerfile.count("set +u") >= 2
     assert dockerfile.count("set +e") >= 2
+    assert "libfl-dev" in dockerfile
     case = REPO / "cases" / "projects" / "laminar-pipe-flow-case2-3d-gpu"
     before = (case / "system" / "fvSolution").read_text(encoding="utf-8")
     verify = subprocess.run(

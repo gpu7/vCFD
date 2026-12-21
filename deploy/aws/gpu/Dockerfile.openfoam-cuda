@@ -30,10 +30,12 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         ca-certificates \
         cmake \
         curl \
+        file \
         flex \
         git \
         libboost-system-dev \
         libfftw3-dev \
+        libfl-dev \
         libgmp-dev \
         libmpfr-dev \
         libncurses-dev \
@@ -63,11 +65,17 @@ RUN mkdir -p /opt/OpenFOAM \
 # OpenFOAM etc/bashrc reads unset WM_* names, and foamEtcFile returns
 # non-zero when the optional prefs.sh is absent. nounset and set -e both
 # abort that source. Restore set -e afterwards so Allwmake still fails the build.
+# ThirdParty is its own layer so an OpenFOAM rebuild can reuse it.
 RUN bash -lc 'set +u; set +e; \
         source /opt/OpenFOAM/OpenFOAM-v2506/etc/bashrc; \
         set -e; \
         test -n "${WM_PROJECT_DIR}"; \
-        cd /opt/OpenFOAM/ThirdParty-v2506 && ./Allwmake -j; \
+        cd /opt/OpenFOAM/ThirdParty-v2506 && ./Allwmake -j'
+
+RUN bash -lc 'set +u; set +e; \
+        source /opt/OpenFOAM/OpenFOAM-v2506/etc/bashrc; \
+        set -e; \
+        test -n "${WM_PROJECT_DIR}"; \
         cd /opt/OpenFOAM/OpenFOAM-v2506 && ./Allwmake -j -s'
 
 # CUDA PETSc for T4 (sm_75), A10G (sm_86), and L4 (sm_89).
