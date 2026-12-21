@@ -40,6 +40,7 @@ Adapted from the agent-bitcoin agent rules. Payment, Lightning, LND, and mainnet
 | `src/vcfd/aero/adapt.py` | Parameter overrides for the three Curle templates |
 | `scripts/adapt_case.py` | CLI for the same overrides. JSON examples in `cases/adapt/` |
 | `src/vcfd/gpu_run.py` | GPU worker manifest, cost estimate, and case staging. Launch scripts in `deploy/aws/gpu/` |
+| `deploy/aws/gpu/Dockerfile.openfoam-cuda` | CUDA OpenFOAM image `vcfd-openfoam-cuda:v2506`. Not built in CI. Mac stays on the CPU image |
 | `docs/demos/` | Tandem baseline and adapted-case walk-through. Service sketches in `docs/service-offerings.md` |
 | `cases/workspace/` | Runtime cases (gitignored) |
 | `cases/projects/` | Named cases kept in Git. No VTK, processor dirs, zips, or solved time dirs. See `cases/projects/README.md` |

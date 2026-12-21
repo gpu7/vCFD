@@ -14,6 +14,7 @@ from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from typing import Any
 
+from vcfd.mcp_server.case_spec import resolve_solver_name
 from vcfd.mcp_server.paths import validate_case_name
 
 VOICE_AMI_ID = "ami-0e0b252141e2c2dbf"
@@ -23,6 +24,8 @@ PRICE_AS_OF = "2026-12-04"
 PRICE_REGION = "us-east-1"
 DEFAULT_INSTANCE_TYPE = "g6.xlarge"
 HOUR_WARN = 8
+MIN_RUNTIME_SEC = 60
+MAX_RUNTIME_SEC = 86400
 # Linux on-demand, us-east-1. Approximate. Not a bill.
 HOURLY_USD: dict[str, str] = {
     "g6.xlarge": "0.8048",
@@ -61,6 +64,17 @@ def estimate_cost(instance_type: str, expected_hours: float) -> dict[str, Any]:
         "note": "Approximate Linux on-demand price. Not a bill.",
         "warnings": warnings,
     }
+
+
+def max_runtime_sec(expected_hours: float) -> int:
+    """Wall-clock cap for one ephemeral GPU worker, clamped to 60..86400."""
+    hours = _positive_hours(expected_hours)
+    seconds = int(hours * Decimal(3600))
+    if seconds < MIN_RUNTIME_SEC:
+        return MIN_RUNTIME_SEC
+    if seconds > MAX_RUNTIME_SEC:
+        return MAX_RUNTIME_SEC
+    return seconds
 
 
 def run_prefix(project: str, client: str, case_name: str, run_id: str) -> str:
@@ -187,7 +201,12 @@ def stage_case(
     case_name = validate_case_name(case_dir.name)
     run_id = validate_case_name(run_id or new_run_id())
     meta = _read_meta(case_dir)
-    solver_name = solver or str(meta.get("solver") or "pimpleFoam")
+    meta_solver = str(meta["solver"]) if meta.get("solver") else None
+    solver_name = resolve_solver_name(
+        case_dir,
+        explicit=solver,
+        meta_solver=meta_solver,
+    )
     if not SOLVER_RE.match(solver_name):
         raise ValueError(f"Solver name '{solver_name}' is not allowed.")
     image = (gpu_image or "").strip() or None
@@ -214,6 +233,7 @@ def stage_case(
         "client": validate_case_name(client),
         "instance_type": instance_type,
         "expected_hours": cost["expected_hours"],
+        "max_runtime_sec": max_runtime_sec(expected_hours),
         "cost": cost,
         "gpu_image": image,
         "checkpoint": checkpoint,
@@ -250,7 +270,8 @@ def summary_for(manifest: dict[str, Any]) -> str:
         f"Instance {manifest['instance_type']} at about {cost['hourly_usd']:.4f} dollars per hour, "
         f"about {cost['estimated_usd']:.4f} dollars for {hours:g} {hour_word}. "
         "This is an approximate on-demand price, not a bill. "
-        "No instance was started. The voice host stays on the CPU image."
+        "No instance was started. The voice host stays on the CPU image. "
+        f"The worker stops itself after {manifest['max_runtime_sec']} seconds."
     )
     if not manifest.get("gpu_image"):
         text += (

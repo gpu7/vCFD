@@ -2,9 +2,68 @@
 
 The voice AMI `ami-0e0b252141e2c2dbf` stays the MCP control plane. GPU work runs on a separate x86_64 instance tagged `Role=gpu-worker`. Scripts live in `deploy/aws/gpu/`. They do not read the voice-host state file and they do not open port 8000.
 
-`opencfd/openfoam-default:2506` has no CUDA. The worker runs `nvidia-smi` inside `nvidia/cuda:12.4.1-base-ubuntu22.04`. It starts `pimpleFoam` only when `VCFD_OPENFOAM_GPU_IMAGE` names an image. There is no maintained CUDA image for these Curle cases yet. An empty image stops the worker after the probe, uploads the log, and terminates the instance.
+`opencfd/openfoam-default:2506` has no CUDA. Mac and the voice AMI stay on that image with `VCFD_OPENFOAM_RUNTIME=cpu`. Do not set `runtime=gpu` for the native OpenFOAM 14 install on the long-lived host `i-0747d14f4bef95206`.
 
 Prices in `stage_gpu_run` are approximate Linux on-demand rates for us-east-1 as of 2026-12-04. They are not a bill.
+
+## CUDA image
+
+Build `deploy/aws/gpu/Dockerfile.openfoam-cuda` and tag it `vcfd-openfoam-cuda:v2506`. The image compiles OpenFOAM v2506 (OpenFOAM.com, the same line as the CPU baseline) on `nvidia/cuda:12.4.1-devel-ubuntu22.04`, PETSc with `--with-cuda=1` and architectures `75,86,89` (T4 / g4dn, A10G / g5, L4 / g6), and `petsc4Foam` from `https://gitlab.com/openfoam/modules/external-solver` so `libs (petscFoam);` loads. It is not a retag of `opencfd/openfoam-default:2506`. CI does not build this image. The Curle templates are not a claim that this image offloads `pimpleFoam`.
+
+```bash
+./deploy/aws/gpu/build-gpu-image.sh --dry-run
+./deploy/aws/gpu/build-gpu-image.sh --build
+# Push only when you mean to, and only to VCFD_GPU_IMAGE_REPO:
+# VCFD_GPU_IMAGE_REPO=ACCOUNT.dkr.ecr.us-east-1.amazonaws.com/vcfd-openfoam-cuda:v2506 \
+#   ./deploy/aws/gpu/build-gpu-image.sh --push
+```
+
+No arguments exits 2. `--dry-run` prints `docker build` and does not run it.
+
+`ronnyjiang/openfoam_petsc:latest` is a legacy smoke-test fallback only. It is CUDA 11.4 and was built for `sm_75` and `sm_86`. It has no L4 `sm_89`. Do not use it for g6.
+
+Set `VCFD_OPENFOAM_GPU_IMAGE` to `vcfd-openfoam-cuda:v2506` or that ECR URI after the image exists. Leave it empty on Mac. An empty value still probes `nvidia-smi` inside `nvidia/cuda:12.4.1-base-ubuntu22.04` and does not start the solver.
+
+## What the worker runs
+
+The solver is the case `application` (`simpleFoam` for `laminar-pipe-flow-case2-3d-gpu`, `pimpleFoam` for the Curle templates). A fresh run is `blockMesh && checkMesh && $SOLVER` even when the archive already contains a mesh. `--restart` runs the solver only.
+
+When the GPU image is set and the case contains `system/controlDict.gpu` and `system/fvSolution.gpu`, the worker copies those onto the unpacked case. The git project keeps the CPU GAMG/PBiCG dictionaries. `create_case` on the Mac does not swap them in. The pipe smoke dictionaries request `solver petsc`, `mat_type aijcusparse`, and `vec_type cuda` on `p` and `U`. End time stays 20.
+
+Every GPU solve records `nvidia-smi` before the run, polls utilization and compute apps once a second, and writes `gpu_verification.json`. The Mac CPU baseline stored in that file is 126 iterations and centerline `1.97272 m/s`. The smoke case stops at time 20, so it is not expected to reach 126 iterations. The baseline is a reference.
+
+Uploaded next to `status.json`:
+
+```text
+gpu_verification.json
+nvidia-smi-during-solve.csv
+nvidia-smi-apps.csv
+nvidia-smi-before.txt
+log.<solver>
+nvidia-smi.txt
+worker.log
+results.tar.gz
+```
+
+## Watchdog
+
+`user-data.sh` starts a background sleep of `VCFD_GPU_MAX_RUNTIME_SEC` (expected hours times 3600, at least 60 seconds, at most 86400). When that fires it signals the main shell so the EXIT trap calls `terminate-instances` on the instance id from instance metadata. That id is the ephemeral `Role=gpu-worker` instance. It is not `i-0747d14f4bef95206`. `run-worker.sh` also wraps the solve in `timeout` for the same limit. A hung solve still ends the instance when the role allows `ec2:TerminateInstances` on `Role=gpu-worker`.
+
+## Same check on the existing GPU host
+
+Do not launch a second instance to try the container. On `openfoam-gpu` (`i-0747d14f4bef95206`, Elastic IP `44.206.48.112`):
+
+```bash
+ssh -i ~/.ssh/openfoam-gpu.pem ubuntu@44.206.48.112
+./scripts/verify-gpu-solve.sh --dry-run \
+  --case cases/projects/laminar-pipe-flow-case2-3d-gpu \
+  --image vcfd-openfoam-cuda:v2506
+./scripts/verify-gpu-solve.sh \
+  --case cases/projects/laminar-pipe-flow-case2-3d-gpu \
+  --image vcfd-openfoam-cuda:v2506
+```
+
+The script copies the case to a temporary directory before it swaps in the `.gpu` dictionaries. The git checkout stays on the CPU dictionaries. Docker is `docker run --rm --gpus all`. Native OpenFOAM 14 on that host stays `VCFD_OPENFOAM_RUNTIME=cpu`. Project sync, if you need the case on the host, is [aws-sync.md](aws-sync.md).
 
 ## Stage a case
 
@@ -41,6 +100,10 @@ s3://BUCKET/projects/<project>/clients/<client>/cases/<case>/runs/<run_id>/
   status.json
   worker.log
   results.tar.gz
+  gpu_verification.json
+  nvidia-smi-during-solve.csv
+  nvidia-smi-apps.csv
+  log.<solver>
 ```
 
 `project` and `client` default to `default`.
@@ -92,13 +155,13 @@ The worker uploads `results.tar.gz` after a success and after a solver failure. 
 ./deploy/aws/gpu/launch-gpu.sh --s3-uri s3://BUCKET/projects/.../runs/RUN_ID --restart --confirm
 ```
 
-`--restart` downloads `results.tar.gz` when it exists, sets `purgeWrite 0` and `startFrom latestTime`, and skips `blockMesh` when `constant/polyMesh/points` is already there.
+`--restart` downloads `results.tar.gz` when it exists, copies the `.gpu` dictionaries when a GPU image is set, sets `purgeWrite 0` and `startFrom latestTime`, and runs the solver only. A fresh run always executes `blockMesh && checkMesh` and then the solver.
 
-For a multi-hour window, pass `expected_hours` so the spoken estimate matches the budget. Above 8 hours the tool adds a warning. The voice host job timeout does not apply to this worker. The worker runs until the case `endTime` or until the process exits.
+For a multi-hour window, pass `expected_hours` so the spoken estimate matches the budget. Above 8 hours the tool adds a warning. The voice host job timeout does not apply to this worker. `VCFD_GPU_MAX_RUNTIME_SEC` stops the instance if the solve hangs. A normal solve still ends at the case `endTime`.
 
 ## Mesh failure
 
-`validate_setup` checks dictionaries and Curle points before a local solve. The worker runs `blockMesh` and `checkMesh` when the archive has no mesh.
+`validate_setup` checks dictionaries and Curle points before a local solve. A fresh worker run always executes `blockMesh` and `checkMesh`.
 
 - `blockMesh` errors about a face or vertex: the case archive does not match the template topology. Stage again from `create_adapted_case` or `scripts/adapt_case.py`. Do not hand-edit the worker.
 - `checkMesh` fails non-orthogonality or skewness: stay on `mesh_density=coarse`. The reference tandem mesh is 1248 cells and the side-mirror mesh is 568. Fine doubles the in-plane counts.
@@ -122,7 +185,7 @@ The default `g6.xlarge` has 16 GiB of RAM and one L4. The coarse aeroacoustic me
 - Use `g6.2xlarge` or `g5.2xlarge` (32 GiB) when the log shows an allocation failure or the kernel OOM killer.
 - Do not pick a larger family from the command line. The allow-list is `g6.xlarge`, `g6.2xlarge`, `g5.xlarge`, and `g5.2xlarge`.
 
-GPU memory is not the limit while `VCFD_OPENFOAM_GPU_IMAGE` is empty, because the solver does not start. An out-of-memory line during `pimpleFoam` is host RAM.
+While `VCFD_OPENFOAM_GPU_IMAGE` is empty the solver does not start, so GPU memory is not in use. After a CUDA solve, `gpu_verification.json` records peak VRAM. An out-of-memory line from the process itself is still host RAM unless the log names the GPU.
 
 ## Instance left running
 

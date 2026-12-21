@@ -16,10 +16,11 @@ fi
 
 export AWS_DEFAULT_REGION="$VCFD_REGION"
 export AWS_REGION="$VCFD_REGION"
-SOLVER="${VCFD_SOLVER:-pimpleFoam}"
+SOLVER="${VCFD_SOLVER:-simpleFoam}"
 GPU_IMAGE="${VCFD_GPU_IMAGE:-}"
 RESTART="${VCFD_RESTART:-0}"
 PROBE="${VCFD_CUDA_PROBE_IMAGE:-nvidia/cuda:12.4.1-base-ubuntu22.04}"
+GPUS="${VCFD_OPENFOAM_GPUS:-all}"
 WORKDIR=/var/lib/vcfd
 mkdir -p "$WORKDIR"
 LOG="$WORKDIR/worker.log"
@@ -41,6 +42,15 @@ Path("/var/lib/vcfd/status.json").write_text(json.dumps({
 
 upload_log() {
   aws s3 cp "$LOG" "s3://${VCFD_S3_BUCKET}/${VCFD_S3_PREFIX}/worker.log" || true
+}
+
+upload_artifact() {
+  local path="$1"
+  local name
+  name="$(basename "$path")"
+  if [[ -f "$path" ]]; then
+    aws s3 cp "$path" "s3://${VCFD_S3_BUCKET}/${VCFD_S3_PREFIX}/${name}" || true
+  fi
 }
 
 if [[ ! "$VCFD_CASE_NAME" =~ ^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$ ]]; then
@@ -93,14 +103,9 @@ if [[ ! -d "$CASE" ]]; then
   exit 1
 fi
 
-if [[ "$RESTART" == "1" ]]; then
-  sed -i -E 's/(purgeWrite[[:space:]]+)[0-9]+/\10/' "$CASE/system/controlDict"
-  sed -i -E 's/(startFrom[[:space:]]+)[A-Za-z]+/\1latestTime/' "$CASE/system/controlDict"
-fi
-
 PROBE_LOG="$WORKDIR/nvidia-smi.txt"
 set +e
-docker run --rm --gpus all "$PROBE" nvidia-smi >"$PROBE_LOG" 2>&1
+docker run --rm --gpus "$GPUS" "$PROBE" nvidia-smi >"$PROBE_LOG" 2>&1
 probe_code=$?
 set -e
 cat "$PROBE_LOG" || true
@@ -118,19 +123,38 @@ if [[ -z "$GPU_IMAGE" ]]; then
   exit 1
 fi
 
-PARENT="$(dirname "$CASE")"
-if [[ ! -f "$CASE/constant/polyMesh/points" ]]; then
-  FOAM_CMDS="blockMesh && checkMesh && ${SOLVER}"
-else
-  FOAM_CMDS="${SOLVER}"
+ROOT="$(cd "$(dirname "$0")/../../.." && pwd)"
+VERIFY="$ROOT/scripts/verify-gpu-solve.sh"
+if [[ ! -f "$VERIFY" && -f /opt/vcfd/scripts/verify-gpu-solve.sh ]]; then
+  VERIFY=/opt/vcfd/scripts/verify-gpu-solve.sh
+fi
+if [[ ! -f "$VERIFY" ]]; then
+  write_status failed "verify-gpu-solve.sh is missing."
+  upload_log
+  exit 1
 fi
 
+VERIFY_ARGS=(
+  --in-place
+  --case "$CASE"
+  --image "$GPU_IMAGE"
+  --solver "$SOLVER"
+  --out "$WORKDIR"
+  --gpus "$GPUS"
+)
+if [[ "$RESTART" == "1" ]]; then
+  VERIFY_ARGS+=(--restart)
+fi
 set +e
-docker run --rm --gpus all -v "${PARENT}:/work" "$GPU_IMAGE" bash -lc \
-  "set -e; if [ -f /openfoam/bash.rc ]; then . /openfoam/bash.rc; elif [ -f /usr/lib/openfoam/openfoam2506/etc/bashrc ]; then . /usr/lib/openfoam/openfoam2506/etc/bashrc; fi; cd /work/${VCFD_CASE_NAME} && ${FOAM_CMDS}"
+bash "$VERIFY" "${VERIFY_ARGS[@]}"
 solve_code=$?
 set -e
 
+upload_artifact "$WORKDIR/gpu_verification.json"
+upload_artifact "$WORKDIR/nvidia-smi-during-solve.csv"
+upload_artifact "$WORKDIR/nvidia-smi-apps.csv"
+upload_artifact "$WORKDIR/nvidia-smi-before.txt"
+upload_artifact "$WORKDIR/log.${SOLVER}"
 tar -C "$WORKDIR/case" -czf "$WORKDIR/results.tar.gz" --exclude='processor*' "$VCFD_CASE_NAME"
 aws s3 cp "$WORKDIR/results.tar.gz" "s3://${VCFD_S3_BUCKET}/${VCFD_S3_PREFIX}/results.tar.gz" || true
 upload_log
@@ -138,4 +162,4 @@ if [[ "$solve_code" -ne 0 ]]; then
   write_status failed "Solver command exited ${solve_code}. Partial results were uploaded."
   exit "$solve_code"
 fi
-write_status finished "Solver finished. Results uploaded."
+write_status finished "Solver finished. Results and gpu_verification.json uploaded."

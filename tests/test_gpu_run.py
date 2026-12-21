@@ -91,6 +91,7 @@ def test_stage_checkpoint_does_not_mutate_the_source(tmp_path: Path) -> None:
         bucket="example-bucket",
     )
     assert manifest["instance_started"] is False
+    assert manifest["solver"] == "pimpleFoam"
     assert manifest["s3_prefix"].startswith("projects/demo/clients/acme/cases/cyl1/runs/")
     assert (case / "system" / "controlDict").read_text(encoding="utf-8") == before
     restored = unpack_case(
@@ -113,11 +114,14 @@ def test_user_data_placeholders_render(tmp_path: Path) -> None:
             "VCFD_SOLVER": "pimpleFoam",
             "VCFD_RUN_ID": "run1",
             "VCFD_RESTART": "0",
+            "VCFD_GPU_MAX_RUNTIME_SEC": "3600",
         },
     )
     assert "__VCFD_" not in rendered
     assert "ami-0e0b252141e2c2dbf" in rendered
     assert 'export VCFD_REGION="us-east-1"' in rendered
+    assert 'export VCFD_GPU_MAX_RUNTIME_SEC="3600"' in rendered
+    assert "kill -TERM" in rendered
     script = tmp_path / "user-data.sh"
     script.write_text(rendered, encoding="utf-8")
     subprocess.run(["bash", "-n", str(script)], check=True)
@@ -132,9 +136,15 @@ def test_gpu_scripts_parse() -> None:
         "run-worker.sh",
         "status-gpu.sh",
         "teardown-gpu.sh",
+        "build-gpu-image.sh",
     )
     for name in names:
         subprocess.run(["bash", "-n", str(SCRIPTS / name)], check=True)
+    verify = REPO / "scripts" / "verify-gpu-solve.sh"
+    subprocess.run(["bash", "-n", str(verify)], check=True)
+    launch = (SCRIPTS / "launch-gpu.sh").read_text(encoding="utf-8")
+    assert "Refusing to launch voice AMI" in launch
+    assert "ami-0e0b252141e2c2dbf" in launch
 
 
 def test_launch_dry_run_does_not_call_aws() -> None:
@@ -151,6 +161,17 @@ def test_launch_dry_run_does_not_call_aws() -> None:
     assert good.returncode == 0, good.stderr
     assert "No instance" in good.stdout
     assert "ami-0e0b252141e2c2dbf" in good.stdout
+    g5 = subprocess.run(
+        ["bash", "deploy/aws/gpu/launch-gpu.sh", "--dry-run", "--instance-type", "g5.xlarge"],
+        cwd=REPO,
+        capture_output=True,
+        text=True,
+        env=env,
+        check=False,
+    )
+    assert g5.returncode == 0, g5.stderr
+    assert "g5.xlarge" in g5.stdout
+    assert "No instance" in g5.stdout
     bad = subprocess.run(
         ["bash", "deploy/aws/gpu/launch-gpu.sh", "--dry-run", "--instance-type", "c7g.xlarge"],
         cwd=REPO,
@@ -161,6 +182,93 @@ def test_launch_dry_run_does_not_call_aws() -> None:
     )
     assert bad.returncode != 0
     assert "c7g.xlarge" in bad.stderr
+
+
+def test_max_runtime_clamp() -> None:
+    from vcfd.gpu_run import max_runtime_sec
+
+    assert max_runtime_sec(1) == 3600
+    assert max_runtime_sec(0.01) == 60
+    assert max_runtime_sec(30) == 86400
+
+
+def test_stage_pipe_smoke_uses_simplefoam(tmp_path: Path) -> None:
+    source = REPO / "cases" / "projects" / "laminar-pipe-flow-case2-3d-gpu"
+    before = (source / "system" / "controlDict").read_text(encoding="utf-8")
+    solution = (source / "system" / "fvSolution").read_text(encoding="utf-8")
+    manifest = stage_case(source, tmp_path / "records")
+    assert manifest["solver"] == "simpleFoam"
+    assert manifest["max_runtime_sec"] == 3600
+    assert manifest["instance_started"] is False
+    assert (source / "system" / "controlDict").read_text(encoding="utf-8") == before
+    assert "petscFoam" not in before
+    assert "GAMG" in solution
+    assert "aijcusparse" not in solution
+
+
+def test_build_and_verify_scripts_dry_run() -> None:
+    build = subprocess.run(
+        ["bash", "deploy/aws/gpu/build-gpu-image.sh"],
+        cwd=REPO,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert build.returncode == 2
+    dry = subprocess.run(
+        ["bash", "deploy/aws/gpu/build-gpu-image.sh", "--dry-run"],
+        cwd=REPO,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert dry.returncode == 0, dry.stderr
+    assert "docker build" in dry.stdout
+    assert "Dockerfile.openfoam-cuda" in dry.stdout
+    assert "vcfd-openfoam-cuda:v2506" in dry.stdout
+    assert "was not executed" in dry.stdout
+    case = REPO / "cases" / "projects" / "laminar-pipe-flow-case2-3d-gpu"
+    before = (case / "system" / "fvSolution").read_text(encoding="utf-8")
+    verify = subprocess.run(
+        [
+            "bash",
+            "scripts/verify-gpu-solve.sh",
+            "--dry-run",
+            "--case",
+            str(case),
+            "--image",
+            "vcfd-openfoam-cuda:v2506",
+        ],
+        cwd=REPO,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert verify.returncode == 0, verify.stderr
+    assert "blockMesh && checkMesh && simpleFoam" in verify.stdout
+    assert "--gpus" in verify.stdout
+    assert "vcfd-openfoam-cuda:v2506" in verify.stdout
+    assert "was not executed" in verify.stdout
+    assert (case / "system" / "fvSolution").read_text(encoding="utf-8") == before
+
+
+def test_gpu_dicts_keep_cpu_parity() -> None:
+    root = REPO / "cases" / "projects" / "laminar-pipe-flow-case2-3d-gpu" / "system"
+    cpu_control = (root / "controlDict").read_text(encoding="utf-8")
+    gpu_control = (root / "controlDict.gpu").read_text(encoding="utf-8")
+    cpu_solution = (root / "fvSolution").read_text(encoding="utf-8")
+    gpu_solution = (root / "fvSolution.gpu").read_text(encoding="utf-8")
+    assert "application     simpleFoam;" in cpu_control
+    assert "endTime         20;" in cpu_control
+    assert "petscFoam" not in cpu_control
+    assert "libs            (petscFoam);" in gpu_control
+    assert "endTime         20;" in gpu_control
+    assert "GAMG" in cpu_solution
+    assert "PBiCG" in cpu_solution
+    assert "aijcusparse" not in cpu_solution
+    assert "solver          petsc;" in gpu_solution
+    assert "mat_type        aijcusparse;" in gpu_solution
+    assert "vec_type        cuda;" in gpu_solution
 
 
 def test_mcp_stage_and_status(tmp_path: Path) -> None:

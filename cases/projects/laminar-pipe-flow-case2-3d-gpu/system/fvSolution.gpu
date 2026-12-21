@@ -1,0 +1,88 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  2506                                  |
+|   \\  /    A nd           | Web:      www.OpenFOAM.org                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      fvSolution;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+// GPU copy. The worker installs this over fvSolution only when a CUDA image
+// is set. The committed fvSolution stays GAMG/PBiCG for Mac CPU parity.
+
+solvers
+{
+    p
+    {
+        solver          petsc;
+        preconditioner  petsc;
+        tolerance       1e-6;
+        relTol          0;
+        petsc
+        {
+            options
+            {
+                ksp_type        cg;
+                pc_type         bjacobi;
+                mat_type        aijcusparse;
+                vec_type        cuda;
+            }
+        }
+    }
+
+    U
+    {
+        solver          petsc;
+        preconditioner  petsc;
+        tolerance       1e-8;
+        relTol          0;
+        petsc
+        {
+            options
+            {
+                ksp_type        bicg;
+                pc_type         bjacobi;
+                mat_type        aijcusparse;
+                vec_type        cuda;
+            }
+        }
+    }
+}
+
+SIMPLE
+{
+    nNonOrthogonalCorrectors 1;
+    pRefCell        0;
+    pRefValue       0;
+
+    residualControl
+    {
+        p               1e-4;
+        U               1e-4;
+        nuTilda         1e-4;
+        k               1e-4;
+        omega           1e-4;
+    }
+}
+
+relaxationFactors
+{
+    fields
+    {
+        p               0.3;
+    }
+    equations
+    {
+        U               0.7;
+        k               0.7;
+        omega           0.7;
+    }
+}
+
+// ************************************************************************* //
