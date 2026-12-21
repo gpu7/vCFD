@@ -115,7 +115,7 @@ A separate x86_64 worker is `deploy/aws/gpu/launch-gpu.sh`. Default type is `g6.
 ./deploy/aws/gpu/teardown-gpu.sh --confirm
 ```
 
-`--dry-run` calls no AWS API. `--confirm` uploads the case under `projects/<project>/clients/<client>/...` and launches. `VCFD_OPENFOAM_GPU_IMAGE` empty means the worker checks `nvidia-smi` and does not start `pimpleFoam`. Voice-side staging is `stage_gpu_run` / `get_gpu_run_status`.
+`--dry-run` calls no AWS API. `--confirm` uploads the case under `projects/<project>/clients/<client>/...` and launches. `VCFD_OPENFOAM_GPU_IMAGE` empty means the worker checks `nvidia-smi` and does not start the case solver. The pinned CUDA tag is `vcfd-openfoam-cuda:v2506`. Voice-side staging is `stage_gpu_run` / `get_gpu_run_status`.
 
 Details: [docs/aeroacoustics.md](../../docs/aeroacoustics.md) and [docs/gpu-runbook.md](../../docs/gpu-runbook.md).
 

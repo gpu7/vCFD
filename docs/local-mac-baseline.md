@@ -57,4 +57,4 @@ Leave the voice AMI `ami-0e0b252141e2c2dbf` on CPU `opencfd/openfoam-default:250
 
 A GPU solve is a separate x86_64 worker, default `g6.xlarge`. From the voice agent, `stage_gpu_run` prices and uploads a case. It does not start an instance. The operator starts it with `./deploy/aws/gpu/launch-gpu.sh --confirm`.
 
-What is still required before that worker runs OpenFOAM: a CUDA-capable image in `VCFD_OPENFOAM_GPU_IMAGE` that can execute `simpleFoam` or `pimpleFoam` (an official GPU OpenFOAM image, or another image you choose). Until that variable is set, the worker probes the driver with `nvidia-smi` and stops. Details: [gpu-runbook.md](gpu-runbook.md).
+The CUDA image to build is `vcfd-openfoam-cuda:v2506` (`deploy/aws/gpu/Dockerfile.openfoam-cuda`). Leave `VCFD_OPENFOAM_GPU_IMAGE` empty on this Mac. Until that variable is set, the worker probes the driver with `nvidia-smi` and stops. Details: [gpu-runbook.md](gpu-runbook.md).
