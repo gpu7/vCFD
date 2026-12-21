@@ -240,6 +240,8 @@ def test_build_and_verify_scripts_dry_run() -> None:
     assert "https://dl.openfoam.com/source/v2506/OpenFOAM-v2506.tgz" in dockerfile
     assert "https://dl.openfoam.com/source/v2506/ThirdParty-v2506.tgz" in dockerfile
     assert "develop.openfoam.com" not in dockerfile
+    assert "set -euo pipefail" not in dockerfile
+    assert dockerfile.count("set +u") >= 2
     case = REPO / "cases" / "projects" / "laminar-pipe-flow-case2-3d-gpu"
     before = (case / "system" / "fvSolution").read_text(encoding="utf-8")
     verify = subprocess.run(
