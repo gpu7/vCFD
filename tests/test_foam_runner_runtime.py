@@ -67,11 +67,30 @@ def test_gpu_argv_adds_image_platform_gpus_and_mount(
     case.mkdir()
     argv = FoamRunner(settings).build_command(case, ["pimpleFoam"])
     assert argv[argv.index("--gpus") + 1] == "all"
+    assert any("/opt/vcfd-openfoam/etc/bashrc" in part for part in argv)
     assert argv[argv.index("--platform") + 1] == "linux/amd64"
     assert "example/openfoam-cuda:future" in argv
     assert CPU_IMAGE not in argv
     assert "/data/acoustic:/acoustic" in argv
     assert f"{case.parent}:/work" in argv
+
+
+def test_gpu_without_device_list_uses_all(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _docker(monkeypatch)
+    settings = Settings(
+        openfoam_mode=OpenFOAMMode.DOCKER,
+        openfoam_runtime=OpenFOAMRuntime.GPU,
+        openfoam_gpu_image="vcfd-openfoam-cuda:v2506",
+        openfoam_gpus=None,
+    )
+    case = tmp_path / "pipe"
+    case.mkdir()
+    argv = FoamRunner(settings).build_command(case, ["simpleFoam"])
+    assert argv[argv.index("--gpus") + 1] == "all"
+    assert "vcfd-openfoam-cuda:v2506" in argv
+    assert CPU_IMAGE not in argv
 
 
 def test_blank_optional_strings_are_unset() -> None:

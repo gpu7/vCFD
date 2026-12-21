@@ -15,7 +15,15 @@ export VCFD_GPU_IMAGE="__VCFD_GPU_IMAGE__"
 export VCFD_SOLVER="__VCFD_SOLVER__"
 export VCFD_RUN_ID="__VCFD_RUN_ID__"
 export VCFD_RESTART="__VCFD_RESTART__"
+export VCFD_GPU_MAX_RUNTIME_SEC="__VCFD_GPU_MAX_RUNTIME_SEC__"
 
+if [[ ! "$VCFD_GPU_MAX_RUNTIME_SEC" =~ ^[0-9]+$ || "$VCFD_GPU_MAX_RUNTIME_SEC" -lt 60 ]]; then
+  echo "VCFD_GPU_MAX_RUNTIME_SEC must be an integer number of seconds, at least 60." >&2
+  exit 1
+fi
+
+# Terminates this instance only. The id comes from instance metadata, which
+# on an ephemeral worker is that worker. It is not the long-lived GPU host.
 terminate_self() {
   local token iid
   token="$(curl -fsS -X PUT "http://169.254.169.254/latest/api/token" \
@@ -26,7 +34,16 @@ terminate_self() {
     aws ec2 terminate-instances --instance-ids "$iid" --region "$AWS_REGION" || true
   fi
 }
-trap terminate_self EXIT
+
+# A hung apt, clone, or solve never reaches EXIT. This sleep signals the
+# main shell so the trap still terminates the worker.
+(
+  sleep "$VCFD_GPU_MAX_RUNTIME_SEC"
+  echo "GPU worker exceeded ${VCFD_GPU_MAX_RUNTIME_SEC}s."
+  kill -TERM "$$" 2>/dev/null || true
+) &
+watchdog_pid=$!
+trap 'kill "$watchdog_pid" 2>/dev/null || true; terminate_self' EXIT
 
 apt-get update
 apt-get install -y docker.io awscli git ca-certificates curl gpg

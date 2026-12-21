@@ -138,7 +138,9 @@ class FoamRunner:
             "set -e; "
             "if [ -f /openfoam/bash.rc ]; then . /openfoam/bash.rc; "
             "elif [ -f /usr/lib/openfoam/openfoam2506/etc/bashrc ]; then "
-            ". /usr/lib/openfoam/openfoam2506/etc/bashrc; fi; "
+            ". /usr/lib/openfoam/openfoam2506/etc/bashrc; "
+            "elif [ -f /opt/vcfd-openfoam/etc/bashrc ]; then "
+            ". /opt/vcfd-openfoam/etc/bashrc; fi; "
             f"cd {shlex_quote(inner)}; "
             f"{foam_cmd}"
         )
@@ -147,11 +149,9 @@ class FoamRunner:
         if platform:
             cmd.extend(["--platform", platform])
         # --gpus only on an explicit GPU runtime. The voice AMI is CPU.
-        if (
-            self.settings.openfoam_runtime == OpenFOAMRuntime.GPU
-            and self.settings.openfoam_gpus
-        ):
-            cmd.extend(["--gpus", self.settings.openfoam_gpus])
+        # An empty device list still requests every GPU on that runtime.
+        if self.settings.openfoam_runtime == OpenFOAMRuntime.GPU:
+            cmd.extend(["--gpus", self.settings.openfoam_gpus or "all"])
         cmd.extend(["-v", f"{mount}:/work"])
         for extra in self.settings.extra_mounts():
             cmd.extend(["-v", extra])
