@@ -18,7 +18,7 @@ Build `deploy/aws/gpu/Dockerfile.openfoam-cuda` and tag it `vcfd-openfoam-cuda:v
 #   ./deploy/aws/gpu/build-gpu-image.sh --push
 ```
 
-No arguments exits 2. `--dry-run` prints `docker build` and does not run it.
+No arguments exits 2. `--dry-run` prints the build command and does not run it. The context is `deploy/aws/gpu` only. When `docker buildx` is installed the command is `docker buildx build --load` with `DOCKER_BUILDKIT=1`. Otherwise it is `docker build`. On Ubuntu: `sudo apt-get install -y docker-buildx-plugin || sudo apt-get install -y docker-buildx`.
 
 `ronnyjiang/openfoam_petsc:latest` is a legacy smoke-test fallback only. It is CUDA 11.4 and was built for `sm_75` and `sm_86`. It has no L4 `sm_89`. Do not use it for g6.
 

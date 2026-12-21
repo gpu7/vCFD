@@ -1,0 +1,8 @@
+.git
+.venv
+cases/workspace
+**/__pycache__
+*.vtm
+*.vtk
+.pytest_cache
+.mypy_cache

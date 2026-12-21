@@ -83,22 +83,10 @@ ARG EXTERNAL_SOLVER_GIT=https://gitlab.com/openfoam/modules/external-solver.git
 ARG EXTERNAL_SOLVER_REF=main
 RUN git clone --depth 1 --branch "${EXTERNAL_SOLVER_REF}" \
         "${EXTERNAL_SOLVER_GIT}" /opt/external-solver \
-    && mkdir -p /opt/vcfd-openfoam/etc /openfoam /usr/lib/openfoam/openfoam2506/etc \
-    && cat > /opt/vcfd-openfoam/etc/bashrc <<'EOF'
-# vCFD entry. Sources OpenFOAM-v2506, then the CUDA PETSc build.
-export WM_MPLIB=SYSTEMOPENMPI
-export WM_LABEL_SIZE=32
-export WM_COMPILER_TYPE=system
-. /opt/OpenFOAM/OpenFOAM-v2506/etc/bashrc
-export PETSC_DIR=/opt/petsc
-export PETSC_ARCH=arch-linux-cuda
-export PETSC_ARCH_PATH="${PETSC_DIR}/${PETSC_ARCH}"
-case ":${LD_LIBRARY_PATH:-}:" in
-  *":${PETSC_ARCH_PATH}/lib:"*) ;;
-  *) export LD_LIBRARY_PATH="${PETSC_ARCH_PATH}/lib${LD_LIBRARY_PATH:+:${LD_LIBRARY_PATH}}" ;;
-esac
-EOF
-    && ln -sfn /opt/vcfd-openfoam/etc/bashrc /openfoam/bash.rc \
+    && mkdir -p /opt/vcfd-openfoam/etc /openfoam /usr/lib/openfoam/openfoam2506/etc
+# Copied, not a heredoc, so the legacy builder and BuildKit both parse this file.
+COPY vcfd-openfoam-bashrc /opt/vcfd-openfoam/etc/bashrc
+RUN ln -sfn /opt/vcfd-openfoam/etc/bashrc /openfoam/bash.rc \
     && ln -sfn /opt/vcfd-openfoam/etc/bashrc /usr/lib/openfoam/openfoam2506/etc/bashrc \
     && bash -lc 'set -euo pipefail; \
         . /opt/vcfd-openfoam/etc/bashrc; \
