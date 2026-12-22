@@ -249,6 +249,10 @@ def test_build_and_verify_scripts_dry_run() -> None:
     assert "export PETSC_ARCH=arch-linux-cuda" in bashrc
     assert "unset PETSC_ARCH_PATH" in bashrc
     assert "export PETSC_ARCH_PATH" not in bashrc
+    assert 'export PETSC_OPTIONS="${PETSC_OPTIONS:--use_gpu_aware_mpi 0}"' in bashrc
+    worker = (SCRIPTS / "run-worker.sh").read_text(encoding="utf-8")
+    assert "verify-gpu-solve.sh" in worker
+    assert "set -e; if [ -f /openfoam/bash.rc ]" not in worker
     case = REPO / "cases" / "projects" / "laminar-pipe-flow-case2-3d-gpu"
     before = (case / "system" / "fvSolution").read_text(encoding="utf-8")
     verify = subprocess.run(
@@ -271,6 +275,12 @@ def test_build_and_verify_scripts_dry_run() -> None:
     assert "--gpus" in verify.stdout
     assert "vcfd-openfoam-cuda:v2506" in verify.stdout
     assert "was not executed" in verify.stdout
+    assert "fi; set -e;" in verify.stdout
+    assert "set -e; if" not in verify.stdout
+    assert '-e PETSC_OPTIONS="-use_gpu_aware_mpi 0"' in verify.stdout
+    script = (REPO / "scripts" / "verify-gpu-solve.sh").read_text(encoding="utf-8")
+    assert 'sleep "${VCFD_GPU_POLL_INTERVAL:-0.2}"' in script
+    assert "sleep 1" not in script
     assert (case / "system" / "fvSolution").read_text(encoding="utf-8") == before
 
 

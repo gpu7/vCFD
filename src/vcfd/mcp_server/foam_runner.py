@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import shutil
 import subprocess
 from dataclasses import dataclass
@@ -134,24 +135,31 @@ class FoamRunner:
         inner = f"/work/{case_dir.name}"
         foam_cmd = " ".join(shlex_quote(a) for a in args)
         # Must cd after sourcing bash.rc — OpenFOAM entry env may start in /root.
-        shell = (
-            "set -e; "
+        source = (
             "if [ -f /openfoam/bash.rc ]; then . /openfoam/bash.rc; "
             "elif [ -f /usr/lib/openfoam/openfoam2506/etc/bashrc ]; then "
             ". /usr/lib/openfoam/openfoam2506/etc/bashrc; "
             "elif [ -f /opt/vcfd-openfoam/etc/bashrc ]; then "
             ". /opt/vcfd-openfoam/etc/bashrc; fi; "
-            f"cd {shlex_quote(inner)}; "
-            f"{foam_cmd}"
         )
+        gpu = self.settings.openfoam_runtime == OpenFOAMRuntime.GPU
+        if gpu:
+            # OpenFOAM etc/bashrc returns non-zero when optional prefs.sh is
+            # absent. set -e before that source aborts the container.
+            shell = f"{source}set -e; cd {shlex_quote(inner)}; {foam_cmd}"
+        else:
+            shell = f"set -e; {source}cd {shlex_quote(inner)}; {foam_cmd}"
         cmd = ["docker", "run", "--rm"]
         platform = self.settings.openfoam_docker_platform
         if platform:
             cmd.extend(["--platform", platform])
         # --gpus only on an explicit GPU runtime. The voice AMI is CPU.
         # An empty device list still requests every GPU on that runtime.
-        if self.settings.openfoam_runtime == OpenFOAMRuntime.GPU:
+        if gpu:
             cmd.extend(["--gpus", self.settings.openfoam_gpus or "all"])
+            # Ubuntu SYSTEMOPENMPI is not CUDA-aware. PETSc error 76 otherwise.
+            petsc_options = os.environ.get("PETSC_OPTIONS") or "-use_gpu_aware_mpi 0"
+            cmd.extend(["-e", f"PETSC_OPTIONS={petsc_options}"])
         cmd.extend(["-v", f"{mount}:/work"])
         for extra in self.settings.extra_mounts():
             cmd.extend(["-v", extra])

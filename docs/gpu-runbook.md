@@ -30,7 +30,9 @@ The solver is the case `application` (`simpleFoam` for `laminar-pipe-flow-case2-
 
 When the GPU image is set and the case contains `system/controlDict.gpu` and `system/fvSolution.gpu`, the worker copies those onto the unpacked case. The git project keeps the CPU GAMG/PBiCG dictionaries. `create_case` on the Mac does not swap them in. The pipe smoke dictionaries request `solver petsc`, `mat_type aijcusparse`, and `vec_type cuda` on `p` and `U`. End time stays 20.
 
-Every GPU solve records `nvidia-smi` before the run, polls utilization and compute apps once a second, and writes `gpu_verification.json`. The Mac CPU baseline stored in that file is 126 iterations and centerline `1.97272 m/s`. The smoke case stops at time 20, so it is not expected to reach 126 iterations. The baseline is a reference.
+Every GPU solve records `nvidia-smi` before the run, polls utilization and compute apps, and writes `gpu_verification.json`. The poll interval is `VCFD_GPU_POLL_INTERVAL` (default 0.2 seconds) so a 3–10 second solve still records `compute_pids` and `peak_vram_mib`. The Mac CPU baseline stored in that file is 126 iterations and centerline `1.97272 m/s`. The smoke case stops at time 20, so it is not expected to reach 126 iterations. The baseline is a reference.
+
+The image links OpenFOAM with Ubuntu `libopenmpi-dev` (`WM_MPLIB=SYSTEMOPENMPI`). That MPI is not CUDA-aware. PETSc then aborts with error 76 unless it is started with `-use_gpu_aware_mpi 0`. `verify-gpu-solve.sh` passes `PETSC_OPTIONS` on `docker run` (default `-use_gpu_aware_mpi 0`, overridable). The image bashrc exports the same default for later builds. `run-worker.sh` does not start the solver itself; it calls `verify-gpu-solve.sh`.
 
 Uploaded next to `status.json`:
 

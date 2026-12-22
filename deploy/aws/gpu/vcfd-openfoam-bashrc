@@ -9,6 +9,9 @@ export WM_COMPILER_TYPE=system
 unset PETSC_ARCH_PATH
 export PETSC_DIR=/opt/petsc
 export PETSC_ARCH=arch-linux-cuda
+# Ubuntu libopenmpi-dev is not CUDA-aware. PETSc aborts with error 76
+# unless GPU-aware MPI is turned off. A docker -e value still wins.
+export PETSC_OPTIONS="${PETSC_OPTIONS:--use_gpu_aware_mpi 0}"
 _vcfd_petsc_lib="${PETSC_DIR}/${PETSC_ARCH}/lib"
 case ":${LD_LIBRARY_PATH:-}:" in
   *":${_vcfd_petsc_lib}:"*) ;;

@@ -35,6 +35,9 @@ def test_cpu_argv_uses_stock_image_and_skips_gpus(
     assert "example/openfoam-cuda:future" not in argv
     assert "--gpus" not in argv
     assert "--platform" not in argv
+    assert "PETSC_OPTIONS" not in argv
+    shell = argv[-1]
+    assert shell.startswith("set -e; if [ -f /openfoam/bash.rc ]")
 
 
 def test_gpu_without_image_raises(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -73,6 +76,10 @@ def test_gpu_argv_adds_image_platform_gpus_and_mount(
     assert CPU_IMAGE not in argv
     assert "/data/acoustic:/acoustic" in argv
     assert f"{case.parent}:/work" in argv
+    assert "PETSC_OPTIONS=-use_gpu_aware_mpi 0" in argv
+    shell = argv[-1]
+    assert "fi; set -e;" in shell
+    assert not shell.startswith("set -e;")
 
 
 def test_gpu_without_device_list_uses_all(
