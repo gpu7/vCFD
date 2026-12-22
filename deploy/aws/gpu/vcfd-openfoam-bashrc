@@ -3,10 +3,15 @@ export WM_MPLIB=SYSTEMOPENMPI
 export WM_LABEL_SIZE=32
 export WM_COMPILER_TYPE=system
 . /opt/OpenFOAM/OpenFOAM-v2506/etc/bashrc
+# In-source PETSc keeps petsc.h in $PETSC_DIR/include and libraries in
+# $PETSC_DIR/$PETSC_ARCH/lib. have_petsc treats PETSC_ARCH_PATH as a prefix
+# install and then skips the module when petsc.h is not in that directory.
+unset PETSC_ARCH_PATH
 export PETSC_DIR=/opt/petsc
 export PETSC_ARCH=arch-linux-cuda
-export PETSC_ARCH_PATH="${PETSC_DIR}/${PETSC_ARCH}"
+_vcfd_petsc_lib="${PETSC_DIR}/${PETSC_ARCH}/lib"
 case ":${LD_LIBRARY_PATH:-}:" in
-  *":${PETSC_ARCH_PATH}/lib:"*) ;;
-  *) export LD_LIBRARY_PATH="${PETSC_ARCH_PATH}/lib${LD_LIBRARY_PATH:+:${LD_LIBRARY_PATH}}" ;;
+  *":${_vcfd_petsc_lib}:"*) ;;
+  *) export LD_LIBRARY_PATH="${_vcfd_petsc_lib}${LD_LIBRARY_PATH:+:${LD_LIBRARY_PATH}}" ;;
 esac
+unset _vcfd_petsc_lib

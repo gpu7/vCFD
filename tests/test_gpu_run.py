@@ -244,6 +244,11 @@ def test_build_and_verify_scripts_dry_run() -> None:
     assert dockerfile.count("set +u") >= 2
     assert dockerfile.count("set +e") >= 2
     assert "libfl-dev" in dockerfile
+    bashrc = (SCRIPTS / "vcfd-openfoam-bashrc").read_text(encoding="utf-8")
+    assert "export PETSC_DIR=/opt/petsc" in bashrc
+    assert "export PETSC_ARCH=arch-linux-cuda" in bashrc
+    assert "unset PETSC_ARCH_PATH" in bashrc
+    assert "export PETSC_ARCH_PATH" not in bashrc
     case = REPO / "cases" / "projects" / "laminar-pipe-flow-case2-3d-gpu"
     before = (case / "system" / "fvSolution").read_text(encoding="utf-8")
     verify = subprocess.run(

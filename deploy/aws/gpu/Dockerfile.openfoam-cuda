@@ -7,8 +7,9 @@
 # Mac and the voice AMI stay on that CPU image.
 #
 # https://gitlab.com/openfoam/modules/external-solver requires OpenFOAM.com
-# (v1912 or newer) and PETSC_ARCH_PATH. Architectures 75, 86, and 89 cover
-# the T4 (g4dn), A10G (g5), and L4 (g6).
+# (v1912 or newer). This image uses an in-source PETSc build, so petsc4Foam
+# is found from PETSC_DIR and PETSC_ARCH, not PETSC_ARCH_PATH.
+# Architectures 75, 86, and 89 cover the T4 (g4dn), A10G (g5), and L4 (g6).
 #
 # Build with deploy/aws/gpu/build-gpu-image.sh --build on an x86_64 host.
 # Do not build this on Apple Silicon.
