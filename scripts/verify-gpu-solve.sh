@@ -108,12 +108,16 @@ else
   FOAM_CMDS="blockMesh && checkMesh && ${SOLVER}"
 fi
 
+# set -e after the source. OpenFOAM etc/bashrc returns non-zero when the
+# optional prefs.sh is absent, and nounset is already off inside that file.
+SHELL_CMD="if [ -f /openfoam/bash.rc ]; then . /openfoam/bash.rc; elif [ -f /usr/lib/openfoam/openfoam2506/etc/bashrc ]; then . /usr/lib/openfoam/openfoam2506/etc/bashrc; elif [ -f /opt/vcfd-openfoam/etc/bashrc ]; then . /opt/vcfd-openfoam/etc/bashrc; fi; set -e; cd /work/${CASE_NAME} && ${FOAM_CMDS}"
+# Ubuntu SYSTEMOPENMPI is not CUDA-aware. PETSc aborts (error 76) without this.
+PETSC_OPTS="${PETSC_OPTIONS:--use_gpu_aware_mpi 0}"
+
 # Printed for --dry-run against the given case. A real run copies first.
 print_docker() {
   local parent="$1"
-  local shell_cmd
-  shell_cmd="set -e; if [ -f /openfoam/bash.rc ]; then . /openfoam/bash.rc; elif [ -f /usr/lib/openfoam/openfoam2506/etc/bashrc ]; then . /usr/lib/openfoam/openfoam2506/etc/bashrc; elif [ -f /opt/vcfd-openfoam/etc/bashrc ]; then . /opt/vcfd-openfoam/etc/bashrc; fi; cd /work/${CASE_NAME} && ${FOAM_CMDS}"
-  echo "timeout ${MAX} docker run --rm --gpus ${GPUS} -v ${parent}:/work ${IMAGE} bash -lc '${shell_cmd}'"
+  echo "timeout ${MAX} docker run --rm --gpus ${GPUS} -e PETSC_OPTIONS=\"${PETSC_OPTS}\" -v ${parent}:/work ${IMAGE} bash -lc '${SHELL_CMD}'"
 }
 
 if [[ "$DRY" -eq 1 ]]; then
@@ -183,17 +187,18 @@ trap cleanup_poll EXIT
       --format=csv,noheader >>"$UTIL" 2>/dev/null || true
     nvidia-smi --query-compute-apps=pid,process_name,used_memory \
       --format=csv,noheader >>"$APPS" 2>/dev/null || true
-    sleep 1
+    sleep "${VCFD_GPU_POLL_INTERVAL:-0.2}"
   done
 ) &
 poll_pid=$!
 
 PARENT="$(dirname "$WORK")"
-SHELL_CMD="set -e; if [ -f /openfoam/bash.rc ]; then . /openfoam/bash.rc; elif [ -f /usr/lib/openfoam/openfoam2506/etc/bashrc ]; then . /usr/lib/openfoam/openfoam2506/etc/bashrc; elif [ -f /opt/vcfd-openfoam/etc/bashrc ]; then . /opt/vcfd-openfoam/etc/bashrc; fi; cd /work/${CASE_NAME} && ${FOAM_CMDS}"
 start_sec="$(date +%s)"
 set +e
 set -o pipefail
-timeout "$MAX" docker run --rm --gpus "$GPUS" -v "${PARENT}:/work" "$IMAGE" bash -lc "$SHELL_CMD" \
+timeout "$MAX" docker run --rm --gpus "$GPUS" \
+  -e "PETSC_OPTIONS=${PETSC_OPTS}" \
+  -v "${PARENT}:/work" "$IMAGE" bash -lc "$SHELL_CMD" \
   2>&1 | tee "$LOG"
 solve_code="${PIPESTATUS[0]}"
 set +o pipefail
