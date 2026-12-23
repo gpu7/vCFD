@@ -35,7 +35,12 @@ _ABORT = re.compile(
     r"PETSc ERROR|FOAM FATAL|cudaError|FOAM aborting|This program was not compiled",
     re.IGNORECASE,
 )
-_PETSC_SOLVE = re.compile(r"PETSc:\s+Solving for", re.IGNORECASE)
+# petsc4Foam prints either "PETSc: Solving for p" or the method form
+# "PETSc-cg: Solving for p" / "PETSc-bicg: Solving for Ux".
+_PETSC_SOLVE = re.compile(
+    r"PETSc(?:-[A-Za-z0-9_]+)?:\s+Solving for",
+    re.IGNORECASE,
+)
 _CUDA_VER = re.compile(r"CUDA Version:\s*([0-9.]+)")
 _DRIVER = re.compile(r"Driver Version:\s*([0-9.]+)")
 _GPU_ROW = re.compile(
@@ -88,7 +93,8 @@ def offload_confirmed(log: str) -> bool:
 
     Fallback is only ``GAMG: Solving for p`` or ``PBiCG: Solving for U``.
     Dictionary echoes of petsc/cuda are not enough: the log must show a
-    PETSc linear solve, and an aborted or fatal solve is not confirmed.
+    PETSc linear solve, with or without the KSP method in the label,
+    and an aborted or fatal solve is not confirmed.
     """
     if _FALLBACK_P.search(log) or _FALLBACK_U.search(log):
         return False

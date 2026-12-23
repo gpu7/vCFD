@@ -14,7 +14,7 @@ All three modes use the same image, case, mesh, schemes, and `residualControl`.
 | --- | --- | --- | --- |
 | `cpu-serial` | committed GAMG / PBiCG | serial `simpleFoam` | off, `--gpus` omitted |
 | `cpu-parallel` | committed GAMG / PBiCG | 4-rank `mpirun` | off, `--gpus` omitted |
-| `cpu-gpu` | `controlDict.gpu` / `fvSolution.gpu` (petsc4Foam, `aijcusparse`, `cuda`, `p` CG+GAMG, `U` BiCG+Jacobi) | serial | `--gpus all`, `offload_confirmed` recorded |
+| `cpu-gpu` | `controlDict.gpu` / `fvSolution.gpu` (petsc4Foam, `aijcusparse`, `p` CG+GAMG, `U` BiCG+Jacobi) | serial | `--gpus all`, `offload_confirmed` recorded |
 
 Headline speedup uses the 4-rank parallel CPU baseline. Serial CPU is also reported.
 

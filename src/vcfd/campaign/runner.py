@@ -115,9 +115,8 @@ def _mock_solver_log(*, mode: str, iterations: int = 126) -> str:
     if mode == GPU_MODE:
         lines.append("Initializing PETSc")
         lines.append("MatType aijcusparse")
-        lines.append("vec_type cuda")
-        solver_p = "PETSc:  Solving for p, Initial residual = 0.1, Final residual = 0.01"
-        solver_u = "PETSc:  Solving for Ux, Initial residual = 0.1, Final residual = 0.01"
+        solver_p = "PETSc-cg:  Solving for p, Initial residual = 0.1, Final residual = 0.01"
+        solver_u = "PETSc-bicg:  Solving for Ux, Initial residual = 0.1, Final residual = 0.01"
     for step in range(1, iterations + 1):
         decay = 0.1 * (0.9 ** step)
         lines.append(f"Time = {step}")
