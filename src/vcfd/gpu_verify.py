@@ -31,6 +31,11 @@ _FALLBACK_P = re.compile(r"GAMG:\s+Solving for p\b")
 _FALLBACK_U = re.compile(r"PBiCG:\s+Solving for U\b")
 _PETSC = re.compile(r"petsc", re.IGNORECASE)
 _CUDA = re.compile(r"aijcusparse|vec_type\s+cuda", re.IGNORECASE)
+_ABORT = re.compile(
+    r"PETSc ERROR|FOAM FATAL|cudaError|FOAM aborting|This program was not compiled",
+    re.IGNORECASE,
+)
+_PETSC_SOLVE = re.compile(r"PETSc:\s+Solving for", re.IGNORECASE)
 _CUDA_VER = re.compile(r"CUDA Version:\s*([0-9.]+)")
 _DRIVER = re.compile(r"Driver Version:\s*([0-9.]+)")
 _GPU_ROW = re.compile(
@@ -79,14 +84,19 @@ def parse_apps_csv(text: str) -> list[dict[str, Any]]:
 
 
 def offload_confirmed(log: str) -> bool:
-    """True when PETSc CUDA ran and pressure/momentum did not fall back.
+    """True when a GPU solve actually ran on the PETSc CUDA path.
 
     Fallback is only ``GAMG: Solving for p`` or ``PBiCG: Solving for U``.
-    Other ``Solving for`` lines are ignored.
+    Dictionary echoes of petsc/cuda are not enough: the log must show a
+    PETSc linear solve, and an aborted or fatal solve is not confirmed.
     """
     if _FALLBACK_P.search(log) or _FALLBACK_U.search(log):
         return False
-    return bool(_PETSC.search(log) and _CUDA.search(log))
+    if _ABORT.search(log):
+        return False
+    if not (_PETSC.search(log) and _CUDA.search(log)):
+        return False
+    return bool(_PETSC_SOLVE.search(log))
 
 
 def parse_nvidia_smi_before(text: str) -> dict[str, str | None]:

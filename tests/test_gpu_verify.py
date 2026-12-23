@@ -35,8 +35,20 @@ PETSC_LOG = """
 Initializing PETSc
 MatType aijcusparse
 vec_type cuda
-smoothSolver: Solving for nuTilda, Initial residual = 1
+Time = 1
+PETSc:  Solving for p, Initial residual = 0.2, Final residual = 0.01
+PETSc:  Solving for Ux, Initial residual = 0.2, Final residual = 0.01
 End
+"""
+
+ABORTED_GPU_LOG = """
+Initializing PETSc
+MatType aijcusparse
+vec_type cuda
+Time = 1
+PETSc ERROR: This program was not compiled for SM 75
+cudaErrorInvalidDevice: invalid device ordinal
+FOAM aborting
 """
 
 FALLBACK_LOG = """
@@ -50,12 +62,15 @@ PBiCG:  Solving for U, Initial residual = 0.2, Final residual = 0.1
 
 def test_offload_true_for_petsc_cuda_log() -> None:
     assert offload_confirmed(PETSC_LOG) is True
+    assert offload_confirmed(ABORTED_GPU_LOG) is False
+    dictionary_only = "Initializing PETSc\nMatType aijcusparse\nvec_type cuda\nEnd\n"
+    assert offload_confirmed(dictionary_only) is False
 
 
 def test_offload_false_when_gamg_or_pbicg_runs() -> None:
     assert offload_confirmed(FALLBACK_LOG) is False
     assert offload_confirmed("GAMG: Solving for p\n") is False
-    assert offload_confirmed("smoothSolver: Solving for U\npetsc\naijcusparse\n") is True
+    assert offload_confirmed("smoothSolver: Solving for U\npetsc\naijcusparse\n") is False
 
 
 def test_report_peaks_pids_and_baseline() -> None:

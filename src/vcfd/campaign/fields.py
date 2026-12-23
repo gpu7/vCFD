@@ -60,10 +60,16 @@ def _patch_bodies(text: str) -> dict[str, str]:
     for line in body.splitlines():
         stripped = line.strip()
         if current is None:
-            if stripped and not stripped.startswith("//") and "{" not in stripped:
-                current = stripped
-                depth = 0
-                buf = []
+            if stripped and not stripped.startswith("//"):
+                name = stripped.split("{", 1)[0].strip()
+                if name:
+                    current = name
+                    depth = stripped.count("{") - stripped.count("}")
+                    buf = [line]
+                    if depth <= 0 and "}" in stripped:
+                        patches[current] = "\n".join(buf)
+                        current = None
+                        buf = []
             continue
         depth += stripped.count("{") - stripped.count("}")
         buf.append(line)
@@ -94,6 +100,93 @@ def patch_average_scalar(text: str, patch: str) -> float | None:
 
 def _outlet_patches(text: str) -> list[str]:
     return [name for name in _patch_bodies(text) if "outlet" in name.lower()]
+
+
+def _inlet_patches(text: str) -> list[str]:
+    return [name for name in _patch_bodies(text) if "inlet" in name.lower()]
+
+
+_P_AVG = re.compile(
+    r"surfaceFieldValue\s+(\S+)\s+write:\s*\n\s*areaAverage\([^)]+\)\s+of\s+p\s+=\s+([^\s]+)",
+    re.IGNORECASE,
+)
+_BOUNDARY_PATCH = re.compile(
+    r"([A-Za-z0-9_]+)\s*\{\s*type\s+\S+;\s*nFaces\s+(\d+);\s*startFace\s+(\d+);",
+    re.DOTALL,
+)
+
+
+def parse_p_log(text: str) -> dict[str, float | None]:
+    """Last inlet/outlet area-average p from surfaceFieldValue log lines."""
+    found: dict[str, float] = {}
+    for match in _P_AVG.finditer(text):
+        try:
+            found[match.group(1)] = float(match.group(2))
+        except ValueError:
+            continue
+    inlet_vals = [value for name, value in found.items() if "inlet" in name.lower()]
+    outlet_vals = [value for name, value in found.items() if "outlet" in name.lower()]
+    inlet = sum(inlet_vals) / len(inlet_vals) if inlet_vals else None
+    outlet = sum(outlet_vals) / len(outlet_vals) if outlet_vals else None
+    delta = None if inlet is None or outlet is None else inlet - outlet
+    return {"inlet_p": inlet, "outlet_p": outlet, "delta_p_kinematic": delta}
+
+
+def _read_foam_labels(path: Path) -> list[int]:
+    text = path.read_text(encoding="utf-8", errors="replace")
+    match = re.search(r"(\d+)\s*\(", text)
+    if not match:
+        raise ValueError(f"Could not read labels from {path}")
+    body = text[match.end() :]
+    labels = [int(token) for token in re.findall(r"-?\d+", body)]
+    count = int(match.group(1))
+    if len(labels) < count:
+        raise ValueError(f"{path.name} has {len(labels)} labels; header says {count}.")
+    return labels[:count]
+
+
+def patch_pressure_from_mesh(case_dir: Path, pressure: list[float], patch: str) -> float | None:
+    """Mean owner-cell p on a patch. zeroGradient faces use the adjacent cell."""
+    poly = case_dir / "constant" / "polyMesh"
+    boundary_path = poly / "boundary"
+    owner_path = poly / "owner"
+    if not boundary_path.is_file() or not owner_path.is_file():
+        return None
+    try:
+        owner = _read_foam_labels(owner_path)
+    except (OSError, ValueError):
+        return None
+    text = boundary_path.read_text(encoding="utf-8", errors="replace")
+    for name, n_faces, start in _BOUNDARY_PATCH.findall(text):
+        if name != patch:
+            continue
+        values: list[float] = []
+        for face in range(int(start), int(start) + int(n_faces)):
+            if face >= len(owner):
+                return None
+            cell = owner[face]
+            if cell < 0 or cell >= len(pressure):
+                if len(pressure) == 1:
+                    values.append(pressure[0])
+                    continue
+                return None
+            values.append(pressure[cell])
+        if not values:
+            return None
+        return sum(values) / len(values)
+    return None
+
+
+def _patch_pressure(
+    case_dir: Path,
+    p_text: str,
+    pressure: list[float],
+    patch: str,
+) -> float | None:
+    stored = patch_average_scalar(p_text, patch)
+    if stored is not None:
+        return stored
+    return patch_pressure_from_mesh(case_dir, pressure, patch)
 
 
 _PHI_SUM = re.compile(
@@ -160,18 +253,23 @@ def extract_run_metrics(case_dir: Path) -> dict[str, Any]:
     u_max = max(speeds) if speeds else None
     u_centerline = _centerline_speed(case_dir, velocity, speeds)
     density = case_density(case_dir)
-    inlet_p = patch_average_scalar(p_text, "inlet")
+    inlet_names = _inlet_patches(p_text) or ["inlet"]
+    outlet_names = _outlet_patches(p_text)
+    inlet_vals = [
+        value
+        for name in inlet_names
+        if (value := _patch_pressure(case_dir, p_text, pressure, name)) is not None
+    ]
     outlet_vals = [
         value
-        for name in _outlet_patches(p_text)
-        if (value := patch_average_scalar(p_text, name)) is not None
+        for name in outlet_names
+        if (value := _patch_pressure(case_dir, p_text, pressure, name)) is not None
     ]
     delta_kin = None
-    if inlet_p is not None and outlet_vals:
-        delta_kin = inlet_p - (sum(outlet_vals) / len(outlet_vals))
-    elif pressure:
-        # Fall back to internal min/max only when patch values were not written.
-        delta_kin = max(pressure) - min(pressure)
+    if inlet_vals and outlet_vals:
+        delta_kin = (sum(inlet_vals) / len(inlet_vals)) - (
+            sum(outlet_vals) / len(outlet_vals)
+        )
     split = _flow_split(case_dir / time_name / "U")
     return {
         "delta_p_pa": None if delta_kin is None else density * delta_kin,

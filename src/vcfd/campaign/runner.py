@@ -19,7 +19,7 @@ from vcfd.campaign.constants import (
     MAX_RUNTIME_SEC,
     TARGET_SOLVE_SEC,
 )
-from vcfd.campaign.fields import extract_run_metrics, parse_phi_log
+from vcfd.campaign.fields import extract_run_metrics, parse_p_log, parse_phi_log
 from vcfd.campaign.logs import early_stop_reason, parse_check_mesh, parse_solver_log
 from vcfd.campaign.modes import (
     apply_mode_dictionaries,
@@ -46,9 +46,49 @@ SKIP_COPY = shutil.ignore_patterns(
 GPU_POLL_SEC = 0.2
 
 
-def _copy_case(source: Path, dest: Path) -> None:
+def _docker_root(image: str, parent: Path, command: list[str]) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(
+        ["docker", "run", "--rm", "-v", f"{parent.resolve()}:/cleanup", image, *command],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+
+
+def restore_host_owner(path: Path, image: str = IMAGE) -> None:
+    """Give container output back to the host user so a rerun needs no sudo."""
+    if not path.exists():
+        return
+    _docker_root(
+        image,
+        path.parent,
+        ["chown", "-R", f"{os.getuid()}:{os.getgid()}", f"/cleanup/{path.name}"],
+    )
+
+
+def remove_run_path(path: Path, image: str = IMAGE) -> None:
+    """Delete a previous run directory, including root-owned container output."""
+    if not path.exists():
+        return
+    try:
+        if path.is_dir():
+            shutil.rmtree(path)
+        else:
+            path.unlink()
+        return
+    except PermissionError:
+        pass
+    _docker_root(image, path.parent, ["rm", "-rf", f"/cleanup/{path.name}"])
+    if path.exists():
+        raise PermissionError(
+            f"Could not remove {path} after container cleanup. "
+            "The harness does not use sudo on the host."
+        )
+
+
+def _copy_case(source: Path, dest: Path, image: str = IMAGE) -> None:
     if dest.exists():
-        shutil.rmtree(dest)
+        remove_run_path(dest, image=image)
     shutil.copytree(source, dest, ignore=SKIP_COPY)
     for child in list(dest.iterdir()):
         if child.is_dir() and child.name not in {"0", "0.orig", "constant", "system"}:
@@ -238,7 +278,7 @@ def run_one(
         f"c{study.study_id}-{mesh_level}-{mode}-r{repeat}".replace(".", "")
     )
     case_dir = work_root / case_name
-    _copy_case(source, case_dir)
+    _copy_case(source, case_dir, image=image)
     mesh = apply_study_mesh(study, case_dir, mesh_level)
     apply_mode_dictionaries(case_dir, mode)
     set_end_time(case_dir, ITERATION_CAP)
@@ -289,6 +329,7 @@ def run_one(
             container_name_for(case_dir, "mesh"),
         )
         mesh_time = time.monotonic() - mesh_started
+        restore_host_owner(case_dir, image)
         check_log = mesh_log
     (out_dir / "log.blockMesh").write_text(mesh_log, encoding="utf-8")
     (out_dir / "log.checkMesh").write_text(check_log, encoding="utf-8")
@@ -324,6 +365,7 @@ def run_one(
             out_dir / "log.simpleFoam",
             container_name_for(case_dir, "solve"),
         )
+        restore_host_owner(case_dir, image)
         if sampler is not None:
             util_text, apps_text, before_text = sampler.stop()
         else:
@@ -350,6 +392,11 @@ def run_one(
         record["stop_reason"] = "solver_failed" if solve_code != 0 else "not_converged"
 
     metrics = extract_run_metrics(case_dir)
+    p_log = parse_p_log(solve_log)
+    if p_log["delta_p_kinematic"] is not None:
+        density = metrics["density_kg_m3"] or 1.0
+        metrics["delta_p_kinematic"] = p_log["delta_p_kinematic"]
+        metrics["delta_p_pa"] = density * p_log["delta_p_kinematic"]
     record["delta_p_pa"] = metrics["delta_p_pa"]
     record["delta_p_kinematic"] = metrics["delta_p_kinematic"]
     record["u_max_m_s"] = metrics["u_max_m_s"]
@@ -375,14 +422,22 @@ def run_one(
             wall_time_sec=solve_time,
             solver="simpleFoam",
         )
-        record["offload_confirmed"] = report["offload_confirmed"]
+        ran_ok = (
+            solve_code == 0
+            and record.get("stop_reason") == "converged"
+            and bool(parsed.get("ended") or parsed.get("converged"))
+        )
+        confirmed = bool(report["offload_confirmed"] and ran_ok)
+        report["offload_confirmed"] = confirmed
+        record["offload_confirmed"] = confirmed
         record["peak_gpu_utilization_pct"] = report["peak_gpu_utilization_pct"]
         record["peak_vram_mib"] = report["peak_vram_mib"]
         record["gpu_verification"] = report
         _write_json(out_dir / "gpu_verification.json", report)
-        if backend == "docker" and not report["offload_confirmed"]:
+        if backend == "docker" and not confirmed:
             record["converged"] = False
-            record["stop_reason"] = "offload_not_confirmed"
+            if record.get("stop_reason") == "converged":
+                record["stop_reason"] = "offload_not_confirmed"
     record["within_target"] = bool(
         record["converged"] and solve_time <= TARGET_SOLVE_SEC
     )
