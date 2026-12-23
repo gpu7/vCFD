@@ -78,6 +78,10 @@ The solve ran in `cases/workspace/pipe3d`. OpenFOAM 2506 ran in Docker (`simpleF
 
 The first compare call failed with "missing pipe parameters" because the MCP server had not been restarted after PR #51. `vcfd.json` still has empty `parameters`. After a restart at 10:12 MST the call succeeded. The tool returned every window cell (the saved file is 1,063,639 bytes; the voice response was about 1.5 MB) and the voice agent looped on that payload, so these numbers were read from `validation.json`. A separate change makes that response compact. This record does not change the tool.
 
+## Campaign harness
+
+The guarded CPU vs CPU+GPU campaign uses this project as Case Study #1. The committed `controlDict` and `fvSolution` stay the CPU defaults (GAMG / PBiCG, `endTime` 1000, 50,000-cell O-grid). `controlDict.gpu` and `fvSolution.gpu` are the petsc4Foam CUDA copies with `endTime` 2000 so a GPU run can converge. The harness copies the case into `cases/workspace/`, scales the same O-grid through about 100k, 300k, and 1M cells, and does not edit the committed CPU dictionaries. See [docs/campaign-benchmark.md](../../../docs/campaign-benchmark.md). The smoke project `laminar-pipe-flow-case2-3d-gpu` still stops at iteration 20 and is not a benchmark.
+
 ## Status
 
 Run completed and validated 2026-12-17 (voice run; compare_to_analytical validating). See Results. Solved time directories, VTK, and solver logs stay in `cases/workspace/` and are not part of this project. The voice-run record is [`results/2026-12-17_voice_run/`](results/2026-12-17_voice_run/RESULTS.md).

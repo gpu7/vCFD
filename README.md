@@ -125,6 +125,8 @@ Configs: [`cases/adapt/`](cases/adapt/). Helper: `uv run python scripts/adapt_ca
 
 `stage_gpu_run` prices a case for a separate Nvidia instance and can upload it to S3. It does not start the instance, and the voice AMI stays on CPU. The operator launches with `./deploy/aws/gpu/launch-gpu.sh --confirm`. Default type `g6.xlarge`. `opencfd/openfoam-default:2506` has no CUDA. The CUDA image is `vcfd-openfoam-cuda:v2506` from `deploy/aws/gpu/Dockerfile.openfoam-cuda`. The worker runs the solver only when `VCFD_OPENFOAM_GPU_IMAGE` is set. Mac stays on `VCFD_OPENFOAM_RUNTIME=cpu`. Details: [docs/gpu-runbook.md](docs/gpu-runbook.md).
 
+The guarded CPU vs CPU+GPU campaign harness for the internal-airflow case studies is [docs/campaign-benchmark.md](docs/campaign-benchmark.md). It runs on `openfoam-gpu` with `vcfd-openfoam-cuda:v2506`. Unit tests stay on the mock backend.
+
 ### Demo and services
 
 The tandem walk-through (baseline, 30 m/s adaptation, summary, and ParaView export) is [docs/demos/tandem-adapted/README.md](docs/demos/tandem-adapted/README.md). Scope and fee sketches for a rapid case, a retainer, and a workshop are in [docs/service-offerings.md](docs/service-offerings.md). Those fees are a sketch, not a quote.
