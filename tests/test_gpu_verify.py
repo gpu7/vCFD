@@ -31,13 +31,13 @@ Driver Version: 580.196.07    CUDA Version: 12.4
 Tesla T4, 580.196.07, 15360 MiB
 """
 
+# Live simpleFoam logs do not print MatType aijcusparse.
 PETSC_LOG = """
 Initializing PETSc
-MatType aijcusparse
-vec_type cuda
 Time = 1
 PETSc:  Solving for p, Initial residual = 0.2, Final residual = 0.01
 PETSc:  Solving for Ux, Initial residual = 0.2, Final residual = 0.01
+SIMPLE solution converged in 126 iterations
 End
 """
 
@@ -53,7 +53,6 @@ FOAM aborting
 
 PETSC_METHOD_LOG = """
 Initializing PETSc
-MatType aijcusparse
 Time = 1
 PETSc-cg:  Solving for p, Initial residual = 1, Final residual = 0.01
 PETSc-bicg:  Solving for Ux, Initial residual = 0.2, Final residual = 0.01
@@ -80,18 +79,23 @@ PBiCG:  Solving for U, Initial residual = 0.2, Final residual = 0.1
 
 
 def test_offload_true_for_petsc_cuda_log() -> None:
-    assert offload_confirmed(PETSC_LOG) is True
-    assert offload_confirmed(PETSC_METHOD_LOG) is True
-    assert offload_confirmed(ABORTED_GPU_LOG) is False
-    assert offload_confirmed(ABORTED_METHOD_LOG) is False
-    dictionary_only = "Initializing PETSc\nMatType aijcusparse\nvec_type cuda\nEnd\n"
-    assert offload_confirmed(dictionary_only) is False
+    assert "aijcusparse" not in PETSC_LOG
+    assert "aijcusparse" not in PETSC_METHOD_LOG
+    assert offload_confirmed(PETSC_LOG, APPS) is True
+    assert offload_confirmed(PETSC_METHOD_LOG, APPS) is True
+    assert offload_confirmed(PETSC_METHOD_LOG) is False
+    assert offload_confirmed(ABORTED_GPU_LOG, APPS) is False
+    assert offload_confirmed(ABORTED_METHOD_LOG, APPS) is False
+    dictionary_only = "Initializing PETSc\nEnd\n"
+    assert offload_confirmed(dictionary_only, APPS) is False
+    zero_memory = "pid, process_name, used_gpu_memory [MiB]\n1, simpleFoam, 0 MiB\n"
+    assert offload_confirmed(PETSC_METHOD_LOG, zero_memory) is False
 
 
 def test_offload_false_when_gamg_or_pbicg_runs() -> None:
-    assert offload_confirmed(FALLBACK_LOG) is False
-    assert offload_confirmed("GAMG: Solving for p\n") is False
-    assert offload_confirmed("smoothSolver: Solving for U\npetsc\naijcusparse\n") is False
+    assert offload_confirmed(FALLBACK_LOG, APPS) is False
+    assert offload_confirmed("GAMG: Solving for p\n", APPS) is False
+    assert offload_confirmed("smoothSolver: Solving for U\npetsc\n", APPS) is False
 
 
 def test_report_peaks_pids_and_baseline() -> None:

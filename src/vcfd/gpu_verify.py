@@ -30,7 +30,7 @@ _APP = re.compile(r"^\s*(?P<pid>\d+)\s*,\s*(?P<name>[^,]*?)\s*,\s*(?P<mem>[-0-9.
 _FALLBACK_P = re.compile(r"GAMG:\s+Solving for p\b")
 _FALLBACK_U = re.compile(r"PBiCG:\s+Solving for U\b")
 _PETSC = re.compile(r"petsc", re.IGNORECASE)
-_CUDA = re.compile(r"aijcusparse|vec_type\s+cuda", re.IGNORECASE)
+_SOLVER_APP = re.compile(r"simplefoam", re.IGNORECASE)
 _ABORT = re.compile(
     r"PETSc ERROR|FOAM FATAL|cudaError|FOAM aborting|This program was not compiled",
     re.IGNORECASE,
@@ -88,21 +88,33 @@ def parse_apps_csv(text: str) -> list[dict[str, Any]]:
     return [seen[pid] for pid in sorted(seen)]
 
 
-def offload_confirmed(log: str) -> bool:
+def solver_used_gpu(apps_text: str) -> bool:
+    """True when nvidia-smi listed simpleFoam with nonzero GPU memory."""
+    for row in parse_apps_csv(apps_text):
+        name = str(row.get("process_name") or "")
+        memory = float(row.get("used_memory_mib") or 0.0)
+        if _SOLVER_APP.search(name) and memory > 0:
+            return True
+    return False
+
+
+def offload_confirmed(log: str, apps_text: str = "") -> bool:
     """True when a GPU solve actually ran on the PETSc CUDA path.
 
     Fallback is only ``GAMG: Solving for p`` or ``PBiCG: Solving for U``.
-    Dictionary echoes of petsc/cuda are not enough: the log must show a
-    PETSc linear solve, with or without the KSP method in the label,
-    and an aborted or fatal solve is not confirmed.
+    A live simpleFoam log does not print the CUDA matrix type, so GPU use
+    is taken from nvidia-smi: simpleFoam must appear as a compute process
+    with nonzero GPU memory. The log must also show a PETSc linear solve,
+    with or without the KSP method in the label. An aborted or fatal solve
+    is not confirmed.
     """
     if _FALLBACK_P.search(log) or _FALLBACK_U.search(log):
         return False
     if _ABORT.search(log):
         return False
-    if not (_PETSC.search(log) and _CUDA.search(log)):
+    if not _PETSC.search(log) or not _PETSC_SOLVE.search(log):
         return False
-    return bool(_PETSC_SOLVE.search(log))
+    return solver_used_gpu(apps_text)
 
 
 def parse_nvidia_smi_before(text: str) -> dict[str, str | None]:
@@ -149,7 +161,7 @@ def build_report(
         "peak_vram_mib": util["peak_vram_mib"],
         "compute_pids": [row["pid"] for row in apps],
         "compute_apps": apps,
-        "offload_confirmed": offload_confirmed(log_text),
+        "offload_confirmed": offload_confirmed(log_text, apps_text),
         "wall_time_sec": wall_time_sec,
         "solver": solver,
         "gpu": parse_nvidia_smi_before(before_text),
