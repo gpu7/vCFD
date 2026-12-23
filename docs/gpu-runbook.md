@@ -8,7 +8,9 @@ Prices in `stage_gpu_run` are approximate Linux on-demand rates for us-east-1 as
 
 ## CUDA image
 
-Build `deploy/aws/gpu/Dockerfile.openfoam-cuda` and tag it `vcfd-openfoam-cuda:v2506`. The image compiles OpenFOAM v2506 (OpenFOAM.com, the same line as the CPU baseline) on `nvidia/cuda:12.4.1-devel-ubuntu22.04`, PETSc with `--with-cuda=1` and architectures `75,86,89` (T4 / g4dn, A10G / g5, L4 / g6), and `petsc4Foam` from `https://gitlab.com/openfoam/modules/external-solver` so `libs (petscFoam);` loads. It is not a retag of `opencfd/openfoam-default:2506`. CI does not build this image. The Curle templates are not a claim that this image offloads `pimpleFoam`.
+Build `deploy/aws/gpu/Dockerfile.openfoam-cuda` and tag it `vcfd-openfoam-cuda:v2506`. The image compiles OpenFOAM v2506 (OpenFOAM.com, the same line as the CPU baseline) on `nvidia/cuda:12.4.1-devel-ubuntu22.04`, PETSc with `--with-cuda=1` and architectures `75,86,89` (T4 / g4dn, A10G / g5, L4 / g6), and `petsc4Foam` from `https://gitlab.com/openfoam/modules/external-solver` so `libs (petscFoam);` loads. PETSc `--with-cuda-arch=75,86,89` emits repeated `-arch=sm_XX` flags, and nvcc keeps only the last one. The image rewrites those flags to one `-gencode` per architecture and fails the build unless `cuobjdump` finds `sm_75`, `sm_86`, and `sm_89` in `libpetsc`. It is not a retag of `opencfd/openfoam-default:2506`. CI does not build this image. The Curle templates are not a claim that this image offloads `pimpleFoam`.
+
+A PETSc-only rebuild on a host that already has the OpenFOAM layers cached does not recompile OpenFOAM. After `git pull`, rebuild with `./deploy/aws/gpu/build-gpu-image.sh --build`. Docker reuse stops at the PETSc layer. petsc4Foam then rebuilds against the new `libpetsc`. On a 4-vCPU host a PETSc CUDA compile of this size is typically on the order of tens of minutes, not an OpenFOAM rebuild.
 
 ```bash
 ./deploy/aws/gpu/build-gpu-image.sh --dry-run
