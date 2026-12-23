@@ -41,7 +41,7 @@ deploy/aws/out/
 # Packaging
 uv.lock.bak
 results/
-# Let git see one project results directory, then track only the voice-run notes.
+# Let git see project results directories, then track only the named notes folders.
 !cases/projects/laminar-pipe-flow-case2/results/
 cases/projects/laminar-pipe-flow-case2/results/*
 !cases/projects/laminar-pipe-flow-case2/results/2026-12-16_voice_run/
@@ -57,3 +57,11 @@ cases/projects/laminar-pipe-flow-case1/results/*
 !cases/projects/laminar-pipe-flow-case2-3d/results/
 cases/projects/laminar-pipe-flow-case2-3d/results/*
 !cases/projects/laminar-pipe-flow-case2-3d/results/2026-12-17_voice_run/
+# Same exception for the 2026-12-23 GPU campaign notes.
+!cases/projects/laminar-pipe-flow-case2-3d/results/2026-12-23_gpu_campaign/
+!cases/projects/branching-airway-3d/results/
+cases/projects/branching-airway-3d/results/*
+!cases/projects/branching-airway-3d/results/2026-12-23_gpu_campaign/
+!cases/projects/inhaler-passage-3d/results/
+cases/projects/inhaler-passage-3d/results/*
+!cases/projects/inhaler-passage-3d/results/2026-12-23_gpu_campaign/

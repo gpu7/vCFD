@@ -1,0 +1,685 @@
+{
+  "hourly_usd": 0.526,
+  "price_as_of": "2026-12-23",
+  "price_region": "us-east-1",
+  "price_note": "g4dn.xlarge Linux on-demand in us-east-1, recorded 2026-12-23. Approximate list price, not a bill.",
+  "headline_baseline": "cpu-parallel",
+  "rows": [
+    {
+      "study": "1",
+      "mesh_level": "100k",
+      "cells": 99710,
+      "mode": "cpu-gpu",
+      "repeats": 3,
+      "converged_repeats": 3,
+      "mesh_time_sec": {
+        "median": 2.1967633080002997,
+        "min": 2.1944422540000232,
+        "max": 2.275042414999916,
+        "n": 3
+      },
+      "solve_time_sec": {
+        "median": 29.998069496001335,
+        "min": 29.789717648000078,
+        "max": 31.46450940899922,
+        "n": 3
+      },
+      "iterations": {
+        "median": 152.0,
+        "min": 152.0,
+        "max": 152.0,
+        "n": 3
+      },
+      "cost_usd_per_converged_solve": 0.004383051265249084,
+      "offload_confirmed": true,
+      "peak_gpu_utilization_pct": 54.0,
+      "peak_vram_mib": 395.0,
+      "stop_reasons": [
+        "converged"
+      ],
+      "speedup_vs_cpu_parallel": 2.3862254756607864,
+      "speedup_vs_cpu_serial": 3.0907337223603175
+    },
+    {
+      "study": "1",
+      "mesh_level": "100k",
+      "cells": 99710,
+      "mode": "cpu-parallel",
+      "repeats": 3,
+      "converged_repeats": 3,
+      "mesh_time_sec": {
+        "median": 1.9762741079994157,
+        "min": 1.9593913089993293,
+        "max": 1.9979919939996762,
+        "n": 3
+      },
+      "solve_time_sec": {
+        "median": 71.58215765200111,
+        "min": 71.46425032299885,
+        "max": 71.62084344499999,
+        "n": 3
+      },
+      "iterations": {
+        "median": 152.0,
+        "min": 152.0,
+        "max": 152.0,
+        "n": 3
+      },
+      "cost_usd_per_converged_solve": 0.010458948590264607,
+      "offload_confirmed": null,
+      "peak_gpu_utilization_pct": null,
+      "peak_vram_mib": null,
+      "stop_reasons": [
+        "converged"
+      ],
+      "speedup_vs_cpu_parallel": null,
+      "speedup_vs_cpu_serial": null
+    },
+    {
+      "study": "1",
+      "mesh_level": "100k",
+      "cells": 99710,
+      "mode": "cpu-serial",
+      "repeats": 3,
+      "converged_repeats": 3,
+      "mesh_time_sec": {
+        "median": 1.979318489000434,
+        "min": 1.970434701999693,
+        "max": 2.0218733830006386,
+        "n": 3
+      },
+      "solve_time_sec": {
+        "median": 92.7160449969997,
+        "min": 92.62098996199893,
+        "max": 94.86646228999962,
+        "n": 3
+      },
+      "iterations": {
+        "median": 152.0,
+        "min": 152.0,
+        "max": 152.0,
+        "n": 3
+      },
+      "cost_usd_per_converged_solve": 0.013546844352339401,
+      "offload_confirmed": null,
+      "peak_gpu_utilization_pct": null,
+      "peak_vram_mib": null,
+      "stop_reasons": [
+        "converged"
+      ],
+      "speedup_vs_cpu_parallel": null,
+      "speedup_vs_cpu_serial": null
+    },
+    {
+      "study": "1",
+      "mesh_level": "300k",
+      "cells": 299700,
+      "mode": "cpu-gpu",
+      "repeats": 1,
+      "converged_repeats": 1,
+      "mesh_time_sec": {
+        "median": 5.2121660109987715,
+        "min": 5.2121660109987715,
+        "max": 5.2121660109987715,
+        "n": 1
+      },
+      "solve_time_sec": {
+        "median": 125.1484281640005,
+        "min": 125.1484281640005,
+        "max": 125.1484281640005,
+        "n": 1
+      },
+      "iterations": {
+        "median": 220.0,
+        "min": 220.0,
+        "max": 220.0,
+        "n": 1
+      },
+      "cost_usd_per_converged_solve": 0.018285575892851187,
+      "offload_confirmed": true,
+      "peak_gpu_utilization_pct": 57.0,
+      "peak_vram_mib": 979.0,
+      "stop_reasons": [
+        "converged"
+      ],
+      "speedup_vs_cpu_parallel": 1.8700336696543542,
+      "speedup_vs_cpu_serial": 5.1751461492890085
+    },
+    {
+      "study": "1",
+      "mesh_level": "300k",
+      "cells": 299700,
+      "mode": "cpu-parallel",
+      "repeats": 1,
+      "converged_repeats": 1,
+      "mesh_time_sec": {
+        "median": 4.938452271999267,
+        "min": 4.938452271999267,
+        "max": 4.938452271999267,
+        "n": 1
+      },
+      "solve_time_sec": {
+        "median": 234.0317743710002,
+        "min": 234.0317743710002,
+        "max": 234.0317743710002,
+        "n": 1
+      },
+      "iterations": {
+        "median": 220.0,
+        "min": 220.0,
+        "max": 220.0,
+        "n": 1
+      },
+      "cost_usd_per_converged_solve": 0.0341946425886517,
+      "offload_confirmed": null,
+      "peak_gpu_utilization_pct": null,
+      "peak_vram_mib": null,
+      "stop_reasons": [
+        "converged"
+      ],
+      "speedup_vs_cpu_parallel": null,
+      "speedup_vs_cpu_serial": null
+    },
+    {
+      "study": "1",
+      "mesh_level": "300k",
+      "cells": 299700,
+      "mode": "cpu-serial",
+      "repeats": 2,
+      "converged_repeats": 2,
+      "mesh_time_sec": {
+        "median": 4.946125824500086,
+        "min": 4.913284449999992,
+        "max": 4.978967199000181,
+        "n": 2
+      },
+      "solve_time_sec": {
+        "median": 647.6614061024993,
+        "min": 644.9953096419995,
+        "max": 650.3275025629991,
+        "n": 2
+      },
+      "iterations": {
+        "median": 220.0,
+        "min": 220.0,
+        "max": 220.0,
+        "n": 2
+      },
+      "cost_usd_per_converged_solve": 0.09463052766942073,
+      "offload_confirmed": null,
+      "peak_gpu_utilization_pct": null,
+      "peak_vram_mib": null,
+      "stop_reasons": [
+        "converged"
+      ],
+      "speedup_vs_cpu_parallel": null,
+      "speedup_vs_cpu_serial": null
+    },
+    {
+      "study": "1",
+      "mesh_level": "50k",
+      "cells": 50000,
+      "mode": "cpu-gpu",
+      "repeats": 5,
+      "converged_repeats": 2,
+      "mesh_time_sec": {
+        "median": 1.483044474000053,
+        "min": 1.4699079879992496,
+        "max": 1.572096314999726,
+        "n": 5
+      },
+      "solve_time_sec": {
+        "median": 17.53663573799986,
+        "min": 17.376318749000347,
+        "max": 17.69695272699937,
+        "n": 2
+      },
+      "iterations": {
+        "median": 126.0,
+        "min": 126.0,
+        "max": 126.0,
+        "n": 2
+      },
+      "cost_usd_per_converged_solve": 0.002562297332829979,
+      "offload_confirmed": false,
+      "peak_gpu_utilization_pct": 96.0,
+      "peak_vram_mib": 359.0,
+      "stop_reasons": [
+        "converged",
+        "offload_not_confirmed",
+        "solver_failed"
+      ],
+      "speedup_vs_cpu_parallel": 2.2215336292571957,
+      "speedup_vs_cpu_serial": 1.5374644343884014
+    },
+    {
+      "study": "1",
+      "mesh_level": "50k",
+      "cells": 50000,
+      "mode": "cpu-parallel",
+      "repeats": 5,
+      "converged_repeats": 3,
+      "mesh_time_sec": {
+        "median": 1.3487909359992045,
+        "min": 1.294585296999685,
+        "max": 1.379132696999477,
+        "n": 5
+      },
+      "solve_time_sec": {
+        "median": 38.95822603600027,
+        "min": 37.89199736499904,
+        "max": 39.409836812999856,
+        "n": 3
+      },
+      "iterations": {
+        "median": 126.0,
+        "min": 126.0,
+        "max": 126.0,
+        "n": 3
+      },
+      "cost_usd_per_converged_solve": 0.005692229693037817,
+      "offload_confirmed": null,
+      "peak_gpu_utilization_pct": null,
+      "peak_vram_mib": null,
+      "stop_reasons": [
+        "converged",
+        "solver_failed"
+      ],
+      "speedup_vs_cpu_parallel": null,
+      "speedup_vs_cpu_serial": null
+    },
+    {
+      "study": "1",
+      "mesh_level": "50k",
+      "cells": 50000,
+      "mode": "cpu-serial",
+      "repeats": 3,
+      "converged_repeats": 3,
+      "mesh_time_sec": {
+        "median": 1.2820596860001388,
+        "min": 1.2698718999999983,
+        "max": 1.302860884000438,
+        "n": 3
+      },
+      "solve_time_sec": {
+        "median": 26.96195374599938,
+        "min": 26.875345598000422,
+        "max": 27.000433367999904,
+        "n": 3
+      },
+      "iterations": {
+        "median": 126.0,
+        "min": 126.0,
+        "max": 126.0,
+        "n": 3
+      },
+      "cost_usd_per_converged_solve": 0.003939441019554354,
+      "offload_confirmed": null,
+      "peak_gpu_utilization_pct": null,
+      "peak_vram_mib": null,
+      "stop_reasons": [
+        "converged"
+      ],
+      "speedup_vs_cpu_parallel": null,
+      "speedup_vs_cpu_serial": null
+    },
+    {
+      "study": "2",
+      "mesh_level": "100k",
+      "cells": 136490,
+      "mode": "cpu-gpu",
+      "repeats": 3,
+      "converged_repeats": 3,
+      "mesh_time_sec": {
+        "median": 46.15169153700117,
+        "min": 45.98269919999984,
+        "max": 46.52294227799939,
+        "n": 3
+      },
+      "solve_time_sec": {
+        "median": 41.52324740900076,
+        "min": 40.69381842400071,
+        "max": 42.75842651499988,
+        "n": 3
+      },
+      "iterations": {
+        "median": 120.0,
+        "min": 120.0,
+        "max": 120.0,
+        "n": 3
+      },
+      "cost_usd_per_converged_solve": 0.006067007815870667,
+      "offload_confirmed": true,
+      "peak_gpu_utilization_pct": 44.0,
+      "peak_vram_mib": 527.0,
+      "stop_reasons": [
+        "converged"
+      ],
+      "speedup_vs_cpu_parallel": 1.3042086543612252,
+      "speedup_vs_cpu_serial": 1.133559059853258
+    },
+    {
+      "study": "2",
+      "mesh_level": "100k",
+      "cells": 136490,
+      "mode": "cpu-parallel",
+      "repeats": 3,
+      "converged_repeats": 3,
+      "mesh_time_sec": {
+        "median": 46.06892487500045,
+        "min": 45.951916959998925,
+        "max": 47.283580855000764,
+        "n": 3
+      },
+      "solve_time_sec": {
+        "median": 54.15497862800112,
+        "min": 53.806603644999996,
+        "max": 54.890452775000085,
+        "n": 3
+      },
+      "iterations": {
+        "median": 119.0,
+        "min": 119.0,
+        "max": 119.0,
+        "n": 3
+      },
+      "cost_usd_per_converged_solve": 0.00791264409953572,
+      "offload_confirmed": null,
+      "peak_gpu_utilization_pct": null,
+      "peak_vram_mib": null,
+      "stop_reasons": [
+        "converged"
+      ],
+      "speedup_vs_cpu_parallel": null,
+      "speedup_vs_cpu_serial": null
+    },
+    {
+      "study": "2",
+      "mesh_level": "100k",
+      "cells": 136490,
+      "mode": "cpu-serial",
+      "repeats": 3,
+      "converged_repeats": 3,
+      "mesh_time_sec": {
+        "median": 47.50299501799964,
+        "min": 47.18889747100002,
+        "max": 47.78588213299918,
+        "n": 3
+      },
+      "solve_time_sec": {
+        "median": 47.06905329500114,
+        "min": 46.67049339499863,
+        "max": 47.24784675100091,
+        "n": 3
+      },
+      "iterations": {
+        "median": 119.0,
+        "min": 119.0,
+        "max": 119.0,
+        "n": 3
+      },
+      "cost_usd_per_converged_solve": 0.006877311675880723,
+      "offload_confirmed": null,
+      "peak_gpu_utilization_pct": null,
+      "peak_vram_mib": null,
+      "stop_reasons": [
+        "converged"
+      ],
+      "speedup_vs_cpu_parallel": null,
+      "speedup_vs_cpu_serial": null
+    },
+    {
+      "study": "2",
+      "mesh_level": "1M",
+      "cells": 908618,
+      "mode": "cpu-serial",
+      "repeats": 1,
+      "converged_repeats": 1,
+      "mesh_time_sec": {
+        "median": 356.055712419,
+        "min": 356.055712419,
+        "max": 356.055712419,
+        "n": 1
+      },
+      "solve_time_sec": {
+        "median": 811.6921437909987,
+        "min": 811.6921437909987,
+        "max": 811.6921437909987,
+        "n": 1
+      },
+      "iterations": {
+        "median": 187.0,
+        "min": 187.0,
+        "max": 187.0,
+        "n": 1
+      },
+      "cost_usd_per_converged_solve": 0.11859724100946258,
+      "offload_confirmed": null,
+      "peak_gpu_utilization_pct": null,
+      "peak_vram_mib": null,
+      "stop_reasons": [
+        "converged"
+      ],
+      "speedup_vs_cpu_parallel": null,
+      "speedup_vs_cpu_serial": null
+    },
+    {
+      "study": "2",
+      "mesh_level": "300k",
+      "cells": 262361,
+      "mode": "cpu-gpu",
+      "repeats": 3,
+      "converged_repeats": 3,
+      "mesh_time_sec": {
+        "median": 94.38777894800114,
+        "min": 92.0622581610005,
+        "max": 95.20780674999878,
+        "n": 3
+      },
+      "solve_time_sec": {
+        "median": 88.14705307199984,
+        "min": 86.98028709199934,
+        "max": 88.21123690000059,
+        "n": 3
+      },
+      "iterations": {
+        "median": 132.0,
+        "min": 132.0,
+        "max": 132.0,
+        "n": 3
+      },
+      "cost_usd_per_converged_solve": 0.012879263865519977,
+      "offload_confirmed": true,
+      "peak_gpu_utilization_pct": 55.0,
+      "peak_vram_mib": 927.0,
+      "stop_reasons": [
+        "converged"
+      ],
+      "speedup_vs_cpu_parallel": 0.9965868538366922,
+      "speedup_vs_cpu_serial": 1.1964194907101222
+    },
+    {
+      "study": "2",
+      "mesh_level": "300k",
+      "cells": 262361,
+      "mode": "cpu-parallel",
+      "repeats": 3,
+      "converged_repeats": 3,
+      "mesh_time_sec": {
+        "median": 95.80621187100041,
+        "min": 92.62570559699998,
+        "max": 96.05810959499831,
+        "n": 3
+      },
+      "solve_time_sec": {
+        "median": 87.84619429600025,
+        "min": 87.56294265900033,
+        "max": 89.92027146299915,
+        "n": 3
+      },
+      "iterations": {
+        "median": 129.0,
+        "min": 129.0,
+        "max": 129.0,
+        "n": 3
+      },
+      "cost_usd_per_converged_solve": 0.012835305055471148,
+      "offload_confirmed": null,
+      "peak_gpu_utilization_pct": null,
+      "peak_vram_mib": null,
+      "stop_reasons": [
+        "converged"
+      ],
+      "speedup_vs_cpu_parallel": null,
+      "speedup_vs_cpu_serial": null
+    },
+    {
+      "study": "2",
+      "mesh_level": "300k",
+      "cells": 262361,
+      "mode": "cpu-serial",
+      "repeats": 3,
+      "converged_repeats": 3,
+      "mesh_time_sec": {
+        "median": 89.4797230460008,
+        "min": 88.07953590500074,
+        "max": 91.8823722950001,
+        "n": 3
+      },
+      "solve_time_sec": {
+        "median": 105.46085234400016,
+        "min": 103.29193484399912,
+        "max": 109.60234687800039,
+        "n": 3
+      },
+      "iterations": {
+        "median": 129.0,
+        "min": 129.0,
+        "max": 129.0,
+        "n": 3
+      },
+      "cost_usd_per_converged_solve": 0.015409002314706691,
+      "offload_confirmed": null,
+      "peak_gpu_utilization_pct": null,
+      "peak_vram_mib": null,
+      "stop_reasons": [
+        "converged"
+      ],
+      "speedup_vs_cpu_parallel": null,
+      "speedup_vs_cpu_serial": null
+    },
+    {
+      "study": "3",
+      "mesh_level": "100k",
+      "cells": 117756,
+      "mode": "cpu-serial",
+      "repeats": 1,
+      "converged_repeats": 0,
+      "mesh_time_sec": {
+        "median": 35.10871260099884,
+        "min": 35.10871260099884,
+        "max": 35.10871260099884,
+        "n": 1
+      },
+      "solve_time_sec": {
+        "median": null,
+        "min": null,
+        "max": null,
+        "n": 0
+      },
+      "iterations": {
+        "median": null,
+        "min": null,
+        "max": null,
+        "n": 0
+      },
+      "cost_usd_per_converged_solve": null,
+      "offload_confirmed": null,
+      "peak_gpu_utilization_pct": null,
+      "peak_vram_mib": null,
+      "stop_reasons": [
+        "wall_clock"
+      ],
+      "speedup_vs_cpu_parallel": null,
+      "speedup_vs_cpu_serial": null
+    }
+  ],
+  "agreement": [
+    {
+      "study": "1",
+      "mesh_level": "100k",
+      "cpu_delta_p_pa": 4.034867138934911,
+      "gpu_delta_p_pa": 4.034867502721894,
+      "delta_p_rel_diff": 9.016082498732694e-08,
+      "cpu_delta_p_developed_pa": 3.2948423647051803,
+      "gpu_delta_p_developed_pa": 3.2948403927181764,
+      "delta_p_analytical_pa": 3.2,
+      "cpu_delta_p_developed_rel_error": 0.028785099317996225,
+      "gpu_delta_p_developed_rel_error": 0.028784518038500444,
+      "cpu_u_max_m_s": 1.9805164,
+      "gpu_u_max_m_s": 1.9805165,
+      "u_max_rel_diff": 5.049187929430869e-08
+    },
+    {
+      "study": "1",
+      "mesh_level": "300k",
+      "cpu_delta_p_pa": 4.0729190455555555,
+      "gpu_delta_p_pa": 4.072917265308642,
+      "delta_p_rel_diff": 4.370936160352997e-07,
+      "cpu_delta_p_developed_pa": 3.2970561067411612,
+      "gpu_delta_p_developed_pa": 3.2970464658009,
+      "delta_p_analytical_pa": 3.2,
+      "cpu_delta_p_developed_rel_error": 0.029437202036908056,
+      "gpu_delta_p_developed_rel_error": 0.029434364000486064,
+      "cpu_u_max_m_s": 1.972113500129977,
+      "gpu_u_max_m_s": 1.9721132001296344,
+      "u_max_rel_diff": 1.521212356936701e-07
+    },
+    {
+      "study": "1",
+      "mesh_level": "50k",
+      "cpu_delta_p_pa": 4.0195610608,
+      "gpu_delta_p_pa": 4.019559560799999,
+      "delta_p_rel_diff": 3.7317507508026663e-07,
+      "cpu_delta_p_developed_pa": 3.295630421997811,
+      "gpu_delta_p_developed_pa": 3.2956009904340444,
+      "delta_p_analytical_pa": 3.2,
+      "cpu_delta_p_developed_rel_error": 0.02901733803629584,
+      "gpu_delta_p_developed_rel_error": 0.02900866661696603,
+      "cpu_u_max_m_s": 1.9731037005206886,
+      "gpu_u_max_m_s": 1.973103700521076,
+      "u_max_rel_diff": 1.9637479545137614e-13
+    },
+    {
+      "study": "2",
+      "mesh_level": "100k",
+      "cpu_delta_p_pa": 0.411545424,
+      "gpu_delta_p_pa": 0.411540504,
+      "delta_p_rel_diff": 1.1954937931758788e-05,
+      "cpu_delta_p_developed_pa": null,
+      "gpu_delta_p_developed_pa": null,
+      "delta_p_analytical_pa": null,
+      "cpu_delta_p_developed_rel_error": null,
+      "gpu_delta_p_developed_rel_error": null,
+      "cpu_u_max_m_s": 0.8885556445549291,
+      "gpu_u_max_m_s": 0.8885553309821378,
+      "u_max_rel_diff": 3.529016930003007e-07
+    },
+    {
+      "study": "2",
+      "mesh_level": "300k",
+      "cpu_delta_p_pa": 0.415676664,
+      "gpu_delta_p_pa": 0.41568153599999996,
+      "delta_p_rel_diff": 1.1720510963443678e-05,
+      "cpu_delta_p_developed_pa": null,
+      "gpu_delta_p_developed_pa": null,
+      "delta_p_analytical_pa": null,
+      "cpu_delta_p_developed_rel_error": null,
+      "gpu_delta_p_developed_rel_error": null,
+      "cpu_u_max_m_s": 0.8840254871302616,
+      "gpu_u_max_m_s": 0.8840190121155185,
+      "u_max_rel_diff": 7.324466135219955e-06
+    }
+  ],
+  "n_runs": 46
+}

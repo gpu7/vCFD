@@ -1,0 +1,116 @@
+{
+  "study": "1",
+  "project": "laminar-pipe-flow-case2-3d",
+  "mesh_level": "300k",
+  "target_cells": 300000,
+  "cells": 299700,
+  "mode": "cpu-gpu",
+  "repeat": 1,
+  "backend": "docker",
+  "image": "vcfd-openfoam-cuda:v2506",
+  "case_dir": "/home/ubuntu/vCFD/cases/workspace/campaign/c1-300k-cpu-gpu-r1",
+  "physics": {
+    "application": "simpleFoam",
+    "ddt": "steadyState",
+    "simulationType": "laminar",
+    "empty_patch": false,
+    "wedge_patch": false,
+    "has_inlet": true,
+    "has_outlet": true,
+    "has_wall": true
+  },
+  "max_runtime_sec": 1200,
+  "iteration_cap": 2000,
+  "target_solve_sec": 600,
+  "converged": true,
+  "stop_reason": "converged",
+  "offload_confirmed": true,
+  "peak_gpu_utilization_pct": 57.0,
+  "peak_vram_mib": 979.0,
+  "delta_p_pa": 4.072917265308642,
+  "delta_p_developed_pa": 3.2970464658009,
+  "delta_p_analytical_pa": 3.2,
+  "delta_p_developed_rel_error": 0.030327020562781193,
+  "u_max_m_s": 1.9721132001296344,
+  "u_centerline_m_s": 1.9721132001296344,
+  "mesh_time_sec": 5.2121660109987715,
+  "check_mesh": {
+    "passed": true,
+    "cells": 299700,
+    "failed_checks": 0,
+    "mesh_ok_line": true
+  },
+  "solve_time_sec": 125.1484281640005,
+  "iterations": 220,
+  "solver": {
+    "iterations": 220,
+    "last_time": 220.0,
+    "converged": true,
+    "execution_time_sec": 122.39,
+    "nan_or_inf": false,
+    "residual_rise_fields": [],
+    "continuity_blowup": false,
+    "min_residuals": {
+      "Ux": 3.4411516e-05,
+      "Uy": 9.993197e-05,
+      "Uz": 9.993209e-05,
+      "p": 9.7496855e-06
+    },
+    "n_residual_samples": 1100,
+    "stop_reason": null,
+    "ended": true
+  },
+  "solve_returncode": 0,
+  "delta_p_kinematic": 4.072917265308642,
+  "delta_p_developed_kinematic": 3.2970464658009,
+  "developed_window_m": [
+    8.0,
+    9.0
+  ],
+  "density_kg_m3": 1.0,
+  "metrics_time": "220",
+  "flow_split_left": null,
+  "flow_split_right": null,
+  "mass_balance_rel": null,
+  "phi": {
+    "flow_split_left": null,
+    "flow_split_right": null,
+    "mass_balance_rel": null,
+    "phi_inlet": null,
+    "phi_outlet_left": null,
+    "phi_outlet_right": null
+  },
+  "gpu_verification": {
+    "peak_gpu_utilization_pct": 57.0,
+    "peak_vram_mib": 979.0,
+    "compute_pids": [
+      77636
+    ],
+    "compute_apps": [
+      {
+        "pid": 77636,
+        "process_name": "simpleFoam",
+        "used_memory_mib": 976.0
+      }
+    ],
+    "offload_confirmed": true,
+    "wall_time_sec": 125.1484281640005,
+    "solver": "simpleFoam",
+    "gpu": {
+      "name": "Tesla T4",
+      "driver": "580.196.07",
+      "cuda_version": "13.0",
+      "memory_total": "15360 MiB"
+    },
+    "cpu_baseline": {
+      "iterations": 126,
+      "centerline_m_s": 1.97272,
+      "note": "Mac Docker CPU simpleFoam on the 3D pipe. The smoke case stops at endTime 20 and is not expected to reach 126 iterations. This baseline is a reference, not a pass/fail gate."
+    }
+  },
+  "within_target": true,
+  "over_target": false,
+  "wall_time_sec": 170.8797630879999,
+  "campaign_used_sec": 3437.7913965350017,
+  "campaign_stopped": false
+}

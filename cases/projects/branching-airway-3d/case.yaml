@@ -1,5 +1,5 @@
 name: branching-airway-3d
-status: built for campaign harness; live timings pending on openfoam-gpu
+status: GPU campaign 2026-12-23 completed (100k/300k CPU and GPU; 1M serial CPU)
 geometry: idealized_branching_airway_3d
 geometry_label: "idealized, illustrative geometry — not patient-specific clinical data"
 mesh_route: in-house SDF STL + snappyHexMesh

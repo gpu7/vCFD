@@ -40,3 +40,13 @@ export PETSC_OPTIONS="-use_gpu_aware_mpi 0"
 ./scripts/campaign-benchmark.sh plan --study 3
 ./scripts/campaign-benchmark.sh run --study 3 --backend docker
 ```
+
+## Results
+
+GPU campaign on 23 December 2026. **Idealized and illustrative geometry — not a specific commercial device.** Full write-up: [`results/2026-12-23_gpu_campaign/RESULTS.md`](results/2026-12-23_gpu_campaign/RESULTS.md). Figures: [`inhaler_geometry.png`](results/2026-12-23_gpu_campaign/inhaler_geometry.png), [`inhaler_velocity_slice.png`](results/2026-12-23_gpu_campaign/inhaler_velocity_slice.png), [`inhaler_swirl.png`](results/2026-12-23_gpu_campaign/inhaler_swirl.png), [`c3_residual_and_pressure_history.png`](results/2026-12-23_gpu_campaign/c3_residual_and_pressure_history.png).
+
+The 100k serial CPU mesh passed `checkMesh` (117,756 cells, 35.1 s). Steady laminar `simpleFoam` reached the 2,000-iteration cap without converging: residuals plateaued near p 0.22–0.30 and U 0.02–0.06, and pressure drop oscillated between 7.29 and 8.26 Pa (mean 7.75 Pa, 7.90 Pa at iteration 2000). `run.json` records a 1,200 s wall-clock stop at iteration 1314 because the harness `_solve_monitored` O(N²) log parser lagged after the solver had already finished iteration 2000 in about 695 s.
+
+## Status
+
+GPU campaign 2026-12-23: 100k serial CPU mesh OK; `simpleFoam` unconverged at the 2000-iteration cap. See Results.

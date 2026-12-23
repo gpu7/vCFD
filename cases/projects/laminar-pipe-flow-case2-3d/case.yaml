@@ -1,5 +1,5 @@
 name: laminar-pipe-flow-case2-3d
-status: run completed and validated 2026-12-17 (voice run; compare_to_analytical validating)
+status: run completed and validated 2026-12-17 (voice run); GPU campaign 2026-12-23 (50k/100k/300k CPU and GPU)
 derived_from: laminar-pipe-flow-case2
 geometry: circular_pipe_3d
 dimensions:

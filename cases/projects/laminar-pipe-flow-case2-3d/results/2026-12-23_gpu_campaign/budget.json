@@ -1,0 +1,337 @@
+{
+  "budget_sec": 10800,
+  "used_sec": 8972.241885121008,
+  "runs": [
+    {
+      "label": "1:50k:cpu-serial:r1",
+      "seconds": 4.727295653000056,
+      "used_sec": 4.727295653000056
+    },
+    {
+      "label": "1:50k:cpu-serial:r1:orphaned-container-uncounted",
+      "seconds": 25.0,
+      "used_sec": 29.727295653000056,
+      "note": "Pre-fix harness killed only the docker client; container kept solving to iteration 126. Manual ledger correction."
+    },
+    {
+      "label": "1:50k:cpu-serial:r1",
+      "seconds": 31.79739851300019,
+      "used_sec": 61.524694166000245
+    },
+    {
+      "label": "1:50k:cpu-gpu:r1",
+      "seconds": 6.1389438719998,
+      "used_sec": 67.66363803800004
+    },
+    {
+      "label": "diag:gpu-arch:setup-failed-missing-polyMesh",
+      "seconds": 0.82,
+      "used_sec": 68.48363803800004,
+      "note": "Diagnosis of PETSc CUDA SM error, Dec 23"
+    },
+    {
+      "label": "diag:gpu-arch:default-env-reproduced-failure",
+      "seconds": 2.12,
+      "used_sec": 70.60363803800004,
+      "note": "Diagnosis of PETSc CUDA SM error, Dec 23"
+    },
+    {
+      "label": "diag:gpu-arch:CUDA_VISIBLE_DEVICES=0-same-failure",
+      "seconds": 2.12,
+      "used_sec": 72.72363803800005,
+      "note": "Diagnosis of PETSc CUDA SM error, Dec 23"
+    },
+    {
+      "label": "rebuild:vcfd-openfoam-cuda:v2506-sm75-gencode",
+      "seconds": 632.1,
+      "used_sec": 704.8236380380001,
+      "note": "Image rebuild after PR #75, 16:46:06-16:56:38 UTC; OpenFOAM layers cached."
+    },
+    {
+      "label": "1:50k:cpu-gpu:r1",
+      "seconds": 11.859939369999665,
+      "used_sec": 716.6835774079998
+    },
+    {
+      "label": "1:50k:cpu-serial:r1",
+      "seconds": 31.592978043000585,
+      "used_sec": 748.2765554510004
+    },
+    {
+      "label": "diag:dp-check:slice-sampling-postprocess",
+      "seconds": 3.24,
+      "used_sec": 751.5165554510004,
+      "note": "Pressure-drop diagnostic on serial 50k result"
+    },
+    {
+      "label": "diag:dp-check:writeCellCentres",
+      "seconds": 2.0,
+      "used_sec": 753.5165554510004,
+      "note": "Pressure-drop diagnostic on serial 50k result"
+    },
+    {
+      "label": "diag:gpu-pc:view-ksp_view-bjacobi",
+      "seconds": 12.98,
+      "used_sec": 766.4965554510004,
+      "note": "GPU pressure-solver diagnosis, Dec 23"
+    },
+    {
+      "label": "diag:gpu-pc:p-jacobi",
+      "seconds": 42.65,
+      "used_sec": 809.1465554510004,
+      "note": "GPU pressure-solver diagnosis, Dec 23"
+    },
+    {
+      "label": "diag:gpu-pc:p-gamg",
+      "seconds": 5.98,
+      "used_sec": 815.1265554510004,
+      "note": "GPU pressure-solver diagnosis, Dec 23"
+    },
+    {
+      "label": "diag:gpu-pc:p-bicg-jacobi",
+      "seconds": 6.3,
+      "used_sec": 821.4265554510004,
+      "note": "GPU pressure-solver diagnosis, Dec 23"
+    },
+    {
+      "label": "diag:gpu-pc:p-jacobi+U-jacobi",
+      "seconds": 3.98,
+      "used_sec": 825.4065554510004,
+      "note": "GPU pressure-solver diagnosis, Dec 23"
+    },
+    {
+      "label": "diag:gpu-pc:p-gamg+U-jacobi",
+      "seconds": 3.32,
+      "used_sec": 828.7265554510004,
+      "note": "GPU pressure-solver diagnosis, Dec 23"
+    },
+    {
+      "label": "diag:gpu-pc:full-p-gamg+U-jacobi",
+      "seconds": 14.74,
+      "used_sec": 843.4665554510004,
+      "note": "GPU pressure-solver diagnosis, Dec 23"
+    },
+    {
+      "label": "1:50k:cpu-gpu:r2",
+      "seconds": 26.13008797599923,
+      "used_sec": 869.5966434269997
+    },
+    {
+      "label": "1:50k:cpu-gpu:r3",
+      "seconds": 25.10430154200003,
+      "used_sec": 894.7009449689997
+    },
+    {
+      "label": "1:50k:cpu-serial:r2",
+      "seconds": 34.5563251829999,
+      "used_sec": 929.2572701519996
+    },
+    {
+      "label": "1:50k:cpu-serial:r3",
+      "seconds": 34.546330699000464,
+      "used_sec": 963.803600851
+    },
+    {
+      "label": "1:50k:cpu-parallel:r1",
+      "seconds": 3.3400046140004633,
+      "used_sec": 967.1436054650005
+    },
+    {
+      "label": "1:50k:cpu-parallel:r2",
+      "seconds": 3.5250675639999827,
+      "used_sec": 970.6686730290005
+    },
+    {
+      "label": "1:50k:cpu-parallel:r3",
+      "seconds": 47.189231056998324,
+      "used_sec": 1017.8579040859988
+    },
+    {
+      "label": "1:50k:cpu-parallel:r4",
+      "seconds": 46.74849163399995,
+      "used_sec": 1064.6063957199988
+    },
+    {
+      "label": "1:50k:cpu-parallel:r5",
+      "seconds": 45.52460138199967,
+      "used_sec": 1110.1309971019984
+    },
+    {
+      "label": "1:50k:cpu-gpu:r4",
+      "seconds": 25.37444094700004,
+      "used_sec": 1135.5054380489985
+    },
+    {
+      "label": "1:50k:cpu-gpu:r5",
+      "seconds": 25.6651743780003,
+      "used_sec": 1161.1706124269988
+    },
+    {
+      "label": "1:100k:cpu-serial:r1",
+      "seconds": 109.61088407500029,
+      "used_sec": 1270.781496501999
+    },
+    {
+      "label": "1:100k:cpu-serial:r2",
+      "seconds": 107.35602121900047,
+      "used_sec": 1378.1375177209995
+    },
+    {
+      "label": "1:100k:cpu-serial:r3",
+      "seconds": 107.28943215900108,
+      "used_sec": 1485.4269498800006
+    },
+    {
+      "label": "1:100k:cpu-parallel:r1",
+      "seconds": 86.18991024200113,
+      "used_sec": 1571.6168601220018
+    },
+    {
+      "label": "1:100k:cpu-parallel:r2",
+      "seconds": 86.29901385300036,
+      "used_sec": 1657.9158739750021
+    },
+    {
+      "label": "1:100k:cpu-parallel:r3",
+      "seconds": 86.07917116399949,
+      "used_sec": 1743.9950451390016
+    },
+    {
+      "label": "1:100k:cpu-gpu:r1",
+      "seconds": 44.87959722400046,
+      "used_sec": 1788.874642363002
+    },
+    {
+      "label": "1:100k:cpu-gpu:r2",
+      "seconds": 45.5464794189993,
+      "used_sec": 1834.4211217820014
+    },
+    {
+      "label": "1:100k:cpu-gpu:r3",
+      "seconds": 47.157220439999946,
+      "used_sec": 1881.5783422220013
+    },
+    {
+      "label": "1:300k:cpu-serial:r1",
+      "seconds": 695.3610835420004,
+      "used_sec": 2576.9394257640015
+    },
+    {
+      "label": "1:300k:cpu-serial:r2",
+      "seconds": 689.9722076830003,
+      "used_sec": 3266.911633447002
+    },
+    {
+      "label": "1:300k:cpu-gpu:r1",
+      "seconds": 170.8797630879999,
+      "used_sec": 3437.7913965350017
+    },
+    {
+      "label": "1:300k:cpu-parallel:r1",
+      "seconds": 279.02921563400014,
+      "used_sec": 3716.820612169002
+    },
+    {
+      "label": "2:100k:cpu-serial:r1",
+      "seconds": 104.21517358599885,
+      "used_sec": 3821.0357857550007
+    },
+    {
+      "label": "2:100k:cpu-serial:r2",
+      "seconds": 105.38409639499878,
+      "used_sec": 3926.4198821499995
+    },
+    {
+      "label": "2:100k:cpu-serial:r3",
+      "seconds": 104.96808112500003,
+      "used_sec": 4031.3879632749995
+    },
+    {
+      "label": "2:100k:cpu-parallel:r1",
+      "seconds": 112.1792627750001,
+      "used_sec": 4143.56722605
+    },
+    {
+      "label": "2:100k:cpu-parallel:r2",
+      "seconds": 110.12389140699997,
+      "used_sec": 4253.691117457
+    },
+    {
+      "label": "2:100k:cpu-parallel:r3",
+      "seconds": 109.87236525700064,
+      "used_sec": 4363.563482714
+    },
+    {
+      "label": "2:100k:cpu-gpu:r1",
+      "seconds": 96.97294648099887,
+      "used_sec": 4460.536429194999
+    },
+    {
+      "label": "2:100k:cpu-gpu:r2",
+      "seconds": 99.56349618999957,
+      "used_sec": 4560.099925384999
+    },
+    {
+      "label": "2:100k:cpu-gpu:r3",
+      "seconds": 97.97212104700156,
+      "used_sec": 4658.072046432
+    },
+    {
+      "label": "2:300k:cpu-serial:r1",
+      "seconds": 210.98733024600006,
+      "used_sec": 4869.059376678
+    },
+    {
+      "label": "2:300k:cpu-serial:r2",
+      "seconds": 215.1548071160014,
+      "used_sec": 5084.214183794002
+    },
+    {
+      "label": "2:300k:cpu-serial:r3",
+      "seconds": 221.65343302700057,
+      "used_sec": 5305.867616821002
+    },
+    {
+      "label": "2:300k:cpu-parallel:r1",
+      "seconds": 200.41105835300004,
+      "used_sec": 5506.278675174002
+    },
+    {
+      "label": "2:300k:cpu-parallel:r2",
+      "seconds": 206.4044226040005,
+      "used_sec": 5712.683097778003
+    },
+    {
+      "label": "2:300k:cpu-parallel:r3",
+      "seconds": 203.98780398500094,
+      "used_sec": 5916.670901763004
+    },
+    {
+      "label": "2:300k:cpu-gpu:r1",
+      "seconds": 203.3187145439988,
+      "used_sec": 6119.9896163070025
+    },
+    {
+      "label": "2:300k:cpu-gpu:r2",
+      "seconds": 203.9750822140013,
+      "used_sec": 6323.964698521004
+    },
+    {
+      "label": "2:300k:cpu-gpu:r3",
+      "seconds": 199.49614230500083,
+      "used_sec": 6523.460840826005
+    },
+    {
+      "label": "2:1M:cpu-serial:r1",
+      "seconds": 1240.0055267780008,
+      "used_sec": 7763.466367604005
+    },
+    {
+      "label": "3:100k:cpu-serial:r1",
+      "seconds": 1208.7755175170023,
+      "used_sec": 8972.241885121008
+    }
+  ],
+  "stopped": false,
+  "stop_reason": null
+}
