@@ -9,6 +9,7 @@ from typing import Any
 from vcfd.campaign.constants import CONTINUITY_BLOWUP, RESIDUAL_RISE_FACTOR
 
 _TIME = re.compile(r"^Time = ([0-9.eE+-]+)\s*$", re.MULTILINE)
+_TIME_LINE = re.compile(r"^Time = ([0-9.eE+-]+)\s*$")
 _RESIDUAL = re.compile(
     r"Solving for ([A-Za-z0-9]+),\s+Initial residual = ([^,\s]+)",
     re.IGNORECASE,
@@ -51,14 +52,27 @@ def parse_check_mesh(text: str) -> dict[str, Any]:
 
 
 def parse_solver_log(text: str) -> dict[str, Any]:
-    """Iterations, residuals, convergence, NaN/Inf, and continuity."""
+    """Iterations, residuals, convergence, NaN/Inf, and continuity.
+
+    Residual-rise uses the first linear solve of each field in a SIMPLE
+    iteration. Later solves of the same field are non-orthogonal correctors
+    and can report a tiny residual that is not the outer-iteration residual.
+    NaN/Inf still stops on any solve, including a corrector.
+    """
     times = [float(match.group(1)) for match in _TIME.finditer(text)]
     last_time = times[-1] if times else None
     residuals: list[dict[str, Any]] = []
     minima: dict[str, float] = {}
     nan_or_inf = bool(_NAN_TOKEN.search(text))
     rising: list[str] = []
-    for match in _RESIDUAL.finditer(text):
+    seen_fields: set[str] = set()
+    for line in text.splitlines():
+        if _TIME_LINE.match(line):
+            seen_fields = set()
+            continue
+        match = _RESIDUAL.search(line)
+        if not match:
+            continue
         field = match.group(1)
         raw = match.group(2)
         value = _as_float(raw)
@@ -66,7 +80,18 @@ def parse_solver_log(text: str) -> dict[str, Any]:
             nan_or_inf = True
             residuals.append({"field": field, "initial": raw, "finite": False})
             continue
-        residuals.append({"field": field, "initial": value, "finite": True})
+        first_solve = field not in seen_fields
+        residuals.append(
+            {
+                "field": field,
+                "initial": value,
+                "finite": True,
+                "corrector": not first_solve,
+            }
+        )
+        if not first_solve:
+            continue
+        seen_fields.add(field)
         previous = minima.get(field)
         if previous is None or value < previous:
             minima[field] = value

@@ -86,6 +86,7 @@ def docker_argv(
     mode: str,
     image: str = IMAGE,
     timeout_sec: int | None = None,
+    container_name: str | None = None,
 ) -> list[str]:
     """Build docker argv. Sources OpenFOAM before set -e. CPU modes omit --gpus."""
     require_mode(mode)
@@ -94,12 +95,23 @@ def docker_argv(
     inner = f"/work/{case_dir.name}"
     shell = f"{OPENFOAM_SOURCE}cd {shlex.quote(inner)} && {command}"
     argv = ["docker", "run", "--rm"]
+    if container_name:
+        argv.extend(["--name", container_name])
     if mode == GPU_MODE:
         argv.extend(["--gpus", "all", "-e", f"PETSC_OPTIONS={petsc_options()}"])
     argv.extend(["-v", f"{parent}:/work", image, "bash", "-lc", shell])
     if timeout_sec is not None:
         argv = ["timeout", str(timeout_sec), *argv]
     return argv
+
+
+def container_name_for(case_dir: Path, stage: str) -> str:
+    """Docker name so an early stop can kill the container, not only the client."""
+    raw = f"vcfd-{case_dir.name}-{stage}-{os.getpid()}"
+    cleaned = re.sub(r"[^A-Za-z0-9_.-]", "-", raw)
+    if not cleaned[0].isalnum():
+        cleaned = f"c{cleaned}"
+    return cleaned[:63]
 
 
 def mesh_command() -> str:

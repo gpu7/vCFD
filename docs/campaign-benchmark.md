@@ -18,7 +18,7 @@ All three modes use the same image, case, mesh, schemes, and `residualControl`.
 
 Headline speedup uses the 4-rank parallel CPU baseline. Serial CPU is also reported.
 
-The wrapper sources OpenFOAM bashrc before `set -e` and passes `PETSC_OPTIONS` default `-use_gpu_aware_mpi 0`.
+The wrapper sources OpenFOAM bashrc before `set -e` and passes `PETSC_OPTIONS` default `-use_gpu_aware_mpi 0`. `scripts/campaign-benchmark.sh` finds `uv` in `~/.local/bin` when a non-interactive SSH `PATH` omits it, then falls back to `.venv` or `PYTHONPATH=src`. CPU+GPU runs poll `nvidia-smi` and record peak utilization and VRAM. After a solve, inlet-to-outlet pressure drop and max / centerline speed are read from the written `U` and `p` fields. The committed CPU dictionaries stay the defaults; the v2506-unknown `surfaceRegion` functions are not required for those records.
 
 ## Guardrails
 
@@ -27,7 +27,7 @@ The wrapper sources OpenFOAM bashrc before `set -e` and passes `PETSC_OPTIONS` d
 - Advance only if the previous size finished within 10 minutes
 - Target about 10 minutes per solve. Hard wall-clock kill at 20 minutes (`VCFD_GPU_MAX_RUNTIME_SEC=1200`)
 - Iteration cap 2000
-- Early stop on NaN/Inf, residuals rising about 100x from their minimum, or continuity blow-up
+- Early stop on NaN/Inf, residuals rising about 100x from their minimum, or continuity blow-up. The rise test uses the first linear solve of each field in a SIMPLE iteration, so a tiny non-orthogonal corrector residual does not trip the guard. An early stop or the 20-minute kill stops the named Docker container, and that elapsed time is charged to the campaign budget.
 - Campaign budget about 2 hours of `openfoam-gpu` compute for all three cases combined
 - `checkMesh` must pass before solving
 - At least 3 timed solves per mode per mesh when the campaign cap allows. The 2-hour cap wins

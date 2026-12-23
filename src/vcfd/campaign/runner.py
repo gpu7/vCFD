@@ -6,6 +6,7 @@ import json
 import os
 import shutil
 import subprocess
+import threading
 import time
 from pathlib import Path
 from typing import Any
@@ -18,9 +19,11 @@ from vcfd.campaign.constants import (
     MAX_RUNTIME_SEC,
     TARGET_SOLVE_SEC,
 )
+from vcfd.campaign.fields import extract_run_metrics
 from vcfd.campaign.logs import early_stop_reason, parse_check_mesh, parse_solver_log
 from vcfd.campaign.modes import (
     apply_mode_dictionaries,
+    container_name_for,
     docker_argv,
     mesh_command,
     require_mode,
@@ -39,6 +42,8 @@ SKIP_COPY = shutil.ignore_patterns(
     "dynamicCode",
     "results",
 )
+
+GPU_POLL_SEC = 0.2
 
 
 def _copy_case(source: Path, dest: Path) -> None:
@@ -86,6 +91,125 @@ def _mock_solver_log(*, mode: str, iterations: int = 126) -> str:
     lines.append("ExecutionTime = 1.0 s")
     lines.append("End")
     return "\n".join(lines) + "\n"
+
+
+def stop_container(name: str) -> None:
+    """Kill and remove a named container. Safe if it has already exited."""
+    subprocess.run(
+        ["docker", "kill", name],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    subprocess.run(
+        ["docker", "rm", "-f", name],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    deadline = time.monotonic() + 15.0
+    while time.monotonic() < deadline:
+        inspect = subprocess.run(
+            ["docker", "inspect", "-f", "{{.State.Running}}", name],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        running = (inspect.stdout or "").strip().lower()
+        if inspect.returncode != 0 or running in {"", "false"}:
+            return
+        time.sleep(0.1)
+
+
+def _wait_client(proc: subprocess.Popen[str], name: str) -> None:
+    if proc.poll() is None:
+        proc.kill()
+    try:
+        proc.wait(timeout=10)
+    except subprocess.TimeoutExpired:
+        stop_container(name)
+        proc.wait()
+
+
+class GpuSampler:
+    """Poll nvidia-smi while a CPU+GPU solve is running."""
+
+    def __init__(self, out_dir: Path) -> None:
+        self.out_dir = out_dir
+        self.before_path = out_dir / "nvidia-smi-before.txt"
+        self.util_path = out_dir / "nvidia-smi-during-solve.csv"
+        self.apps_path = out_dir / "nvidia-smi-apps.csv"
+        self._stop = threading.Event()
+        self._thread: threading.Thread | None = None
+
+    def start(self) -> None:
+        before = _nvidia_smi(["nvidia-smi"])
+        query = _nvidia_smi(
+            [
+                "nvidia-smi",
+                "--query-gpu=name,driver_version,memory.total",
+                "--format=csv,noheader",
+            ]
+        )
+        self.before_path.write_text(
+            "# nvidia-smi before the solve\n"
+            + before
+            + "# name, driver_version, memory.total\n"
+            + query,
+            encoding="utf-8",
+        )
+        self.util_path.write_text("", encoding="utf-8")
+        self.apps_path.write_text("", encoding="utf-8")
+        self._thread = threading.Thread(target=self._poll, daemon=True)
+        self._thread.start()
+
+    def stop(self) -> tuple[str, str, str]:
+        self._stop.set()
+        if self._thread is not None:
+            self._thread.join(timeout=2.0)
+        return (
+            _read_text(self.util_path),
+            _read_text(self.apps_path),
+            _read_text(self.before_path),
+        )
+
+    def _poll(self) -> None:
+        while not self._stop.is_set():
+            util = _nvidia_smi(
+                [
+                    "nvidia-smi",
+                    "--query-gpu=timestamp,utilization.gpu,utilization.memory,memory.used",
+                    "--format=csv,noheader",
+                ]
+            )
+            apps = _nvidia_smi(
+                [
+                    "nvidia-smi",
+                    "--query-compute-apps=pid,process_name,used_memory",
+                    "--format=csv,noheader",
+                ]
+            )
+            if util:
+                with self.util_path.open("a", encoding="utf-8") as handle:
+                    handle.write(util if util.endswith("\n") else util + "\n")
+            if apps:
+                with self.apps_path.open("a", encoding="utf-8") as handle:
+                    handle.write(apps if apps.endswith("\n") else apps + "\n")
+            self._stop.wait(GPU_POLL_SEC)
+
+
+def _nvidia_smi(argv: list[str]) -> str:
+    try:
+        proc = subprocess.run(argv, capture_output=True, text=True, check=False, timeout=5)
+    except (FileNotFoundError, subprocess.TimeoutExpired):
+        return ""
+    return (proc.stdout or "") + (proc.stderr or "")
+
+
+def _read_text(path: Path) -> str:
+    if not path.is_file():
+        return ""
+    return path.read_text(encoding="utf-8", errors="replace")
 
 
 def run_one(
@@ -140,6 +264,11 @@ def run_one(
         "converged": False,
         "stop_reason": None,
         "offload_confirmed": None,
+        "peak_gpu_utilization_pct": None,
+        "peak_vram_mib": None,
+        "delta_p_pa": None,
+        "u_max_m_s": None,
+        "u_centerline_m_s": None,
     }
 
     started = time.monotonic()
@@ -157,6 +286,7 @@ def run_one(
             image,
             max_runtime_sec,
             out_dir / "log.mesh",
+            container_name_for(case_dir, "mesh"),
         )
         mesh_time = time.monotonic() - mesh_started
         check_log = mesh_log
@@ -175,11 +305,15 @@ def run_one(
         record["stop_reason"] = "wall_clock"
         return _finish(record, budget, budget_path, started, out_dir)
 
+    sampler = GpuSampler(out_dir) if mode == GPU_MODE and backend == "docker" else None
+    if sampler is not None:
+        sampler.start()
     solve_started = time.monotonic()
     if backend == "mock":
         solve_log = _mock_solver_log(mode=mode)
         solve_code = 0
         stop_reason = None
+        util_text = apps_text = before_text = ""
     else:
         solve_log, solve_code, stop_reason = _solve_monitored(
             case_dir,
@@ -188,7 +322,12 @@ def run_one(
             image,
             int(remaining),
             out_dir / "log.simpleFoam",
+            container_name_for(case_dir, "solve"),
         )
+        if sampler is not None:
+            util_text, apps_text, before_text = sampler.stop()
+        else:
+            util_text = apps_text = before_text = ""
     solve_time = time.monotonic() - solve_started
     (out_dir / "log.simpleFoam").write_text(solve_log, encoding="utf-8")
     parsed = parse_solver_log(solve_log)
@@ -210,16 +349,26 @@ def run_one(
     else:
         record["stop_reason"] = "solver_failed" if solve_code != 0 else "not_converged"
 
+    metrics = extract_run_metrics(case_dir)
+    record["delta_p_pa"] = metrics["delta_p_pa"]
+    record["delta_p_kinematic"] = metrics["delta_p_kinematic"]
+    record["u_max_m_s"] = metrics["u_max_m_s"]
+    record["u_centerline_m_s"] = metrics["u_centerline_m_s"]
+    record["density_kg_m3"] = metrics["density_kg_m3"]
+    record["metrics_time"] = metrics["metrics_time"]
+
     if mode == GPU_MODE:
         report = build_report(
             log_text=solve_log,
-            util_text="",
-            apps_text="",
-            before_text="",
+            util_text=util_text,
+            apps_text=apps_text,
+            before_text=before_text,
             wall_time_sec=solve_time,
             solver="simpleFoam",
         )
         record["offload_confirmed"] = report["offload_confirmed"]
+        record["peak_gpu_utilization_pct"] = report["peak_gpu_utilization_pct"]
+        record["peak_vram_mib"] = report["peak_vram_mib"]
         record["gpu_verification"] = report
         _write_json(out_dir / "gpu_verification.json", report)
         if backend == "docker" and not report["offload_confirmed"]:
@@ -260,18 +409,39 @@ def _docker_logged(
     image: str,
     timeout_sec: int,
     log_path: Path,
+    container_name: str,
 ) -> tuple[str, int]:
     argv = docker_argv(
         case_dir=case_dir,
         command=command,
         mode=mode,
         image=image,
-        timeout_sec=timeout_sec,
+        timeout_sec=None,
+        container_name=container_name,
     )
-    proc = subprocess.run(argv, capture_output=True, text=True, check=False)
-    text = (proc.stdout or "") + (proc.stderr or "")
+    proc = subprocess.Popen(
+        argv,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        text=True,
+        env=os.environ.copy(),
+    )
+    timed_out = False
+    try:
+        stdout, _stderr = proc.communicate(timeout=timeout_sec)
+    except subprocess.TimeoutExpired:
+        timed_out = True
+        stop_container(container_name)
+        _wait_client(proc, container_name)
+        stdout, _stderr = proc.communicate()
+    text = stdout or ""
+    if timed_out:
+        stop_container(container_name)
+        text = text + "\nwall_clock: mesh container killed after timeout.\n"
+        log_path.write_text(text, encoding="utf-8")
+        return text, 124
     log_path.write_text(text, encoding="utf-8")
-    return text, proc.returncode
+    return text, proc.returncode or 0
 
 
 def _solve_monitored(
@@ -281,6 +451,7 @@ def _solve_monitored(
     image: str,
     timeout_sec: int,
     log_path: Path,
+    container_name: str,
 ) -> tuple[str, int, str | None]:
     argv = docker_argv(
         case_dir=case_dir,
@@ -288,6 +459,7 @@ def _solve_monitored(
         mode=mode,
         image=image,
         timeout_sec=None,
+        container_name=container_name,
     )
     env = os.environ.copy()
     proc = subprocess.Popen(
@@ -304,7 +476,8 @@ def _solve_monitored(
     try:
         while True:
             if time.monotonic() > deadline:
-                proc.kill()
+                stop_container(container_name)
+                _wait_client(proc, container_name)
                 stop_reason = "wall_clock"
                 break
             line = proc.stdout.readline()
@@ -312,7 +485,8 @@ def _solve_monitored(
                 chunks.append(line)
                 reason = early_stop_reason("".join(chunks))
                 if reason:
-                    proc.kill()
+                    stop_container(container_name)
+                    _wait_client(proc, container_name)
                     stop_reason = reason
                     break
             elif proc.poll() is not None:
@@ -324,8 +498,10 @@ def _solve_monitored(
                 time.sleep(0.05)
     finally:
         if proc.poll() is None:
-            proc.kill()
-        proc.wait()
+            stop_container(container_name)
+            _wait_client(proc, container_name)
+        else:
+            proc.wait()
     text = "".join(chunks)
     log_path.write_text(text, encoding="utf-8")
     code = 124 if stop_reason == "wall_clock" else (proc.returncode or 0)
