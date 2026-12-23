@@ -18,7 +18,7 @@ All three modes use the same image, case, mesh, schemes, and `residualControl`.
 
 Headline speedup uses the 4-rank parallel CPU baseline. Serial CPU is also reported.
 
-The wrapper sources OpenFOAM bashrc before `set -e` and passes `PETSC_OPTIONS` default `-use_gpu_aware_mpi 0`. `scripts/campaign-benchmark.sh` finds `uv` in `~/.local/bin` when a non-interactive SSH `PATH` omits it, then falls back to `.venv` or `PYTHONPATH=src`. CPU+GPU runs poll `nvidia-smi` and record peak utilization and VRAM. After a solve, inlet-to-outlet pressure drop and max / centerline speed are read from the written `U` and `p` fields. The committed CPU dictionaries stay the defaults; the v2506-unknown `surfaceRegion` functions are not required for those records.
+The wrapper sources OpenFOAM bashrc before `set -e` and passes `PETSC_OPTIONS` default `-use_gpu_aware_mpi 0`. `scripts/campaign-benchmark.sh` finds `uv` in `~/.local/bin` when a non-interactive SSH `PATH` omits it, then falls back to `.venv` or `PYTHONPATH=src`. CPU+GPU runs poll `nvidia-smi` and record peak utilization and VRAM. `offload_confirmed` is true only when a PETSc CUDA solve actually ran and the campaign solve converged; an aborted GPU solve is not confirmed. After a solve, inlet-to-outlet pressure drop is taken from inlet and outlet patch values, including a `zeroGradient` inlet with no stored `value`. Max / centerline speed comes from `U`. The committed CPU dictionaries stay the defaults. After each container step the harness returns case files to the host user, and a rerun of the same study/mesh/mode/repeat can replace a leftover root-owned case without sudo.
 
 ## Guardrails
 

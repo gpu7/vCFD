@@ -22,7 +22,7 @@ from vcfd.campaign.modes import (
 from vcfd.campaign.physics import PhysicsError, assert_campaign_physics
 from vcfd.campaign.pipe_mesh import PIPE_LEVELS, render_block_mesh
 from vcfd.campaign.results import summarize_runs, write_tables
-from vcfd.campaign.runner import run_one
+from vcfd.campaign.runner import remove_run_path, run_one
 from vcfd.campaign.studies import get_study
 from vcfd.gpu_verify import offload_confirmed
 
@@ -102,6 +102,7 @@ def test_docker_argv_cpu_omits_gpus_and_keeps_pr70_fixes(tmp_path: Path) -> None
     assert "--gpus" in gpu
     assert "all" in gpu
     assert "PETSC_OPTIONS=-use_gpu_aware_mpi 0" in gpu
+    assert "--user" not in cpu
     shell = cpu[-1]
     assert "fi; set -e;" in shell
     assert "set -e; if" not in shell
@@ -420,6 +421,14 @@ def test_verify_gpu_solve_still_defaults_to_gpu_swap() -> None:
     assert "--gpus" in dry.stdout
 
 
+def test_rerun_cleanup_removes_previous_case_dir(tmp_path: Path) -> None:
+    leftover = tmp_path / "c1-50k-cpu-serial-r1"
+    leftover.mkdir()
+    (leftover / "note.txt").write_text("old\n", encoding="utf-8")
+    remove_run_path(leftover)
+    assert not leftover.exists()
+
+
 def test_extract_pressure_drop_and_max_velocity(tmp_path: Path) -> None:
     case = tmp_path / "solved"
     time_dir = case / "126"
@@ -475,6 +484,36 @@ def test_extract_pressure_drop_and_max_velocity(tmp_path: Path) -> None:
     p_text = (time_dir / "p").read_text(encoding="utf-8")
     assert patch_average_scalar(p_text, "inlet") == 3.3
     assert patch_average_scalar(p_text, "outlet") == 0.0
+    # zeroGradient inlet with no stored value must use adjacent cell p, not max-min.
+    zg = tmp_path / "zerograd"
+    tdir = zg / "126"
+    tdir.mkdir(parents=True)
+    (tdir / "U").write_text(
+        "internalField   nonuniform List<vector>\n2\n(\n(1 0 0)\n(1 0 0)\n)\n;\n",
+        encoding="utf-8",
+    )
+    (tdir / "p").write_text(
+        "internalField   nonuniform List<scalar>\n"
+        "2\n(\n3.3\n0.1\n)\n;\n"
+        "boundaryField\n{\n"
+        "    inlet { type zeroGradient; }\n"
+        "    outlet { type fixedValue; value uniform 0; }\n"
+        "}\n",
+        encoding="utf-8",
+    )
+    poly = zg / "constant" / "polyMesh"
+    poly.mkdir(parents=True)
+    (poly / "owner").write_text("2\n(\n0\n1\n)\n", encoding="utf-8")
+    (poly / "boundary").write_text(
+        "2\n(\n"
+        "    inlet { type patch; nFaces 1; startFace 0; }\n"
+        "    outlet { type patch; nFaces 1; startFace 1; }\n"
+        ")\n",
+        encoding="utf-8",
+    )
+    zg_metrics = extract_run_metrics(zg)
+    assert zg_metrics["delta_p_kinematic"] == 3.3
+    assert zg_metrics["delta_p_pa"] == 3.3
     phi = parse_phi_log(
         "surfaceFieldValue inletPhi write:\n"
         "    sum(inlet) of phi = -0.00011778253\n"
