@@ -16,3 +16,6 @@ dynamicCode/
 !laminar-pipe-flow-case0/results/2026-12-16_voice_run/
 !laminar-pipe-flow-case1/results/2026-12-16_voice_run/
 !laminar-pipe-flow-case2-3d/results/2026-12-17_voice_run/
+!laminar-pipe-flow-case2-3d/results/2026-12-23_gpu_campaign/
+!branching-airway-3d/results/2026-12-23_gpu_campaign/
+!inhaler-passage-3d/results/2026-12-23_gpu_campaign/

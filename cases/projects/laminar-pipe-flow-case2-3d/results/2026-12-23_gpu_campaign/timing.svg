@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="360">
+<rect width="100%" height="100%" fill="white"/>
+<text x="50" y="20" font-size="14">Solve wall-clock (s)</text>
+<rect x="54.0" y="300.4" width="35.8" height="9.6" fill="#1f77b4"/>
+<text x="54.0" y="340" font-size="9">100k cpu-gpu</text>
+<rect x="97.8" y="287.1" width="35.8" height="22.9" fill="#1f77b4"/>
+<text x="97.8" y="340" font-size="9">100k cpu-parallel</text>
+<rect x="141.5" y="280.3" width="35.8" height="29.7" fill="#1f77b4"/>
+<text x="141.5" y="340" font-size="9">100k cpu-serial</text>
+<rect x="185.2" y="269.9" width="35.8" height="40.1" fill="#1f77b4"/>
+<text x="185.2" y="340" font-size="9">300k cpu-gpu</text>
+<rect x="229.0" y="235.0" width="35.8" height="75.0" fill="#1f77b4"/>
+<text x="229.0" y="340" font-size="9">300k cpu-parallel</text>
+<rect x="272.8" y="102.5" width="35.8" height="207.5" fill="#1f77b4"/>
+<text x="272.8" y="340" font-size="9">300k cpu-serial</text>
+<rect x="316.5" y="304.4" width="35.8" height="5.6" fill="#1f77b4"/>
+<text x="316.5" y="340" font-size="9">50k cpu-gpu</text>
+<rect x="360.2" y="297.5" width="35.8" height="12.5" fill="#1f77b4"/>
+<text x="360.2" y="340" font-size="9">50k cpu-parallel</text>
+<rect x="404.0" y="301.4" width="35.8" height="8.6" fill="#1f77b4"/>
+<text x="404.0" y="340" font-size="9">50k cpu-serial</text>
+<rect x="447.8" y="296.7" width="35.8" height="13.3" fill="#1f77b4"/>
+<text x="447.8" y="340" font-size="9">100k cpu-gpu</text>
+<rect x="491.5" y="292.7" width="35.8" height="17.3" fill="#1f77b4"/>
+<text x="491.5" y="340" font-size="9">100k cpu-parallel</text>
+<rect x="535.2" y="294.9" width="35.8" height="15.1" fill="#1f77b4"/>
+<text x="535.2" y="340" font-size="9">100k cpu-serial</text>
+<rect x="579.0" y="50.0" width="35.8" height="260.0" fill="#1f77b4"/>
+<text x="579.0" y="340" font-size="9">1M cpu-serial</text>
+<rect x="622.8" y="281.8" width="35.8" height="28.2" fill="#1f77b4"/>
+<text x="622.8" y="340" font-size="9">300k cpu-gpu</text>
+<rect x="666.5" y="281.9" width="35.8" height="28.1" fill="#1f77b4"/>
+<text x="666.5" y="340" font-size="9">300k cpu-parallel</text>
+<rect x="710.2" y="276.2" width="35.8" height="33.8" fill="#1f77b4"/>
+<text x="710.2" y="340" font-size="9">300k cpu-serial</text>
+</svg>

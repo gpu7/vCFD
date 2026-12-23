@@ -1,5 +1,5 @@
 name: inhaler-passage-3d
-status: built for campaign harness; live timings pending on openfoam-gpu
+status: GPU campaign 2026-12-23 100k serial CPU mesh OK; simpleFoam unconverged at 2000-iteration cap
 geometry: idealized_inhaler_swirl_passage_3d
 geometry_label: "idealized, illustrative geometry — not a specific commercial device"
 mesh_route: in-house CadQuery STEP/STL + snappyHexMesh

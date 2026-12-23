@@ -1,0 +1,1231 @@
+{
+  "generated": "2026-12-23 afternoon MT",
+  "budget": {
+    "budget_sec": 10800,
+    "used_sec": 8972.24,
+    "remaining_sec": 1827.76,
+    "stopped": false
+  },
+  "groups": [
+    {
+      "study": "1",
+      "mesh": "100k",
+      "mode": "cpu-gpu",
+      "runs": [
+        "c1-100k-cpu-gpu-r1",
+        "c1-100k-cpu-gpu-r2",
+        "c1-100k-cpu-gpu-r3"
+      ],
+      "converged_runs": [
+        "c1-100k-cpu-gpu-r1",
+        "c1-100k-cpu-gpu-r2",
+        "c1-100k-cpu-gpu-r3"
+      ],
+      "non_converged": [],
+      "cells": 99710,
+      "iterations": [
+        152
+      ],
+      "mesh_time_sec": {
+        "median": 2.2,
+        "min": 2.19,
+        "max": 2.28,
+        "n": 3
+      },
+      "solve_time_sec": {
+        "median": 30.0,
+        "min": 29.79,
+        "max": 31.46,
+        "n": 3
+      },
+      "wall_time_sec": {
+        "median": 45.55,
+        "min": 44.88,
+        "max": 47.16,
+        "n": 3
+      },
+      "offload_confirmed": [
+        true,
+        true,
+        true
+      ],
+      "peak_gpu_util_pct": 54.0,
+      "peak_vram_mib": 395.0,
+      "delta_p_pa": {
+        "median": 4.03,
+        "min": 4.03,
+        "max": 4.03,
+        "n": 3
+      },
+      "delta_p_developed_pa": {
+        "median": 3.29,
+        "min": 3.29,
+        "max": 3.29,
+        "n": 3
+      },
+      "u_centerline_m_s": {
+        "median": 1.98,
+        "min": 1.98,
+        "max": 1.98,
+        "n": 3
+      },
+      "u_max_m_s": {
+        "median": 1.98,
+        "min": 1.98,
+        "max": 1.98,
+        "n": 3
+      },
+      "flow_split_left": null,
+      "cost_usd_per_converged_solve_solve_time": 0.00438,
+      "cost_usd_per_converged_run_wall_time": 0.00666,
+      "speedup_vs_4rank_parallel_cpu": 2.386,
+      "speedup_vs_serial_cpu": 3.091,
+      "wall_speedup_vs_4rank_parallel_cpu": 1.892,
+      "wall_speedup_vs_serial_cpu": 2.357
+    },
+    {
+      "study": "1",
+      "mesh": "100k",
+      "mode": "cpu-parallel",
+      "runs": [
+        "c1-100k-cpu-parallel-r1",
+        "c1-100k-cpu-parallel-r2",
+        "c1-100k-cpu-parallel-r3"
+      ],
+      "converged_runs": [
+        "c1-100k-cpu-parallel-r1",
+        "c1-100k-cpu-parallel-r2",
+        "c1-100k-cpu-parallel-r3"
+      ],
+      "non_converged": [],
+      "cells": 99710,
+      "iterations": [
+        152
+      ],
+      "mesh_time_sec": {
+        "median": 1.98,
+        "min": 1.96,
+        "max": 2.0,
+        "n": 3
+      },
+      "solve_time_sec": {
+        "median": 71.58,
+        "min": 71.46,
+        "max": 71.62,
+        "n": 3
+      },
+      "wall_time_sec": {
+        "median": 86.19,
+        "min": 86.08,
+        "max": 86.3,
+        "n": 3
+      },
+      "offload_confirmed": [],
+      "peak_gpu_util_pct": null,
+      "peak_vram_mib": null,
+      "delta_p_pa": {
+        "median": 4.03,
+        "min": 4.03,
+        "max": 4.03,
+        "n": 3
+      },
+      "delta_p_developed_pa": {
+        "median": 3.29,
+        "min": 3.29,
+        "max": 3.29,
+        "n": 3
+      },
+      "u_centerline_m_s": {
+        "median": 1.98,
+        "min": 1.98,
+        "max": 1.98,
+        "n": 3
+      },
+      "u_max_m_s": {
+        "median": 1.98,
+        "min": 1.98,
+        "max": 1.98,
+        "n": 3
+      },
+      "flow_split_left": null,
+      "cost_usd_per_converged_solve_solve_time": 0.01046,
+      "cost_usd_per_converged_run_wall_time": 0.01259
+    },
+    {
+      "study": "1",
+      "mesh": "100k",
+      "mode": "cpu-serial",
+      "runs": [
+        "c1-100k-cpu-serial-r1",
+        "c1-100k-cpu-serial-r2",
+        "c1-100k-cpu-serial-r3"
+      ],
+      "converged_runs": [
+        "c1-100k-cpu-serial-r1",
+        "c1-100k-cpu-serial-r2",
+        "c1-100k-cpu-serial-r3"
+      ],
+      "non_converged": [],
+      "cells": 99710,
+      "iterations": [
+        152
+      ],
+      "mesh_time_sec": {
+        "median": 1.98,
+        "min": 1.97,
+        "max": 2.02,
+        "n": 3
+      },
+      "solve_time_sec": {
+        "median": 92.72,
+        "min": 92.62,
+        "max": 94.87,
+        "n": 3
+      },
+      "wall_time_sec": {
+        "median": 107.36,
+        "min": 107.29,
+        "max": 109.61,
+        "n": 3
+      },
+      "offload_confirmed": [],
+      "peak_gpu_util_pct": null,
+      "peak_vram_mib": null,
+      "delta_p_pa": {
+        "median": 4.03,
+        "min": 4.03,
+        "max": 4.03,
+        "n": 3
+      },
+      "delta_p_developed_pa": {
+        "median": 3.29,
+        "min": 3.29,
+        "max": 3.29,
+        "n": 3
+      },
+      "u_centerline_m_s": {
+        "median": 1.98,
+        "min": 1.98,
+        "max": 1.98,
+        "n": 3
+      },
+      "u_max_m_s": {
+        "median": 1.98,
+        "min": 1.98,
+        "max": 1.98,
+        "n": 3
+      },
+      "flow_split_left": null,
+      "cost_usd_per_converged_solve_solve_time": 0.01355,
+      "cost_usd_per_converged_run_wall_time": 0.01569
+    },
+    {
+      "study": "1",
+      "mesh": "300k",
+      "mode": "cpu-gpu",
+      "runs": [
+        "c1-300k-cpu-gpu-r1"
+      ],
+      "converged_runs": [
+        "c1-300k-cpu-gpu-r1"
+      ],
+      "non_converged": [],
+      "cells": 299700,
+      "iterations": [
+        220
+      ],
+      "mesh_time_sec": {
+        "median": 5.21,
+        "min": 5.21,
+        "max": 5.21,
+        "n": 1
+      },
+      "solve_time_sec": {
+        "median": 125.15,
+        "min": 125.15,
+        "max": 125.15,
+        "n": 1
+      },
+      "wall_time_sec": {
+        "median": 170.88,
+        "min": 170.88,
+        "max": 170.88,
+        "n": 1
+      },
+      "offload_confirmed": [
+        true
+      ],
+      "peak_gpu_util_pct": 57.0,
+      "peak_vram_mib": 979.0,
+      "delta_p_pa": {
+        "median": 4.07,
+        "min": 4.07,
+        "max": 4.07,
+        "n": 1
+      },
+      "delta_p_developed_pa": {
+        "median": 3.3,
+        "min": 3.3,
+        "max": 3.3,
+        "n": 1
+      },
+      "u_centerline_m_s": {
+        "median": 1.97,
+        "min": 1.97,
+        "max": 1.97,
+        "n": 1
+      },
+      "u_max_m_s": {
+        "median": 1.97,
+        "min": 1.97,
+        "max": 1.97,
+        "n": 1
+      },
+      "flow_split_left": null,
+      "cost_usd_per_converged_solve_solve_time": 0.01829,
+      "cost_usd_per_converged_run_wall_time": 0.02497,
+      "speedup_vs_4rank_parallel_cpu": 1.87,
+      "speedup_vs_serial_cpu": 5.175,
+      "wall_speedup_vs_4rank_parallel_cpu": 1.633,
+      "wall_speedup_vs_serial_cpu": 4.054
+    },
+    {
+      "study": "1",
+      "mesh": "300k",
+      "mode": "cpu-parallel",
+      "runs": [
+        "c1-300k-cpu-parallel-r1"
+      ],
+      "converged_runs": [
+        "c1-300k-cpu-parallel-r1"
+      ],
+      "non_converged": [],
+      "cells": 299700,
+      "iterations": [
+        220
+      ],
+      "mesh_time_sec": {
+        "median": 4.94,
+        "min": 4.94,
+        "max": 4.94,
+        "n": 1
+      },
+      "solve_time_sec": {
+        "median": 234.03,
+        "min": 234.03,
+        "max": 234.03,
+        "n": 1
+      },
+      "wall_time_sec": {
+        "median": 279.03,
+        "min": 279.03,
+        "max": 279.03,
+        "n": 1
+      },
+      "offload_confirmed": [],
+      "peak_gpu_util_pct": null,
+      "peak_vram_mib": null,
+      "delta_p_pa": {
+        "median": 4.07,
+        "min": 4.07,
+        "max": 4.07,
+        "n": 1
+      },
+      "delta_p_developed_pa": {
+        "median": 3.3,
+        "min": 3.3,
+        "max": 3.3,
+        "n": 1
+      },
+      "u_centerline_m_s": {
+        "median": 1.97,
+        "min": 1.97,
+        "max": 1.97,
+        "n": 1
+      },
+      "u_max_m_s": {
+        "median": 1.97,
+        "min": 1.97,
+        "max": 1.97,
+        "n": 1
+      },
+      "flow_split_left": null,
+      "cost_usd_per_converged_solve_solve_time": 0.03419,
+      "cost_usd_per_converged_run_wall_time": 0.04077
+    },
+    {
+      "study": "1",
+      "mesh": "300k",
+      "mode": "cpu-serial",
+      "runs": [
+        "c1-300k-cpu-serial-r1",
+        "c1-300k-cpu-serial-r2"
+      ],
+      "converged_runs": [
+        "c1-300k-cpu-serial-r1",
+        "c1-300k-cpu-serial-r2"
+      ],
+      "non_converged": [],
+      "cells": 299700,
+      "iterations": [
+        220
+      ],
+      "mesh_time_sec": {
+        "median": 4.95,
+        "min": 4.91,
+        "max": 4.98,
+        "n": 2
+      },
+      "solve_time_sec": {
+        "median": 647.66,
+        "min": 645.0,
+        "max": 650.33,
+        "n": 2
+      },
+      "wall_time_sec": {
+        "median": 692.67,
+        "min": 689.97,
+        "max": 695.36,
+        "n": 2
+      },
+      "offload_confirmed": [],
+      "peak_gpu_util_pct": null,
+      "peak_vram_mib": null,
+      "delta_p_pa": {
+        "median": 4.07,
+        "min": 4.07,
+        "max": 4.07,
+        "n": 2
+      },
+      "delta_p_developed_pa": {
+        "median": 3.3,
+        "min": 3.3,
+        "max": 3.3,
+        "n": 2
+      },
+      "u_centerline_m_s": {
+        "median": 1.97,
+        "min": 1.97,
+        "max": 1.97,
+        "n": 2
+      },
+      "u_max_m_s": {
+        "median": 1.97,
+        "min": 1.97,
+        "max": 1.97,
+        "n": 2
+      },
+      "flow_split_left": null,
+      "cost_usd_per_converged_solve_solve_time": 0.09463,
+      "cost_usd_per_converged_run_wall_time": 0.10121
+    },
+    {
+      "study": "1",
+      "mesh": "50k",
+      "mode": "cpu-gpu",
+      "runs": [
+        "c1-50k-cpu-gpu-r1",
+        "c1-50k-cpu-gpu-r2",
+        "c1-50k-cpu-gpu-r3",
+        "c1-50k-cpu-gpu-r4",
+        "c1-50k-cpu-gpu-r5"
+      ],
+      "converged_runs": [
+        "c1-50k-cpu-gpu-r4",
+        "c1-50k-cpu-gpu-r5"
+      ],
+      "non_converged": [
+        {
+          "run": "c1-50k-cpu-gpu-r1",
+          "stop_reason": "solver_failed",
+          "iterations": 2
+        },
+        {
+          "run": "c1-50k-cpu-gpu-r2",
+          "stop_reason": "offload_not_confirmed",
+          "iterations": 126
+        },
+        {
+          "run": "c1-50k-cpu-gpu-r3",
+          "stop_reason": "offload_not_confirmed",
+          "iterations": 126
+        }
+      ],
+      "cells": 50000,
+      "iterations": [
+        126
+      ],
+      "mesh_time_sec": {
+        "median": 1.48,
+        "min": 1.47,
+        "max": 1.57,
+        "n": 5
+      },
+      "solve_time_sec": {
+        "median": 17.54,
+        "min": 17.38,
+        "max": 17.7,
+        "n": 2
+      },
+      "wall_time_sec": {
+        "median": 25.52,
+        "min": 25.37,
+        "max": 25.67,
+        "n": 2
+      },
+      "offload_confirmed": [
+        false,
+        false,
+        false,
+        true,
+        true
+      ],
+      "peak_gpu_util_pct": 96.0,
+      "peak_vram_mib": 359.0,
+      "delta_p_pa": {
+        "median": 4.02,
+        "min": 4.02,
+        "max": 4.02,
+        "n": 2
+      },
+      "delta_p_developed_pa": {
+        "median": 3.3,
+        "min": 3.3,
+        "max": 3.3,
+        "n": 2
+      },
+      "u_centerline_m_s": {
+        "median": 1.97,
+        "min": 1.97,
+        "max": 1.97,
+        "n": 2
+      },
+      "u_max_m_s": {
+        "median": 1.97,
+        "min": 1.97,
+        "max": 1.97,
+        "n": 2
+      },
+      "flow_split_left": null,
+      "cost_usd_per_converged_solve_solve_time": 0.00256,
+      "cost_usd_per_converged_run_wall_time": 0.00373,
+      "speedup_vs_4rank_parallel_cpu": 2.221,
+      "speedup_vs_serial_cpu": 1.537,
+      "wall_speedup_vs_4rank_parallel_cpu": 1.832,
+      "wall_speedup_vs_serial_cpu": 1.354
+    },
+    {
+      "study": "1",
+      "mesh": "50k",
+      "mode": "cpu-parallel",
+      "runs": [
+        "c1-50k-cpu-parallel-r1",
+        "c1-50k-cpu-parallel-r2",
+        "c1-50k-cpu-parallel-r3",
+        "c1-50k-cpu-parallel-r4",
+        "c1-50k-cpu-parallel-r5"
+      ],
+      "converged_runs": [
+        "c1-50k-cpu-parallel-r3",
+        "c1-50k-cpu-parallel-r4",
+        "c1-50k-cpu-parallel-r5"
+      ],
+      "non_converged": [
+        {
+          "run": "c1-50k-cpu-parallel-r1",
+          "stop_reason": "solver_failed",
+          "iterations": 0
+        },
+        {
+          "run": "c1-50k-cpu-parallel-r2",
+          "stop_reason": "solver_failed",
+          "iterations": 0
+        }
+      ],
+      "cells": 50000,
+      "iterations": [
+        126
+      ],
+      "mesh_time_sec": {
+        "median": 1.35,
+        "min": 1.29,
+        "max": 1.38,
+        "n": 5
+      },
+      "solve_time_sec": {
+        "median": 38.96,
+        "min": 37.89,
+        "max": 39.41,
+        "n": 3
+      },
+      "wall_time_sec": {
+        "median": 46.75,
+        "min": 45.52,
+        "max": 47.19,
+        "n": 3
+      },
+      "offload_confirmed": [],
+      "peak_gpu_util_pct": null,
+      "peak_vram_mib": null,
+      "delta_p_pa": {
+        "median": 4.02,
+        "min": 4.02,
+        "max": 4.02,
+        "n": 3
+      },
+      "delta_p_developed_pa": {
+        "median": 3.3,
+        "min": 3.3,
+        "max": 3.3,
+        "n": 3
+      },
+      "u_centerline_m_s": {
+        "median": 1.97,
+        "min": 1.97,
+        "max": 1.97,
+        "n": 3
+      },
+      "u_max_m_s": {
+        "median": 1.97,
+        "min": 1.97,
+        "max": 1.97,
+        "n": 3
+      },
+      "flow_split_left": null,
+      "cost_usd_per_converged_solve_solve_time": 0.00569,
+      "cost_usd_per_converged_run_wall_time": 0.00683
+    },
+    {
+      "study": "1",
+      "mesh": "50k",
+      "mode": "cpu-serial",
+      "runs": [
+        "c1-50k-cpu-serial-r1",
+        "c1-50k-cpu-serial-r2",
+        "c1-50k-cpu-serial-r3"
+      ],
+      "converged_runs": [
+        "c1-50k-cpu-serial-r1",
+        "c1-50k-cpu-serial-r2",
+        "c1-50k-cpu-serial-r3"
+      ],
+      "non_converged": [],
+      "cells": 50000,
+      "iterations": [
+        126
+      ],
+      "mesh_time_sec": {
+        "median": 1.28,
+        "min": 1.27,
+        "max": 1.3,
+        "n": 3
+      },
+      "solve_time_sec": {
+        "median": 26.96,
+        "min": 26.88,
+        "max": 27.0,
+        "n": 3
+      },
+      "wall_time_sec": {
+        "median": 34.55,
+        "min": 31.59,
+        "max": 34.56,
+        "n": 3
+      },
+      "offload_confirmed": [],
+      "peak_gpu_util_pct": null,
+      "peak_vram_mib": null,
+      "delta_p_pa": {
+        "median": 4.02,
+        "min": 4.02,
+        "max": 4.02,
+        "n": 3
+      },
+      "delta_p_developed_pa": {
+        "median": 3.3,
+        "min": 3.3,
+        "max": 3.3,
+        "n": 2
+      },
+      "u_centerline_m_s": {
+        "median": 1.97,
+        "min": 1.97,
+        "max": 1.97,
+        "n": 3
+      },
+      "u_max_m_s": {
+        "median": 1.97,
+        "min": 1.97,
+        "max": 1.97,
+        "n": 3
+      },
+      "flow_split_left": null,
+      "cost_usd_per_converged_solve_solve_time": 0.00394,
+      "cost_usd_per_converged_run_wall_time": 0.00505
+    },
+    {
+      "study": "2",
+      "mesh": "100k",
+      "mode": "cpu-gpu",
+      "runs": [
+        "c2-100k-cpu-gpu-r1",
+        "c2-100k-cpu-gpu-r2",
+        "c2-100k-cpu-gpu-r3"
+      ],
+      "converged_runs": [
+        "c2-100k-cpu-gpu-r1",
+        "c2-100k-cpu-gpu-r2",
+        "c2-100k-cpu-gpu-r3"
+      ],
+      "non_converged": [],
+      "cells": 136490,
+      "iterations": [
+        120
+      ],
+      "mesh_time_sec": {
+        "median": 46.15,
+        "min": 45.98,
+        "max": 46.52,
+        "n": 3
+      },
+      "solve_time_sec": {
+        "median": 41.52,
+        "min": 40.69,
+        "max": 42.76,
+        "n": 3
+      },
+      "wall_time_sec": {
+        "median": 97.97,
+        "min": 96.97,
+        "max": 99.56,
+        "n": 3
+      },
+      "offload_confirmed": [
+        true,
+        true,
+        true
+      ],
+      "peak_gpu_util_pct": 44.0,
+      "peak_vram_mib": 527.0,
+      "delta_p_pa": {
+        "median": 0.41,
+        "min": 0.41,
+        "max": 0.41,
+        "n": 3
+      },
+      "delta_p_developed_pa": null,
+      "u_centerline_m_s": {
+        "median": 0.69,
+        "min": 0.69,
+        "max": 0.69,
+        "n": 3
+      },
+      "u_max_m_s": {
+        "median": 0.89,
+        "min": 0.89,
+        "max": 0.89,
+        "n": 3
+      },
+      "flow_split_left": {
+        "median": 0.5,
+        "min": 0.5,
+        "max": 0.5,
+        "n": 3
+      },
+      "cost_usd_per_converged_solve_solve_time": 0.00607,
+      "cost_usd_per_converged_run_wall_time": 0.01431,
+      "speedup_vs_4rank_parallel_cpu": 1.304,
+      "speedup_vs_serial_cpu": 1.134,
+      "wall_speedup_vs_4rank_parallel_cpu": 1.124,
+      "wall_speedup_vs_serial_cpu": 1.071
+    },
+    {
+      "study": "2",
+      "mesh": "100k",
+      "mode": "cpu-parallel",
+      "runs": [
+        "c2-100k-cpu-parallel-r1",
+        "c2-100k-cpu-parallel-r2",
+        "c2-100k-cpu-parallel-r3"
+      ],
+      "converged_runs": [
+        "c2-100k-cpu-parallel-r1",
+        "c2-100k-cpu-parallel-r2",
+        "c2-100k-cpu-parallel-r3"
+      ],
+      "non_converged": [],
+      "cells": 136490,
+      "iterations": [
+        119
+      ],
+      "mesh_time_sec": {
+        "median": 46.07,
+        "min": 45.95,
+        "max": 47.28,
+        "n": 3
+      },
+      "solve_time_sec": {
+        "median": 54.15,
+        "min": 53.81,
+        "max": 54.89,
+        "n": 3
+      },
+      "wall_time_sec": {
+        "median": 110.12,
+        "min": 109.87,
+        "max": 112.18,
+        "n": 3
+      },
+      "offload_confirmed": [],
+      "peak_gpu_util_pct": null,
+      "peak_vram_mib": null,
+      "delta_p_pa": {
+        "median": 0.41,
+        "min": 0.41,
+        "max": 0.41,
+        "n": 3
+      },
+      "delta_p_developed_pa": null,
+      "u_centerline_m_s": {
+        "median": 0.69,
+        "min": 0.69,
+        "max": 0.69,
+        "n": 3
+      },
+      "u_max_m_s": {
+        "median": 0.89,
+        "min": 0.89,
+        "max": 0.89,
+        "n": 3
+      },
+      "flow_split_left": {
+        "median": 0.5,
+        "min": 0.5,
+        "max": 0.5,
+        "n": 3
+      },
+      "cost_usd_per_converged_solve_solve_time": 0.00791,
+      "cost_usd_per_converged_run_wall_time": 0.01609
+    },
+    {
+      "study": "2",
+      "mesh": "100k",
+      "mode": "cpu-serial",
+      "runs": [
+        "c2-100k-cpu-serial-r1",
+        "c2-100k-cpu-serial-r2",
+        "c2-100k-cpu-serial-r3"
+      ],
+      "converged_runs": [
+        "c2-100k-cpu-serial-r1",
+        "c2-100k-cpu-serial-r2",
+        "c2-100k-cpu-serial-r3"
+      ],
+      "non_converged": [],
+      "cells": 136490,
+      "iterations": [
+        119
+      ],
+      "mesh_time_sec": {
+        "median": 47.5,
+        "min": 47.19,
+        "max": 47.79,
+        "n": 3
+      },
+      "solve_time_sec": {
+        "median": 47.07,
+        "min": 46.67,
+        "max": 47.25,
+        "n": 3
+      },
+      "wall_time_sec": {
+        "median": 104.97,
+        "min": 104.22,
+        "max": 105.38,
+        "n": 3
+      },
+      "offload_confirmed": [],
+      "peak_gpu_util_pct": null,
+      "peak_vram_mib": null,
+      "delta_p_pa": {
+        "median": 0.41,
+        "min": 0.41,
+        "max": 0.41,
+        "n": 3
+      },
+      "delta_p_developed_pa": null,
+      "u_centerline_m_s": {
+        "median": 0.69,
+        "min": 0.69,
+        "max": 0.69,
+        "n": 3
+      },
+      "u_max_m_s": {
+        "median": 0.89,
+        "min": 0.89,
+        "max": 0.89,
+        "n": 3
+      },
+      "flow_split_left": {
+        "median": 0.5,
+        "min": 0.5,
+        "max": 0.5,
+        "n": 3
+      },
+      "cost_usd_per_converged_solve_solve_time": 0.00688,
+      "cost_usd_per_converged_run_wall_time": 0.01534
+    },
+    {
+      "study": "2",
+      "mesh": "1M",
+      "mode": "cpu-serial",
+      "runs": [
+        "c2-1M-cpu-serial-r1"
+      ],
+      "converged_runs": [
+        "c2-1M-cpu-serial-r1"
+      ],
+      "non_converged": [],
+      "cells": 908618,
+      "iterations": [
+        187
+      ],
+      "mesh_time_sec": {
+        "median": 356.06,
+        "min": 356.06,
+        "max": 356.06,
+        "n": 1
+      },
+      "solve_time_sec": {
+        "median": 811.69,
+        "min": 811.69,
+        "max": 811.69,
+        "n": 1
+      },
+      "wall_time_sec": {
+        "median": 1240.01,
+        "min": 1240.01,
+        "max": 1240.01,
+        "n": 1
+      },
+      "offload_confirmed": [],
+      "peak_gpu_util_pct": null,
+      "peak_vram_mib": null,
+      "delta_p_pa": {
+        "median": 0.42,
+        "min": 0.42,
+        "max": 0.42,
+        "n": 1
+      },
+      "delta_p_developed_pa": null,
+      "u_centerline_m_s": {
+        "median": 0.69,
+        "min": 0.69,
+        "max": 0.69,
+        "n": 1
+      },
+      "u_max_m_s": {
+        "median": 0.89,
+        "min": 0.89,
+        "max": 0.89,
+        "n": 1
+      },
+      "flow_split_left": {
+        "median": 0.5,
+        "min": 0.5,
+        "max": 0.5,
+        "n": 1
+      },
+      "cost_usd_per_converged_solve_solve_time": 0.1186,
+      "cost_usd_per_converged_run_wall_time": 0.18118
+    },
+    {
+      "study": "2",
+      "mesh": "300k",
+      "mode": "cpu-gpu",
+      "runs": [
+        "c2-300k-cpu-gpu-r1",
+        "c2-300k-cpu-gpu-r2",
+        "c2-300k-cpu-gpu-r3"
+      ],
+      "converged_runs": [
+        "c2-300k-cpu-gpu-r1",
+        "c2-300k-cpu-gpu-r2",
+        "c2-300k-cpu-gpu-r3"
+      ],
+      "non_converged": [],
+      "cells": 262361,
+      "iterations": [
+        132
+      ],
+      "mesh_time_sec": {
+        "median": 94.39,
+        "min": 92.06,
+        "max": 95.21,
+        "n": 3
+      },
+      "solve_time_sec": {
+        "median": 88.15,
+        "min": 86.98,
+        "max": 88.21,
+        "n": 3
+      },
+      "wall_time_sec": {
+        "median": 203.32,
+        "min": 199.5,
+        "max": 203.98,
+        "n": 3
+      },
+      "offload_confirmed": [
+        true,
+        true,
+        true
+      ],
+      "peak_gpu_util_pct": 55.0,
+      "peak_vram_mib": 927.0,
+      "delta_p_pa": {
+        "median": 0.42,
+        "min": 0.42,
+        "max": 0.42,
+        "n": 3
+      },
+      "delta_p_developed_pa": null,
+      "u_centerline_m_s": {
+        "median": 0.7,
+        "min": 0.7,
+        "max": 0.7,
+        "n": 3
+      },
+      "u_max_m_s": {
+        "median": 0.88,
+        "min": 0.88,
+        "max": 0.88,
+        "n": 3
+      },
+      "flow_split_left": {
+        "median": 0.5,
+        "min": 0.5,
+        "max": 0.5,
+        "n": 3
+      },
+      "cost_usd_per_converged_solve_solve_time": 0.01288,
+      "cost_usd_per_converged_run_wall_time": 0.02971,
+      "speedup_vs_4rank_parallel_cpu": 0.997,
+      "speedup_vs_serial_cpu": 1.196,
+      "wall_speedup_vs_4rank_parallel_cpu": 1.003,
+      "wall_speedup_vs_serial_cpu": 1.058
+    },
+    {
+      "study": "2",
+      "mesh": "300k",
+      "mode": "cpu-parallel",
+      "runs": [
+        "c2-300k-cpu-parallel-r1",
+        "c2-300k-cpu-parallel-r2",
+        "c2-300k-cpu-parallel-r3"
+      ],
+      "converged_runs": [
+        "c2-300k-cpu-parallel-r1",
+        "c2-300k-cpu-parallel-r2",
+        "c2-300k-cpu-parallel-r3"
+      ],
+      "non_converged": [],
+      "cells": 262361,
+      "iterations": [
+        129
+      ],
+      "mesh_time_sec": {
+        "median": 95.81,
+        "min": 92.63,
+        "max": 96.06,
+        "n": 3
+      },
+      "solve_time_sec": {
+        "median": 87.85,
+        "min": 87.56,
+        "max": 89.92,
+        "n": 3
+      },
+      "wall_time_sec": {
+        "median": 203.99,
+        "min": 200.41,
+        "max": 206.4,
+        "n": 3
+      },
+      "offload_confirmed": [],
+      "peak_gpu_util_pct": null,
+      "peak_vram_mib": null,
+      "delta_p_pa": {
+        "median": 0.42,
+        "min": 0.42,
+        "max": 0.42,
+        "n": 3
+      },
+      "delta_p_developed_pa": null,
+      "u_centerline_m_s": {
+        "median": 0.7,
+        "min": 0.7,
+        "max": 0.7,
+        "n": 3
+      },
+      "u_max_m_s": {
+        "median": 0.88,
+        "min": 0.88,
+        "max": 0.88,
+        "n": 3
+      },
+      "flow_split_left": {
+        "median": 0.5,
+        "min": 0.5,
+        "max": 0.5,
+        "n": 3
+      },
+      "cost_usd_per_converged_solve_solve_time": 0.01284,
+      "cost_usd_per_converged_run_wall_time": 0.02981
+    },
+    {
+      "study": "2",
+      "mesh": "300k",
+      "mode": "cpu-serial",
+      "runs": [
+        "c2-300k-cpu-serial-r1",
+        "c2-300k-cpu-serial-r2",
+        "c2-300k-cpu-serial-r3"
+      ],
+      "converged_runs": [
+        "c2-300k-cpu-serial-r1",
+        "c2-300k-cpu-serial-r2",
+        "c2-300k-cpu-serial-r3"
+      ],
+      "non_converged": [],
+      "cells": 262361,
+      "iterations": [
+        129
+      ],
+      "mesh_time_sec": {
+        "median": 89.48,
+        "min": 88.08,
+        "max": 91.88,
+        "n": 3
+      },
+      "solve_time_sec": {
+        "median": 105.46,
+        "min": 103.29,
+        "max": 109.6,
+        "n": 3
+      },
+      "wall_time_sec": {
+        "median": 215.15,
+        "min": 210.99,
+        "max": 221.65,
+        "n": 3
+      },
+      "offload_confirmed": [],
+      "peak_gpu_util_pct": null,
+      "peak_vram_mib": null,
+      "delta_p_pa": {
+        "median": 0.42,
+        "min": 0.42,
+        "max": 0.42,
+        "n": 3
+      },
+      "delta_p_developed_pa": null,
+      "u_centerline_m_s": {
+        "median": 0.7,
+        "min": 0.7,
+        "max": 0.7,
+        "n": 3
+      },
+      "u_max_m_s": {
+        "median": 0.88,
+        "min": 0.88,
+        "max": 0.88,
+        "n": 3
+      },
+      "flow_split_left": {
+        "median": 0.5,
+        "min": 0.5,
+        "max": 0.5,
+        "n": 3
+      },
+      "cost_usd_per_converged_solve_solve_time": 0.01541,
+      "cost_usd_per_converged_run_wall_time": 0.03144
+    },
+    {
+      "study": "3",
+      "mesh": "100k",
+      "mode": "cpu-serial",
+      "runs": [
+        "c3-100k-cpu-serial-r1"
+      ],
+      "converged_runs": [],
+      "non_converged": [
+        {
+          "run": "c3-100k-cpu-serial-r1",
+          "stop_reason": "wall_clock",
+          "iterations": 1314
+        }
+      ],
+      "cells": 117756,
+      "iterations": [],
+      "mesh_time_sec": {
+        "median": 35.11,
+        "min": 35.11,
+        "max": 35.11,
+        "n": 1
+      },
+      "solve_time_sec": null,
+      "wall_time_sec": null,
+      "offload_confirmed": [],
+      "peak_gpu_util_pct": null,
+      "peak_vram_mib": null,
+      "delta_p_pa": null,
+      "delta_p_developed_pa": null,
+      "u_centerline_m_s": null,
+      "u_max_m_s": null,
+      "flow_split_left": null
+    }
+  ],
+  "case3": {
+    "run": "c3-100k-cpu-serial-r1",
+    "cells": 117756,
+    "checkMesh": {
+      "passed": true,
+      "cells": 117756,
+      "failed_checks": 0,
+      "mesh_ok_line": true
+    },
+    "mesh_time_sec_harness": 35.11,
+    "snappyHexMesh_finished_in_sec": 32.46,
+    "solver_reached_iteration": 2000,
+    "fields_written_utc": "19:52:29 (12:52 PM MT)",
+    "solver_execution_time_sec_estimate": "about 695 s (mesh finished 19:40:53 UTC, time 2000 written 19:52:29 UTC)",
+    "harness_record": {
+      "converged": false,
+      "stop_reason": "wall_clock",
+      "iterations_recorded": 1314,
+      "solve_time_sec_recorded": 1164.4,
+      "wall_time_sec_recorded": 1208.8,
+      "solve_returncode": 124
+    },
+    "harness_bug_effect": "Solver finished 2000 iterations and wrote fields at 19:52:29 UTC, but the harness stdout reader (O(N^2) early_stop_reason per line) lagged; it hit the 1200 s per-run wall clock at about 20:00:17 UTC, stopped the already-finished container and saved only the log up to iteration 1314. Record therefore says wall_clock, 1314 iterations, 1164 s solve.",
+    "residuals": "Plateau with oscillation from about iteration 30 onward: p about 0.22-0.30, Ux/Uy/Uz about 0.02-0.06 through iteration 1314 (target 1e-4). Minima p 0.092 (iter 3), U about 0.019 (iter 25-26).",
+    "pressure_drop_Pa": {
+      "at_2000": 7.899,
+      "mean_1500_2000": 7.755,
+      "min_1500_2000": 7.295,
+      "max_1500_2000": 8.264,
+      "sd_1500_2000": 0.246,
+      "run_json_value": 7.55341392
+    },
+    "u_max_m_s_run_json": 3.169900132183419,
+    "chamber_vorticity_at_2000_1_per_s": {
+      "p50": 649.3,
+      "p95": 4520.3,
+      "p99": 25548.8,
+      "note": "ParaView point vorticity; maxima are dominated by degenerate cells, use percentiles"
+    }
+  },
+  "mpi_check_c1_300k_parallel": "log.simpleFoam line 36 nProcs:1 is decomposePar (Exec: decomposePar, line 29); line 129 nProcs:4 is simpleFoam -parallel (Exec line 122); line 4176 nProcs:1 is reconstructPar (line 4169). 4 ranks confirmed.",
+  "not_started": "No new solves started. Case 2 1M parallel CPU and GPU not run."
+}

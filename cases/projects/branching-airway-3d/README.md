@@ -45,3 +45,13 @@ export PETSC_OPTIONS="-use_gpu_aware_mpi 0"
 ```
 
 See [docs/campaign-benchmark.md](../../../docs/campaign-benchmark.md).
+
+## Results
+
+GPU campaign on 23 December 2026. **Idealized and illustrative geometry — not patient-specific clinical data.** Full write-up: [`results/2026-12-23_gpu_campaign/RESULTS.md`](results/2026-12-23_gpu_campaign/RESULTS.md). Figures: [`airway_geometry.png`](results/2026-12-23_gpu_campaign/airway_geometry.png), [`airway_velocity_slice.png`](results/2026-12-23_gpu_campaign/airway_velocity_slice.png), [`airway_carina_vorticity.png`](results/2026-12-23_gpu_campaign/airway_carina_vorticity.png).
+
+Live solves ran on EC2 `openfoam-gpu`. CPU+GPU vs 4-rank parallel CPU: 1.30x at 100k and 1.00x at 300k (1.20x vs serial at 300k). The 1M serial CPU baseline converged. Left/right flow split was 0.500 / 0.500. Pressure drop was 0.4115–0.4164 Pa. CPU vs GPU agreement was within 1.2e-5 relative. 1M parallel and GPU runs were not started; remaining budget was reserved for Case Study #3.
+
+## Status
+
+GPU campaign 2026-12-23 completed for 100k and 300k (CPU serial, 4-rank, and GPU) and for the 1M serial CPU baseline. See Results.
