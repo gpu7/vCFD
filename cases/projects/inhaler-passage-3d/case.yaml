@@ -1,0 +1,24 @@
+name: inhaler-passage-3d
+status: built for campaign harness; live timings pending on openfoam-gpu
+geometry: idealized_inhaler_swirl_passage_3d
+geometry_label: "idealized, illustrative geometry — not a specific commercial device"
+mesh_route: in-house CadQuery STEP/STL + snappyHexMesh
+dimensions:
+  chamber_diameter_m: 0.016
+  chamber_height_m: 0.010
+  nozzle_diameter_m: 0.006
+  nozzle_length_m: 0.018
+  inlet_m: [0.004, 0.004, 0.014]
+  inlet_offset_m: 0.006
+mesh_cells:
+  100k: 117756
+  300k: 314964
+  1M: 1264956
+nu: 1.5e-5
+density: 1.2
+U_in_m_s: 1.0
+Re: 450
+Re_basis: estimated nozzle speed times nozzle diameter / nu
+solver:
+  application: simpleFoam
+  turbulence: laminar

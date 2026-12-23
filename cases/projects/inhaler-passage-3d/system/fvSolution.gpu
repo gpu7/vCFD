@@ -1,0 +1,78 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| Idealized, illustrative geometry — not a specific commercial device.     |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      fvSolution;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+// GPU copy. The campaign harness installs this only in cpu-gpu mode.
+
+solvers
+{
+    p
+    {
+        solver          petsc;
+        preconditioner  petsc;
+        tolerance       1e-6;
+        relTol          0.01;
+        petsc
+        {
+            options
+            {
+                ksp_type        cg;
+                pc_type         bjacobi;
+                mat_type        aijcusparse;
+                vec_type        cuda;
+            }
+        }
+    }
+
+    U
+    {
+        solver          petsc;
+        preconditioner  petsc;
+        tolerance       1e-8;
+        relTol          0.1;
+        petsc
+        {
+            options
+            {
+                ksp_type        bicg;
+                pc_type         bjacobi;
+                mat_type        aijcusparse;
+                vec_type        cuda;
+            }
+        }
+    }
+}
+
+SIMPLE
+{
+    nNonOrthogonalCorrectors 1;
+    pRefCell        0;
+    pRefValue       0;
+
+    residualControl
+    {
+        p               1e-4;
+        U               1e-4;
+    }
+}
+
+relaxationFactors
+{
+    fields
+    {
+        p               0.3;
+    }
+    equations
+    {
+        U               0.7;
+    }
+}
+
+// ************************************************************************* //

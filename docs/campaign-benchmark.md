@@ -1,6 +1,6 @@
 # CPU vs CPU+GPU campaign harness
 
-This is the shared guarded harness for the three internal-airflow case studies. Case Study #1 is the existing 3-D laminar pipe `laminar-pipe-flow-case2-3d`. Case Study #2 is the idealized branching airway `branching-airway-3d`. Case Study #3 reuses the same wrapper once that geometry exists.
+This is the shared guarded harness for the three internal-airflow case studies. Case Study #1 is the existing 3-D laminar pipe `laminar-pipe-flow-case2-3d`. Case Study #2 is the idealized branching airway `branching-airway-3d`. Case Study #3 is the idealized inhaler swirl passage `inhaler-passage-3d`.
 
 Live solves run on `openfoam-gpu` (`g4dn.xlarge`, 4 vCPUs, Tesla T4) in the CUDA image `vcfd-openfoam-cuda:v2506`. The Mac Docker CPU path is unchanged. `scripts/verify-gpu-solve.sh` still swaps in `.gpu` dictionaries for the existing GPU smoke check.
 
@@ -86,4 +86,18 @@ The harness copies the project into `cases/workspace/campaign/`, scales the O-gr
 /usr/bin/pvbatch scripts/pvbatch/airway_velocity_slice.py CASE.foam airway_velocity_slice.png
 /usr/bin/pvbatch scripts/pvbatch/airway_carina_vorticity.py CASE.foam airway_carina_vorticity.png
 ```
+
+## Case Study #3
+
+`inhaler-passage-3d` is an idealized swirl chamber with two tangential inlets and a central nozzle. **Idealized, illustrative geometry — not a specific commercial device.** Chamber diameter 16 mm, nozzle diameter 6 mm. CAD route: in-house CadQuery STEP/STL, then `snappyHexMesh`. Nozzle Re ≈ 450 at inlet 1.0 m/s, `nu = 1.5e-5` m²/s.
+
+```bash
+./scripts/campaign-benchmark.sh plan --study 3
+./scripts/campaign-benchmark.sh run --study 3 --backend docker
+./scripts/campaign-benchmark.sh figures --study 3 --out cases/workspace/campaign/results --case-foam cases/workspace/campaign/CASE/case.foam
+/usr/bin/pvbatch scripts/pvbatch/inhaler_geometry.py CASE.foam inhaler_geometry.png
+/usr/bin/pvbatch scripts/pvbatch/inhaler_velocity_slice.py CASE.foam inhaler_velocity_slice.png
+/usr/bin/pvbatch scripts/pvbatch/inhaler_swirl.py CASE.foam inhaler_swirl.png
+```
+
 
