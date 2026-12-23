@@ -142,7 +142,10 @@ def test_docker_argv_cpu_omits_gpus_and_keeps_pr70_fixes(tmp_path: Path) -> None
     assert "vcfd-c1-50k-cpu-serial-r1-solve" in named
     assert container_name_for(case, "solve").startswith("vcfd-")
     parallel = solve_command("cpu-parallel")
-    assert "mpirun --allow-run-as-root -np 4 simpleFoam -parallel" in parallel
+    assert (
+        "mpirun --allow-run-as-root --use-hwthread-cpus -np 4 simpleFoam -parallel"
+        in parallel
+    )
     assert "decomposePar" in parallel
     assert "reconstructPar" in parallel
     assert "mpirun" not in solve_command("cpu-serial")
