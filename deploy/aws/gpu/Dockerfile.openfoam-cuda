@@ -79,7 +79,14 @@ RUN bash -lc 'set +u; set +e; \
         test -n "${WM_PROJECT_DIR}"; \
         cd /opt/OpenFOAM/OpenFOAM-v2506 && ./Allwmake -j -s'
 
+COPY petsc-cuda-gencode.sh /opt/vcfd-petsc-cuda-gencode.sh
+COPY check-petsc-sm75.sh /opt/vcfd-check-petsc-sm75.sh
+
 # CUDA PETSc for T4 (sm_75), A10G (sm_86), and L4 (sm_89).
+# PETSc --with-cuda-arch=75,86,89 writes repeated -arch=sm_XX flags.
+# nvcc keeps only the last -arch, so that build contained sm_89 only and
+# failed on the T4 with "This program was not compiled for SM 75".
+# One -gencode per architecture keeps sm_75, sm_86, and sm_89.
 ARG PETSC_GIT=https://gitlab.com/petsc/petsc.git
 ARG PETSC_TAG=v3.23.7
 RUN git clone --depth 1 --branch "${PETSC_TAG}" "${PETSC_GIT}" /opt/petsc \
@@ -92,7 +99,9 @@ RUN git clone --depth 1 --branch "${PETSC_TAG}" "${PETSC_GIT}" /opt/petsc \
         --with-mpi=1 \
         --download-f2cblaslapack \
         PETSC_ARCH=arch-linux-cuda \
-    && make PETSC_DIR=/opt/petsc PETSC_ARCH=arch-linux-cuda all -j"$(nproc)"
+    && bash /opt/vcfd-petsc-cuda-gencode.sh \
+    && make PETSC_DIR=/opt/petsc PETSC_ARCH=arch-linux-cuda all -j"$(nproc)" \
+    && bash /opt/vcfd-check-petsc-sm75.sh
 
 # petsc4Foam. -prefix=openfoam installs libpetscFoam.so into FOAM_LIBBIN
 # so `libs (petscFoam);` loads with no extra library path.
