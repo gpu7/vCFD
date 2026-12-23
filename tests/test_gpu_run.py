@@ -244,6 +244,15 @@ def test_build_and_verify_scripts_dry_run() -> None:
     assert dockerfile.count("set +u") >= 2
     assert dockerfile.count("set +e") >= 2
     assert "libfl-dev" in dockerfile
+    assert "petsc-cuda-gencode.sh" in dockerfile
+    assert "check-petsc-sm75.sh" in dockerfile
+    gencode = (SCRIPTS / "petsc-cuda-gencode.sh").read_text(encoding="utf-8")
+    check = (SCRIPTS / "check-petsc-sm75.sh").read_text(encoding="utf-8")
+    assert "-gencode arch=compute_75,code=sm_75" in gencode
+    assert "-gencode arch=compute_86,code=sm_86" in gencode
+    assert "-gencode arch=compute_89,code=sm_89" in gencode
+    assert "sm_75" in check
+    assert "cuobjdump -lelf" in check
     bashrc = (SCRIPTS / "vcfd-openfoam-bashrc").read_text(encoding="utf-8")
     assert "export PETSC_DIR=/opt/petsc" in bashrc
     assert "export PETSC_ARCH=arch-linux-cuda" in bashrc
