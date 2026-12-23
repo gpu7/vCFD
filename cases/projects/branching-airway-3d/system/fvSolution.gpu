@@ -24,7 +24,7 @@ solvers
             options
             {
                 ksp_type        cg;
-                pc_type         bjacobi;
+                pc_type         gamg;
                 mat_type        aijcusparse;
                 vec_type        cuda;
             }
@@ -42,7 +42,7 @@ solvers
             options
             {
                 ksp_type        bicg;
-                pc_type         bjacobi;
+                pc_type         jacobi;
                 mat_type        aijcusparse;
                 vec_type        cuda;
             }

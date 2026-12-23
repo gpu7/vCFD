@@ -10,7 +10,12 @@ from vcfd.campaign.airway_mesh import AIRWAY_LEVELS
 from vcfd.campaign.budget import BudgetExceeded, assert_can_start, charge, load_budget
 from vcfd.campaign.campaign import plan_runs, run_campaign
 from vcfd.campaign.constants import IMAGE, MAX_RUNTIME_SEC, MODES
-from vcfd.campaign.fields import extract_run_metrics, parse_phi_log, patch_average_scalar
+from vcfd.campaign.fields import (
+    developed_pipe_pressure_drop,
+    extract_run_metrics,
+    parse_phi_log,
+    patch_average_scalar,
+)
 from vcfd.campaign.figures import write_pvbatch_scripts, write_residual_svg, write_timing_svg
 from vcfd.campaign.logs import early_stop_reason, parse_check_mesh, parse_solver_log
 from vcfd.campaign.modes import (
@@ -47,6 +52,23 @@ def test_pipe_cpu_dictionaries_stay_the_committed_defaults() -> None:
     assert "endTime         2000;" in gpu_control
     assert "mat_type        aijcusparse;" in gpu_solution
     assert "vec_type        cuda;" in gpu_solution
+    assert "ksp_type        cg;" in gpu_solution
+    assert "pc_type         gamg;" in gpu_solution
+    assert "ksp_type        bicg;" in gpu_solution
+    assert "pc_type         jacobi;" in gpu_solution
+    assert "bjacobi" not in gpu_solution
+    for project in (
+        AIRWAY,
+        REPO / "cases" / "projects" / "inhaler-passage-3d",
+        SMOKE,
+    ):
+        other = (project / "system" / "fvSolution.gpu").read_text(encoding="utf-8")
+        cpu = (project / "system" / "fvSolution").read_text(encoding="utf-8")
+        assert "pc_type         gamg;" in other
+        assert "pc_type         jacobi;" in other
+        assert "bjacobi" not in other
+        assert "GAMG" in cpu
+        assert "aijcusparse" not in cpu
     assert block.count("(10 10 100)") == 5
     smoke = (SMOKE / "system" / "controlDict").read_text(encoding="utf-8")
     assert "endTime         20;" in smoke
@@ -439,6 +461,34 @@ def test_rerun_cleanup_removes_previous_case_dir(tmp_path: Path) -> None:
     assert not leftover.exists()
 
 
+def test_developed_pipe_drop_compares_with_hagen_poiseuille(
+    tmp_path: Path, monkeypatch
+) -> None:
+    case = tmp_path / "pipe"
+    case.mkdir()
+    (case / "case.yaml").write_text(
+        "geometry: circular_pipe_3d\n"
+        "dimensions:\n"
+        "  radius_m: 0.5\n"
+        "  length_m: 10\n"
+        "nu: 0.01\n"
+        "U_in_m_s: 1.0\n"
+        "analytic:\n"
+        "  model: hagen_poiseuille\n",
+        encoding="utf-8",
+    )
+
+    def fake_sample(*_args, **_kwargs):
+        return {"p_first": 0.64, "p_last": 0.32, "window_dx": 1.0}
+
+    monkeypatch.setattr("vcfd.campaign.fields.sample_pipe_3d", fake_sample)
+    developed = developed_pipe_pressure_drop(case, density=1.0)
+    assert developed["delta_p_developed_pa"] == 3.2
+    assert developed["delta_p_analytical_pa"] == 3.2
+    assert developed["delta_p_developed_rel_error"] == 0.0
+    assert developed["developed_window_m"] == [8.0, 9.0]
+
+
 def test_extract_pressure_drop_and_max_velocity(tmp_path: Path) -> None:
     case = tmp_path / "solved"
     time_dir = case / "126"
@@ -491,6 +541,7 @@ def test_extract_pressure_drop_and_max_velocity(tmp_path: Path) -> None:
     assert metrics["u_max_m_s"] == 1.97
     assert metrics["delta_p_kinematic"] == 3.3
     assert metrics["delta_p_pa"] == 3.3
+    assert metrics["delta_p_developed_pa"] is None
     p_text = (time_dir / "p").read_text(encoding="utf-8")
     assert patch_average_scalar(p_text, "inlet") == 3.3
     assert patch_average_scalar(p_text, "outlet") == 0.0

@@ -30,7 +30,7 @@ Set `VCFD_OPENFOAM_GPU_IMAGE` to `vcfd-openfoam-cuda:v2506` or that ECR URI afte
 
 The solver is the case `application` (`simpleFoam` for `laminar-pipe-flow-case2-3d-gpu`, `pimpleFoam` for the Curle templates). A fresh run is `blockMesh && checkMesh && $SOLVER` even when the archive already contains a mesh. `--restart` runs the solver only.
 
-When the GPU image is set and the case contains `system/controlDict.gpu` and `system/fvSolution.gpu`, the worker copies those onto the unpacked case. The git project keeps the CPU GAMG/PBiCG dictionaries. `create_case` on the Mac does not swap them in. The pipe smoke dictionaries request `solver petsc`, `mat_type aijcusparse`, and `vec_type cuda` on `p` and `U`. End time stays 20.
+When the GPU image is set and the case contains `system/controlDict.gpu` and `system/fvSolution.gpu`, the worker copies those onto the unpacked case. The git project keeps the CPU GAMG/PBiCG dictionaries. `create_case` on the Mac does not swap them in. The pipe smoke dictionaries request `solver petsc`, `mat_type aijcusparse`, and `vec_type cuda` on `p` and `U`. Pressure uses CG with GAMG; velocity uses BiCG with Jacobi. End time stays 20.
 
 Every GPU solve records `nvidia-smi` before the run, polls utilization and compute apps, and writes `gpu_verification.json`. The poll interval is `VCFD_GPU_POLL_INTERVAL` (default 0.2 seconds) so a 3–10 second solve still records `compute_pids` and `peak_vram_mib`. The Mac CPU baseline stored in that file is 126 iterations and centerline `1.97272 m/s`. The smoke case stops at time 20, so it is not expected to reach 126 iterations. The baseline is a reference.
 

@@ -13,7 +13,7 @@ dimensions:
 mesh_cells:
   100k: 117756
   300k: 314964
-  1M: 1264956
+  1M: 990220
 nu: 1.5e-5
 density: 1.2
 U_in_m_s: 1.0
