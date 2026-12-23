@@ -1,0 +1,75 @@
+# CPU vs CPU+GPU campaign harness
+
+This is the shared guarded harness for the three internal-airflow case studies. Case Study #1 is the existing 3-D laminar pipe `laminar-pipe-flow-case2-3d`. Case Studies #2 and #3 reuse the same wrapper once those geometries exist.
+
+Live solves run on `openfoam-gpu` (`g4dn.xlarge`, 4 vCPUs, Tesla T4) in the CUDA image `vcfd-openfoam-cuda:v2506`. The Mac Docker CPU path is unchanged. `scripts/verify-gpu-solve.sh` still swaps in `.gpu` dictionaries for the existing GPU smoke check.
+
+Do not start instances from this harness. Unit tests use the mock backend.
+
+## Modes
+
+All three modes use the same image, case, mesh, schemes, and `residualControl`.
+
+| Mode | Dictionaries | Parallel | GPU |
+| --- | --- | --- | --- |
+| `cpu-serial` | committed GAMG / PBiCG | serial `simpleFoam` | off, `--gpus` omitted |
+| `cpu-parallel` | committed GAMG / PBiCG | 4-rank `mpirun` | off, `--gpus` omitted |
+| `cpu-gpu` | `controlDict.gpu` / `fvSolution.gpu` (petsc4Foam, `aijcusparse`, `cuda`) | serial | `--gpus all`, `offload_confirmed` recorded |
+
+Headline speedup uses the 4-rank parallel CPU baseline. Serial CPU is also reported.
+
+The wrapper sources OpenFOAM bashrc before `set -e` and passes `PETSC_OPTIONS` default `-use_gpu_aware_mpi 0`.
+
+## Guardrails
+
+- 3-D steady laminar `simpleFoam` internal airflow only
+- Mesh ladder: Case Study #1 is 50k, then about 100k, 300k, and 1M. Studies #2 and #3 start at about 100k
+- Advance only if the previous size finished within 10 minutes
+- Target about 10 minutes per solve. Hard wall-clock kill at 20 minutes (`VCFD_GPU_MAX_RUNTIME_SEC=1200`)
+- Iteration cap 2000
+- Early stop on NaN/Inf, residuals rising about 100x from their minimum, or continuity blow-up
+- Campaign budget about 2 hours of `openfoam-gpu` compute for all three cases combined
+- `checkMesh` must pass before solving
+- At least 3 timed solves per mode per mesh when the campaign cap allows. The 2-hour cap wins
+- A cap stops the campaign. Failed runs are not retried
+
+Mesh time and solve time are recorded separately.
+
+## Commands on openfoam-gpu
+
+```bash
+cd ~/vCFD
+git pull origin master
+export VCFD_GPU_MAX_RUNTIME_SEC=1200
+export PETSC_OPTIONS="-use_gpu_aware_mpi 0"
+
+./scripts/campaign-benchmark.sh plan --study 1
+./scripts/campaign-benchmark.sh run --study 1 --backend docker
+./scripts/campaign-benchmark.sh table --runs cases/workspace/campaign/runs --out cases/workspace/campaign/results
+```
+
+One guarded solve:
+
+```bash
+./scripts/campaign-benchmark.sh run-one --study 1 --mesh 50k --mode cpu-serial --repeat 1 --backend docker
+./scripts/campaign-benchmark.sh run-one --study 1 --mesh 50k --mode cpu-parallel --repeat 1 --backend docker
+./scripts/campaign-benchmark.sh run-one --study 1 --mesh 50k --mode cpu-gpu --repeat 1 --backend docker
+```
+
+Figures, after a solved case is in the workspace:
+
+```bash
+./scripts/campaign-benchmark.sh figures --out cases/workspace/campaign/results --case-foam cases/workspace/campaign/CASE/case.foam
+/usr/bin/pvbatch scripts/pvbatch/pipe_axial_slice.py CASE.foam axial_ux.png
+/usr/bin/pvbatch scripts/pvbatch/pipe_outlet_profile.py CASE.foam outlet_ux.png
+```
+
+Live runs stay in gitignored `cases/workspace/`. Committed notes go in `cases/projects/<name>/results/<date>_<label>/`. Do not commit solved time directories, VTK, `postProcessing`, or large binaries.
+
+Hourly cost uses g4dn.xlarge Linux on-demand in us-east-1 at $0.526/hour, recorded 2026-12-23. That is a list price, not a bill.
+
+## Case Study #1
+
+The committed pipe keeps the CPU dictionaries (`endTime` 1000, GAMG / PBiCG) and the 50,000-cell O-grid. GPU dictionaries sit beside them so a converged CPU+GPU run is possible. The earlier GPU smoke case `laminar-pipe-flow-case2-3d-gpu` still stops at iteration 20 and is not a benchmark.
+
+The harness copies the project into `cases/workspace/campaign/`, scales the O-grid, and sets `endTime` 2000 on that copy. Compare with Hagen–Poiseuille after a converged solve.

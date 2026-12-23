@@ -1,0 +1,339 @@
+"""Offline tests for the guarded CPU vs CPU+GPU campaign harness."""
+
+from __future__ import annotations
+
+import json
+import subprocess
+from pathlib import Path
+
+from vcfd.campaign.budget import BudgetExceeded, assert_can_start, charge, load_budget
+from vcfd.campaign.campaign import plan_runs, run_campaign
+from vcfd.campaign.constants import IMAGE, MAX_RUNTIME_SEC, MODES
+from vcfd.campaign.figures import write_pvbatch_scripts, write_residual_svg, write_timing_svg
+from vcfd.campaign.logs import early_stop_reason, parse_check_mesh, parse_solver_log
+from vcfd.campaign.modes import apply_mode_dictionaries, docker_argv, set_end_time
+from vcfd.campaign.physics import PhysicsError, assert_campaign_physics
+from vcfd.campaign.pipe_mesh import PIPE_LEVELS, render_block_mesh
+from vcfd.campaign.results import summarize_runs, write_tables
+from vcfd.campaign.runner import run_one
+from vcfd.campaign.studies import get_study
+from vcfd.gpu_verify import offload_confirmed
+
+REPO = Path(__file__).resolve().parents[1]
+PIPE = REPO / "cases" / "projects" / "laminar-pipe-flow-case2-3d"
+SMOKE = REPO / "cases" / "projects" / "laminar-pipe-flow-case2-3d-gpu"
+
+
+def test_pipe_cpu_dictionaries_stay_the_committed_defaults() -> None:
+    control = (PIPE / "system" / "controlDict").read_text(encoding="utf-8")
+    solution = (PIPE / "system" / "fvSolution").read_text(encoding="utf-8")
+    gpu_control = (PIPE / "system" / "controlDict.gpu").read_text(encoding="utf-8")
+    gpu_solution = (PIPE / "system" / "fvSolution.gpu").read_text(encoding="utf-8")
+    block = (PIPE / "system" / "blockMeshDict").read_text(encoding="utf-8")
+    assert "endTime         1000;" in control
+    assert "petscFoam" not in control
+    assert "GAMG" in solution
+    assert "PBiCG" in solution
+    assert "aijcusparse" not in solution
+    assert "libs            (petscFoam);" in gpu_control
+    assert "endTime         2000;" in gpu_control
+    assert "mat_type        aijcusparse;" in gpu_solution
+    assert "vec_type        cuda;" in gpu_solution
+    assert block.count("(10 10 100)") == 5
+    smoke = (SMOKE / "system" / "controlDict").read_text(encoding="utf-8")
+    assert "endTime         20;" in smoke
+
+
+def test_mesh_ladder_cell_counts() -> None:
+    source = (PIPE / "system" / "blockMeshDict").read_text(encoding="utf-8")
+    expected = {"50k": 50_000, "100k": 99_710, "300k": 299_700, "1M": 998_730}
+    for level in PIPE_LEVELS:
+        assert level.cells == expected[level.name]
+        rendered = render_block_mesh(source, level)
+        token = f"({level.n_side} {level.n_radial} {level.n_axial})"
+        assert rendered.count(token) == 5
+        assert "wedge" not in rendered.lower()
+        assert "type wall;" in rendered
+
+
+def test_cpu_mode_does_not_swap_gpu_dicts(tmp_path: Path) -> None:
+    case = tmp_path / "pipe"
+    _copy_system(case)
+    apply_mode_dictionaries(case, "cpu-serial")
+    solution = (case / "system" / "fvSolution").read_text(encoding="utf-8")
+    control = (case / "system" / "controlDict").read_text(encoding="utf-8")
+    assert "GAMG" in solution
+    assert "aijcusparse" not in solution
+    assert "petscFoam" not in control
+    apply_mode_dictionaries(case, "cpu-parallel")
+    assert "GAMG" in (case / "system" / "fvSolution").read_text(encoding="utf-8")
+
+
+def test_gpu_mode_swaps_petsc_cuda_dicts(tmp_path: Path) -> None:
+    case = tmp_path / "pipe"
+    _copy_system(case)
+    apply_mode_dictionaries(case, "cpu-gpu")
+    set_end_time(case, 2000)
+    solution = (case / "system" / "fvSolution").read_text(encoding="utf-8")
+    control = (case / "system" / "controlDict").read_text(encoding="utf-8")
+    assert "solver          petsc;" in solution
+    assert "aijcusparse" in solution
+    assert "petscFoam" in control
+    assert "endTime         2000;" in control
+    # The committed project files stay on the CPU path.
+    assert "GAMG" in (PIPE / "system" / "fvSolution").read_text(encoding="utf-8")
+
+
+def test_docker_argv_cpu_omits_gpus_and_keeps_pr70_fixes(tmp_path: Path) -> None:
+    case = tmp_path / "parent" / "pipe"
+    case.mkdir(parents=True)
+    cpu = docker_argv(case_dir=case, command="simpleFoam", mode="cpu-serial")
+    gpu = docker_argv(case_dir=case, command="simpleFoam", mode="cpu-gpu")
+    assert "--gpus" not in cpu
+    assert "PETSC_OPTIONS" not in " ".join(cpu)
+    assert "--gpus" in gpu
+    assert "all" in gpu
+    assert "PETSC_OPTIONS=-use_gpu_aware_mpi 0" in gpu
+    shell = cpu[-1]
+    assert "fi; set -e;" in shell
+    assert "set -e; if" not in shell
+    assert IMAGE in gpu
+
+
+def test_physics_accepts_pipe_and_rejects_empty_patch(tmp_path: Path) -> None:
+    facts = assert_campaign_physics(PIPE)
+    assert facts["application"] == "simpleFoam"
+    bad = tmp_path / "channel"
+    _copy_system(bad)
+    (bad / "0" / "U").write_text(
+        (PIPE / "0" / "U").read_text(encoding="utf-8")
+        + "\nfrontAndBack { type empty; }\n",
+        encoding="utf-8",
+    )
+    (bad / "constant" / "turbulenceProperties").write_text(
+        (PIPE / "constant" / "turbulenceProperties").read_text(encoding="utf-8"),
+        encoding="utf-8",
+    )
+    try:
+        assert_campaign_physics(bad)
+    except PhysicsError as exc:
+        assert "empty" in str(exc)
+    else:
+        raise AssertionError("empty patch should fail the campaign physics check")
+
+
+def test_checkmesh_and_divergence_guards() -> None:
+    assert parse_check_mesh("    cells: 50000\nMesh OK.\n")["passed"] is True
+    assert parse_check_mesh("Failed 2 mesh checks.\n")["passed"] is False
+    good = (
+        "Time = 1\n"
+        "GAMG:  Solving for p, Initial residual = 0.1, Final residual = 0.01\n"
+        "Time = 2\n"
+        "GAMG:  Solving for p, Initial residual = 0.01, Final residual = 0.001\n"
+        "SIMPLE solution converged in 2 iterations\nEnd\n"
+    )
+    parsed = parse_solver_log(good)
+    assert parsed["converged"] is True
+    assert parsed["iterations"] == 2
+    assert parsed["stop_reason"] is None
+    nan_log = "Time = 1\nGAMG:  Solving for p, Initial residual = nan, Final residual = 1\n"
+    assert early_stop_reason(nan_log) == "nan_or_inf"
+    rise = (
+        "Time = 1\nGAMG:  Solving for p, Initial residual = 0.001, Final residual = 0.001\n"
+        "Time = 2\nGAMG:  Solving for p, Initial residual = 0.2, Final residual = 0.2\n"
+    )
+    assert early_stop_reason(rise) == "residual_rise"
+
+
+def test_campaign_budget_stops_without_retry(tmp_path: Path) -> None:
+    state = load_budget(tmp_path / "missing.json")
+    charge(state, 7199, "almost")
+    assert_can_start(state, needed_sec=0.5)
+    charge(state, 2, "over")
+    assert state["stopped"] is True
+    try:
+        assert_can_start(state)
+    except BudgetExceeded as exc:
+        assert "budget" in str(exc).lower()
+    else:
+        raise AssertionError("budget cap should stop the campaign")
+
+
+def test_results_table_headline_speedup_uses_parallel_cpu(tmp_path: Path) -> None:
+    records = []
+    for mode, solve in (("cpu-serial", 40.0), ("cpu-parallel", 20.0), ("cpu-gpu", 10.0)):
+        for repeat in (1, 2, 3):
+            records.append(
+                {
+                    "study": "1",
+                    "mesh_level": "50k",
+                    "cells": 50000,
+                    "mode": mode,
+                    "repeat": repeat,
+                    "mesh_time_sec": 2.0,
+                    "solve_time_sec": solve,
+                    "iterations": 126,
+                    "converged": True,
+                    "stop_reason": "converged",
+                    "offload_confirmed": True if mode == "cpu-gpu" else None,
+                    "peak_gpu_utilization_pct": 80 if mode == "cpu-gpu" else None,
+                    "peak_vram_mib": 1024 if mode == "cpu-gpu" else None,
+                    "delta_p_pa": 3.3,
+                    "u_max_m_s": 1.97,
+                }
+            )
+    summary = summarize_runs(records)
+    gpu = next(row for row in summary["rows"] if row["mode"] == "cpu-gpu")
+    assert gpu["speedup_vs_cpu_parallel"] == 2.0
+    assert gpu["speedup_vs_cpu_serial"] == 4.0
+    assert gpu["offload_confirmed"] is True
+    assert summary["headline_baseline"] == "cpu-parallel"
+    paths = write_tables(summary, tmp_path)
+    text = Path(paths["markdown"]).read_text(encoding="utf-8")
+    assert "cpu-parallel" in text
+    assert "2026-12-23" in text
+    write_timing_svg(summary, tmp_path / "timing.svg")
+    assert (tmp_path / "timing.svg").is_file()
+
+
+def test_mock_run_one_cpu_and_gpu(tmp_path: Path) -> None:
+    work = tmp_path / "work"
+    budget = work / "budget.json"
+    cpu = run_one(
+        study_id="1",
+        mesh_level="50k",
+        mode="cpu-serial",
+        repeat=1,
+        work_root=work,
+        budget_path=budget,
+        backend="mock",
+        repo_root=REPO,
+    )
+    gpu = run_one(
+        study_id="1",
+        mesh_level="100k",
+        mode="cpu-gpu",
+        repeat=1,
+        work_root=work,
+        budget_path=budget,
+        backend="mock",
+        repo_root=REPO,
+    )
+    assert cpu["converged"] is True
+    assert cpu["cells"] == 50000
+    assert cpu["offload_confirmed"] is None
+    cpu_solution = (Path(cpu["case_dir"]) / "system" / "fvSolution").read_text(encoding="utf-8")
+    assert "GAMG" in cpu_solution
+    assert gpu["converged"] is True
+    assert gpu["cells"] == 99710
+    assert gpu["offload_confirmed"] is True
+    gpu_log = (work / "runs" / Path(gpu["case_dir"]).name / "log.simpleFoam").read_text(
+        encoding="utf-8"
+    )
+    assert offload_confirmed(gpu_log) is True
+    assert (PIPE / "system" / "fvSolution").read_text(encoding="utf-8").count("GAMG") == 1
+
+
+def test_study_2_is_registered_but_not_built() -> None:
+    try:
+        get_study("2")
+    except ValueError as exc:
+        assert "not built yet" in str(exc)
+    else:
+        raise AssertionError("study 2 should not run in this PR")
+    planned = plan_runs("1", repeats=1, mesh_levels=("50k",))
+    assert len(planned) == len(MODES)
+    assert MAX_RUNTIME_SEC == 1200
+
+
+def test_mock_campaign_and_wrapper_plan(tmp_path: Path) -> None:
+    work = tmp_path / "work"
+    results = tmp_path / "results"
+    payload = run_campaign(
+        study_id="1",
+        work_root=work,
+        budget_path=work / "budget.json",
+        results_dir=results,
+        backend="mock",
+        repeats=1,
+        mesh_levels=("50k",),
+        repo_root=REPO,
+    )
+    assert payload["stop_reason"] is None
+    assert len(payload["records"]) == 3
+    assert (results / "timing.csv").is_file()
+    scripts = write_pvbatch_scripts(results / "pvbatch", "case.foam")
+    assert Path(scripts["axial_slice"]).is_file()
+    write_residual_svg(
+        "Time = 1\nGAMG:  Solving for p, Initial residual = 0.1, Final residual = 0.01\n",
+        results / "residuals.svg",
+    )
+    plan = subprocess.run(
+        ["bash", "scripts/campaign-benchmark.sh", "plan", "--study", "1", "--repeats", "1"],
+        cwd=REPO,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert plan.returncode == 0, plan.stderr
+    data = json.loads(plan.stdout)
+    assert data["image"] == IMAGE
+    assert data["max_runtime_sec"] == 1200
+    refused = subprocess.run(
+        ["bash", "scripts/campaign-benchmark.sh", "plan", "--study", "2"],
+        cwd=REPO,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert refused.returncode == 2
+    assert "not built yet" in refused.stderr
+
+
+def test_verify_gpu_solve_still_defaults_to_gpu_swap() -> None:
+    script = (REPO / "scripts" / "verify-gpu-solve.sh").read_text(encoding="utf-8")
+    assert "apply_gpu_dicts" in script
+    assert "fi; set -e;" in script
+    assert 'PETSC_OPTS="${PETSC_OPTIONS:--use_gpu_aware_mpi 0}"' in script
+    dry = subprocess.run(
+        [
+            "bash",
+            "scripts/verify-gpu-solve.sh",
+            "--dry-run",
+            "--case",
+            str(SMOKE),
+            "--image",
+            IMAGE,
+        ],
+        cwd=REPO,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert dry.returncode == 0, dry.stderr
+    assert "--gpus" in dry.stdout
+
+
+def _copy_system(case: Path) -> None:
+    system = case / "system"
+    system.mkdir(parents=True)
+    for name in (
+        "controlDict",
+        "controlDict.gpu",
+        "fvSolution",
+        "fvSolution.gpu",
+        "fvSchemes",
+        "blockMeshDict",
+        "decomposeParDict",
+    ):
+        (system / name).write_text(
+            (PIPE / "system" / name).read_text(encoding="utf-8"),
+            encoding="utf-8",
+        )
+    (case / "constant").mkdir(exist_ok=True)
+    (case / "0").mkdir(exist_ok=True)
+    (case / "constant" / "turbulenceProperties").write_text(
+        (PIPE / "constant" / "turbulenceProperties").read_text(encoding="utf-8"),
+        encoding="utf-8",
+    )
+    (case / "0" / "U").write_text((PIPE / "0" / "U").read_text(encoding="utf-8"), encoding="utf-8")
