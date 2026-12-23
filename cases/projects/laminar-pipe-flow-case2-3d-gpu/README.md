@@ -2,7 +2,7 @@
 
 Smoke test derived from `cases/projects/laminar-pipe-flow-case2-3d`. It exists so a voice agent can create the case and run it to completion with no errors. It is not a validation case. The mesh, boundary conditions, laminar `simpleFoam` setup, and `fvSolution` residual target are the same as the source. Only the stop time is shorter.
 
-`system/controlDict` and `system/fvSolution` stay the CPU path (GAMG and PBiCG). `create_case` copies them unchanged. `system/controlDict.gpu` and `system/fvSolution.gpu` add `libs (petscFoam);` and PETSc CUDA (`mat_type aijcusparse`, `vec_type cuda`). The GPU worker copies those over the unpacked case only when `VCFD_OPENFOAM_GPU_IMAGE` is set. End time stays 20.
+`system/controlDict` and `system/fvSolution` stay the CPU path (GAMG and PBiCG). `create_case` copies them unchanged. `system/controlDict.gpu` and `system/fvSolution.gpu` add `libs (petscFoam);` and PETSc CUDA (`mat_type aijcusparse`). petsc4Foam builds the vectors from that matrix type. The GPU worker copies those over the unpacked case only when `VCFD_OPENFOAM_GPU_IMAGE` is set. End time stays 20.
 
 ## Source
 

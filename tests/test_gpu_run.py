@@ -309,7 +309,7 @@ def test_gpu_dicts_keep_cpu_parity() -> None:
     assert "aijcusparse" not in cpu_solution
     assert "solver          petsc;" in gpu_solution
     assert "mat_type        aijcusparse;" in gpu_solution
-    assert "vec_type        cuda;" in gpu_solution
+    assert "vec_type" not in gpu_solution
     assert "pc_type         gamg;" in gpu_solution
     assert "pc_type         jacobi;" in gpu_solution
     assert "bjacobi" not in gpu_solution

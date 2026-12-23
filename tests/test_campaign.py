@@ -51,7 +51,7 @@ def test_pipe_cpu_dictionaries_stay_the_committed_defaults() -> None:
     assert "libs            (petscFoam);" in gpu_control
     assert "endTime         2000;" in gpu_control
     assert "mat_type        aijcusparse;" in gpu_solution
-    assert "vec_type        cuda;" in gpu_solution
+    assert "vec_type" not in gpu_solution
     assert "ksp_type        cg;" in gpu_solution
     assert "pc_type         gamg;" in gpu_solution
     assert "ksp_type        bicg;" in gpu_solution
@@ -66,6 +66,8 @@ def test_pipe_cpu_dictionaries_stay_the_committed_defaults() -> None:
         cpu = (project / "system" / "fvSolution").read_text(encoding="utf-8")
         assert "pc_type         gamg;" in other
         assert "pc_type         jacobi;" in other
+        assert "mat_type        aijcusparse;" in other
+        assert "vec_type" not in other
         assert "bjacobi" not in other
         assert "GAMG" in cpu
         assert "aijcusparse" not in cpu

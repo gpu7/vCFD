@@ -51,6 +51,25 @@ cudaErrorInvalidDevice: invalid device ordinal
 FOAM aborting
 """
 
+PETSC_METHOD_LOG = """
+Initializing PETSc
+MatType aijcusparse
+Time = 1
+PETSc-cg:  Solving for p, Initial residual = 1, Final residual = 0.01
+PETSc-bicg:  Solving for Ux, Initial residual = 0.2, Final residual = 0.01
+SIMPLE solution converged in 126 iterations
+End
+"""
+
+ABORTED_METHOD_LOG = """
+Initializing PETSc
+MatType aijcusparse
+Time = 1
+PETSc-cg:  Solving for p, Initial residual = 1, Final residual = 12.685554
+PETSc ERROR: FPE
+FOAM aborting
+"""
+
 FALLBACK_LOG = """
 PETSc options
 mat_type aijcusparse
@@ -62,7 +81,9 @@ PBiCG:  Solving for U, Initial residual = 0.2, Final residual = 0.1
 
 def test_offload_true_for_petsc_cuda_log() -> None:
     assert offload_confirmed(PETSC_LOG) is True
+    assert offload_confirmed(PETSC_METHOD_LOG) is True
     assert offload_confirmed(ABORTED_GPU_LOG) is False
+    assert offload_confirmed(ABORTED_METHOD_LOG) is False
     dictionary_only = "Initializing PETSc\nMatType aijcusparse\nvec_type cuda\nEnd\n"
     assert offload_confirmed(dictionary_only) is False
 
