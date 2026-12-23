@@ -14,11 +14,11 @@ All three modes use the same image, case, mesh, schemes, and `residualControl`.
 | --- | --- | --- | --- |
 | `cpu-serial` | committed GAMG / PBiCG | serial `simpleFoam` | off, `--gpus` omitted |
 | `cpu-parallel` | committed GAMG / PBiCG | 4-rank `mpirun` | off, `--gpus` omitted |
-| `cpu-gpu` | `controlDict.gpu` / `fvSolution.gpu` (petsc4Foam, `aijcusparse`, `cuda`) | serial | `--gpus all`, `offload_confirmed` recorded |
+| `cpu-gpu` | `controlDict.gpu` / `fvSolution.gpu` (petsc4Foam, `aijcusparse`, `cuda`, `p` CG+GAMG, `U` BiCG+Jacobi) | serial | `--gpus all`, `offload_confirmed` recorded |
 
 Headline speedup uses the 4-rank parallel CPU baseline. Serial CPU is also reported.
 
-The wrapper sources OpenFOAM bashrc before `set -e` and passes `PETSC_OPTIONS` default `-use_gpu_aware_mpi 0`. `scripts/campaign-benchmark.sh` finds `uv` in `~/.local/bin` when a non-interactive SSH `PATH` omits it, then falls back to `.venv` or `PYTHONPATH=src`. CPU+GPU runs poll `nvidia-smi` and record peak utilization and VRAM. `offload_confirmed` is true only when a PETSc CUDA solve actually ran and the campaign solve converged; an aborted GPU solve is not confirmed. After a solve, inlet-to-outlet pressure drop is taken from inlet and outlet patch values, including a `zeroGradient` inlet with no stored `value`. Max / centerline speed comes from `U`. The committed CPU dictionaries stay the defaults. After each container step the harness returns case files to the host user, and a rerun of the same study/mesh/mode/repeat can replace a leftover root-owned case without sudo.
+The wrapper sources OpenFOAM bashrc before `set -e` and passes `PETSC_OPTIONS` default `-use_gpu_aware_mpi 0`. `scripts/campaign-benchmark.sh` finds `uv` in `~/.local/bin` when a non-interactive SSH `PATH` omits it, then falls back to `.venv` or `PYTHONPATH=src`. CPU+GPU runs poll `nvidia-smi` and record peak utilization and VRAM. `offload_confirmed` is true only when a PETSc CUDA solve actually ran and the campaign solve converged; an aborted GPU solve is not confirmed. After a solve, inlet-to-outlet pressure drop is taken from inlet and outlet patch values, including a `zeroGradient` inlet with no stored `value`. For the laminar pipe, the harness also records the fully developed pressure-gradient drop from the 8 m to 9 m window, scaled to the 10 m length, and compares that developed drop with Hagen–Poiseuille. The inlet-to-outlet drop includes entrance development from the uniform inlet. Max / centerline speed comes from `U`. The committed CPU dictionaries stay the defaults. After each container step the harness returns case files to the host user, and a rerun of the same study/mesh/mode/repeat can replace a leftover root-owned case without sudo.
 
 ## Guardrails
 

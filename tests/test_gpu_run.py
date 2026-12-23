@@ -310,6 +310,9 @@ def test_gpu_dicts_keep_cpu_parity() -> None:
     assert "solver          petsc;" in gpu_solution
     assert "mat_type        aijcusparse;" in gpu_solution
     assert "vec_type        cuda;" in gpu_solution
+    assert "pc_type         gamg;" in gpu_solution
+    assert "pc_type         jacobi;" in gpu_solution
+    assert "bjacobi" not in gpu_solution
 
 
 def test_mcp_stage_and_status(tmp_path: Path) -> None:

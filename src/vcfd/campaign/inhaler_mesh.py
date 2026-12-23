@@ -35,7 +35,7 @@ class InhalerMeshLevel:
 INHALER_LEVELS: tuple[InhalerMeshLevel, ...] = (
     InhalerMeshLevel("100k", 64, 30, 44, 2, 2, 100_000, 117_756),
     InhalerMeshLevel("300k", 88, 40, 60, 2, 3, 300_000, 314_964),
-    InhalerMeshLevel("1M", 96, 44, 66, 3, 3, 1_000_000, 1_264_956),
+    InhalerMeshLevel("1M", 86, 40, 60, 3, 3, 1_000_000, 990_220),
 )
 
 INHALER_LEVEL_BY_NAME = {level.name: level for level in INHALER_LEVELS}

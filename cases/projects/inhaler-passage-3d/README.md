@@ -22,9 +22,9 @@ Local OpenFOAM v2506 `snappyHexMesh` + `checkMesh`:
 | --- | --- | --- | --- | --- |
 | 100k | 64 × 30 × 44 | (2 2) | 117,756 | Mesh OK |
 | 300k | 88 × 40 × 60 | (2 3) | 314,964 | Mesh OK |
-| 1M | 96 × 44 × 66 | (3 3) | 1,264,956 | Mesh OK |
+| 1M | 86 × 40 × 60 | (3 3) | 990,220 | Mesh OK |
 
-CAD export on this VM took about 0.05 s. The 100k CAD-to-mesh compute time (`blockMesh` + `snappyHexMesh` + `checkMesh`) was about 22 s. The 300k mesh took about 147 s and the 1M mesh about 244 s. The campaign harness records mesh time separately from solve time. A 5-iteration dictionary check accepted `simpleFoam`.
+CAD export on this VM took about 0.05 s. The 100k CAD-to-mesh compute time (`blockMesh` + `snappyHexMesh` + `checkMesh`) was about 22 s. The 300k mesh took about 147 s and the 1M mesh about 209 s. The campaign harness records mesh time separately from solve time. A 5-iteration dictionary check accepted `simpleFoam`.
 
 ## Flow
 

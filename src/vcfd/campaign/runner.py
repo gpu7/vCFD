@@ -307,6 +307,9 @@ def run_one(
         "peak_gpu_utilization_pct": None,
         "peak_vram_mib": None,
         "delta_p_pa": None,
+        "delta_p_developed_pa": None,
+        "delta_p_analytical_pa": None,
+        "delta_p_developed_rel_error": None,
         "u_max_m_s": None,
         "u_centerline_m_s": None,
     }
@@ -399,6 +402,11 @@ def run_one(
         metrics["delta_p_pa"] = density * p_log["delta_p_kinematic"]
     record["delta_p_pa"] = metrics["delta_p_pa"]
     record["delta_p_kinematic"] = metrics["delta_p_kinematic"]
+    record["delta_p_developed_pa"] = metrics.get("delta_p_developed_pa")
+    record["delta_p_developed_kinematic"] = metrics.get("delta_p_developed_kinematic")
+    record["delta_p_analytical_pa"] = metrics.get("delta_p_analytical_pa")
+    record["delta_p_developed_rel_error"] = metrics.get("delta_p_developed_rel_error")
+    record["developed_window_m"] = metrics.get("developed_window_m")
     record["u_max_m_s"] = metrics["u_max_m_s"]
     record["u_centerline_m_s"] = metrics["u_centerline_m_s"]
     record["density_kg_m3"] = metrics["density_kg_m3"]

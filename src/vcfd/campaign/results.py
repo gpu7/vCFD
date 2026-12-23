@@ -33,6 +33,9 @@ RUN_FIELDS = [
     "peak_gpu_utilization_pct",
     "peak_vram_mib",
     "delta_p_pa",
+    "delta_p_developed_pa",
+    "delta_p_analytical_pa",
+    "delta_p_developed_rel_error",
     "u_max_m_s",
 ]
 
@@ -179,6 +182,11 @@ def _agreement(records: list[dict[str, Any]]) -> list[dict[str, Any]]:
             continue
         cpu_dp = _median_field(cpu, "delta_p_pa")
         gpu_dp = _median_field(gpu, "delta_p_pa")
+        cpu_dev = _median_field(cpu, "delta_p_developed_pa")
+        gpu_dev = _median_field(gpu, "delta_p_developed_pa")
+        analytical = _median_field(cpu, "delta_p_analytical_pa") or _median_field(
+            gpu, "delta_p_analytical_pa"
+        )
         cpu_u = _median_field(cpu, "u_max_m_s")
         gpu_u = _median_field(gpu, "u_max_m_s")
         rows.append(
@@ -188,6 +196,11 @@ def _agreement(records: list[dict[str, Any]]) -> list[dict[str, Any]]:
                 "cpu_delta_p_pa": cpu_dp,
                 "gpu_delta_p_pa": gpu_dp,
                 "delta_p_rel_diff": _rel_diff(cpu_dp, gpu_dp),
+                "cpu_delta_p_developed_pa": cpu_dev,
+                "gpu_delta_p_developed_pa": gpu_dev,
+                "delta_p_analytical_pa": analytical,
+                "cpu_delta_p_developed_rel_error": _rel_diff(cpu_dev, analytical),
+                "gpu_delta_p_developed_rel_error": _rel_diff(gpu_dev, analytical),
                 "cpu_u_max_m_s": cpu_u,
                 "gpu_u_max_m_s": gpu_u,
                 "u_max_rel_diff": _rel_diff(cpu_u, gpu_u),
@@ -307,18 +320,26 @@ def render_markdown(summary: dict[str, Any]) -> str:
                 "",
                 "## CPU vs GPU agreement",
                 "",
-                "| Study | Mesh | CPU dp | GPU dp | dp rel | CPU Umax | GPU Umax | U rel |",
-                "| --- | --- | --- | --- | --- | --- | --- | --- |",
+                "| Study | Mesh | CPU dp | GPU dp | dp rel | "
+                "CPU developed dp | GPU developed dp | analytical dp | "
+                "CPU Umax | GPU Umax | U rel |",
+                "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
             ]
         )
         for row in summary["agreement"]:
             lines.append(
-                "| {study} | {mesh} | {cdp} | {gdp} | {dpr} | {cu} | {gu} | {ur} |".format(
+                (
+                    "| {study} | {mesh} | {cdp} | {gdp} | {dpr} | "
+                    "{cdev} | {gdev} | {an} | {cu} | {gu} | {ur} |"
+                ).format(
                     study=row["study"],
                     mesh=row["mesh_level"],
                     cdp=_fmt(row["cpu_delta_p_pa"]),
                     gdp=_fmt(row["gpu_delta_p_pa"]),
                     dpr=_fmt(row["delta_p_rel_diff"], digits=4),
+                    cdev=_fmt(row.get("cpu_delta_p_developed_pa")),
+                    gdev=_fmt(row.get("gpu_delta_p_developed_pa")),
+                    an=_fmt(row.get("delta_p_analytical_pa")),
                     cu=_fmt(row["cpu_u_max_m_s"]),
                     gu=_fmt(row["gpu_u_max_m_s"]),
                     ur=_fmt(row["u_max_rel_diff"], digits=4),

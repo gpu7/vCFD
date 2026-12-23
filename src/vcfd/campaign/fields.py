@@ -7,10 +7,12 @@ import re
 from pathlib import Path
 from typing import Any
 
+from vcfd.analytics.poiseuille import PipeParams, pressure_drop
 from vcfd.mcp_server.field_sample import (
     latest_result_time,
     parse_scalar_internal_field,
     parse_vector_internal_field,
+    sample_pipe_3d,
 )
 
 _PATCH_BLOCK = re.compile(
@@ -223,11 +225,85 @@ def parse_phi_log(text: str) -> dict[str, float | None]:
     }
 
 
+def _yaml_scalar(text: str, key: str) -> float | None:
+    for raw in text.splitlines():
+        line = raw.split("#", 1)[0].strip()
+        if line.startswith(f"{key}:"):
+            try:
+                return float(line.split(":", 1)[1].strip())
+            except ValueError:
+                return None
+    return None
+
+
+def developed_pipe_pressure_drop(case_dir: Path, density: float) -> dict[str, Any]:
+    """Fully developed pipe drop from the 80–90% axial window, scaled to length L.
+
+    The inlet-to-outlet drop includes entrance development from the uniform
+    inlet. Hagen–Poiseuille is the developed gradient over the pipe length.
+    """
+    empty = {
+        "delta_p_developed_pa": None,
+        "delta_p_developed_kinematic": None,
+        "delta_p_analytical_pa": None,
+        "delta_p_developed_rel_error": None,
+        "developed_window_m": None,
+    }
+    yaml_path = case_dir / "case.yaml"
+    if not yaml_path.is_file():
+        return empty
+    text = yaml_path.read_text(encoding="utf-8", errors="replace")
+    if "circular_pipe_3d" not in text and "hagen_poiseuille" not in text:
+        return empty
+    length = _yaml_scalar(text, "length_m") or 10.0
+    radius = _yaml_scalar(text, "radius_m") or 0.5
+    nu = _yaml_scalar(text, "nu") or 0.01
+    bulk = _yaml_scalar(text, "U_in_m_s") or 1.0
+    window = (0.8 * length, 0.9 * length)
+    try:
+        sample = sample_pipe_3d(
+            case_dir,
+            radius=radius,
+            sample_x_min=window[0],
+            sample_x_max=window[1],
+        )
+    except (OSError, ValueError, FileNotFoundError):
+        return empty
+    window_dx = float(sample["window_dx"])
+    if window_dx <= 0:
+        return empty
+    developed_kin = (float(sample["p_first"]) - float(sample["p_last"])) * (
+        length / window_dx
+    )
+    developed_pa = density * developed_kin
+    params = PipeParams(
+        radius=radius,
+        length=length,
+        viscosity=nu * density,
+        density=density,
+        bulk_velocity=bulk,
+    )
+    analytical = pressure_drop(params)
+    rel = abs(developed_pa - analytical) / max(abs(analytical), 1e-12)
+    return {
+        "delta_p_developed_pa": developed_pa,
+        "delta_p_developed_kinematic": developed_kin,
+        "delta_p_analytical_pa": analytical,
+        "delta_p_developed_rel_error": rel,
+        "developed_window_m": [window[0], window[1]],
+    }
+
+
 def extract_run_metrics(case_dir: Path) -> dict[str, Any]:
     """Inlet-to-outlet pressure drop and max / centerline speed from solved fields."""
     empty = {
         "delta_p_pa": None,
         "delta_p_kinematic": None,
+        "delta_p_developed_pa": None,
+        "delta_p_developed_kinematic": None,
+        "delta_p_analytical_pa": None,
+        "delta_p_developed_rel_error": None,
+        "developed_window_m": None,
         "u_max_m_s": None,
         "u_centerline_m_s": None,
         "density_kg_m3": case_density(case_dir),
@@ -271,9 +347,15 @@ def extract_run_metrics(case_dir: Path) -> dict[str, Any]:
             sum(outlet_vals) / len(outlet_vals)
         )
     split = _flow_split(case_dir / time_name / "U")
+    developed = developed_pipe_pressure_drop(case_dir, density)
     return {
         "delta_p_pa": None if delta_kin is None else density * delta_kin,
         "delta_p_kinematic": delta_kin,
+        "delta_p_developed_pa": developed["delta_p_developed_pa"],
+        "delta_p_developed_kinematic": developed["delta_p_developed_kinematic"],
+        "delta_p_analytical_pa": developed["delta_p_analytical_pa"],
+        "delta_p_developed_rel_error": developed["delta_p_developed_rel_error"],
+        "developed_window_m": developed["developed_window_m"],
         "u_max_m_s": u_max,
         "u_centerline_m_s": u_centerline if u_centerline is not None else u_max,
         "density_kg_m3": density,
