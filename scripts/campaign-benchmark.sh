@@ -21,8 +21,28 @@ if [[ "${1:-}" == "-h" || "${1:-}" == "--help" || $# -eq 0 ]]; then
   exit 2
 fi
 
+# Non-interactive SSH often has a minimal PATH. Find uv in the usual install
+# locations, then fall back to the repo venv or PYTHONPATH=src.
+if ! command -v uv >/dev/null 2>&1; then
+  for candidate in \
+    "${HOME}/.local/bin/uv" \
+    /usr/local/bin/uv \
+    /opt/uv/bin/uv
+  do
+    if [[ -x "$candidate" ]]; then
+      PATH="$(dirname "$candidate"):${PATH}"
+      export PATH
+      break
+    fi
+  done
+fi
+
 cd "$ROOT"
 if command -v uv >/dev/null 2>&1; then
   exec uv run python -m vcfd.campaign "$@"
 fi
+if [[ -x "$ROOT/.venv/bin/python" ]]; then
+  exec "$ROOT/.venv/bin/python" -m vcfd.campaign "$@"
+fi
+export PYTHONPATH="$ROOT/src${PYTHONPATH:+:$PYTHONPATH}"
 exec python3 -m vcfd.campaign "$@"

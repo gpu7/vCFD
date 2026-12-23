@@ -9,9 +9,15 @@ from pathlib import Path
 from vcfd.campaign.budget import BudgetExceeded, assert_can_start, charge, load_budget
 from vcfd.campaign.campaign import plan_runs, run_campaign
 from vcfd.campaign.constants import IMAGE, MAX_RUNTIME_SEC, MODES
+from vcfd.campaign.fields import extract_run_metrics, patch_average_scalar
 from vcfd.campaign.figures import write_pvbatch_scripts, write_residual_svg, write_timing_svg
 from vcfd.campaign.logs import early_stop_reason, parse_check_mesh, parse_solver_log
-from vcfd.campaign.modes import apply_mode_dictionaries, docker_argv, set_end_time
+from vcfd.campaign.modes import (
+    apply_mode_dictionaries,
+    container_name_for,
+    docker_argv,
+    set_end_time,
+)
 from vcfd.campaign.physics import PhysicsError, assert_campaign_physics
 from vcfd.campaign.pipe_mesh import PIPE_LEVELS, render_block_mesh
 from vcfd.campaign.results import summarize_runs, write_tables
@@ -98,6 +104,15 @@ def test_docker_argv_cpu_omits_gpus_and_keeps_pr70_fixes(tmp_path: Path) -> None
     assert "fi; set -e;" in shell
     assert "set -e; if" not in shell
     assert IMAGE in gpu
+    named = docker_argv(
+        case_dir=case,
+        command="simpleFoam",
+        mode="cpu-serial",
+        container_name="vcfd-c1-50k-cpu-serial-r1-solve",
+    )
+    assert "--name" in named
+    assert "vcfd-c1-50k-cpu-serial-r1-solve" in named
+    assert container_name_for(case, "solve").startswith("vcfd-")
 
 
 def test_physics_accepts_pipe_and_rejects_empty_patch(tmp_path: Path) -> None:
@@ -143,6 +158,35 @@ def test_checkmesh_and_divergence_guards() -> None:
         "Time = 2\nGAMG:  Solving for p, Initial residual = 0.2, Final residual = 0.2\n"
     )
     assert early_stop_reason(rise) == "residual_rise"
+    # Live 50k proof: nNonOrthogonalCorrectors 1 solves p twice. The corrector
+    # residual at Time = 1 is tiny; the next outer residual is a normal drop.
+    corrector = (
+        "Time = 1\n"
+        "GAMG:  Solving for p, Initial residual = 1, Final residual = 0.04\n"
+        "GAMG:  Solving for p, Initial residual = 4.6150466e-09, Final residual = 4e-10\n"
+        "DILUPBiCG:  Solving for Ux, Initial residual = 1, Final residual = 0.1\n"
+        "Time = 2\n"
+        "GAMG:  Solving for p, Initial residual = 0.010758189, Final residual = 0.001\n"
+        "GAMG:  Solving for p, Initial residual = 1.2e-09, Final residual = 1e-10\n"
+        "DILUPBiCG:  Solving for Ux, Initial residual = 0.2, Final residual = 0.02\n"
+    )
+    assert early_stop_reason(corrector) is None
+    parsed = parse_solver_log(corrector)
+    assert parsed["min_residuals"]["p"] == 0.010758189
+    genuine = (
+        "Time = 1\n"
+        "GAMG:  Solving for p, Initial residual = 0.001, Final residual = 0.0001\n"
+        "GAMG:  Solving for p, Initial residual = 4.6e-09, Final residual = 4e-10\n"
+        "Time = 2\n"
+        "GAMG:  Solving for p, Initial residual = 0.2, Final residual = 0.1\n"
+    )
+    assert early_stop_reason(genuine) == "residual_rise"
+    nan_corrector = (
+        "Time = 1\n"
+        "GAMG:  Solving for p, Initial residual = 0.1, Final residual = 0.01\n"
+        "GAMG:  Solving for p, Initial residual = nan, Final residual = 1\n"
+    )
+    assert early_stop_reason(nan_corrector) == "nan_or_inf"
 
 
 def test_campaign_budget_stops_without_retry(tmp_path: Path) -> None:
@@ -288,6 +332,21 @@ def test_mock_campaign_and_wrapper_plan(tmp_path: Path) -> None:
     )
     assert refused.returncode == 2
     assert "not built yet" in refused.stderr
+    stripped = subprocess.run(
+        ["bash", "scripts/campaign-benchmark.sh", "plan", "--study", "1", "--repeats", "1"],
+        cwd=REPO,
+        capture_output=True,
+        text=True,
+        check=False,
+        env={
+            "PATH": "/usr/bin:/bin",
+            "HOME": str(Path.home()),
+            "LANG": "C.UTF-8",
+        },
+    )
+    assert stripped.returncode == 0, stripped.stderr
+    stripped_data = json.loads(stripped.stdout)
+    assert stripped_data["image"] == IMAGE
 
 
 def test_verify_gpu_solve_still_defaults_to_gpu_swap() -> None:
@@ -312,6 +371,63 @@ def test_verify_gpu_solve_still_defaults_to_gpu_swap() -> None:
     )
     assert dry.returncode == 0, dry.stderr
     assert "--gpus" in dry.stdout
+
+
+def test_extract_pressure_drop_and_max_velocity(tmp_path: Path) -> None:
+    case = tmp_path / "solved"
+    time_dir = case / "126"
+    time_dir.mkdir(parents=True)
+    (time_dir / "U").write_text(
+        "internalField   nonuniform List<vector>\n"
+        "2\n"
+        "(\n"
+        "(1.97 0 0)\n"
+        "(0.4 0 0)\n"
+        ")\n"
+        ";\n",
+        encoding="utf-8",
+    )
+    (time_dir / "p").write_text(
+        "internalField   nonuniform List<scalar>\n"
+        "2\n"
+        "(\n"
+        "3.3\n"
+        "0.1\n"
+        ")\n"
+        ";\n"
+        "boundaryField\n"
+        "{\n"
+        "    inlet\n"
+        "    {\n"
+        "        type            zeroGradient;\n"
+        "        value           nonuniform List<scalar>\n"
+        "2\n"
+        "(\n"
+        "3.2\n"
+        "3.4\n"
+        ")\n"
+        ";\n"
+        "    }\n"
+        "    outlet\n"
+        "    {\n"
+        "        type            fixedValue;\n"
+        "        value           uniform 0;\n"
+        "    }\n"
+        "    walls\n"
+        "    {\n"
+        "        type            zeroGradient;\n"
+        "    }\n"
+        "}\n",
+        encoding="utf-8",
+    )
+    metrics = extract_run_metrics(case)
+    assert metrics["metrics_time"] == "126"
+    assert metrics["u_max_m_s"] == 1.97
+    assert metrics["delta_p_kinematic"] == 3.3
+    assert metrics["delta_p_pa"] == 3.3
+    p_text = (time_dir / "p").read_text(encoding="utf-8")
+    assert patch_average_scalar(p_text, "inlet") == 3.3
+    assert patch_average_scalar(p_text, "outlet") == 0.0
 
 
 def _copy_system(case: Path) -> None:

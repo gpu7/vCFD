@@ -1,0 +1,183 @@
+"""Read solved U and p so campaign records can store pressure drop and speed."""
+
+from __future__ import annotations
+
+import math
+import re
+from pathlib import Path
+from typing import Any
+
+from vcfd.mcp_server.field_sample import (
+    latest_result_time,
+    parse_scalar_internal_field,
+    parse_vector_internal_field,
+)
+
+_PATCH_BLOCK = re.compile(
+    r"boundaryField\s*\{(?P<body>.*)\}\s*(?://[^\n]*)?\s*$",
+    re.DOTALL,
+)
+_UNIFORM_SCALAR = re.compile(
+    r"value\s+uniform\s+([0-9.eE+-]+)\s*;",
+)
+_NONUNIFORM_SCALAR = re.compile(
+    r"value\s+nonuniform\s+List<scalar>\s*(\d+)\s*\((.*?)\)\s*;",
+    re.DOTALL,
+)
+
+
+def case_density(case_dir: Path) -> float:
+    """Density for converting kinematic p to pascals. Default 1 kg/m^3."""
+    path = case_dir / "case.yaml"
+    if not path.is_file():
+        return 1.0
+    for raw in path.read_text(encoding="utf-8", errors="replace").splitlines():
+        line = raw.split("#", 1)[0].strip()
+        if line.startswith("density:"):
+            try:
+                value = float(line.split(":", 1)[1].strip())
+            except ValueError:
+                return 1.0
+            return value if value > 0 else 1.0
+        if line.startswith("density_kg_m3:"):
+            try:
+                value = float(line.split(":", 1)[1].strip())
+            except ValueError:
+                return 1.0
+            return value if value > 0 else 1.0
+    return 1.0
+
+
+def _patch_bodies(text: str) -> dict[str, str]:
+    match = _PATCH_BLOCK.search(text)
+    if not match:
+        return {}
+    body = match.group("body")
+    patches: dict[str, str] = {}
+    current = None
+    depth = 0
+    buf: list[str] = []
+    for line in body.splitlines():
+        stripped = line.strip()
+        if current is None:
+            if stripped and not stripped.startswith("//") and "{" not in stripped:
+                current = stripped
+                depth = 0
+                buf = []
+            continue
+        depth += stripped.count("{") - stripped.count("}")
+        buf.append(line)
+        if depth <= 0 and "}" in stripped:
+            patches[current] = "\n".join(buf)
+            current = None
+            buf = []
+    return patches
+
+
+def patch_average_scalar(text: str, patch: str) -> float | None:
+    """Average a scalar patch value. None if the patch has no stored values."""
+    bodies = _patch_bodies(text)
+    block = bodies.get(patch)
+    if block is None:
+        return None
+    uniform = _UNIFORM_SCALAR.search(block)
+    if uniform:
+        return float(uniform.group(1))
+    nonuniform = _NONUNIFORM_SCALAR.search(block)
+    if not nonuniform:
+        return None
+    values = [float(token) for token in nonuniform.group(2).split() if token]
+    if not values:
+        return None
+    return sum(values) / len(values)
+
+
+def _outlet_patches(text: str) -> list[str]:
+    return [name for name in _patch_bodies(text) if "outlet" in name.lower()]
+
+
+def extract_run_metrics(case_dir: Path) -> dict[str, Any]:
+    """Inlet-to-outlet pressure drop and max / centerline speed from solved fields."""
+    empty = {
+        "delta_p_pa": None,
+        "delta_p_kinematic": None,
+        "u_max_m_s": None,
+        "u_centerline_m_s": None,
+        "density_kg_m3": case_density(case_dir),
+        "metrics_time": None,
+    }
+    time_name = latest_result_time(case_dir)
+    if time_name is None:
+        return empty
+    u_path = case_dir / time_name / "U"
+    p_path = case_dir / time_name / "p"
+    if not u_path.is_file() or not p_path.is_file():
+        return empty
+    try:
+        velocity = parse_vector_internal_field(u_path)
+        pressure = parse_scalar_internal_field(p_path)
+        p_text = p_path.read_text(encoding="utf-8", errors="replace")
+    except (OSError, ValueError):
+        return empty
+    speeds = [math.sqrt(x * x + y * y + z * z) for x, y, z in velocity]
+    u_max = max(speeds) if speeds else None
+    u_centerline = _centerline_speed(case_dir, velocity, speeds)
+    density = case_density(case_dir)
+    inlet_p = patch_average_scalar(p_text, "inlet")
+    outlet_vals = [
+        value
+        for name in _outlet_patches(p_text)
+        if (value := patch_average_scalar(p_text, name)) is not None
+    ]
+    delta_kin = None
+    if inlet_p is not None and outlet_vals:
+        delta_kin = inlet_p - (sum(outlet_vals) / len(outlet_vals))
+    elif pressure:
+        # Fall back to internal min/max only when patch values were not written.
+        delta_kin = max(pressure) - min(pressure)
+    return {
+        "delta_p_pa": None if delta_kin is None else density * delta_kin,
+        "delta_p_kinematic": delta_kin,
+        "u_max_m_s": u_max,
+        "u_centerline_m_s": u_centerline if u_centerline is not None else u_max,
+        "density_kg_m3": density,
+        "metrics_time": time_name,
+    }
+
+
+def _centerline_speed(
+    case_dir: Path,
+    velocity: list[tuple[float, float, float]],
+    speeds: list[float],
+) -> float | None:
+    """Max speed on the cells nearest the axis through the mesh bounding box."""
+    if not speeds:
+        return None
+    try:
+        from vcfd.mcp_server.polymesh import read_cell_centres_and_volumes
+
+        centres, _volumes = read_cell_centres_and_volumes(
+            case_dir / "constant" / "polyMesh"
+        )
+    except (OSError, ValueError, FileNotFoundError):
+        return max(speeds)
+    if len(centres) != len(velocity):
+        return max(speeds)
+    xs = [c[0] for c in centres]
+    ys = [c[1] for c in centres]
+    zs = [c[2] for c in centres]
+    spans = (max(xs) - min(xs), max(ys) - min(ys), max(zs) - min(zs))
+    axis = spans.index(max(spans))
+    origin = [
+        0.5 * (min(xs) + max(xs)),
+        0.5 * (min(ys) + max(ys)),
+        0.5 * (min(zs) + max(zs)),
+    ]
+    radii = []
+    for centre in centres:
+        delta = [centre[i] - origin[i] for i in range(3)]
+        delta[axis] = 0.0
+        radii.append(math.sqrt(delta[0] ** 2 + delta[1] ** 2 + delta[2] ** 2))
+    cutoff = sorted(radii)[max(0, len(radii) // 50)]
+    near = [speed for speed, radius in zip(speeds, radii, strict=True) if radius <= cutoff]
+    return max(near) if near else max(speeds)
