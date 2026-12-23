@@ -301,7 +301,12 @@ def test_mock_run_one_cpu_and_gpu(tmp_path: Path) -> None:
     gpu_log = (work / "runs" / Path(gpu["case_dir"]).name / "log.simpleFoam").read_text(
         encoding="utf-8"
     )
-    assert offload_confirmed(gpu_log) is True
+    apps = (
+        "pid, process_name, used_gpu_memory [MiB]\n"
+        "1, simpleFoam, 259 MiB\n"
+    )
+    assert "aijcusparse" not in gpu_log
+    assert offload_confirmed(gpu_log, apps) is True
     assert (PIPE / "system" / "fvSolution").read_text(encoding="utf-8").count("GAMG") == 1
     airway = run_one(
         study_id="2",

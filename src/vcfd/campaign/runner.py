@@ -114,7 +114,6 @@ def _mock_solver_log(*, mode: str, iterations: int = 126) -> str:
     solver_u = "PBiCG:  Solving for Ux, Initial residual = 0.1, Final residual = 0.01"
     if mode == GPU_MODE:
         lines.append("Initializing PETSc")
-        lines.append("MatType aijcusparse")
         solver_p = "PETSc-cg:  Solving for p, Initial residual = 0.1, Final residual = 0.01"
         solver_u = "PETSc-bicg:  Solving for Ux, Initial residual = 0.1, Final residual = 0.01"
     for step in range(1, iterations + 1):
@@ -356,7 +355,18 @@ def run_one(
         solve_log = _mock_solver_log(mode=mode)
         solve_code = 0
         stop_reason = None
-        util_text = apps_text = before_text = ""
+        if mode == GPU_MODE:
+            util_text = (
+                "timestamp, utilization.gpu [%], utilization.memory [%], memory.used [MiB]\n"
+                "2026/12/23 17:00:01.000, 54 %, 10 %, 259 MiB\n"
+            )
+            apps_text = (
+                "pid, process_name, used_gpu_memory [MiB]\n"
+                "1, simpleFoam, 259 MiB\n"
+            )
+            before_text = ""
+        else:
+            util_text = apps_text = before_text = ""
     else:
         solve_log, solve_code, stop_reason = _solve_monitored(
             case_dir,
