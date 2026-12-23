@@ -23,6 +23,7 @@ from vcfd.campaign.modes import (
     container_name_for,
     docker_argv,
     set_end_time,
+    solve_command,
 )
 from vcfd.campaign.physics import PhysicsError, assert_campaign_physics
 from vcfd.campaign.pipe_mesh import PIPE_LEVELS, render_block_mesh
@@ -140,6 +141,12 @@ def test_docker_argv_cpu_omits_gpus_and_keeps_pr70_fixes(tmp_path: Path) -> None
     assert "--name" in named
     assert "vcfd-c1-50k-cpu-serial-r1-solve" in named
     assert container_name_for(case, "solve").startswith("vcfd-")
+    parallel = solve_command("cpu-parallel")
+    assert "mpirun --allow-run-as-root -np 4 simpleFoam -parallel" in parallel
+    assert "decomposePar" in parallel
+    assert "reconstructPar" in parallel
+    assert "mpirun" not in solve_command("cpu-serial")
+    assert "mpirun" not in solve_command("cpu-gpu")
 
 
 def test_physics_accepts_pipe_and_rejects_empty_patch(tmp_path: Path) -> None:
