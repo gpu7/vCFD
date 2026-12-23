@@ -114,7 +114,9 @@ def container_name_for(case_dir: Path, stage: str) -> str:
     return cleaned[:63]
 
 
-def mesh_command() -> str:
+def mesh_command(study_id: str = "1") -> str:
+    if str(study_id) == "2":
+        return "blockMesh && snappyHexMesh -overwrite && checkMesh"
     return "blockMesh && checkMesh"
 
 
