@@ -20,7 +20,7 @@ from pathlib import Path
 path = Path(sys.argv[1])
 gencode = sys.argv[2]
 text = path.read_text(encoding="utf-8")
-updated, count = re.subn(r"(?:-arch=sm_[0-9]+\s*)+", gencode + " ", text)
+updated, count = re.subn(r"-arch=sm_[0-9]+(?:[ \t]+-arch=sm_[0-9]+)*", gencode, text)
 if count < 1:
     raise SystemExit("PETSc variables did not contain -arch=sm_ CUDA flags.")
 if "-arch=sm_" in updated:
