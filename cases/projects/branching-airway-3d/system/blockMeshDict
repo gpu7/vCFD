@@ -1,0 +1,51 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| Idealized, illustrative geometry — not patient-specific clinical data.     |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      blockMeshDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+// Background hex mesh for snappyHexMesh. Campaign level 100k.
+// Parent D = 18 mm, L = 100 mm; daughters D = 12 mm, L = 60 mm; 65 deg.
+
+scale 1;
+
+vertices
+(
+    (-0.045 -0.016 -0.004)
+    (0.045 -0.016 -0.004)
+    (0.045 0.016 -0.004)
+    (-0.045 0.016 -0.004)
+    (-0.045 -0.016 0.16)
+    (0.045 -0.016 0.16)
+    (0.045 0.016 0.16)
+    (-0.045 0.016 0.16)
+);
+
+blocks
+(
+    hex (0 1 2 3 4 5 6 7) (48 18 88) simpleGrading (1 1 1)
+);
+
+boundary
+(
+    background
+    {
+        type patch;
+        faces
+        (
+            (0 3 2 1)
+            (4 5 6 7)
+            (0 1 5 4)
+            (3 7 6 2)
+            (0 4 7 3)
+            (1 2 6 5)
+        );
+    }
+);
+
+// ************************************************************************* //

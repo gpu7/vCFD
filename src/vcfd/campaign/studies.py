@@ -5,6 +5,16 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 
+from vcfd.campaign.airway_mesh import (
+    AIRWAY_LEVELS,
+    AirwayMeshLevel,
+)
+from vcfd.campaign.airway_mesh import (
+    apply_level as apply_airway_level,
+)
+from vcfd.campaign.airway_mesh import (
+    level_for as airway_level_for,
+)
 from vcfd.campaign.pipe_mesh import PIPE_LEVELS, PipeMeshLevel, apply_level, level_for
 
 
@@ -46,6 +56,12 @@ def _pipe_levels() -> tuple[MeshLevel, ...]:
     )
 
 
+def _airway_levels() -> tuple[MeshLevel, ...]:
+    return tuple(
+        MeshLevel(level.name, level.target_cells, level.cells) for level in AIRWAY_LEVELS
+    )
+
+
 STUDIES: dict[str, Study] = {
     "1": Study(
         study_id="1",
@@ -59,12 +75,8 @@ STUDIES: dict[str, Study] = {
         study_id="2",
         title="3-D branching airway",
         project="branching-airway-3d",
-        built=False,
-        mesh_levels=(
-            MeshLevel("100k", 100_000, 100_000),
-            MeshLevel("300k", 300_000, 300_000),
-            MeshLevel("1M", 1_000_000, 1_000_000),
-        ),
+        built=True,
+        mesh_levels=_airway_levels(),
         compare="flow_split",
     ),
     "3": Study(
@@ -90,7 +102,7 @@ def get_study(study_id: str) -> Study:
     if not study.built:
         raise ValueError(
             f"Case Study #{study.study_id} ({study.title}) is not built yet. "
-            "The harness is ready for it; this PR only prepares Case Study #1."
+            "The harness is ready for it; this study is not built yet."
         )
     return study
 
@@ -105,4 +117,8 @@ def apply_study_mesh(study: Study, case_dir: Path, mesh_level: str) -> MeshLevel
         level: PipeMeshLevel = level_for(mesh_level)
         apply_level(case_dir, level)
         return MeshLevel(level.name, level.target_cells, level.cells)
+    if study.study_id == "2":
+        airway: AirwayMeshLevel = airway_level_for(mesh_level)
+        apply_airway_level(case_dir, airway)
+        return MeshLevel(airway.name, airway.target_cells, airway.cells)
     raise ValueError(f"Mesh generation for Case Study #{study.study_id} is not built yet.")

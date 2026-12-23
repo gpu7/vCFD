@@ -96,6 +96,40 @@ def _outlet_patches(text: str) -> list[str]:
     return [name for name in _patch_bodies(text) if "outlet" in name.lower()]
 
 
+_PHI_SUM = re.compile(
+    r"surfaceFieldValue\s+(\S+)\s+write:\s*\n\s*sum\([^)]+\)\s+of\s+phi\s+=\s+([^\s]+)",
+    re.IGNORECASE,
+)
+
+
+def parse_phi_log(text: str) -> dict[str, float | None]:
+    """Last inlet/outlet phi sums from surfaceFieldValue log lines."""
+    found: dict[str, float] = {}
+    for match in _PHI_SUM.finditer(text):
+        try:
+            found[match.group(1)] = float(match.group(2))
+        except ValueError:
+            continue
+    inlet = found.get("inletPhi")
+    left = found.get("outletLeftPhi")
+    right = found.get("outletRightPhi")
+    split_left = split_right = mass = None
+    if left is not None and right is not None and abs(left) + abs(right) > 0:
+        total = abs(left) + abs(right)
+        split_left = abs(left) / total
+        split_right = abs(right) / total
+        if inlet is not None and abs(inlet) > 0:
+            mass = abs(abs(inlet) - total) / abs(inlet)
+    return {
+        "flow_split_left": split_left,
+        "flow_split_right": split_right,
+        "mass_balance_rel": mass,
+        "phi_inlet": inlet,
+        "phi_outlet_left": left,
+        "phi_outlet_right": right,
+    }
+
+
 def extract_run_metrics(case_dir: Path) -> dict[str, Any]:
     """Inlet-to-outlet pressure drop and max / centerline speed from solved fields."""
     empty = {
@@ -105,6 +139,9 @@ def extract_run_metrics(case_dir: Path) -> dict[str, Any]:
         "u_centerline_m_s": None,
         "density_kg_m3": case_density(case_dir),
         "metrics_time": None,
+        "flow_split_left": None,
+        "flow_split_right": None,
+        "mass_balance_rel": None,
     }
     time_name = latest_result_time(case_dir)
     if time_name is None:
@@ -135,6 +172,7 @@ def extract_run_metrics(case_dir: Path) -> dict[str, Any]:
     elif pressure:
         # Fall back to internal min/max only when patch values were not written.
         delta_kin = max(pressure) - min(pressure)
+    split = _flow_split(case_dir / time_name / "U")
     return {
         "delta_p_pa": None if delta_kin is None else density * delta_kin,
         "delta_p_kinematic": delta_kin,
@@ -142,7 +180,61 @@ def extract_run_metrics(case_dir: Path) -> dict[str, Any]:
         "u_centerline_m_s": u_centerline if u_centerline is not None else u_max,
         "density_kg_m3": density,
         "metrics_time": time_name,
+        "flow_split_left": split["left"],
+        "flow_split_right": split["right"],
+        "mass_balance_rel": split["mass_balance_rel"],
     }
+
+
+def _flow_split(u_path: Path) -> dict[str, float | None]:
+    """Estimate daughter flow split from outlet patch speed averages."""
+    empty = {"left": None, "right": None, "mass_balance_rel": None}
+    if not u_path.is_file():
+        return empty
+    text = u_path.read_text(encoding="utf-8", errors="replace")
+    left = _patch_mean_speed(text, "outletLeft")
+    right = _patch_mean_speed(text, "outletRight")
+    inlet = _patch_mean_speed(text, "inlet")
+    if left is None or right is None:
+        return empty
+    total = left + right
+    if total <= 0:
+        return empty
+    mass = None
+    if inlet is not None and inlet > 0:
+        # Speed averages are not fluxes; this is a coarse check until phi is logged.
+        mass = abs((left + right) - inlet) / inlet
+    return {"left": left / total, "right": right / total, "mass_balance_rel": mass}
+
+
+def _patch_mean_speed(text: str, patch: str) -> float | None:
+    bodies = _patch_bodies(text)
+    block = bodies.get(patch)
+    if block is None:
+        return None
+    uniform = re.search(
+        r"value\s+uniform\s+\(\s*([^\)]+)\)\s*;",
+        block,
+    )
+    if uniform:
+        comps = [float(x) for x in uniform.group(1).split()]
+        return math.sqrt(sum(c * c for c in comps[:3]))
+    nonuniform = re.search(
+        r"value\s+nonuniform\s+List<vector>\s*(\d+)\s*\((.*?)\)\s*;",
+        block,
+        re.DOTALL,
+    )
+    if not nonuniform:
+        return None
+    speeds = []
+    for line in nonuniform.group(2).splitlines():
+        parts = line.replace("(", " ").replace(")", " ").split()
+        if len(parts) >= 3:
+            x, y, z = float(parts[0]), float(parts[1]), float(parts[2])
+            speeds.append(math.sqrt(x * x + y * y + z * z))
+    if not speeds:
+        return None
+    return sum(speeds) / len(speeds)
 
 
 def _centerline_speed(

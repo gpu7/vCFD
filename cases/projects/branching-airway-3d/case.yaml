@@ -1,0 +1,37 @@
+name: branching-airway-3d
+status: built for campaign harness; live timings pending on openfoam-gpu
+geometry: idealized_branching_airway_3d
+geometry_label: "idealized, illustrative geometry — not patient-specific clinical data"
+mesh_route: in-house SDF STL + snappyHexMesh
+mesh_cells:
+  100k: 136490
+  300k: 262361
+  1M: 908618
+dimensions:
+  parent_diameter_m: 0.018
+  parent_length_m: 0.100
+  daughter_diameter_m: 0.012
+  daughter_length_m: 0.060
+  branch_angle_deg: 65
+  carina_blend_m: 0.0025
+nu: 1.5e-5
+density: 1.2
+U_in_m_s: 0.5
+Re: 600
+Re_basis: U_in * D / nu with D = 0.018 m
+solver:
+  application: simpleFoam
+  turbulence: laminar
+boundary_conditions:
+  inlet:
+    U: fixedValue (0 0 0.5)
+    p: zeroGradient
+  outletLeft:
+    U: zeroGradient
+    p: fixedValue 0
+  outletRight:
+    U: zeroGradient
+    p: fixedValue 0
+  walls:
+    U: noSlip
+    p: zeroGradient

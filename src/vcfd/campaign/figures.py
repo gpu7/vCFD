@@ -74,8 +74,116 @@ SaveScreenshot(out_png, view, ImageResolution=[800, 800])
 '''
 
 
-def write_pvbatch_scripts(out_dir: Path, case_foam: str) -> dict[str, str]:
+PVBATCH_AIRWAY_GEOMETRY = '''\
+# pvbatch: airway mesh/geometry view. Idealized, illustrative geometry.
+from paraview.simple import *
+case_foam = "{case_foam}"
+out_png = "{out_png}"
+reader = OpenFOAMReader(FileName=case_foam)
+reader.MeshRegions = ["internalMesh"]
+UpdatePipeline()
+view = GetActiveViewOrCreate("RenderView")
+view.ViewSize = [1200, 800]
+display = Show(reader, view)
+display.Representation = "Surface With Edges"
+view.ResetCamera()
+view.CameraPosition = [0.08, -0.12, 0.08]
+view.CameraFocalPoint = [0.0, 0.0, 0.08]
+view.CameraViewUp = [0.0, 0.0, 1.0]
+Render()
+SaveScreenshot(out_png, view, ImageResolution=[1200, 800])
+'''
+
+PVBATCH_AIRWAY_SLICE = '''\
+# pvbatch: velocity magnitude on the y=0 symmetry slice.
+from paraview.simple import *
+case_foam = "{case_foam}"
+out_png = "{out_png}"
+reader = OpenFOAMReader(FileName=case_foam)
+reader.MeshRegions = ["internalMesh"]
+reader.CellArrays = ["U", "p"]
+UpdatePipeline()
+slice_filter = Slice(Input=reader)
+slice_filter.SliceType = "Plane"
+slice_filter.SliceType.Origin = [0.0, 0.0, 0.08]
+slice_filter.SliceType.Normal = [0.0, 1.0, 0.0]
+UpdatePipeline()
+view = GetActiveViewOrCreate("RenderView")
+view.ViewSize = [1200, 800]
+display = Show(slice_filter, view)
+ColorBy(display, ("CELLS", "U", "Magnitude"))
+display.SetScalarBarVisibility(view, True)
+lut = GetColorTransferFunction("U")
+lut.RescaleTransferFunction(0.0, 1.0)
+view.ResetCamera()
+view.CameraPosition = [0.0, -0.18, 0.08]
+view.CameraFocalPoint = [0.0, 0.0, 0.08]
+view.CameraViewUp = [0.0, 0.0, 1.0]
+Render()
+SaveScreenshot(out_png, view, ImageResolution=[1200, 800])
+'''
+
+PVBATCH_AIRWAY_CARINA = '''\
+# pvbatch: vorticity magnitude near the carina.
+from paraview.simple import *
+case_foam = "{case_foam}"
+out_png = "{out_png}"
+reader = OpenFOAMReader(FileName=case_foam)
+reader.MeshRegions = ["internalMesh"]
+reader.CellArrays = ["U"]
+UpdatePipeline()
+grad = Gradient(Input=reader)
+grad.ScalarArray = ["POINTS", "U"]
+grad.ComputeVorticity = 1
+UpdatePipeline()
+slice_filter = Slice(Input=grad)
+slice_filter.SliceType = "Plane"
+slice_filter.SliceType.Origin = [0.0, 0.0, 0.100]
+slice_filter.SliceType.Normal = [0.0, 1.0, 0.0]
+UpdatePipeline()
+view = GetActiveViewOrCreate("RenderView")
+view.ViewSize = [1000, 800]
+display = Show(slice_filter, view)
+ColorBy(display, ("POINTS", "Vorticity", "Magnitude"))
+display.SetScalarBarVisibility(view, True)
+view.ResetCamera()
+view.CameraPosition = [0.0, -0.08, 0.105]
+view.CameraFocalPoint = [0.0, 0.0, 0.105]
+view.CameraViewUp = [0.0, 0.0, 1.0]
+Render()
+SaveScreenshot(out_png, view, ImageResolution=[1000, 800])
+'''
+
+
+def write_pvbatch_scripts(
+    out_dir: Path, case_foam: str, study_id: str = "1"
+) -> dict[str, str]:
     out_dir.mkdir(parents=True, exist_ok=True)
+    if str(study_id) == "2":
+        paths = {
+            "geometry": out_dir / "airway_geometry.py",
+            "velocity_slice": out_dir / "airway_velocity_slice.py",
+            "carina_vorticity": out_dir / "airway_carina_vorticity.py",
+        }
+        paths["geometry"].write_text(
+            PVBATCH_AIRWAY_GEOMETRY.format(
+                case_foam=case_foam, out_png=str(out_dir / "airway_geometry.png")
+            ),
+            encoding="utf-8",
+        )
+        paths["velocity_slice"].write_text(
+            PVBATCH_AIRWAY_SLICE.format(
+                case_foam=case_foam, out_png=str(out_dir / "airway_velocity_slice.png")
+            ),
+            encoding="utf-8",
+        )
+        paths["carina_vorticity"].write_text(
+            PVBATCH_AIRWAY_CARINA.format(
+                case_foam=case_foam, out_png=str(out_dir / "airway_carina_vorticity.png")
+            ),
+            encoding="utf-8",
+        )
+        return {key: str(path) for key, path in paths.items()}
     slice_path = out_dir / "pipe_axial_slice.py"
     outlet_path = out_dir / "pipe_outlet_profile.py"
     slice_path.write_text(
@@ -93,6 +201,22 @@ def write_pvbatch_scripts(out_dir: Path, case_foam: str) -> dict[str, str]:
         encoding="utf-8",
     )
     return {"axial_slice": str(slice_path), "outlet_profile": str(outlet_path)}
+
+
+def write_airway_split_svg(
+    left: float | None, right: float | None, dest: Path
+) -> Path:
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    left_pct = 0.0 if left is None else 100.0 * left
+    right_pct = 0.0 if right is None else 100.0 * right
+    dest.write_text(
+        _svg_bars(
+            [("left %", left_pct), ("right %", right_pct)],
+            "Airway flow split (idealized geometry)",
+        ),
+        encoding="utf-8",
+    )
+    return dest
 
 
 def write_residual_svg(log_text: str, dest: Path) -> Path:

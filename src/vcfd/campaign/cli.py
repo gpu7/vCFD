@@ -55,6 +55,7 @@ def build_parser() -> argparse.ArgumentParser:
     figs.add_argument("--out", type=Path, required=True)
     figs.add_argument("--case-foam", default="case.foam")
     figs.add_argument("--runs", type=Path, default=None)
+    figs.add_argument("--study", default="1")
     return parser
 
 
@@ -113,7 +114,7 @@ def main(argv: list[str] | None = None) -> int:
                 repo_root=repo,
             )
             write_timing_svg(payload["summary"], results / "timing.svg")
-            write_pvbatch_scripts(results / "pvbatch", "case.foam")
+            write_pvbatch_scripts(results / "pvbatch", "case.foam", study_id=args.study)
             print(json.dumps({k: payload[k] for k in ("study", "stop_reason", "tables")}, indent=2))
             return 0
         if args.cmd == "table":
@@ -122,7 +123,7 @@ def main(argv: list[str] | None = None) -> int:
             print(json.dumps(paths, indent=2))
             return 0
         if args.cmd == "figures":
-            scripts = write_pvbatch_scripts(args.out, args.case_foam)
+            scripts = write_pvbatch_scripts(args.out, args.case_foam, study_id=args.study)
             if args.runs:
                 summary = summarize_runs(load_run_records(args.runs))
                 write_timing_svg(summary, args.out / "timing.svg")

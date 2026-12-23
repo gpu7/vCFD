@@ -19,7 +19,7 @@ from vcfd.campaign.constants import (
     MAX_RUNTIME_SEC,
     TARGET_SOLVE_SEC,
 )
-from vcfd.campaign.fields import extract_run_metrics
+from vcfd.campaign.fields import extract_run_metrics, parse_phi_log
 from vcfd.campaign.logs import early_stop_reason, parse_check_mesh, parse_solver_log
 from vcfd.campaign.modes import (
     apply_mode_dictionaries,
@@ -281,7 +281,7 @@ def run_one(
     else:
         mesh_log, mesh_code = _docker_logged(
             case_dir,
-            mesh_command(),
+            mesh_command(study.study_id),
             mode,
             image,
             max_runtime_sec,
@@ -356,6 +356,15 @@ def run_one(
     record["u_centerline_m_s"] = metrics["u_centerline_m_s"]
     record["density_kg_m3"] = metrics["density_kg_m3"]
     record["metrics_time"] = metrics["metrics_time"]
+    phi = parse_phi_log(solve_log)
+    record["flow_split_left"] = phi["flow_split_left"] or metrics.get("flow_split_left")
+    record["flow_split_right"] = phi["flow_split_right"] or metrics.get("flow_split_right")
+    record["mass_balance_rel"] = (
+        phi["mass_balance_rel"]
+        if phi["mass_balance_rel"] is not None
+        else metrics.get("mass_balance_rel")
+    )
+    record["phi"] = phi
 
     if mode == GPU_MODE:
         report = build_report(

@@ -6,10 +6,11 @@ import json
 import subprocess
 from pathlib import Path
 
+from vcfd.campaign.airway_mesh import AIRWAY_LEVELS
 from vcfd.campaign.budget import BudgetExceeded, assert_can_start, charge, load_budget
 from vcfd.campaign.campaign import plan_runs, run_campaign
 from vcfd.campaign.constants import IMAGE, MAX_RUNTIME_SEC, MODES
-from vcfd.campaign.fields import extract_run_metrics, patch_average_scalar
+from vcfd.campaign.fields import extract_run_metrics, parse_phi_log, patch_average_scalar
 from vcfd.campaign.figures import write_pvbatch_scripts, write_residual_svg, write_timing_svg
 from vcfd.campaign.logs import early_stop_reason, parse_check_mesh, parse_solver_log
 from vcfd.campaign.modes import (
@@ -28,6 +29,7 @@ from vcfd.gpu_verify import offload_confirmed
 REPO = Path(__file__).resolve().parents[1]
 PIPE = REPO / "cases" / "projects" / "laminar-pipe-flow-case2-3d"
 SMOKE = REPO / "cases" / "projects" / "laminar-pipe-flow-case2-3d-gpu"
+AIRWAY = REPO / "cases" / "projects" / "branching-airway-3d"
 
 
 def test_pipe_cpu_dictionaries_stay_the_committed_defaults() -> None:
@@ -276,18 +278,51 @@ def test_mock_run_one_cpu_and_gpu(tmp_path: Path) -> None:
     )
     assert offload_confirmed(gpu_log) is True
     assert (PIPE / "system" / "fvSolution").read_text(encoding="utf-8").count("GAMG") == 1
+    airway = run_one(
+        study_id="2",
+        mesh_level="100k",
+        mode="cpu-serial",
+        repeat=1,
+        work_root=work,
+        budget_path=budget,
+        backend="mock",
+        repo_root=REPO,
+    )
+    assert airway["converged"] is True
+    assert airway["project"] == "branching-airway-3d"
+    snap = (Path(airway["case_dir"]) / "system" / "snappyHexMeshDict").read_text(encoding="utf-8")
+    assert "locationInMesh" in snap
 
 
-def test_study_2_is_registered_but_not_built() -> None:
+def test_study_2_is_built_and_study_3_is_not() -> None:
+    study = get_study("2")
+    assert study.project == "branching-airway-3d"
+    assert [level.name for level in study.mesh_levels] == ["100k", "300k", "1M"]
+    planned = plan_runs("2", repeats=1, mesh_levels=("100k",))
+    assert len(planned) == len(MODES)
     try:
-        get_study("2")
+        get_study("3")
     except ValueError as exc:
         assert "not built yet" in str(exc)
     else:
-        raise AssertionError("study 2 should not run in this PR")
-    planned = plan_runs("1", repeats=1, mesh_levels=("50k",))
-    assert len(planned) == len(MODES)
+        raise AssertionError("study 3 should not run yet")
+    planned_pipe = plan_runs("1", repeats=1, mesh_levels=("50k",))
+    assert len(planned_pipe) == len(MODES)
     assert MAX_RUNTIME_SEC == 1200
+
+
+def test_airway_case_physics_and_label() -> None:
+    facts = assert_campaign_physics(AIRWAY)
+    assert facts["application"] == "simpleFoam"
+    readme = (AIRWAY / "README.md").read_text(encoding="utf-8")
+    assert "idealized, illustrative geometry" in readme.lower()
+    assert "not patient-specific clinical data" in readme.lower()
+    control = (AIRWAY / "system" / "controlDict").read_text(encoding="utf-8")
+    solution = (AIRWAY / "system" / "fvSolution").read_text(encoding="utf-8")
+    assert "GAMG" in solution
+    assert "petscFoam" not in control
+    assert (AIRWAY / "constant" / "triSurface" / "walls.stl").is_file()
+    assert AIRWAY_LEVELS[0].cells > 100_000
 
 
 def test_mock_campaign_and_wrapper_plan(tmp_path: Path) -> None:
@@ -308,6 +343,8 @@ def test_mock_campaign_and_wrapper_plan(tmp_path: Path) -> None:
     assert (results / "timing.csv").is_file()
     scripts = write_pvbatch_scripts(results / "pvbatch", "case.foam")
     assert Path(scripts["axial_slice"]).is_file()
+    airway_scripts = write_pvbatch_scripts(results / "pvbatch2", "case.foam", study_id="2")
+    assert Path(airway_scripts["geometry"]).is_file()
     write_residual_svg(
         "Time = 1\nGAMG:  Solving for p, Initial residual = 0.1, Final residual = 0.01\n",
         results / "residuals.svg",
@@ -323,8 +360,18 @@ def test_mock_campaign_and_wrapper_plan(tmp_path: Path) -> None:
     data = json.loads(plan.stdout)
     assert data["image"] == IMAGE
     assert data["max_runtime_sec"] == 1200
+    planned_airway = subprocess.run(
+        ["bash", "scripts/campaign-benchmark.sh", "plan", "--study", "2", "--repeats", "1"],
+        cwd=REPO,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert planned_airway.returncode == 0, planned_airway.stderr
+    airway_plan = json.loads(planned_airway.stdout)
+    assert airway_plan["project"] == "branching-airway-3d"
     refused = subprocess.run(
-        ["bash", "scripts/campaign-benchmark.sh", "plan", "--study", "2"],
+        ["bash", "scripts/campaign-benchmark.sh", "plan", "--study", "3"],
         cwd=REPO,
         capture_output=True,
         text=True,
@@ -428,6 +475,18 @@ def test_extract_pressure_drop_and_max_velocity(tmp_path: Path) -> None:
     p_text = (time_dir / "p").read_text(encoding="utf-8")
     assert patch_average_scalar(p_text, "inlet") == 3.3
     assert patch_average_scalar(p_text, "outlet") == 0.0
+    phi = parse_phi_log(
+        "surfaceFieldValue inletPhi write:\n"
+        "    sum(inlet) of phi = -0.00011778253\n"
+        "surfaceFieldValue outletLeftPhi write:\n"
+        "    sum(outletLeft) of phi = 5.873807e-05\n"
+        "surfaceFieldValue outletRightPhi write:\n"
+        "    sum(outletRight) of phi = 5.9110236e-05\n"
+    )
+    assert phi["flow_split_left"] is not None
+    assert abs(phi["flow_split_left"] - 0.5) < 0.01
+    assert phi["mass_balance_rel"] is not None
+    assert phi["mass_balance_rel"] < 0.01
 
 
 def _copy_system(case: Path) -> None:

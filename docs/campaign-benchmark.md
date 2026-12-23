@@ -1,6 +1,6 @@
 # CPU vs CPU+GPU campaign harness
 
-This is the shared guarded harness for the three internal-airflow case studies. Case Study #1 is the existing 3-D laminar pipe `laminar-pipe-flow-case2-3d`. Case Studies #2 and #3 reuse the same wrapper once those geometries exist.
+This is the shared guarded harness for the three internal-airflow case studies. Case Study #1 is the existing 3-D laminar pipe `laminar-pipe-flow-case2-3d`. Case Study #2 is the idealized branching airway `branching-airway-3d`. Case Study #3 reuses the same wrapper once that geometry exists.
 
 Live solves run on `openfoam-gpu` (`g4dn.xlarge`, 4 vCPUs, Tesla T4) in the CUDA image `vcfd-openfoam-cuda:v2506`. The Mac Docker CPU path is unchanged. `scripts/verify-gpu-solve.sh` still swaps in `.gpu` dictionaries for the existing GPU smoke check.
 
@@ -73,3 +73,17 @@ Hourly cost uses g4dn.xlarge Linux on-demand in us-east-1 at $0.526/hour, record
 The committed pipe keeps the CPU dictionaries (`endTime` 1000, GAMG / PBiCG) and the 50,000-cell O-grid. GPU dictionaries sit beside them so a converged CPU+GPU run is possible. The earlier GPU smoke case `laminar-pipe-flow-case2-3d-gpu` still stops at iteration 20 and is not a benchmark.
 
 The harness copies the project into `cases/workspace/campaign/`, scales the O-grid, and sets `endTime` 2000 on that copy. Compare with Hagen–Poiseuille after a converged solve.
+
+## Case Study #2
+
+`branching-airway-3d` is an idealized 3-D trachea splitting into two bronchi. **Idealized, illustrative geometry — not patient-specific clinical data.** Parent diameter 18 mm and length 100 mm; daughters 12 mm and 60 mm; 65° between daughters; 2.5 mm rounded carina. Mesh route: in-house STL + `snappyHexMesh`. Parent Re = 600 at 0.5 m/s, `nu = 1.5e-5` m²/s.
+
+```bash
+./scripts/campaign-benchmark.sh plan --study 2
+./scripts/campaign-benchmark.sh run --study 2 --backend docker
+./scripts/campaign-benchmark.sh figures --study 2 --out cases/workspace/campaign/results --case-foam cases/workspace/campaign/CASE/case.foam
+/usr/bin/pvbatch scripts/pvbatch/airway_geometry.py CASE.foam airway_geometry.png
+/usr/bin/pvbatch scripts/pvbatch/airway_velocity_slice.py CASE.foam airway_velocity_slice.png
+/usr/bin/pvbatch scripts/pvbatch/airway_carina_vorticity.py CASE.foam airway_carina_vorticity.png
+```
+
