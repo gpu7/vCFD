@@ -155,10 +155,108 @@ SaveScreenshot(out_png, view, ImageResolution=[1000, 800])
 '''
 
 
+PVBATCH_INHALER_GEOMETRY = '''\
+# pvbatch: inhaler mesh/geometry. Idealized, illustrative geometry.
+from paraview.simple import *
+case_foam = "{case_foam}"
+out_png = "{out_png}"
+reader = OpenFOAMReader(FileName=case_foam)
+reader.MeshRegions = ["internalMesh"]
+UpdatePipeline()
+view = GetActiveViewOrCreate("RenderView")
+view.ViewSize = [1200, 800]
+display = Show(reader, view)
+display.Representation = "Surface With Edges"
+view.ResetCamera()
+view.CameraPosition = [0.04, -0.04, 0.03]
+view.CameraFocalPoint = [0.0, 0.0, 0.014]
+view.CameraViewUp = [0.0, 0.0, 1.0]
+Render()
+SaveScreenshot(out_png, view, ImageResolution=[1200, 800])
+'''
+
+PVBATCH_INHALER_SLICE = '''\
+# pvbatch: velocity magnitude on the chamber mid-plane.
+from paraview.simple import *
+case_foam = "{case_foam}"
+out_png = "{out_png}"
+reader = OpenFOAMReader(FileName=case_foam)
+reader.MeshRegions = ["internalMesh"]
+reader.CellArrays = ["U", "p"]
+UpdatePipeline()
+slice_filter = Slice(Input=reader)
+slice_filter.SliceType = "Plane"
+slice_filter.SliceType.Origin = [0.0, 0.0, 0.005]
+slice_filter.SliceType.Normal = [0.0, 0.0, 1.0]
+UpdatePipeline()
+view = GetActiveViewOrCreate("RenderView")
+view.ViewSize = [900, 900]
+display = Show(slice_filter, view)
+ColorBy(display, ("CELLS", "U", "Magnitude"))
+display.SetScalarBarVisibility(view, True)
+view.ResetCamera()
+Render()
+SaveScreenshot(out_png, view, ImageResolution=[900, 900])
+'''
+
+PVBATCH_INHALER_SWIRL = '''\
+# pvbatch: vorticity magnitude in the swirl chamber.
+from paraview.simple import *
+case_foam = "{case_foam}"
+out_png = "{out_png}"
+reader = OpenFOAMReader(FileName=case_foam)
+reader.MeshRegions = ["internalMesh"]
+reader.CellArrays = ["U"]
+UpdatePipeline()
+grad = Gradient(Input=reader)
+grad.ScalarArray = ["POINTS", "U"]
+grad.ComputeVorticity = 1
+UpdatePipeline()
+slice_filter = Slice(Input=grad)
+slice_filter.SliceType = "Plane"
+slice_filter.SliceType.Origin = [0.0, 0.0, 0.005]
+slice_filter.SliceType.Normal = [0.0, 0.0, 1.0]
+UpdatePipeline()
+view = GetActiveViewOrCreate("RenderView")
+view.ViewSize = [900, 900]
+display = Show(slice_filter, view)
+ColorBy(display, ("POINTS", "Vorticity", "Magnitude"))
+display.SetScalarBarVisibility(view, True)
+view.ResetCamera()
+Render()
+SaveScreenshot(out_png, view, ImageResolution=[900, 900])
+'''
+
+
 def write_pvbatch_scripts(
     out_dir: Path, case_foam: str, study_id: str = "1"
 ) -> dict[str, str]:
     out_dir.mkdir(parents=True, exist_ok=True)
+    if str(study_id) == "3":
+        paths = {
+            "geometry": out_dir / "inhaler_geometry.py",
+            "velocity_slice": out_dir / "inhaler_velocity_slice.py",
+            "swirl": out_dir / "inhaler_swirl.py",
+        }
+        paths["geometry"].write_text(
+            PVBATCH_INHALER_GEOMETRY.format(
+                case_foam=case_foam, out_png=str(out_dir / "inhaler_geometry.png")
+            ),
+            encoding="utf-8",
+        )
+        paths["velocity_slice"].write_text(
+            PVBATCH_INHALER_SLICE.format(
+                case_foam=case_foam, out_png=str(out_dir / "inhaler_velocity_slice.png")
+            ),
+            encoding="utf-8",
+        )
+        paths["swirl"].write_text(
+            PVBATCH_INHALER_SWIRL.format(
+                case_foam=case_foam, out_png=str(out_dir / "inhaler_swirl.png")
+            ),
+            encoding="utf-8",
+        )
+        return {key: str(path) for key, path in paths.items()}
     if str(study_id) == "2":
         paths = {
             "geometry": out_dir / "airway_geometry.py",

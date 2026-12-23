@@ -1,0 +1,18 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| Idealized, illustrative geometry — not a specific commercial device.     |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      transportProperties;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+transportModel  Newtonian;
+
+// Air kinematic viscosity. Density 1.2 kg/m^3 is used only to report pascals.
+nu              nu [ 0 2 -1 0 0 0 0 ] 1.5e-5;
+
+// ************************************************************************* //

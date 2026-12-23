@@ -15,6 +15,16 @@ from vcfd.campaign.airway_mesh import (
 from vcfd.campaign.airway_mesh import (
     level_for as airway_level_for,
 )
+from vcfd.campaign.inhaler_mesh import (
+    INHALER_LEVELS,
+    InhalerMeshLevel,
+)
+from vcfd.campaign.inhaler_mesh import (
+    apply_level as apply_inhaler_level,
+)
+from vcfd.campaign.inhaler_mesh import (
+    level_for as inhaler_level_for,
+)
 from vcfd.campaign.pipe_mesh import PIPE_LEVELS, PipeMeshLevel, apply_level, level_for
 
 
@@ -62,6 +72,12 @@ def _airway_levels() -> tuple[MeshLevel, ...]:
     )
 
 
+def _inhaler_levels() -> tuple[MeshLevel, ...]:
+    return tuple(
+        MeshLevel(level.name, level.target_cells, level.cells) for level in INHALER_LEVELS
+    )
+
+
 STUDIES: dict[str, Study] = {
     "1": Study(
         study_id="1",
@@ -83,12 +99,8 @@ STUDIES: dict[str, Study] = {
         study_id="3",
         title="3-D inhaler swirl passage",
         project="inhaler-passage-3d",
-        built=False,
-        mesh_levels=(
-            MeshLevel("100k", 100_000, 100_000),
-            MeshLevel("300k", 300_000, 300_000),
-            MeshLevel("1M", 1_000_000, 1_000_000),
-        ),
+        built=True,
+        mesh_levels=_inhaler_levels(),
         compare="swirl",
     ),
 }
@@ -121,4 +133,8 @@ def apply_study_mesh(study: Study, case_dir: Path, mesh_level: str) -> MeshLevel
         airway: AirwayMeshLevel = airway_level_for(mesh_level)
         apply_airway_level(case_dir, airway)
         return MeshLevel(airway.name, airway.target_cells, airway.cells)
+    if study.study_id == "3":
+        inhaler: InhalerMeshLevel = inhaler_level_for(mesh_level)
+        apply_inhaler_level(case_dir, inhaler)
+        return MeshLevel(inhaler.name, inhaler.target_cells, inhaler.cells)
     raise ValueError(f"Mesh generation for Case Study #{study.study_id} is not built yet.")

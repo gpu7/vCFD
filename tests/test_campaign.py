@@ -293,20 +293,30 @@ def test_mock_run_one_cpu_and_gpu(tmp_path: Path) -> None:
     assert airway["project"] == "branching-airway-3d"
     snap = (Path(airway["case_dir"]) / "system" / "snappyHexMeshDict").read_text(encoding="utf-8")
     assert "locationInMesh" in snap
+    inhaler = run_one(
+        study_id="3",
+        mesh_level="100k",
+        mode="cpu-serial",
+        repeat=1,
+        work_root=work,
+        budget_path=budget,
+        backend="mock",
+        repo_root=REPO,
+    )
+    assert inhaler["converged"] is True
+    assert inhaler["project"] == "inhaler-passage-3d"
 
 
-def test_study_2_is_built_and_study_3_is_not() -> None:
+def test_study_2_and_study_3_are_built() -> None:
     study = get_study("2")
     assert study.project == "branching-airway-3d"
     assert [level.name for level in study.mesh_levels] == ["100k", "300k", "1M"]
     planned = plan_runs("2", repeats=1, mesh_levels=("100k",))
     assert len(planned) == len(MODES)
-    try:
-        get_study("3")
-    except ValueError as exc:
-        assert "not built yet" in str(exc)
-    else:
-        raise AssertionError("study 3 should not run yet")
+    inhaler = get_study("3")
+    assert inhaler.project == "inhaler-passage-3d"
+    planned_inhaler = plan_runs("3", repeats=1, mesh_levels=("100k",))
+    assert len(planned_inhaler) == len(MODES)
     planned_pipe = plan_runs("1", repeats=1, mesh_levels=("50k",))
     assert len(planned_pipe) == len(MODES)
     assert MAX_RUNTIME_SEC == 1200
@@ -371,15 +381,15 @@ def test_mock_campaign_and_wrapper_plan(tmp_path: Path) -> None:
     assert planned_airway.returncode == 0, planned_airway.stderr
     airway_plan = json.loads(planned_airway.stdout)
     assert airway_plan["project"] == "branching-airway-3d"
-    refused = subprocess.run(
-        ["bash", "scripts/campaign-benchmark.sh", "plan", "--study", "3"],
+    planned_study3 = subprocess.run(
+        ["bash", "scripts/campaign-benchmark.sh", "plan", "--study", "3", "--repeats", "1"],
         cwd=REPO,
         capture_output=True,
         text=True,
         check=False,
     )
-    assert refused.returncode == 2
-    assert "not built yet" in refused.stderr
+    assert planned_study3.returncode == 0, planned_study3.stderr
+    assert json.loads(planned_study3.stdout)["project"] == "inhaler-passage-3d"
     stripped = subprocess.run(
         ["bash", "scripts/campaign-benchmark.sh", "plan", "--study", "1", "--repeats", "1"],
         cwd=REPO,
