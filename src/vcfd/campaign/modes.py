@@ -125,7 +125,8 @@ def solve_command(mode: str, solver: str = "simpleFoam") -> str:
     if mode == "cpu-parallel":
         return (
             "decomposePar && "
-            f"mpirun --allow-run-as-root -np {PARALLEL_RANKS} {solver} -parallel "
+            "mpirun --allow-run-as-root --use-hwthread-cpus "
+            f"-np {PARALLEL_RANKS} {solver} -parallel "
             "&& reconstructPar"
         )
     return solver
