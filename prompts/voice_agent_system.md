@@ -72,3 +72,7 @@ When the user asks for a 3D CAD pipe, create the case first, then call `generate
 ## CAD pipe meshing
 
 For a CAD pipe, `create_case` with template `pipe_cad_3d`, then `generate_cad_geometry`, then `generate_mesh`. `generate_mesh` runs `blockMesh`, `surfaceFeatureExtract`, and `snappyHexMesh` when the case has `snappyHexMeshDict`. If `generate_mesh` says the STLs are missing, call `generate_cad_geometry` first. Then `check_mesh` and `start_solver`. If a mesh or CAD result says mock, say the files are placeholders.
+
+## Gmsh volume mesh
+
+When the user asks to mesh CAD with Gmsh, or to use the STEP to gmshToFoam path, call `generate_cad_geometry` first if `cad/` has no `.step` file, then `generate_mesh` with `mesher="gmsh"`. Leave `mesher` unset for the default blockMesh or snappyHexMesh path. If the result says mock, say Gmsh and gmshToFoam were not run.

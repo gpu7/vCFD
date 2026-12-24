@@ -31,6 +31,7 @@ The end-to-end round-trip from geometry through mesh, solve, and ParaView review
 - Python 3.12+ and [uv](https://github.com/astral-sh/uv)
 - Optional: Docker (for real OpenFOAM; mock mode works offline)
 - Optional: FreeCAD (`FreeCADCmd`) for `generate_cad_geometry` in docker/native mode
+- Optional: Gmsh for `generate_mesh(..., mesher="gmsh")` in docker/native mode
 - Optional: ParaView (visualization)
 - [Grok Build](https://x.ai) for agentic development / local MCP
 
@@ -90,7 +91,7 @@ The official coarse-mesh baseline is the voice case `full_test` (Re 100, 50 axia
 
 ### CAD pipe geometry
 
-`generate_cad_geometry` writes a 3-D pipe as `.FCStd`, `.step`, and named meter-scaled STLs (`inlet`, `outlet`, `walls`) under an existing case. Defaults: radius 0.5 m, length 10 m, axis `+X`. Mock mode writes placeholders and does not need FreeCAD. Use template `pipe_cad_3d`, then `generate_mesh` to run `blockMesh` → `surfaceFeatureExtract` → `snappyHexMesh -overwrite`. Details: [docs/mcp-tools.md](docs/mcp-tools.md).
+`generate_cad_geometry` writes a 3-D pipe as `.FCStd`, `.step`, and named meter-scaled STLs (`inlet`, `outlet`, `walls`) under an existing case. Defaults: radius 0.5 m, length 10 m, axis `+X`. Mock mode writes placeholders and does not need FreeCAD. Use template `pipe_cad_3d`, then `generate_mesh` to run `blockMesh` → `surfaceFeatureExtract` → `snappyHexMesh -overwrite`. Pass `mesher="gmsh"` to mesh the STEP file with Gmsh (MSH v2.2) and `gmshToFoam`. Details: [docs/mcp-tools.md](docs/mcp-tools.md).
 
 1. `create_case(name="cadpipe", template="pipe_cad_3d")`
 2. `generate_cad_geometry(case_name="cadpipe")`

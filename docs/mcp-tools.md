@@ -11,7 +11,7 @@
 | `clean_case` | Remove times/VTK (confirm) |
 | `set_pipe_parameters` | Geometry/fluid/mesh for pipe |
 | `generate_cad_geometry` | FreeCAD pipe CAD + named meter-scaled STLs |
-| `generate_mesh` | `blockMesh`, or `blockMesh` → `surfaceFeatureExtract` → `snappyHexMesh -overwrite` when `system/snappyHexMeshDict` is present |
+| `generate_mesh` | `blockMesh`, `snappyHexMesh`, or Gmsh (`mesher="gmsh"`: STEP → MSH v2.2 → `gmshToFoam`) |
 | `check_mesh` | checkMesh summary |
 | `start_solver` | Background solver → job_id |
 | `get_job_status` | Poll job |
@@ -66,9 +66,9 @@ Speakable loop: `create_case` → `generate_cad_geometry` → `generate_mesh` �
 
 ## `generate_mesh`
 
-Cases without `system/snappyHexMeshDict` still run `blockMesh` only. That keeps `hagen_poiseuille`, the Curle templates, and the planar-channel projects unchanged.
+`mesher` defaults to `"auto"`. `"auto"` keeps the previous dispatch: cases without `system/snappyHexMeshDict` still run `blockMesh` only. That keeps `hagen_poiseuille`, the Curle templates, and the planar-channel projects unchanged. `"blockMesh"` forces `blockMesh`. `"snappyHexMesh"` runs the snappy pipeline and fails if that dictionary is missing.
 
-When `system/snappyHexMeshDict` is present, `generate_mesh`:
+When `system/snappyHexMeshDict` is present and `mesher` is `"auto"` or `"snappyHexMesh"`, `generate_mesh`:
 
 1. Requires the STL files named in that dictionary, or at least one non-empty `constant/triSurface/*.stl`. Missing surfaces fail with a message to run `generate_cad_geometry` first.
 2. Runs `blockMesh` (background box).
@@ -76,6 +76,21 @@ When `system/snappyHexMeshDict` is present, `generate_mesh`:
 4. Runs `snappyHexMesh -overwrite`.
 
 A failed step stops the pipeline and returns the log tail. `background=true` starts the same sequence as one job. Mock mode writes a placeholder `polyMesh` and dummy `.eMesh` files so CI can exercise the dispatch without OpenFOAM.
+
+### Gmsh path (`mesher="gmsh"`)
+
+Use this after `generate_cad_geometry` when the volume mesh should come from the STEP solid instead of snappyHexMesh:
+
+`cad/<name>.step` → Gmsh (scale millimetres to metres, Physical Surfaces `inlet` / `outlet` / `walls`, Physical Volume `fluid`) → `cad/<name>.msh` (MSH v2.2) → `gmshToFoam cad/<name>.msh` → `constant/polyMesh/`.
+
+1. Requires a `.step` file in `cad/`, default `cad/<case>.step`. A missing STEP fails with a message to run `generate_cad_geometry` first. Paths stay inside the case directory.
+2. Sets `Geometry.OCCScaling` from `scale_factor` (default `0.001`) so FreeCAD millimetre STEP geometry becomes metres.
+3. Auto-classifies an axis-aligned `+X` pipe: min-X planar cap `inlet`, max-X planar cap `outlet`, remaining surfaces `walls`. Optional `face_map` overrides that mapping for custom CAD (`{"inlet": [1], "outlet": [2], "walls": [3]}`).
+4. Meshes the volume. `mesh_size_m` sets the target element size; `mesh_size_min_m` and `mesh_size_max_m` are optional bounds.
+5. Writes MSH version 2.2 (`Mesh.MshFileVersion = 2.2`) to `cad/<name>.msh`.
+6. Runs `gmshToFoam` through the OpenFOAM runner (Docker or native). `gmshToFoam` imports 2-D Physical Groups as `type patch;`, so the `walls` patch is rewritten to `type wall;`.
+
+`VCFD_GMSH_CMD` overrides Gmsh discovery. Empty discovery uses the `gmsh` Python package when it is installed, then `gmsh` on `PATH`, then `/opt/homebrew/bin/gmsh` and `/usr/local/bin/gmsh`. Docker or native mode without Gmsh is an error. Mock mode writes a minimal valid MSH v2.2 file with `mock: true` and a placeholder `polyMesh`, so CI needs neither Gmsh nor Docker. The tool `data` includes `mesher: "gmsh"`, `step_path`, `msh_path`, `commands_run`, and `patches_updated`.
 
 ## `compare_to_analytical`
 
