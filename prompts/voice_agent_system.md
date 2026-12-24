@@ -80,3 +80,7 @@ When the user asks to mesh CAD with Gmsh, or to use the STEP to gmshToFoam path,
 ## Parallel CPU MPI
 
 `start_solver` accepts optional `num_procs` for a local parallel CPU MPI run. Leave it unset or pass 1 for the serial solver. A value from 2 to 64 decomposes the mesh, runs the solver with `mpirun`, and reconstructs the latest time. This host stays on CPU.
+
+## Remote GPU solver
+
+For a large mesh on an already-running `openfoam-gpu` host, call `start_solver` with `backend="gpu"`. The first call without confirm returns a preview of the host, image, solver, and rank count. After the user agrees, call `start_solver` with `backend="gpu"` and `confirm=true`. This does not start or stop the instance. If SSH fails, say to verify `openfoam-gpu` is running and that the security group allows the current IP.

@@ -74,6 +74,15 @@ class Settings(BaseSettings):
     # Optional override for Gmsh. Empty uses the Python API, PATH, then Homebrew.
     gmsh_cmd: str | None = None
 
+    # Remote openfoam-gpu host. Connect only when the instance is already running.
+    # These settings never launch, start, stop, or modify EC2.
+    gpu_host: str | None = None
+    gpu_user: str = "ubuntu"
+    gpu_ssh_key: str | None = None
+    gpu_remote_dir: str = "/home/ubuntu/vCFD/cases/workspace/remote_mcp"
+    gpu_docker_image: str = "vcfd-openfoam-cuda:v2506"
+    gpu_cpu_docker_image: str = "opencfd/openfoam-default:2506"
+
     @field_validator(
         "openfoam_gpu_image",
         "openfoam_docker_platform",
@@ -81,6 +90,8 @@ class Settings(BaseSettings):
         "docker_extra_mounts",
         "freecad_cmd",
         "gmsh_cmd",
+        "gpu_host",
+        "gpu_ssh_key",
         mode="before",
     )
     @classmethod

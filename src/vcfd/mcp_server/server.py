@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import subprocess
+import sys
 import zipfile
 from pathlib import Path
 from typing import Any
@@ -51,6 +52,19 @@ from vcfd.mcp_server.paths import resolve_case_dir
 from vcfd.mcp_server.pipe3d_compare import compare_circular_pipe_3d
 from vcfd.mcp_server.pipe_params import set_pipe_parameters as apply_pipe_params
 from vcfd.mcp_server.planar_compare import compare_planar_channel
+from vcfd.mcp_server.remote_gpu import (
+    build_plan,
+    is_mock_mode,
+    job_meta_for_plan,
+    mock_gpu_script,
+    preflight_ssh,
+    prepare_local_case_for_gpu,
+    preview_data,
+    preview_summary,
+    real_gpu_command,
+    target_from_settings,
+    validate_backend,
+)
 from vcfd.mcp_server.responses import fail, ok
 from vcfd.mcp_server.snappy import (
     fit_pipe_cad_background,
@@ -79,6 +93,8 @@ mcp = FastMCP(
         "get_gpu_run_status. "
         "Call describe_openfoam_runtime before claiming a GPU or a different image. "
         "Always confirm before delete_case or clean_case with confirm=true. "
+        "start_solver backend='gpu' runs on an already-running openfoam-gpu "
+        "host and needs confirm=true. It never starts EC2. "
         "For a 3D CAD pipe, create_case with template pipe_cad_3d, then "
         "generate_cad_geometry. That writes FCStd, STEP, and meter-scaled "
         "inlet/outlet/walls STLs. generate_mesh then runs blockMesh, "
@@ -877,6 +893,9 @@ def start_solver(
     solver: str | None = None,
     timeout_sec: int | None = None,
     num_procs: int = 1,
+    backend: str = "local",
+    confirm: bool = False,
+    use_gpu: bool = True,
 ) -> dict[str, Any]:
     """Start the OpenFOAM solver as a background job. Returns job_id immediately.
 
@@ -887,6 +906,10 @@ def start_solver(
     num_procs defaults to 1 and keeps the serial solver. A value from 2 to 64
     writes system/decomposeParDict and runs decomposePar, mpirun, then
     reconstructPar -latestTime in the same background job.
+
+    backend defaults to local. backend='gpu' runs on an already-running
+    openfoam-gpu host. The first GPU call with confirm=false returns a
+    preview. confirm=true is required to execute. This never starts EC2.
     """
     try:
         path = resolve_case_dir(_s().cases_root, case_name, must_exist=True)
@@ -894,8 +917,13 @@ def start_solver(
         return fail(str(exc))
     try:
         ranks = validate_num_procs(num_procs)
+        backend_name = validate_backend(backend)
     except ValueError as exc:
         return fail(str(exc))
+    if not isinstance(use_gpu, bool):
+        return fail("use_gpu must be true or false.")
+    if not isinstance(confirm, bool):
+        return fail("confirm must be true or false.")
     meta = case_ops.read_meta(path)
     setup_warnings: list[str] = []
     if meta.get("template") in {
@@ -918,6 +946,17 @@ def start_solver(
     except ValueError as exc:
         return fail(str(exc))
     timeout = clamp_job_timeout(timeout_sec, _s().default_job_timeout_sec)
+    if backend_name == "gpu":
+        return _start_remote_gpu_solver(
+            case_name=case_name,
+            path=path,
+            solver_name=solver_name,
+            ranks=ranks,
+            timeout=timeout,
+            confirm=confirm,
+            use_gpu=use_gpu,
+            setup_warnings=setup_warnings,
+        )
     parallel = ranks > 1
     commands_run: list[str] = [solver_name]
     job_meta: dict[str, Any] = {
@@ -973,6 +1012,103 @@ def start_solver(
         job_id=rec.job_id,
         data=data,
         warnings=setup_warnings,
+    )
+
+
+def _start_remote_gpu_solver(
+    *,
+    case_name: str,
+    path: Path,
+    solver_name: str,
+    ranks: int,
+    timeout: int,
+    confirm: bool,
+    use_gpu: bool,
+    setup_warnings: list[str],
+) -> dict[str, Any]:
+    settings = _s()
+    try:
+        plan = build_plan(
+            settings,
+            case_name,
+            solver_name,
+            num_procs=ranks,
+            use_gpu=use_gpu,
+        )
+    except (FileNotFoundError, ValueError) as exc:
+        return fail(str(exc))
+    if not confirm:
+        return ok(
+            preview_summary(plan),
+            data=preview_data(plan),
+            warnings=setup_warnings,
+        )
+    try:
+        if not is_mock_mode(settings):
+            target = target_from_settings(settings, case_name, use_gpu=use_gpu)
+            preflight_ssh(target)
+        gpu_warnings = prepare_local_case_for_gpu(
+            path,
+            num_procs=ranks,
+            use_gpu=use_gpu,
+        )
+        job_meta = job_meta_for_plan(plan, timeout)
+        if is_mock_mode(settings):
+            host = plan.host or "mock-gpu-host"
+            job_meta["remote_host"] = host
+            cmd = [
+                sys.executable,
+                "-c",
+                mock_gpu_script(
+                    path,
+                    solver_name,
+                    num_procs=ranks,
+                    use_gpu=use_gpu,
+                    host=host,
+                    docker_image=plan.docker_image,
+                    commands_run=plan.commands_run,
+                ),
+            ]
+        else:
+            cmd = real_gpu_command(
+                settings,
+                case_name=case_name,
+                solver=solver_name,
+                num_procs=ranks,
+                use_gpu=use_gpu,
+                timeout_sec=timeout,
+            )
+        rec = _j().start(
+            case_name,
+            cmd,
+            meta=job_meta,
+            timeout_sec=timeout,
+        )
+    except (RuntimeError, ValueError, FileNotFoundError) as exc:
+        return fail(str(exc))
+    gpu_label = "GPU" if use_gpu else "CPU"
+    rank_label = f"{ranks} MPI ranks" if ranks > 1 else "serial"
+    host_label = job_meta.get("remote_host") or plan.host or "the remote host"
+    summary = (
+        f"Started remote {gpu_label} {solver_name} ({rank_label}) for case "
+        f"'{case_name}' on {host_label} as job {rec.job_id}. "
+        f"Time limit {timeout} seconds. "
+        "I will not block; use get_job_status to monitor progress."
+    )
+    data = {
+        **rec.to_dict(),
+        "backend": "gpu",
+        "remote_host": job_meta.get("remote_host"),
+        "docker_image": plan.docker_image,
+        "commands_run": plan.commands_run,
+        "use_gpu": use_gpu,
+        "num_procs": ranks,
+    }
+    return ok(
+        summary,
+        job_id=rec.job_id,
+        data=data,
+        warnings=[*setup_warnings, *gpu_warnings],
     )
 
 
