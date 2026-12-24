@@ -22,6 +22,8 @@ ParaView (Mac)
 
 vCFD **does not modify OpenFOAM**. It launches OpenFOAM executables and edits case dictionaries. OpenFOAM remains a separate GPLv3 runtime (see [NOTICE](NOTICE)).
 
+The end-to-end round-trip from geometry through mesh, solve, and ParaView review is [docs/workflow/round-trip-workflow.md](docs/workflow/round-trip-workflow.md).
+
 ## Quick start (Mac Silicon)
 
 ### Requirements
@@ -174,6 +176,7 @@ src/vcfd/           # MCP server, OpenFOAM runner, analytics
 cases/templates/    # OpenFOAM case templates (not OF source)
 cases/projects/     # Named cases kept in Git. See cases/projects/README.md
 docs/demos/         # Tandem baseline and adapted-case walk-through
+docs/workflow/      # End-to-end round-trip workflow (Phases 1–4)
 tests/              # pytest
 deploy/             # Docker, systemd, AWS notes
 prompts/            # Voice agent system prompt
