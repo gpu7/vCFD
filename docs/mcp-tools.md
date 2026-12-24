@@ -13,7 +13,7 @@
 | `generate_cad_geometry` | FreeCAD pipe CAD + named meter-scaled STLs |
 | `generate_mesh` | `blockMesh`, `snappyHexMesh`, or Gmsh (`mesher="gmsh"`: STEP → MSH v2.2 → `gmshToFoam`) |
 | `check_mesh` | checkMesh summary |
-| `start_solver` | Background solver → job_id. Optional `num_procs` (1–64) for local parallel MPI |
+| `start_solver` | Background solver → job_id. Optional `num_procs` (1–64) for local parallel MPI. `backend="gpu"` runs on an already-running `openfoam-gpu` host and needs `confirm=true` |
 | `get_job_status` | Poll job |
 | `get_logs` | Log tail |
 | `stop_job` | Stop running job |
@@ -94,7 +94,7 @@ Use this after `generate_cad_geometry` when the volume mesh should come from the
 
 ## `start_solver`
 
-`start_solver(case_name, solver=None, timeout_sec=None, num_procs=1)` starts the case solver as a background job and returns `job_id`. Poll with `get_job_status`. `timeout_sec` overrides `VCFD_DEFAULT_JOB_TIMEOUT_SEC` and is clamped to 60–86400 seconds.
+`start_solver(case_name, solver=None, timeout_sec=None, num_procs=1, backend="local", confirm=false, use_gpu=true)` starts the case solver as a background job and returns `job_id`. Poll with `get_job_status`. `timeout_sec` overrides `VCFD_DEFAULT_JOB_TIMEOUT_SEC` and is clamped to 60–86400 seconds.
 
 `num_procs` is the local MPI rank count. It must be an integer from 1 to 64. The default `1` keeps the existing serial solver command and does not write `system/decomposeParDict`.
 
@@ -107,6 +107,35 @@ When `num_procs` is greater than 1, the tool:
 `summarize_results` and `compare_to_analytical` read the latest reconstructed time directory at the case root. `reconstructPar -latestTime` is enough for that path.
 
 In `VCFD_OPENFOAM_MODE=mock`, the tool still writes `decomposeParDict`, records the parallel metadata, and writes the mock solved time directory. CI does not need OpenFOAM or Docker. This is a local CPU MPI path. It does not SSH to EC2 or start a GPU instance.
+
+### Remote GPU host (`backend="gpu"`)
+
+`start_solver(..., backend="gpu")` runs the case on an **already-running** `openfoam-gpu` EC2 host. It never launches, starts, stops, or modifies EC2 or any other AWS resource. If SSH fails, the tool tells the operator to verify that `openfoam-gpu` is running and to run `./update-aws-sg-my-ip.sh` when the operator IP changed.
+
+The first call with `confirm=false` (the default) returns a preview and does not execute. The preview names the target host, Docker image, solver, `num_procs`, and `use_gpu`. Call again with `backend="gpu"` and `confirm=true` to start the background job.
+
+Connection settings, documented with placeholders in `.env.example`:
+
+- `VCFD_GPU_HOST` — remote host or IP
+- `VCFD_GPU_USER` — default `ubuntu`
+- `VCFD_GPU_SSH_KEY` — path to the SSH private key
+- `VCFD_GPU_REMOTE_DIR` — default `/home/ubuntu/vCFD/cases/workspace/remote_mcp`
+- `VCFD_GPU_DOCKER_IMAGE` — default `vcfd-openfoam-cuda:v2506`
+- `VCFD_GPU_CPU_DOCKER_IMAGE` — default `opencfd/openfoam-default:2506`
+
+Non-mock mode requires `VCFD_GPU_HOST` and `VCFD_GPU_SSH_KEY`. Case names stay inside the local cases root. Solver names must match the existing allow-list. Remote paths are absolute POSIX paths with no shell characters.
+
+When `confirm=true`, the job:
+
+1. Checks SSH reachability (`ssh -i <key> -o BatchMode=yes -o ConnectTimeout=10 ... true`).
+2. Syncs the local case to `<VCFD_GPU_REMOTE_DIR>/<case_name>`.
+3. Runs Docker on the remote host. `use_gpu=true` (default) passes `--gpus all` and `vcfd-openfoam-cuda:v2506`, with `PETSC_OPTIONS=-use_gpu_aware_mpi 0`. When `system/controlDict.gpu` and `system/fvSolution.gpu` exist they are copied over the CPU dictionaries, matching the campaign harness (`libs (petscFoam);`, PETSc `aijcusparse`, pressure CG+GAMG, velocity BiCG+Jacobi). Otherwise those petsc4Foam CUDA entries are written onto the local case. `use_gpu=false` uses the CPU image and omits `--gpus`.
+4. Serial runs call the solver directly. `num_procs` greater than 1 writes `decomposeParDict` and runs `decomposePar -force`, `mpirun --allow-run-as-root --use-hwthread-cpus -np <num_procs> <solver> -parallel`, then `reconstructPar -latestTime`.
+5. Syncs the solved case, including the latest time directory and solver log, back to the local case so `summarize_results`, `compare_to_analytical`, and `export_for_paraview` can run on the Mac.
+
+The job is tracked in `job.json` with `backend="gpu"`, `remote_host`, `docker_image`, and `commands_run`, so `get_job_status`, `get_logs`, and `stop_job` work as for a local solve.
+
+In `VCFD_OPENFOAM_MODE=mock`, `confirm=true` is still required. The tool skips SSH and Docker, records the GPU metadata, and writes a mock solved time directory. CI needs neither AWS nor SSH.
 
 ## `compare_to_analytical`
 
