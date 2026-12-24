@@ -19,6 +19,7 @@ from vcfd.analytics.poiseuille import (
     pressure_drop,
 )
 from vcfd.cad.generate import generate_cad_geometry as write_cad_geometry
+from vcfd.cad.gmsh_mesh import DEFAULT_SCALE_FACTOR, generate_gmsh_mesh
 from vcfd.cad.params import (
     DEFAULT_ANGULAR_DEFLECTION_DEG,
     DEFAULT_LENGTH_M,
@@ -39,6 +40,7 @@ from vcfd.mcp_server.case_spec import (
 from vcfd.mcp_server.curle import read_curle_observers
 from vcfd.mcp_server.field_sample import sample_pipe_results
 from vcfd.mcp_server.foam_runner import FoamRunner
+from vcfd.mcp_server.gmsh_boundary import set_walls_patch_type_wall
 from vcfd.mcp_server.jobs import JobManager
 from vcfd.mcp_server.paths import resolve_case_dir
 from vcfd.mcp_server.pipe3d_compare import compare_circular_pipe_3d
@@ -50,6 +52,7 @@ from vcfd.mcp_server.snappy import (
     fit_pipe_cad_background_from_case,
     has_snappy_hex_mesh,
     mesh_commands,
+    resolve_mesher,
 )
 
 mcp = FastMCP(
@@ -74,7 +77,8 @@ mcp = FastMCP(
         "For a 3D CAD pipe, create_case with template pipe_cad_3d, then "
         "generate_cad_geometry. That writes FCStd, STEP, and meter-scaled "
         "inlet/outlet/walls STLs. generate_mesh then runs blockMesh, "
-        "surfaceFeatureExtract, and snappyHexMesh."
+        "surfaceFeatureExtract, and snappyHexMesh. Pass mesher='gmsh' to "
+        "mesh the STEP file with Gmsh and gmshToFoam instead."
     ),
 )
 
@@ -510,32 +514,147 @@ def set_pipe_parameters(
     )
 
 
-@mcp.tool
-def generate_mesh(case_name: str, background: bool = False) -> dict[str, Any]:
-    """Mesh the case. blockMesh only, or snappyHexMesh when that dictionary exists.
+def _relative_case_path(case_dir: Path, path: Path) -> str:
+    return str(path.resolve().relative_to(case_dir.resolve()))
 
-    Use background=true for an async job. CAD/STL cases need named STLs in
-    constant/triSurface/ first; run generate_cad_geometry when they are missing.
+
+def _generate_gmsh_mesh_for_case(
+    case_name: str,
+    path: Path,
+    *,
+    mesh_size_m: float | None,
+    mesh_size_min_m: float | None,
+    mesh_size_max_m: float | None,
+    scale_factor: float,
+    face_map: dict[str, list[int]] | None,
+) -> dict[str, Any]:
+    try:
+        gmsh_meta = generate_gmsh_mesh(
+            path,
+            _s(),
+            mesh_size_m=mesh_size_m,
+            mesh_size_min_m=mesh_size_min_m,
+            mesh_size_max_m=mesh_size_max_m,
+            scale_factor=scale_factor,
+            face_map=face_map,
+        )
+    except (FileNotFoundError, ValueError, RuntimeError) as exc:
+        return fail(str(exc))
+
+    msh_rel = _relative_case_path(path, Path(gmsh_meta["msh_path"]))
+    foam_args = ["gmshToFoam", msh_rel]
+    timeout = _s().default_job_timeout_sec
+    result = _r().run(path, foam_args, timeout=timeout)
+    commands_run = ["gmsh", f"gmshToFoam {msh_rel}"]
+    if not result.ok:
+        return fail(
+            f"gmshToFoam failed for '{case_name}'.",
+            data={
+                "returncode": result.returncode,
+                "output_tail": result.stdout[-2000:],
+                "mesher": "gmsh",
+                "step_path": gmsh_meta["step_path"],
+                "msh_path": gmsh_meta["msh_path"],
+                "commands_run": commands_run,
+            },
+        )
+    boundary = path / "constant" / "polyMesh" / "boundary"
+    try:
+        patches_updated = set_walls_patch_type_wall(boundary)
+    except (FileNotFoundError, OSError) as exc:
+        return fail(str(exc))
+    parsed = case_ops.parse_check_mesh(result.stdout)
+    cells = parsed.get("cells")
+    cell_txt = f"{cells} cells" if cells else "mesh written"
+    mock = bool(gmsh_meta.get("mock"))
+    summary = (
+        f"Gmsh mesh generated for '{case_name}' ({cell_txt}) from "
+        f"{Path(gmsh_meta['step_path']).name} via MSH v2.2 and gmshToFoam. "
+        "You can run check_mesh next."
+    )
+    warnings: list[str] = []
+    if mock:
+        summary += " Mock mode wrote a placeholder MSH file; Gmsh was not run."
+        warnings.append(
+            "Mock Gmsh mesh is a placeholder. It is not evidence that Gmsh or gmshToFoam ran."
+        )
+    data = {
+        "parsed": parsed,
+        "mode": result.mode,
+        "mesher": "gmsh",
+        "snappy": False,
+        "steps": commands_run,
+        "commands_run": commands_run,
+        "step_path": gmsh_meta["step_path"],
+        "msh_path": gmsh_meta["msh_path"],
+        "patches_updated": patches_updated,
+        "mock": mock,
+        "scale_factor": gmsh_meta["scale_factor"],
+        "mesh_size_m": gmsh_meta["mesh_size_m"],
+        "gmsh": gmsh_meta,
+    }
+    return ok(summary, data=data, warnings=warnings)
+
+
+@mcp.tool
+def generate_mesh(
+    case_name: str,
+    background: bool = False,
+    mesher: str = "auto",
+    mesh_size_m: float | None = None,
+    mesh_size_min_m: float | None = None,
+    mesh_size_max_m: float | None = None,
+    scale_factor: float = DEFAULT_SCALE_FACTOR,
+    face_map: dict[str, list[int]] | None = None,
+) -> dict[str, Any]:
+    """Mesh the case. Default auto: blockMesh, or snappyHexMesh when that dictionary exists.
+
+    mesher may be auto, blockMesh, snappyHexMesh, or gmsh. Use background=true
+    for an async job on the blockMesh / snappyHexMesh paths. CAD/STL cases need
+    named STLs in constant/triSurface/ first; run generate_cad_geometry when
+    they are missing. mesher='gmsh' needs a .step file in cad/, writes
+    cad/<name>.msh as MSH v2.2, then runs gmshToFoam.
     """
     try:
         path = resolve_case_dir(_s().cases_root, case_name, must_exist=True)
-        fit_pipe_cad_background_from_case(path)
-        steps = mesh_commands(path)
+        resolved = resolve_mesher(path, mesher)
     except (FileNotFoundError, ValueError) as exc:
         return fail(str(exc))
 
-    snappy = has_snappy_hex_mesh(path)
+    if resolved == "gmsh":
+        return _generate_gmsh_mesh_for_case(
+            case_name,
+            path,
+            mesh_size_m=mesh_size_m,
+            mesh_size_min_m=mesh_size_min_m,
+            mesh_size_max_m=mesh_size_max_m,
+            scale_factor=scale_factor,
+            face_map=face_map,
+        )
+
+    try:
+        if resolved == "snappyHexMesh":
+            fit_pipe_cad_background_from_case(path)
+        steps = mesh_commands(path, mesher=resolved)
+    except (FileNotFoundError, ValueError) as exc:
+        return fail(str(exc))
+
+    snappy = resolved == "snappyHexMesh"
     step_names = [" ".join(step) for step in steps]
     timeout = _s().default_job_timeout_sec
 
     if background:
         try:
-            cmd = _r().build_mesh_command(path)
+            cmd = _r().build_mesh_command(path, mesher=resolved)
             rec = _j().start(
                 case_name,
                 cmd,
                 cwd=path if _s().openfoam_mode.value == "native" else None,
-                meta={"action": "snappyHexMesh" if snappy else "blockMesh", "steps": step_names},
+                meta={
+                    "action": "snappyHexMesh" if snappy else "blockMesh",
+                    "steps": step_names,
+                    "mesher": resolved,
+                },
                 timeout_sec=timeout,
             )
         except (RuntimeError, ValueError) as exc:
@@ -545,10 +664,15 @@ def generate_mesh(case_name: str, background: bool = False) -> dict[str, Any]:
             f"Started mesh generation for '{case_name}' as job {rec.job_id} ({pipeline}). "
             "Check status with get_job_status.",
             job_id=rec.job_id,
-            data={**rec.to_dict(), "steps": step_names, "snappy": snappy},
+            data={
+                **rec.to_dict(),
+                "steps": step_names,
+                "snappy": snappy,
+                "mesher": resolved,
+            },
         )
 
-    result = _r().run_mesh(path, timeout=timeout)
+    result = _r().run_mesh(path, timeout=timeout, mesher=resolved)
     if not result.ok:
         failed = step_names[-1]
         for name in step_names:
@@ -565,6 +689,7 @@ def generate_mesh(case_name: str, background: bool = False) -> dict[str, Any]:
                 "output_tail": result.stdout[-2000:],
                 "steps": step_names,
                 "snappy": snappy,
+                "mesher": resolved,
             },
         )
     parsed = case_ops.parse_check_mesh(result.stdout)
@@ -579,7 +704,13 @@ def generate_mesh(case_name: str, background: bool = False) -> dict[str, Any]:
         summary = f"Mesh generated for '{case_name}' ({cell_txt}). You can run check_mesh next."
     return ok(
         summary,
-        data={"parsed": parsed, "mode": result.mode, "steps": step_names, "snappy": snappy},
+        data={
+            "parsed": parsed,
+            "mode": result.mode,
+            "steps": step_names,
+            "snappy": snappy,
+            "mesher": resolved,
+        },
     )
 
 

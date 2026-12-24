@@ -9,6 +9,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from vcfd.config import OpenFOAMMode, OpenFOAMRuntime, Settings
+from vcfd.mcp_server.gmsh_boundary import mock_gmsh_boundary
 from vcfd.mcp_server.snappy import mesh_commands, mesh_shell
 
 
@@ -55,10 +56,16 @@ class FoamRunner:
             return self._native_argv(case_dir, args)
         raise ValueError(f"Unknown OpenFOAM mode: {mode}")
 
-    def run_mesh(self, case_dir: Path, *, timeout: int | None = 600) -> RunResult:
+    def run_mesh(
+        self,
+        case_dir: Path,
+        *,
+        timeout: int | None = 600,
+        mesher: str = "auto",
+    ) -> RunResult:
         """Mesh a case: blockMesh, or the snappyHexMesh pipeline when configured."""
         try:
-            steps = mesh_commands(case_dir)
+            steps = mesh_commands(case_dir, mesher=mesher)
         except ValueError as exc:
             return RunResult(1, str(exc), ["mesh"], self.settings.openfoam_mode.value)
         logs: list[str] = []
@@ -75,12 +82,12 @@ class FoamRunner:
                 )
         return RunResult(0, "\n".join(logs), last.command, last.mode)
 
-    def build_mesh_command(self, case_dir: Path) -> list[str]:
+    def build_mesh_command(self, case_dir: Path, mesher: str = "auto") -> list[str]:
         """Argv for an async mesh job. CAD cases run the snappyHexMesh chain."""
-        steps = mesh_commands(case_dir)
+        steps = mesh_commands(case_dir, mesher=mesher)
         mode = self.settings.openfoam_mode
         if mode == OpenFOAMMode.MOCK:
-            return ["python3", "-c", self._mock_mesh_script(case_dir)]
+            return ["python3", "-c", self._mock_mesh_script(case_dir, mesher=mesher)]
         shell = mesh_shell(steps)
         if mode == OpenFOAMMode.DOCKER:
             return self._docker_shell(case_dir, shell)
@@ -121,6 +128,18 @@ class FoamRunner:
                     )
                     written += 1
             out = f"/* mock surfaceFeatureExtract */\nExtracted features from {written} surfaces.\n"
+            return RunResult(0, out, ["mock", *args], "mock")
+        if cmd == "gmshToFoam":
+            self._write_mock_polymesh(case_dir)
+            boundary = case_dir / "constant" / "polyMesh" / "boundary"
+            boundary.write_text(mock_gmsh_boundary(), encoding="utf-8")
+            msh = args[1] if len(args) > 1 else "mesh.msh"
+            out = (
+                "/* mock gmshToFoam */\n"
+                f"Reading mesh from {msh}\n"
+                "Mesh OK.\n"
+                "nCells: 1\n"
+            )
             return RunResult(0, out, ["mock", *args], "mock")
         if cmd == "snappyHexMesh":
             self._write_mock_polymesh(case_dir)
@@ -184,14 +203,14 @@ class FoamRunner:
             "raise SystemExit(r.returncode)\n"
         )
 
-    def _mock_mesh_script(self, case_dir: Path) -> str:
+    def _mock_mesh_script(self, case_dir: Path, mesher: str = "auto") -> str:
         return (
             "from pathlib import Path\n"
             "from vcfd.config import Settings, OpenFOAMMode\n"
             "from vcfd.mcp_server.foam_runner import FoamRunner\n"
             f"s = Settings(openfoam_mode=OpenFOAMMode.MOCK, "
             f"cases_root=Path({str(case_dir.parent)!r}))\n"
-            f"r = FoamRunner(s).run_mesh(Path({str(case_dir)!r}))\n"
+            f"r = FoamRunner(s).run_mesh(Path({str(case_dir)!r}), mesher={mesher!r})\n"
             "print(r.stdout)\n"
             "raise SystemExit(r.returncode)\n"
         )

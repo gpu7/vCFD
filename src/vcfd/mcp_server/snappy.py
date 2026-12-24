@@ -92,14 +92,37 @@ def require_snappy_surfaces(case_dir: Path) -> list[str]:
     return present
 
 
-def mesh_commands(case_dir: Path) -> list[list[str]]:
+ALLOWED_MESHERS = ("auto", "blockMesh", "snappyHexMesh", "gmsh")
+
+
+def resolve_mesher(case_dir: Path, mesher: str = "auto") -> str:
+    """Return the mesher that will run. auto keeps the previous dispatch."""
+    key = (mesher or "auto").strip()
+    if key not in ALLOWED_MESHERS:
+        allowed = ", ".join(ALLOWED_MESHERS)
+        raise ValueError(f"Unsupported mesher '{mesher}'. Use one of: {allowed}.")
+    if key == "auto":
+        return "snappyHexMesh" if has_snappy_hex_mesh(case_dir) else "blockMesh"
+    if key == "snappyHexMesh" and not has_snappy_hex_mesh(case_dir):
+        raise ValueError(
+            "mesher='snappyHexMesh' requires system/snappyHexMeshDict. "
+            "Use mesher='blockMesh' or mesher='auto' for blockMesh-only cases."
+        )
+    return key
+
+
+def mesh_commands(case_dir: Path, mesher: str = "auto") -> list[list[str]]:
     """OpenFOAM argv lists for meshing this case.
 
     Cases without snappyHexMeshDict stay on blockMesh only. CAD/STL cases run
     blockMesh, then surfaceFeatureExtract when that dictionary exists, then
-    snappyHexMesh -overwrite.
+    snappyHexMesh -overwrite. mesher='blockMesh' forces blockMesh even when a
+    snappy dictionary is present. mesher='gmsh' is handled outside this helper.
     """
-    if not has_snappy_hex_mesh(case_dir):
+    resolved = resolve_mesher(case_dir, mesher)
+    if resolved == "gmsh":
+        raise ValueError("gmsh meshing is not an OpenFOAM-only command sequence.")
+    if resolved == "blockMesh":
         return [["blockMesh"]]
     require_snappy_surfaces(case_dir)
     steps: list[list[str]] = [["blockMesh"]]

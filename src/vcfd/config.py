@@ -71,6 +71,8 @@ class Settings(BaseSettings):
 
     # Optional override for headless FreeCAD. Empty uses PATH / Mac app discovery.
     freecad_cmd: str | None = None
+    # Optional override for Gmsh. Empty uses the Python API, PATH, then Homebrew.
+    gmsh_cmd: str | None = None
 
     @field_validator(
         "openfoam_gpu_image",
@@ -78,6 +80,7 @@ class Settings(BaseSettings):
         "openfoam_gpus",
         "docker_extra_mounts",
         "freecad_cmd",
+        "gmsh_cmd",
         mode="before",
     )
     @classmethod
