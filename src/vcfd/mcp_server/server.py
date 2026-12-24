@@ -19,6 +19,7 @@ from vcfd.analytics.poiseuille import (
     compare_velocity_profile,
     pressure_drop,
 )
+from vcfd.archive import archive_case_results as write_archive_case_results
 from vcfd.cad.generate import generate_cad_geometry as write_cad_geometry
 from vcfd.cad.gmsh_mesh import DEFAULT_SCALE_FACTOR, generate_gmsh_mesh
 from vcfd.cad.params import (
@@ -80,7 +81,7 @@ mcp = FastMCP(
         "vCFD controls OpenFOAM CFD cases. Prefer high-level tools "
         "(create_case with template hagen_poiseuille, set_pipe_parameters, "
         "generate_mesh, start_solver, get_job_status, summarize_results, "
-        "compare_to_analytical, export_for_paraview). "
+        "compare_to_analytical, export_for_paraview, archive_case_results). "
         "Committed projects are listed with list_projects and copied with "
         "create_case(project=the name). "
         "Long runs return job_id; poll with get_job_status. "
@@ -93,6 +94,8 @@ mcp = FastMCP(
         "get_gpu_run_status. "
         "Call describe_openfoam_runtime before claiming a GPU or a different image. "
         "Always confirm before delete_case or clean_case with confirm=true. "
+        "archive_case_results defaults to confirm=false and returns a preview. "
+        "confirm=true writes a compact results bundle; open_pr=true then opens a PR. "
         "start_solver backend='gpu' runs on an already-running openfoam-gpu "
         "host and needs confirm=true. It never starts EC2. "
         "For a 3D CAD pipe, create_case with template pipe_cad_3d, then "
@@ -1921,6 +1924,41 @@ def export_for_paraview(
             warnings=warnings,
         )
     return ok(summary, data=data, warnings=warnings)
+
+
+@mcp.tool
+def archive_case_results(
+    case_dir: str,
+    project_name: str,
+    run_label: str = "voice_run",
+    run_date: str | None = None,
+    summary_notes: str = "",
+    open_pr: bool = True,
+    auto_merge: bool = False,
+    confirm: bool = False,
+) -> dict[str, Any]:
+    """Archive a compact results bundle under cases/projects/<project>/results/.
+
+    confirm defaults to false: return a preview of the destination, files,
+    sizes, skipped heavy artifacts, gitignore exceptions, and the branch/PR
+    plan. Nothing is written. confirm=true writes RESULTS.md and the
+    allow-listed files. open_pr=true then creates branch
+    results/<project>/<date>_<label> and a GitHub PR against master.
+    auto_merge=true requests squash auto-merge after the PR is opened.
+    Heavy time directories, VTK, processor folders, and oversized files
+    are never copied.
+    """
+    return write_archive_case_results(
+        _s(),
+        case_dir=case_dir,
+        project_name=project_name,
+        run_label=run_label,
+        run_date=run_date,
+        summary_notes=summary_notes,
+        open_pr=open_pr,
+        auto_merge=auto_merge,
+        confirm=confirm,
+    )
 
 
 def _pipe_from_params(params: dict[str, Any]) -> PipeParams | None:
