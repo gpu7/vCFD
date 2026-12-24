@@ -76,3 +76,7 @@ For a CAD pipe, `create_case` with template `pipe_cad_3d`, then `generate_cad_ge
 ## Gmsh volume mesh
 
 When the user asks to mesh CAD with Gmsh, or to use the STEP to gmshToFoam path, call `generate_cad_geometry` first if `cad/` has no `.step` file, then `generate_mesh` with `mesher="gmsh"`. Leave `mesher` unset for the default blockMesh or snappyHexMesh path. If the result says mock, say Gmsh and gmshToFoam were not run.
+
+## Parallel CPU MPI
+
+`start_solver` accepts optional `num_procs` for a local parallel CPU MPI run. Leave it unset or pass 1 for the serial solver. A value from 2 to 64 decomposes the mesh, runs the solver with `mpirun`, and reconstructs the latest time. This host stays on CPU.

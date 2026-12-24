@@ -13,7 +13,7 @@
 | `generate_cad_geometry` | FreeCAD pipe CAD + named meter-scaled STLs |
 | `generate_mesh` | `blockMesh`, `snappyHexMesh`, or Gmsh (`mesher="gmsh"`: STEP → MSH v2.2 → `gmshToFoam`) |
 | `check_mesh` | checkMesh summary |
-| `start_solver` | Background solver → job_id |
+| `start_solver` | Background solver → job_id. Optional `num_procs` (1–64) for local parallel MPI |
 | `get_job_status` | Poll job |
 | `get_logs` | Log tail |
 | `stop_job` | Stop running job |
@@ -91,6 +91,22 @@ Use this after `generate_cad_geometry` when the volume mesh should come from the
 6. Runs `gmshToFoam` through the OpenFOAM runner (Docker or native). `gmshToFoam` imports 2-D Physical Groups as `type patch;`, so the `walls` patch is rewritten to `type wall;`.
 
 `VCFD_GMSH_CMD` overrides Gmsh discovery. Empty discovery uses the `gmsh` Python package when it is installed, then `gmsh` on `PATH`, then `/opt/homebrew/bin/gmsh` and `/usr/local/bin/gmsh`. Docker or native mode without Gmsh is an error. Mock mode writes a minimal valid MSH v2.2 file with `mock: true` and a placeholder `polyMesh`, so CI needs neither Gmsh nor Docker. The tool `data` includes `mesher: "gmsh"`, `step_path`, `msh_path`, `commands_run`, and `patches_updated`.
+
+## `start_solver`
+
+`start_solver(case_name, solver=None, timeout_sec=None, num_procs=1)` starts the case solver as a background job and returns `job_id`. Poll with `get_job_status`. `timeout_sec` overrides `VCFD_DEFAULT_JOB_TIMEOUT_SEC` and is clamped to 60–86400 seconds.
+
+`num_procs` is the local MPI rank count. It must be an integer from 1 to 64. The default `1` keeps the existing serial solver command and does not write `system/decomposeParDict`.
+
+When `num_procs` is greater than 1, the tool:
+
+1. Writes or updates `system/decomposeParDict` with `method scotch;` and `numberOfSubdomains` equal to `num_procs`. An existing file is left unchanged when that count already matches. Other case files are not rewritten. The path stays inside the case directory.
+2. Runs one background job: `decomposePar -force`, then `mpirun --allow-run-as-root --use-hwthread-cpus -np <num_procs> <solver> -parallel`, then `reconstructPar -latestTime` if the solver succeeded. Those `mpirun` flags match the campaign harness on `opencfd/openfoam-default:2506`.
+3. Records `parallel: true`, `num_procs`, and `commands_run` in the job metadata and in the tool `data`, so `get_job_status` and `get_logs` can show the parallel sequence.
+
+`summarize_results` and `compare_to_analytical` read the latest reconstructed time directory at the case root. `reconstructPar -latestTime` is enough for that path.
+
+In `VCFD_OPENFOAM_MODE=mock`, the tool still writes `decomposeParDict`, records the parallel metadata, and writes the mock solved time directory. CI does not need OpenFOAM or Docker. This is a local CPU MPI path. It does not SSH to EC2 or start a GPU instance.
 
 ## `compare_to_analytical`
 
