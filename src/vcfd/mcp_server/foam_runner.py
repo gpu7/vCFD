@@ -9,6 +9,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from vcfd.config import OpenFOAMMode, OpenFOAMRuntime, Settings
+from vcfd.mcp_server.snappy import mesh_commands, mesh_shell
 
 
 @dataclass
@@ -54,21 +55,80 @@ class FoamRunner:
             return self._native_argv(case_dir, args)
         raise ValueError(f"Unknown OpenFOAM mode: {mode}")
 
+    def run_mesh(self, case_dir: Path, *, timeout: int | None = 600) -> RunResult:
+        """Mesh a case: blockMesh, or the snappyHexMesh pipeline when configured."""
+        try:
+            steps = mesh_commands(case_dir)
+        except ValueError as exc:
+            return RunResult(1, str(exc), ["mesh"], self.settings.openfoam_mode.value)
+        logs: list[str] = []
+        last = RunResult(1, "No mesh commands.", ["mesh"], self.settings.openfoam_mode.value)
+        for args in steps:
+            last = self.run(case_dir, args, timeout=timeout)
+            logs.append(f"==> {' '.join(args)}\n{last.stdout}")
+            if not last.ok:
+                return RunResult(
+                    last.returncode,
+                    "\n".join(logs),
+                    last.command,
+                    last.mode,
+                )
+        return RunResult(0, "\n".join(logs), last.command, last.mode)
+
+    def build_mesh_command(self, case_dir: Path) -> list[str]:
+        """Argv for an async mesh job. CAD cases run the snappyHexMesh chain."""
+        steps = mesh_commands(case_dir)
+        mode = self.settings.openfoam_mode
+        if mode == OpenFOAMMode.MOCK:
+            return ["python3", "-c", self._mock_mesh_script(case_dir)]
+        shell = mesh_shell(steps)
+        if mode == OpenFOAMMode.DOCKER:
+            return self._docker_shell(case_dir, shell)
+        if mode == OpenFOAMMode.NATIVE:
+            return self._native_shell(case_dir, shell)
+        raise ValueError(f"Unknown OpenFOAM mode: {mode}")
+
+    def _write_mock_polymesh(self, case_dir: Path) -> None:
+        poly = case_dir / "constant" / "polyMesh"
+        poly.mkdir(parents=True, exist_ok=True)
+        (poly / "points").write_text("// mock points\n", encoding="utf-8")
+        (poly / "owner").write_text("// mock owner\n", encoding="utf-8")
+        (poly / "neighbour").write_text("// mock neighbour\n", encoding="utf-8")
+        (poly / "faces").write_text("// mock faces\n", encoding="utf-8")
+        (poly / "boundary").write_text("// mock boundary\n", encoding="utf-8")
+
     def _run_mock(self, case_dir: Path, args: list[str]) -> RunResult:
         cmd = args[0] if args else "unknown"
         # Simulate common OpenFOAM utilities for offline tests.
         if cmd == "blockMesh":
-            poly = case_dir / "constant" / "polyMesh"
-            poly.mkdir(parents=True, exist_ok=True)
-            (poly / "points").write_text("// mock points\n", encoding="utf-8")
-            (poly / "owner").write_text("// mock owner\n", encoding="utf-8")
-            (poly / "neighbour").write_text("// mock neighbour\n", encoding="utf-8")
-            (poly / "faces").write_text("// mock faces\n", encoding="utf-8")
-            (poly / "boundary").write_text("// mock boundary\n", encoding="utf-8")
+            self._write_mock_polymesh(case_dir)
             out = (
                 "/* mock blockMesh */\n"
                 "Mesh OK.\n"
                 "nCells: 400\n"
+                "Max non-orthogonality = 0\n"
+            )
+            return RunResult(0, out, ["mock", *args], "mock")
+        if cmd == "surfaceFeatureExtract":
+            tri = case_dir / "constant" / "triSurface"
+            tri.mkdir(parents=True, exist_ok=True)
+            written = 0
+            if tri.is_dir():
+                for stl in sorted(tri.glob("*.stl")):
+                    (tri / f"{stl.stem}.eMesh").write_text(
+                        f"/* mock features for {stl.name} */\n",
+                        encoding="utf-8",
+                    )
+                    written += 1
+            out = f"/* mock surfaceFeatureExtract */\nExtracted features from {written} surfaces.\n"
+            return RunResult(0, out, ["mock", *args], "mock")
+        if cmd == "snappyHexMesh":
+            self._write_mock_polymesh(case_dir)
+            out = (
+                "/* mock snappyHexMesh */\n"
+                "Mesh OK.\n"
+                "nCells: 800\n"
+                "cells: 800\n"
                 "Max non-orthogonality = 0\n"
             )
             return RunResult(0, out, ["mock", *args], "mock")
@@ -124,7 +184,23 @@ class FoamRunner:
             "raise SystemExit(r.returncode)\n"
         )
 
+    def _mock_mesh_script(self, case_dir: Path) -> str:
+        return (
+            "from pathlib import Path\n"
+            "from vcfd.config import Settings, OpenFOAMMode\n"
+            "from vcfd.mcp_server.foam_runner import FoamRunner\n"
+            f"s = Settings(openfoam_mode=OpenFOAMMode.MOCK, "
+            f"cases_root=Path({str(case_dir.parent)!r}))\n"
+            f"r = FoamRunner(s).run_mesh(Path({str(case_dir)!r}))\n"
+            "print(r.stdout)\n"
+            "raise SystemExit(r.returncode)\n"
+        )
+
     def _docker_argv(self, case_dir: Path, args: list[str]) -> list[str]:
+        foam_cmd = " ".join(shlex_quote(a) for a in args)
+        return self._docker_shell(case_dir, foam_cmd)
+
+    def _docker_shell(self, case_dir: Path, foam_cmd: str) -> list[str]:
         if not shutil.which("docker"):
             raise RuntimeError("docker not found on PATH; install Docker or use mock/native mode.")
         case_dir = case_dir.resolve()
@@ -133,7 +209,6 @@ class FoamRunner:
         # Curle and probe output stay under the case (postProcessing/) on that mount.
         mount = str(case_dir.parent)
         inner = f"/work/{case_dir.name}"
-        foam_cmd = " ".join(shlex_quote(a) for a in args)
         # Must cd after sourcing bash.rc — OpenFOAM entry env may start in /root.
         source = (
             "if [ -f /openfoam/bash.rc ]; then . /openfoam/bash.rc; "
@@ -167,8 +242,11 @@ class FoamRunner:
         return cmd
 
     def _native_argv(self, case_dir: Path, args: list[str]) -> list[str]:
-        bashrc = self.settings.openfoam_bashrc or ""
         foam_cmd = " ".join(shlex_quote(a) for a in args)
+        return self._native_shell(case_dir, foam_cmd)
+
+    def _native_shell(self, case_dir: Path, foam_cmd: str) -> list[str]:
+        bashrc = self.settings.openfoam_bashrc or ""
         if bashrc:
             shell = f"source {shlex_quote(bashrc)} && cd {shlex_quote(str(case_dir))} && {foam_cmd}"
         else:

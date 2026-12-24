@@ -45,6 +45,12 @@ from vcfd.mcp_server.pipe3d_compare import compare_circular_pipe_3d
 from vcfd.mcp_server.pipe_params import set_pipe_parameters as apply_pipe_params
 from vcfd.mcp_server.planar_compare import compare_planar_channel
 from vcfd.mcp_server.responses import fail, ok
+from vcfd.mcp_server.snappy import (
+    fit_pipe_cad_background,
+    fit_pipe_cad_background_from_case,
+    has_snappy_hex_mesh,
+    mesh_commands,
+)
 
 mcp = FastMCP(
     name="vCFD",
@@ -65,8 +71,10 @@ mcp = FastMCP(
         "get_gpu_run_status. "
         "Call describe_openfoam_runtime before claiming a GPU or a different image. "
         "Always confirm before delete_case or clean_case with confirm=true. "
-        "For a 3D CAD pipe, call generate_cad_geometry after create_case. "
-        "That writes FCStd, STEP, and meter-scaled inlet/outlet/walls STLs."
+        "For a 3D CAD pipe, create_case with template pipe_cad_3d, then "
+        "generate_cad_geometry. That writes FCStd, STEP, and meter-scaled "
+        "inlet/outlet/walls STLs. generate_mesh then runs blockMesh, "
+        "surfaceFeatureExtract, and snappyHexMesh."
     ),
 )
 
@@ -210,6 +218,12 @@ def create_case(
             "Semicircular housing on a plate, diameter 0.1 m. "
             "The default end time is 0.2 seconds, so the 3600 second job limit is enough. "
             "summarize_results reads the Curle pressures."
+        )
+    elif template == "pipe_cad_3d":
+        summary = (
+            f"Created case '{name}' from template '{template}'. "
+            "Next: generate_cad_geometry, then generate_mesh, check_mesh, and start_solver. "
+            "Default CAD pipe is radius 0.5 m, length 10 m, laminar Re 100."
         )
     else:
         summary = (
@@ -419,6 +433,17 @@ def generate_cad_geometry(
         )
     except (FileNotFoundError, ValueError, RuntimeError) as exc:
         return fail(str(exc))
+    fitted = None
+    try:
+        fitted = fit_pipe_cad_background(
+            path,
+            radius_m=float(data.get("radius_m", radius_m)),
+            length_m=float(data.get("length_m", length_m)),
+        )
+    except (OSError, ValueError) as exc:
+        return fail(str(exc))
+    if fitted:
+        data["mesh_fit"] = fitted
     mock = bool(data.get("mock"))
     patches = ", ".join(data.get("patches") or [])
     summary = (
@@ -427,11 +452,15 @@ def generate_cad_geometry(
         f"Wrote named STL patches {patches} in metres."
     )
     warnings: list[str] = []
+    if fitted:
+        summary += " Updated the snappyHexMesh background box and locationInMesh for this pipe."
     if mock:
         summary += " Mock mode wrote placeholder CAD and STL files; FreeCAD was not run."
         warnings.append(
             "Mock CAD is a placeholder. It is not a FreeCAD solid and is not mesh-ready evidence."
         )
+    if has_snappy_hex_mesh(path):
+        summary += " Next: generate_mesh to run blockMesh and snappyHexMesh."
     return ok(summary, data=data, warnings=warnings)
 
 
@@ -483,43 +512,74 @@ def set_pipe_parameters(
 
 @mcp.tool
 def generate_mesh(case_name: str, background: bool = False) -> dict[str, Any]:
-    """Run blockMesh for the case. Use background=true for async job."""
+    """Mesh the case. blockMesh only, or snappyHexMesh when that dictionary exists.
+
+    Use background=true for an async job. CAD/STL cases need named STLs in
+    constant/triSurface/ first; run generate_cad_geometry when they are missing.
+    """
     try:
         path = resolve_case_dir(_s().cases_root, case_name, must_exist=True)
+        fit_pipe_cad_background_from_case(path)
+        steps = mesh_commands(path)
     except (FileNotFoundError, ValueError) as exc:
         return fail(str(exc))
 
+    snappy = has_snappy_hex_mesh(path)
+    step_names = [" ".join(step) for step in steps]
+    timeout = _s().default_job_timeout_sec
+
     if background:
         try:
-            cmd = _r().build_command(path, ["blockMesh"])
+            cmd = _r().build_mesh_command(path)
             rec = _j().start(
                 case_name,
                 cmd,
                 cwd=path if _s().openfoam_mode.value == "native" else None,
-                meta={"action": "blockMesh"},
-                timeout_sec=_s().default_job_timeout_sec,
+                meta={"action": "snappyHexMesh" if snappy else "blockMesh", "steps": step_names},
+                timeout_sec=timeout,
             )
-        except RuntimeError as exc:
+        except (RuntimeError, ValueError) as exc:
             return fail(str(exc))
+        pipeline = " then ".join(step_names)
         return ok(
-            f"Started mesh generation for '{case_name}' as job {rec.job_id}. "
+            f"Started mesh generation for '{case_name}' as job {rec.job_id} ({pipeline}). "
             "Check status with get_job_status.",
             job_id=rec.job_id,
-            data=rec.to_dict(),
+            data={**rec.to_dict(), "steps": step_names, "snappy": snappy},
         )
 
-    result = _r().run(path, ["blockMesh"])
+    result = _r().run_mesh(path, timeout=timeout)
     if not result.ok:
+        failed = step_names[-1]
+        for name in step_names:
+            marker = f"==> {name}\n"
+            if marker in result.stdout:
+                failed = name
+        label = "snappyHexMesh pipeline" if snappy else "blockMesh"
+        if result.stdout and not result.stdout.startswith("==>"):
+            return fail(result.stdout)
         return fail(
-            f"blockMesh failed for '{case_name}'.",
-            data={"returncode": result.returncode, "output_tail": result.stdout[-2000:]},
+            f"{label} failed for '{case_name}' during {failed}.",
+            data={
+                "returncode": result.returncode,
+                "output_tail": result.stdout[-2000:],
+                "steps": step_names,
+                "snappy": snappy,
+            },
         )
     parsed = case_ops.parse_check_mesh(result.stdout)
     cells = parsed.get("cells")
     cell_txt = f"{cells} cells" if cells else "mesh written"
+    if snappy:
+        summary = (
+            f"snappyHexMesh generated for '{case_name}' ({cell_txt}) after "
+            f"{' then '.join(step_names)}. You can run check_mesh next."
+        )
+    else:
+        summary = f"Mesh generated for '{case_name}' ({cell_txt}). You can run check_mesh next."
     return ok(
-        f"Mesh generated for '{case_name}' ({cell_txt}). You can run check_mesh next.",
-        data={"parsed": parsed, "mode": result.mode},
+        summary,
+        data={"parsed": parsed, "mode": result.mode, "steps": step_names, "snappy": snappy},
     )
 
 

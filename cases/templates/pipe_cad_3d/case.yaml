@@ -1,0 +1,40 @@
+name: pipe_cad_3d
+geometry: circular_pipe_3d
+mesh_route: generate_cad_geometry + snappyHexMesh
+dimensions:
+  x_m: [0, 10]
+  radius_m: 0.5
+  diameter_m: 1.0
+  length_m: 10
+mesh:
+  generator: snappyHexMesh
+  background_box_m:
+    x: [-0.2, 10.2]
+    y: [-0.6, 0.6]
+    z: [-0.6, 0.6]
+  background_cells: [40, 10, 10]
+  location_in_mesh: [5, 0, 0]
+  add_layers: false
+solver:
+  application: simpleFoam
+  endTime: 1000
+  deltaT: 1
+  turbulence: laminar
+nu: 0.01
+U_in_m_s: 1.0
+Re: 100
+Re_basis: U_in * D / nu with D = 1.0 m
+boundary_conditions:
+  inlet:
+    U: fixedValue (1 0 0)
+    p: zeroGradient
+  outlet:
+    U: zeroGradient
+    p: fixedValue 0
+  walls:
+    U: noSlip
+    p: zeroGradient
+analytic:
+  model: hagen_poiseuille
+  U_mean_m_s: 1.0
+  u_max_m_s: 2.0

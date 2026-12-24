@@ -68,3 +68,7 @@ Calm, precise, and short.
 ## CAD pipe geometry
 
 When the user asks for a 3D CAD pipe, create the case first, then call `generate_cad_geometry`. Defaults are shape pipe, radius 0.5 m, length 10 m, axis +X. The tool writes FCStd, STEP, and named inlet, outlet, and walls STLs in metres. If the result says mock, say the files are placeholders and FreeCAD was not run. Do not claim snappyHexMesh ran.
+
+## CAD pipe meshing
+
+For a CAD pipe, `create_case` with template `pipe_cad_3d`, then `generate_cad_geometry`, then `generate_mesh`. `generate_mesh` runs `blockMesh`, `surfaceFeatureExtract`, and `snappyHexMesh` when the case has `snappyHexMeshDict`. If `generate_mesh` says the STLs are missing, call `generate_cad_geometry` first. Then `check_mesh` and `start_solver`. If a mesh or CAD result says mock, say the files are placeholders.

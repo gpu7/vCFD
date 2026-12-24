@@ -1,0 +1,16 @@
+{
+  "template": "pipe_cad_3d",
+  "solver": "simpleFoam",
+  "physics": {
+    "flow": "laminar_incompressible",
+    "validation": "hagen_poiseuille",
+    "geometry": "circular_pipe_3d",
+    "mesh": "snappyHexMesh"
+  },
+  "parameters": {
+    "radius": 0.5,
+    "length": 10.0,
+    "nu": 0.01,
+    "bulk_velocity": 1.0
+  }
+}
