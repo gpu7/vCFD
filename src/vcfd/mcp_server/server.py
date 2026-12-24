@@ -74,6 +74,7 @@ from vcfd.mcp_server.snappy import (
     mesh_commands,
     resolve_mesher,
 )
+from vcfd.visualize import visualize_case as write_visualize_case
 
 mcp = FastMCP(
     name="vCFD",
@@ -81,7 +82,8 @@ mcp = FastMCP(
         "vCFD controls OpenFOAM CFD cases. Prefer high-level tools "
         "(create_case with template hagen_poiseuille, set_pipe_parameters, "
         "generate_mesh, start_solver, get_job_status, summarize_results, "
-        "compare_to_analytical, export_for_paraview, archive_case_results). "
+        "compare_to_analytical, export_for_paraview, visualize_case, "
+        "archive_case_results). "
         "Committed projects are listed with list_projects and copied with "
         "create_case(project=the name). "
         "Long runs return job_id; poll with get_job_status. "
@@ -96,6 +98,9 @@ mcp = FastMCP(
         "Always confirm before delete_case or clean_case with confirm=true. "
         "archive_case_results defaults to confirm=false and returns a preview. "
         "confirm=true writes a compact results bundle; open_pr=true then opens a PR. "
+        "visualize_case writes a ParaView script under figures/. mode='gui' opens "
+        "the interactive window; mode='batch' writes a PNG, and a CSV when "
+        "plot_over_line is requested. "
         "start_solver backend='gpu' runs on an already-running openfoam-gpu "
         "host and needs confirm=true. It never starts EC2. "
         "For a 3D CAD pipe, create_case with template pipe_cad_3d, then "
@@ -1924,6 +1929,42 @@ def export_for_paraview(
             warnings=warnings,
         )
     return ok(summary, data=data, warnings=warnings)
+
+
+@mcp.tool
+def visualize_case(
+    case_dir: str,
+    field: str = "U",
+    component: str = "Magnitude",
+    filters: list[str] | None = None,
+    mode: str = "gui",
+    camera: str = "isometric",
+    slice_axis: str = "z",
+    time_step: str = "latest",
+    output_name: str | None = None,
+) -> dict[str, Any]:
+    """Write a ParaView view script and open the GUI or render a batch PNG.
+
+    case_dir is path-jailed to the workspace or repository. field defaults to U
+    and component defaults to Magnitude. filters defaults to ["slice"]; allowed
+    names are slice, streamlines, glyph, and plot_over_line. mode="gui" launches
+    paraview --script=<script> without waiting. mode="batch" runs pvbatch and
+    writes figures/<output_name>.png, plus a CSV profile when plot_over_line is
+    requested. Mock mode writes the script and placeholder figures without
+    ParaView.
+    """
+    return write_visualize_case(
+        _s(),
+        case_dir=case_dir,
+        field=field,
+        component=component,
+        filters=filters,
+        mode=mode,
+        camera=camera,
+        slice_axis=slice_axis,
+        time_step=time_step,
+        output_name=output_name,
+    )
 
 
 @mcp.tool
