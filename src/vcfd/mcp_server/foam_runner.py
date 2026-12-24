@@ -10,6 +10,7 @@ from pathlib import Path
 
 from vcfd.config import OpenFOAMMode, OpenFOAMRuntime, Settings
 from vcfd.mcp_server.gmsh_boundary import mock_gmsh_boundary
+from vcfd.mcp_server.parallel import parallel_solve_shell, parallel_solve_steps
 from vcfd.mcp_server.snappy import mesh_commands, mesh_shell
 
 
@@ -71,6 +72,54 @@ class FoamRunner:
         logs: list[str] = []
         last = RunResult(1, "No mesh commands.", ["mesh"], self.settings.openfoam_mode.value)
         for args in steps:
+            last = self.run(case_dir, args, timeout=timeout)
+            logs.append(f"==> {' '.join(args)}\n{last.stdout}")
+            if not last.ok:
+                return RunResult(
+                    last.returncode,
+                    "\n".join(logs),
+                    last.command,
+                    last.mode,
+                )
+        return RunResult(0, "\n".join(logs), last.command, last.mode)
+
+    def build_solver_command(
+        self,
+        case_dir: Path,
+        solver: str,
+        *,
+        num_procs: int = 1,
+    ) -> list[str]:
+        """Argv for an async solver job. num_procs == 1 keeps the serial command."""
+        if num_procs == 1:
+            return self.build_command(case_dir, [solver])
+        mode = self.settings.openfoam_mode
+        if mode == OpenFOAMMode.MOCK:
+            return ["python3", "-c", self._mock_parallel_script(case_dir, solver, num_procs)]
+        shell = parallel_solve_shell(solver, num_procs)
+        if mode == OpenFOAMMode.DOCKER:
+            return self._docker_shell(case_dir, shell)
+        if mode == OpenFOAMMode.NATIVE:
+            return self._native_shell(case_dir, shell)
+        raise ValueError(f"Unknown OpenFOAM mode: {mode}")
+
+    def run_parallel_solve(
+        self,
+        case_dir: Path,
+        solver: str,
+        num_procs: int,
+        *,
+        timeout: int | None = 600,
+    ) -> RunResult:
+        """Run decomposePar, the parallel solver, then reconstructPar -latestTime."""
+        logs: list[str] = []
+        last = RunResult(
+            1,
+            "No parallel solver commands.",
+            ["parallel"],
+            self.settings.openfoam_mode.value,
+        )
+        for args in parallel_solve_steps(solver, num_procs):
             last = self.run(case_dir, args, timeout=timeout)
             logs.append(f"==> {' '.join(args)}\n{last.stdout}")
             if not last.ok:
@@ -163,25 +212,22 @@ class FoamRunner:
             )
             return RunResult(0, out, ["mock", *args], "mock")
         if cmd in {"simpleFoam", "foamRun", "pimpleFoam", "icoFoam"}:
-            # Write a fake time directory with minimal U/p so post tools can run.
-            tdir = case_dir / "1000"
-            tdir.mkdir(parents=True, exist_ok=True)
-            (tdir / "U").write_text(
-                _mock_u_field(),
-                encoding="utf-8",
-            )
-            (tdir / "p").write_text(
-                _mock_p_field(),
-                encoding="utf-8",
-            )
-            out = (
-                "/* mock solver */\n"
-                "Time = 1000\n"
-                "smoothSolver:  Solving for Ux, Initial residual = 1e-06, Final residual = 1e-08\n"
-                "DICPCG:  Solving for p, Initial residual = 1e-06, Final residual = 1e-08\n"
-                "ExecutionTime = 0.1 s\n"
-                "End\n"
-            )
+            return self._mock_solver_result(case_dir, args)
+        if cmd == "mpirun":
+            solver = _solver_from_mpirun(args)
+            if solver is None:
+                return RunResult(
+                    1,
+                    "/* mock mpirun */\nCould not find a solver after -np.\n",
+                    ["mock", *args],
+                    "mock",
+                )
+            return self._mock_solver_result(case_dir, [solver, "-parallel"])
+        if cmd == "decomposePar":
+            out = "/* mock decomposePar */\nDecomposed mesh.\nEnd\n"
+            return RunResult(0, out, ["mock", *args], "mock")
+        if cmd == "reconstructPar":
+            out = "/* mock reconstructPar */\nReconstructed latest time.\nEnd\n"
             return RunResult(0, out, ["mock", *args], "mock")
         if cmd == "foamToVTK":
             vtk = case_dir / "VTK"
@@ -199,6 +245,41 @@ class FoamRunner:
             f"s = Settings(openfoam_mode=OpenFOAMMode.MOCK, "
             f"cases_root=Path({str(case_dir.parent)!r}))\n"
             f"r = FoamRunner(s).run(Path({str(case_dir)!r}), {args!r})\n"
+            "print(r.stdout)\n"
+            "raise SystemExit(r.returncode)\n"
+        )
+
+    def _mock_solver_result(self, case_dir: Path, args: list[str]) -> RunResult:
+        # Write a fake time directory with minimal U/p so post tools can run.
+        tdir = case_dir / "1000"
+        tdir.mkdir(parents=True, exist_ok=True)
+        (tdir / "U").write_text(
+            _mock_u_field(),
+            encoding="utf-8",
+        )
+        (tdir / "p").write_text(
+            _mock_p_field(),
+            encoding="utf-8",
+        )
+        out = (
+            "/* mock solver */\n"
+            "Time = 1000\n"
+            "smoothSolver:  Solving for Ux, Initial residual = 1e-06, Final residual = 1e-08\n"
+            "DICPCG:  Solving for p, Initial residual = 1e-06, Final residual = 1e-08\n"
+            "ExecutionTime = 0.1 s\n"
+            "End\n"
+        )
+        return RunResult(0, out, ["mock", *args], "mock")
+
+    def _mock_parallel_script(self, case_dir: Path, solver: str, num_procs: int) -> str:
+        return (
+            "from pathlib import Path\n"
+            "from vcfd.config import Settings, OpenFOAMMode\n"
+            "from vcfd.mcp_server.foam_runner import FoamRunner\n"
+            f"s = Settings(openfoam_mode=OpenFOAMMode.MOCK, "
+            f"cases_root=Path({str(case_dir.parent)!r}))\n"
+            f"r = FoamRunner(s).run_parallel_solve("
+            f"Path({str(case_dir)!r}), {solver!r}, {num_procs!r})\n"
             "print(r.stdout)\n"
             "raise SystemExit(r.returncode)\n"
         )
@@ -298,6 +379,18 @@ class FoamRunner:
 
 def shlex_quote(s: str) -> str:
     return "'" + s.replace("'", "'\"'\"'") + "'"
+
+
+def _solver_from_mpirun(args: list[str]) -> str | None:
+    """Return the solver token after `mpirun ... -np N <solver>`."""
+    try:
+        np_at = args.index("-np")
+    except ValueError:
+        return None
+    solver_at = np_at + 2
+    if solver_at >= len(args):
+        return None
+    return args[solver_at]
 
 
 def _mock_u_field() -> str:

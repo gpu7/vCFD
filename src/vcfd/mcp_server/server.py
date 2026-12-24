@@ -42,6 +42,11 @@ from vcfd.mcp_server.field_sample import sample_pipe_results
 from vcfd.mcp_server.foam_runner import FoamRunner
 from vcfd.mcp_server.gmsh_boundary import set_walls_patch_type_wall
 from vcfd.mcp_server.jobs import JobManager
+from vcfd.mcp_server.parallel import (
+    parallel_commands_run,
+    validate_num_procs,
+    write_decompose_par_dict,
+)
 from vcfd.mcp_server.paths import resolve_case_dir
 from vcfd.mcp_server.pipe3d_compare import compare_circular_pipe_3d
 from vcfd.mcp_server.pipe_params import set_pipe_parameters as apply_pipe_params
@@ -871,16 +876,25 @@ def start_solver(
     case_name: str,
     solver: str | None = None,
     timeout_sec: int | None = None,
+    num_procs: int = 1,
 ) -> dict[str, Any]:
     """Start the OpenFOAM solver as a background job. Returns job_id immediately.
 
     timeout_sec overrides VCFD_DEFAULT_JOB_TIMEOUT_SEC for this job.
     It is clamped to 60–86400 seconds. Unsteady aeroacoustic runs can pass
     a longer value. The default remains 3600.
+
+    num_procs defaults to 1 and keeps the serial solver. A value from 2 to 64
+    writes system/decomposeParDict and runs decomposePar, mpirun, then
+    reconstructPar -latestTime in the same background job.
     """
     try:
         path = resolve_case_dir(_s().cases_root, case_name, must_exist=True)
     except (FileNotFoundError, ValueError) as exc:
+        return fail(str(exc))
+    try:
+        ranks = validate_num_procs(num_procs)
+    except ValueError as exc:
         return fail(str(exc))
     meta = case_ops.read_meta(path)
     setup_warnings: list[str] = []
@@ -904,27 +918,60 @@ def start_solver(
     except ValueError as exc:
         return fail(str(exc))
     timeout = clamp_job_timeout(timeout_sec, _s().default_job_timeout_sec)
+    parallel = ranks > 1
+    commands_run: list[str] = [solver_name]
+    job_meta: dict[str, Any] = {
+        "action": "solve",
+        "solver": solver_name,
+        "timeout_sec": timeout,
+    }
     try:
-        cmd = _r().build_command(path, [solver_name])
+        if parallel:
+            write_decompose_par_dict(path, ranks)
+            commands_run = parallel_commands_run(solver_name, ranks)
+            job_meta.update(
+                {
+                    "num_procs": ranks,
+                    "parallel": True,
+                    "commands_run": commands_run,
+                }
+            )
+            cmd = _r().build_solver_command(path, solver_name, num_procs=ranks)
+        else:
+            cmd = _r().build_command(path, [solver_name])
         rec = _j().start(
             case_name,
             cmd,
             cwd=path if _s().openfoam_mode.value == "native" else None,
-            meta={
-                "action": "solve",
-                "solver": solver_name,
-                "timeout_sec": timeout,
-            },
+            meta=job_meta,
             timeout_sec=timeout,
         )
-    except RuntimeError as exc:
+    except (RuntimeError, ValueError) as exc:
         return fail(str(exc))
+    if parallel:
+        summary = (
+            f"Started {solver_name} in parallel with {ranks} MPI ranks "
+            f"for case '{case_name}' as job {rec.job_id}. "
+            f"Time limit {timeout} seconds. "
+            "I will not block; use get_job_status to monitor progress."
+        )
+        data = {
+            **rec.to_dict(),
+            "num_procs": ranks,
+            "parallel": True,
+            "commands_run": commands_run,
+        }
+    else:
+        summary = (
+            f"Started {solver_name} for case '{case_name}' as job {rec.job_id}. "
+            f"Time limit {timeout} seconds. "
+            "I will not block; use get_job_status to monitor progress."
+        )
+        data = rec.to_dict()
     return ok(
-        f"Started {solver_name} for case '{case_name}' as job {rec.job_id}. "
-        f"Time limit {timeout} seconds. "
-        "I will not block; use get_job_status to monitor progress.",
+        summary,
         job_id=rec.job_id,
-        data=rec.to_dict(),
+        data=data,
         warnings=setup_warnings,
     )
 
