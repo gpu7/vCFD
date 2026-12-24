@@ -35,6 +35,7 @@ Adapted from the agent-bitcoin agent rules. Payment, Lightning, LND, and mainnet
 | `src/vcfd/analytics/poiseuille.py` | Hagen–Poiseuille checks |
 | `src/vcfd/cad/` | FreeCADCmd pipe generator, mock CAD/STL export, `generate_cad_geometry` |
 | `cases/templates/hagen_poiseuille/` | Laminar pipe template. Official baseline: `docs/validation/hagen_poiseuille.md` (voice `full_test`, Re 100, 50×20; velocity error under 1%, pressure-drop error under 25%) |
+| `cases/templates/pipe_cad_3d/` | CAD pipe template. `generate_cad_geometry` then `generate_mesh` (`blockMesh` → `surfaceFeatureExtract` → `snappyHexMesh`) |
 | `cases/templates/cylinder_aeroacoustic/` | Coarse 2D cylinder, Curle, not FW-H. See `docs/aeroacoustics.md` |
 | `cases/templates/tandem_cylinders/` | Coarse 2D tandem cylinders, spacing 4 D, Curle on both walls |
 | `cases/templates/side_mirror/` | Coarse 2D semicircular side mirror on a plate, Curle on the arc |

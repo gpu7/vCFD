@@ -90,7 +90,13 @@ The official coarse-mesh baseline is the voice case `full_test` (Re 100, 50 axia
 
 ### CAD pipe geometry
 
-`generate_cad_geometry` writes a 3-D pipe as `.FCStd`, `.step`, and named meter-scaled STLs (`inlet`, `outlet`, `walls`) under an existing case. Defaults: radius 0.5 m, length 10 m, axis `+X`. Mock mode writes placeholders and does not need FreeCAD. Details: [docs/mcp-tools.md](docs/mcp-tools.md). `snappyHexMesh` from those STLs is a later step.
+`generate_cad_geometry` writes a 3-D pipe as `.FCStd`, `.step`, and named meter-scaled STLs (`inlet`, `outlet`, `walls`) under an existing case. Defaults: radius 0.5 m, length 10 m, axis `+X`. Mock mode writes placeholders and does not need FreeCAD. Use template `pipe_cad_3d`, then `generate_mesh` to run `blockMesh` → `surfaceFeatureExtract` → `snappyHexMesh -overwrite`. Details: [docs/mcp-tools.md](docs/mcp-tools.md).
+
+1. `create_case(name="cadpipe", template="pipe_cad_3d")`
+2. `generate_cad_geometry(case_name="cadpipe")`
+3. `generate_mesh(case_name="cadpipe")` → `check_mesh(...)`
+4. `start_solver(case_name="cadpipe")` → `get_job_status(job_id=...)`
+5. `export_for_paraview`
 
 ### Aeroacoustic cylinder
 

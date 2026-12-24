@@ -11,7 +11,7 @@
 | `clean_case` | Remove times/VTK (confirm) |
 | `set_pipe_parameters` | Geometry/fluid/mesh for pipe |
 | `generate_cad_geometry` | FreeCAD pipe CAD + named meter-scaled STLs |
-| `generate_mesh` | blockMesh |
+| `generate_mesh` | `blockMesh`, or `blockMesh` → `surfaceFeatureExtract` → `snappyHexMesh -overwrite` when `system/snappyHexMeshDict` is present |
 | `check_mesh` | checkMesh summary |
 | `start_solver` | Background solver → job_id |
 | `get_job_status` | Poll job |
@@ -28,7 +28,7 @@
 
 ## `create_case` from a project
 
-`list_projects` names the directories under `cases/projects/`. `create_case(name, project="laminar-pipe-flow-case0")` copies that directory into the workspace. The workspace name can differ from the project name. Dictionaries are copied as stored: `blockMeshDict`, boundary conditions, and `controlDict` are not rewritten, and `modifyMeshDict` is not run. `generate_mesh` still runs `blockMesh` only.
+`list_projects` names the directories under `cases/projects/`. `create_case(name, project="laminar-pipe-flow-case0")` copies that directory into the workspace. The workspace name can differ from the project name. Dictionaries are copied as stored: `blockMeshDict`, boundary conditions, and `controlDict` are not rewritten, and `modifyMeshDict` is not run. `generate_mesh` runs `blockMesh` only unless the copied case contains `system/snappyHexMeshDict`.
 
 When `project` is set, `template` is ignored. `start_solver` runs the `application` in `system/controlDict` (`icoFoam` or `simpleFoam` for these channels) unless the call passes `solver`. The name must be a single solver token.
 
@@ -50,7 +50,32 @@ FreeCAD stores lengths in millimetres. The generator builds the pipe in millimet
 
 `VCFD_FREECAD_CMD` overrides FreeCADCmd discovery (`FreeCADCmd`, `freecadcmd`, then the Mac `FreeCAD.app` locations). When `VCFD_OPENFOAM_MODE=mock`, the tool writes placeholder `.FCStd` / `.step` markers and valid meter-scaled ASCII STLs, and sets `data.mock` to true. Mock CAD is not evidence that FreeCAD ran. In docker or native mode a missing FreeCADCmd is an error. Non-positive radius or length, and an unsupported `shape`, fail with a clear message.
 
-This tool does not run `snappyHexMesh`. That meshing step is a later change.
+This tool does not run `snappyHexMesh`. After the STLs are written, call `generate_mesh`. When the case is the `pipe_cad_3d` template (or any case whose `snappyHexMeshDict` names `inlet.stl`, `outlet.stl`, and `walls.stl`), `generate_cad_geometry` also rewrites the background `blockMeshDict` box and `locationInMesh` so a resized pipe still sits inside the mesh. Default padding is 0.2 m beyond each end and 0.1 m beyond the radius. `locationInMesh` is `(length_m/2, 0, 0)`.
+
+## `pipe_cad_3d` template
+
+`create_case(name, template="pipe_cad_3d")` copies a 3-D laminar CAD pipe that matches `laminar-pipe-flow-case2-3d` physics: `simpleFoam`, `nu = 0.01`, `U_in = (1 0 0)`, Re = 100, patches `inlet`, `outlet`, and `walls`. The mesh path is CAD STLs plus `snappyHexMesh`, not the O-grid `blockMesh` of that project.
+
+Default dictionaries:
+
+- `system/blockMeshDict`: background box `x ∈ [-0.2, 10.2]`, `y, z ∈ [-0.6, 0.6]`
+- `system/surfaceFeatureExtractDict`: `inlet.stl`, `outlet.stl`, `walls.stl`, `includedAngle 150`
+- `system/snappyHexMeshDict`: those surfaces with `patchInfo` types `patch` / `patch` / `wall`, `locationInMesh (5 0 0)`, `addLayers false`
+
+Speakable loop: `create_case` → `generate_cad_geometry` → `generate_mesh` → `check_mesh` → `start_solver` → `export_for_paraview`.
+
+## `generate_mesh`
+
+Cases without `system/snappyHexMeshDict` still run `blockMesh` only. That keeps `hagen_poiseuille`, the Curle templates, and the planar-channel projects unchanged.
+
+When `system/snappyHexMeshDict` is present, `generate_mesh`:
+
+1. Requires the STL files named in that dictionary, or at least one non-empty `constant/triSurface/*.stl`. Missing surfaces fail with a message to run `generate_cad_geometry` first.
+2. Runs `blockMesh` (background box).
+3. Runs `surfaceFeatureExtract` when `system/surfaceFeatureExtractDict` exists.
+4. Runs `snappyHexMesh -overwrite`.
+
+A failed step stops the pipeline and returns the log tail. `background=true` starts the same sequence as one job. Mock mode writes a placeholder `polyMesh` and dummy `.eMesh` files so CI can exercise the dispatch without OpenFOAM.
 
 ## `compare_to_analytical`
 
