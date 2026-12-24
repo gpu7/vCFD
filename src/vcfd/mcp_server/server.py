@@ -18,6 +18,13 @@ from vcfd.analytics.poiseuille import (
     compare_velocity_profile,
     pressure_drop,
 )
+from vcfd.cad.generate import generate_cad_geometry as write_cad_geometry
+from vcfd.cad.params import (
+    DEFAULT_ANGULAR_DEFLECTION_DEG,
+    DEFAULT_LENGTH_M,
+    DEFAULT_LINEAR_DEFLECTION_MM,
+    DEFAULT_RADIUS_M,
+)
 from vcfd.config import OpenFOAMMode, Settings, clamp_job_timeout, get_settings
 from vcfd.gpu_run import stage_case, status_for_run, upload_run
 from vcfd.gpu_run import summary_for as gpu_summary
@@ -57,7 +64,9 @@ mcp = FastMCP(
         "start an instance and does not change the voice host. Poll with "
         "get_gpu_run_status. "
         "Call describe_openfoam_runtime before claiming a GPU or a different image. "
-        "Always confirm before delete_case or clean_case with confirm=true."
+        "Always confirm before delete_case or clean_case with confirm=true. "
+        "For a 3D CAD pipe, call generate_cad_geometry after create_case. "
+        "That writes FCStd, STEP, and meter-scaled inlet/outlet/walls STLs."
     ),
 )
 
@@ -376,6 +385,54 @@ def clean_case(case_name: str, confirm: bool = False) -> dict[str, Any]:
 # ---------------------------------------------------------------------------
 # Pre-processing
 # ---------------------------------------------------------------------------
+
+
+@mcp.tool
+def generate_cad_geometry(
+    case_name: str,
+    shape: str = "pipe",
+    radius_m: float = DEFAULT_RADIUS_M,
+    length_m: float = DEFAULT_LENGTH_M,
+    geometry_name: str | None = None,
+    linear_deflection_mm: float = DEFAULT_LINEAR_DEFLECTION_MM,
+    angular_deflection_deg: float = DEFAULT_ANGULAR_DEFLECTION_DEG,
+) -> dict[str, Any]:
+    """Generate CAD and named meter-scaled STL patches for a case.
+
+    Default shape is a 3D circular pipe: radius 0.5 m, length 10 m, axis +X
+    from x=0 to x=length_m. Writes cad/<name>.FCStd, cad/<name>.step, and
+    constant/triSurface/{inlet,outlet,walls}.stl. FreeCAD works in millimetres;
+    STL vertices are scaled to metres once. Mock OpenFOAM mode writes
+    placeholder files and sets mock true. The case must already exist.
+    """
+    try:
+        path = resolve_case_dir(_s().cases_root, case_name, must_exist=True)
+        data = write_cad_geometry(
+            path,
+            _s(),
+            shape=shape,
+            radius_m=radius_m,
+            length_m=length_m,
+            geometry_name=geometry_name,
+            linear_deflection_mm=linear_deflection_mm,
+            angular_deflection_deg=angular_deflection_deg,
+        )
+    except (FileNotFoundError, ValueError, RuntimeError) as exc:
+        return fail(str(exc))
+    mock = bool(data.get("mock"))
+    patches = ", ".join(data.get("patches") or [])
+    summary = (
+        f"Generated {data.get('shape', shape)} CAD for case '{case_name}'. "
+        f"Radius {data.get('radius_m')} m, length {data.get('length_m')} m, axis +X. "
+        f"Wrote named STL patches {patches} in metres."
+    )
+    warnings: list[str] = []
+    if mock:
+        summary += " Mock mode wrote placeholder CAD and STL files; FreeCAD was not run."
+        warnings.append(
+            "Mock CAD is a placeholder. It is not a FreeCAD solid and is not mesh-ready evidence."
+        )
+    return ok(summary, data=data, warnings=warnings)
 
 
 @mcp.tool

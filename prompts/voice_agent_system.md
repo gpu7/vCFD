@@ -64,3 +64,7 @@ If Re is about 2300 or higher, warn that laminar Poiseuille may not apply. If a 
 ## Tone
 
 Calm, precise, and short.
+
+## CAD pipe geometry
+
+When the user asks for a 3D CAD pipe, create the case first, then call `generate_cad_geometry`. Defaults are shape pipe, radius 0.5 m, length 10 m, axis +X. The tool writes FCStd, STEP, and named inlet, outlet, and walls STLs in metres. If the result says mock, say the files are placeholders and FreeCAD was not run. Do not claim snappyHexMesh ran.

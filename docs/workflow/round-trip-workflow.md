@@ -57,6 +57,7 @@ flowchart LR
 | *Alt: Gmsh path* | Gmsh + `gmshToFoam` | `.step` | `.msh` (MSH v2 ASCII) → `constant/polyMesh/` | Set `Geometry.OCCTargetUnit = "M"`; define Physical Surfaces (`inlet`, `outlet`, `walls`) and Physical Volume (`fluid`). |
 
 - **Repeatability rule:** Use the FreeCAD GUI for visual inspection and headless `FreeCADCmd` Python scripts for deterministic face classification, `0.001` scaling, and STL/STEP export.
+- **MCP:** `generate_cad_geometry` runs that FreeCADCmd export for a 3-D pipe (`shape="pipe"`) and writes `cad/<name>.FCStd`, `cad/<name>.step`, and meter-scaled `constant/triSurface/{inlet,outlet,walls}.stl`. Mock OpenFOAM mode writes placeholders. `snappyHexMesh` from those STLs is a later step.
 
 ---
 

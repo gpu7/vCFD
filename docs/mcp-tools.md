@@ -10,6 +10,7 @@
 | `delete_case` | Delete (confirm) |
 | `clean_case` | Remove times/VTK (confirm) |
 | `set_pipe_parameters` | Geometry/fluid/mesh for pipe |
+| `generate_cad_geometry` | FreeCAD pipe CAD + named meter-scaled STLs |
 | `generate_mesh` | blockMesh |
 | `check_mesh` | checkMesh summary |
 | `start_solver` | Background solver → job_id |
@@ -32,6 +33,24 @@
 When `project` is set, `template` is ignored. `start_solver` runs the `application` in `system/controlDict` (`icoFoam` or `simpleFoam` for these channels) unless the call passes `solver`. The name must be a single solver token.
 
 `set_pipe_parameters` refuses a case whose `case.yaml` geometry is `planar_channel` or `circular_pipe_3d`.
+
+## `generate_cad_geometry`
+
+Writes CAD and named surface patches for a workspace case that already exists. The first shape is `pipe`: a 3-D circular pipe, default `radius_m=0.5` and `length_m=10.0`, axis along `+X` from `x=0` to `x=length_m`. Later shapes can reuse the same tool.
+
+The case must be created first (`create_case`). `geometry_name` defaults to the case name. Optional tessellation controls are `linear_deflection_mm` (default 1.0) and `angular_deflection_deg` (default 15).
+
+Outputs:
+
+- `<case>/cad/<name>.FCStd` and `<case>/cad/<name>.step`
+- `<case>/constant/triSurface/inlet.stl`, `outlet.stl`, and `walls.stl` as ASCII STL with `solid <patch>` headers
+- JSON metadata in the tool `data`: paths, bounding box in metres, volume in m³, patch names, and triangle counts
+
+FreeCAD stores lengths in millimetres. The generator builds the pipe in millimetres, classifies faces (`x ≈ 0` inlet, `x ≈ length` outlet, cylindrical wall `walls`), tessellates each face, then scales STL vertices to metres by `0.001` once.
+
+`VCFD_FREECAD_CMD` overrides FreeCADCmd discovery (`FreeCADCmd`, `freecadcmd`, then the Mac `FreeCAD.app` locations). When `VCFD_OPENFOAM_MODE=mock`, the tool writes placeholder `.FCStd` / `.step` markers and valid meter-scaled ASCII STLs, and sets `data.mock` to true. Mock CAD is not evidence that FreeCAD ran. In docker or native mode a missing FreeCADCmd is an error. Non-positive radius or length, and an unsupported `shape`, fail with a clear message.
+
+This tool does not run `snappyHexMesh`. That meshing step is a later change.
 
 ## `compare_to_analytical`
 
