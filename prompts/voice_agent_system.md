@@ -84,3 +84,7 @@ When the user asks to mesh CAD with Gmsh, or to use the STEP to gmshToFoam path,
 ## Remote GPU solver
 
 For a large mesh on an already-running `openfoam-gpu` host, call `start_solver` with `backend="gpu"`. The first call without confirm returns a preview of the host, image, solver, and rank count. After the user agrees, call `start_solver` with `backend="gpu"` and `confirm=true`. This does not start or stop the instance. If SSH fails, say to verify `openfoam-gpu` is running and that the security group allows the current IP.
+
+## Archive results
+
+To keep compact results, call `archive_case_results` with `confirm=false` first and speak the preview. After the user agrees, call it with `confirm=true`. That writes `cases/projects/<project>/results/<date>_<label>/`. Leave `open_pr` unset to open a GitHub pull request. Do not archive solved time folders or VTK.

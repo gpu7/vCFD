@@ -1,0 +1,982 @@
+"""Compact case-results archive for cases/projects/<name>/results/.
+
+Dry-run by default. confirm=true writes a size-capped allow-list bundle.
+open_pr=true then branches, commits, and opens a GitHub PR. Mock mode
+records the git/gh argv lists and does not touch the network.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import shutil
+import subprocess
+from collections.abc import Callable, Sequence
+from dataclasses import dataclass, field
+from datetime import UTC, date, datetime
+from pathlib import Path
+from typing import Any
+
+from vcfd.config import OpenFOAMMode, Settings
+from vcfd.mcp_server.responses import fail, ok
+
+PROJECT_NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$")
+RUN_LABEL_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]{0,48}$")
+RUN_DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+
+MAX_FILE_BYTES = 2 * 1024 * 1024
+MAX_BUNDLE_BYTES = 10 * 1024 * 1024
+MAX_NOTES_CHARS = 2000
+LOG_TAIL_BYTES = MAX_FILE_BYTES
+
+ROOT_JSON_NAMES = frozenset({"job.json", "vcfd.json", "validation.json"})
+ANALYSIS_SUFFIXES = frozenset({".csv", ".json", ".md", ".txt", ".png", ".svg"})
+ANALYSIS_DIRS = ("postProcessing", "figures", "analysis")
+BLOCKED_DIR_NAMES = frozenset({"vtk", "polymesh", "dynamiccode"})
+BLOCKED_SUFFIXES = frozenset(
+    {".vtk", ".vtu", ".vtp", ".stl", ".msh", ".zip", ".tar", ".tgz", ".gz", ".bz2", ".xz"}
+)
+TIME_DIR_RE = re.compile(r"^[0-9]+(\.[0-9]+)?$")
+PR_URL_RE = re.compile(r"https://github\.com/[^\s]+/pull/\d+")
+
+CommandRunner = Callable[[Sequence[str], Path], "CommandResult"]
+
+
+@dataclass
+class CommandResult:
+    returncode: int
+    output: str
+    argv: list[str]
+
+
+@dataclass
+class PlannedFile:
+    source: Path
+    relative: str
+    size: int
+    action: str  # copy | tail
+    dest_relative: str
+
+
+@dataclass
+class SkippedFile:
+    path: str
+    reason: str
+    size: int | None = None
+
+
+@dataclass
+class ArchivePlan:
+    case_dir: Path
+    case_name: str
+    project_name: str
+    run_label: str
+    run_date: str
+    folder_name: str
+    dest_dir: Path
+    dest_rel: str
+    repo_root: Path
+    files: list[PlannedFile] = field(default_factory=list)
+    skipped: list[SkippedFile] = field(default_factory=list)
+    gitignore_lines: list[str] = field(default_factory=list)
+    projects_gitignore_lines: list[str] = field(default_factory=list)
+    branch: str = ""
+    summary_notes: str = ""
+    open_pr: bool = True
+    auto_merge: bool = False
+    total_bytes: int = 0
+
+
+def default_run(argv: Sequence[str], cwd: Path) -> CommandResult:
+    try:
+        proc = subprocess.run(
+            list(argv),
+            cwd=cwd,
+            capture_output=True,
+            text=True,
+            timeout=120,
+            check=False,
+        )
+    except FileNotFoundError as exc:
+        return CommandResult(127, str(exc), list(argv))
+    except subprocess.TimeoutExpired as exc:
+        out = (exc.stdout or "") + (exc.stderr or "")
+        return CommandResult(124, str(out), list(argv))
+    out = (proc.stdout or "") + (proc.stderr or "")
+    return CommandResult(proc.returncode, out, list(argv))
+
+
+def validate_project_name(name: str) -> str:
+    if not name or not PROJECT_NAME_RE.match(name):
+        raise ValueError(
+            "Invalid project_name. Use 1–64 chars: letters, digits, underscore, hyphen; "
+            "must start with alphanumeric."
+        )
+    return name
+
+
+def validate_run_label(label: str) -> str:
+    if not label or not RUN_LABEL_RE.match(label):
+        raise ValueError(
+            "Invalid run_label. Use 1–49 chars: letters, digits, underscore, hyphen; "
+            "must start with alphanumeric."
+        )
+    return label
+
+
+def validate_run_date(value: str | None) -> str:
+    if value is None or value == "":
+        return date.today().isoformat()
+    if not RUN_DATE_RE.match(value):
+        raise ValueError("Invalid run_date. Use YYYY-MM-DD.")
+    try:
+        parsed = date.fromisoformat(value)
+    except ValueError as exc:
+        raise ValueError("Invalid run_date. Use a real calendar date YYYY-MM-DD.") from exc
+    return parsed.isoformat()
+
+
+def infer_repo_root(projects_root: Path, cases_root: Path) -> Path:
+    for start in (projects_root.resolve(), cases_root.resolve(), Path.cwd().resolve()):
+        for candidate in (start, *start.parents):
+            if (candidate / ".git").exists():
+                return candidate
+            if (candidate / ".gitignore").is_file() and (candidate / "cases").is_dir():
+                return candidate
+    projects = projects_root.resolve()
+    if projects.name == "projects" and projects.parent.name == "cases":
+        return projects.parent.parent
+    return Path.cwd().resolve()
+
+
+def _is_under(path: Path, root: Path) -> bool:
+    try:
+        path.resolve().relative_to(root.resolve())
+    except ValueError:
+        return False
+    return True
+
+
+def resolve_archive_case_dir(
+    case_dir: str,
+    *,
+    cases_root: Path,
+    projects_root: Path,
+    repo_root: Path,
+) -> Path:
+    if not isinstance(case_dir, str) or not case_dir.strip():
+        raise ValueError("case_dir is required.")
+    raw = case_dir.strip()
+    if "\x00" in raw:
+        raise ValueError("case_dir contains an illegal character.")
+    candidate = Path(raw)
+    search: list[Path] = []
+    if candidate.is_absolute():
+        search.append(candidate)
+    else:
+        search.extend(
+            [
+                Path.cwd() / candidate,
+                cases_root / candidate,
+                repo_root / candidate,
+            ]
+        )
+        if "/" not in raw and "\\" not in raw:
+            search.append(cases_root / raw)
+    allowed = (cases_root.resolve(), projects_root.resolve(), repo_root.resolve())
+    last_error = "case_dir is not inside the workspace or repository."
+    for item in search:
+        try:
+            resolved = item.resolve()
+        except OSError:
+            continue
+        if not any(_is_under(resolved, root) or resolved == root for root in allowed):
+            last_error = "Path escapes the workspace/repo jail."
+            continue
+        if resolved.is_dir():
+            return resolved
+        last_error = f"Case directory '{raw}' was not found."
+    raise ValueError(last_error)
+
+
+def _blocked_dir(name: str) -> bool:
+    lowered = name.lower()
+    if lowered in BLOCKED_DIR_NAMES:
+        return True
+    if lowered.startswith("processor"):
+        return True
+    if TIME_DIR_RE.match(name) and name not in {"0", "0.orig"}:
+        return True
+    return False
+
+
+def _blocked_file(path: Path) -> str | None:
+    name = path.name.lower()
+    suffixes = "".join(path.suffixes).lower()
+    if name.endswith(".tar.gz") or name.endswith(".tar.bz2") or name.endswith(".tar.xz"):
+        return "archive files are excluded"
+    if path.suffix.lower() in BLOCKED_SUFFIXES or suffixes in {".tar.gz"}:
+        return f"{path.suffix.lower() or 'blocked'} files are excluded"
+    return None
+
+
+def _is_log_name(name: str) -> bool:
+    return name == "solver.log" or name.startswith("log.")
+
+
+def _analysis_allowed(path: Path) -> bool:
+    return path.suffix.lower() in ANALYSIS_SUFFIXES
+
+
+def _safe_source(case_dir: Path, path: Path) -> bool:
+    try:
+        resolved = path.resolve()
+    except OSError:
+        return False
+    return _is_under(resolved, case_dir) and resolved.is_file()
+
+
+def collect_bundle_files(case_dir: Path) -> tuple[list[PlannedFile], list[SkippedFile]]:
+    planned: list[PlannedFile] = []
+    skipped: list[SkippedFile] = []
+    seen: set[str] = set()
+
+    def skip(path: Path, reason: str, size: int | None = None) -> None:
+        rel = str(path.relative_to(case_dir)) if _is_under(path, case_dir) else str(path)
+        skipped.append(SkippedFile(path=rel, reason=reason, size=size))
+
+    def consider(path: Path, dest_relative: str, *, allow_log: bool) -> None:
+        if dest_relative in seen:
+            return
+        if not _safe_source(case_dir, path):
+            skip(path, "path is outside the case directory or is not a file")
+            return
+        blocked = _blocked_file(path)
+        if blocked:
+            skip(path, blocked, path.stat().st_size)
+            return
+        size = path.stat().st_size
+        action = "copy"
+        out_size = size
+        if allow_log and size > MAX_FILE_BYTES:
+            action = "tail"
+            out_size = min(size, LOG_TAIL_BYTES)
+        elif size > MAX_FILE_BYTES:
+            skip(path, f"file exceeds the {MAX_FILE_BYTES} byte per-file cap", size)
+            return
+        seen.add(dest_relative)
+        planned.append(
+            PlannedFile(
+                source=path,
+                relative=str(path.relative_to(case_dir)),
+                size=out_size,
+                action=action,
+                dest_relative=dest_relative,
+            )
+        )
+
+    for child in sorted(case_dir.iterdir(), key=lambda p: p.name):
+        if child.is_symlink() and not _is_under(child.resolve(), case_dir):
+            skip(child, "symlink escapes the case directory")
+            continue
+        if child.is_dir():
+            if _blocked_dir(child.name):
+                skip(child, _dir_skip_reason(child.name))
+            continue
+        if not child.is_file():
+            continue
+        if child.name in ROOT_JSON_NAMES or _is_log_name(child.name):
+            consider(child, child.name, allow_log=_is_log_name(child.name))
+        elif _analysis_allowed(child):
+            consider(child, child.name, allow_log=False)
+        else:
+            blocked = _blocked_file(child)
+            if blocked:
+                skip(child, blocked, child.stat().st_size)
+
+    for dirname in ANALYSIS_DIRS:
+        root = case_dir / dirname
+        if not root.is_dir():
+            continue
+        if root.is_symlink() and not _is_under(root.resolve(), case_dir):
+            skip(root, "symlink escapes the case directory")
+            continue
+        for path in sorted(root.rglob("*")):
+            if path.is_dir():
+                if _blocked_dir(path.name):
+                    skip(path, _dir_skip_reason(path.name))
+                continue
+            if not path.is_file():
+                continue
+            rel = path.relative_to(case_dir)
+            if any(_blocked_dir(part) for part in rel.parts[:-1]):
+                skip(path, "inside an excluded directory")
+                continue
+            if _is_log_name(path.name):
+                consider(path, str(rel), allow_log=True)
+            elif _analysis_allowed(path) or path.name in ROOT_JSON_NAMES:
+                consider(path, str(rel), allow_log=False)
+            else:
+                blocked = _blocked_file(path)
+                skip(path, blocked or "not on the compact allow-list", path.stat().st_size)
+
+    for child in sorted(case_dir.iterdir(), key=lambda p: p.name):
+        if child.is_dir() and _blocked_dir(child.name):
+            # Already recorded when walking root dirs; keep one skip entry.
+            continue
+        if child.is_dir() and child.name in {"constant", "system", "0", "0.orig", "cad"}:
+            skip(child, "OpenFOAM case dictionaries and mesh data are not archived")
+
+    # Nested heavy paths that the root walk skipped as directories.
+    for heavy in (
+        case_dir / "VTK",
+        case_dir / "constant" / "polyMesh",
+        case_dir / "postProcessing" / "VTK",
+    ):
+        if heavy.exists():
+            rel = str(heavy.relative_to(case_dir))
+            if not any(item.path == rel for item in skipped):
+                skip(heavy, _dir_skip_reason(heavy.name))
+
+    planned, skipped = _apply_bundle_cap(planned, skipped)
+    return planned, skipped
+
+
+def _dir_skip_reason(name: str) -> str:
+    lowered = name.lower()
+    if lowered == "vtk":
+        return "VTK/ is excluded"
+    if lowered.startswith("processor"):
+        return "processor directories are excluded"
+    if lowered == "polymesh":
+        return "constant/polyMesh/ is excluded"
+    if TIME_DIR_RE.match(name):
+        return "solved time directories are excluded"
+    return "directory is excluded"
+
+
+def _apply_bundle_cap(
+    planned: list[PlannedFile], skipped: list[SkippedFile]
+) -> tuple[list[PlannedFile], list[SkippedFile]]:
+    kept: list[PlannedFile] = []
+    total = 0
+    for item in planned:
+        if total + item.size > MAX_BUNDLE_BYTES:
+            skipped.append(
+                SkippedFile(
+                    path=item.relative,
+                    reason=f"bundle would exceed the {MAX_BUNDLE_BYTES} byte total cap",
+                    size=item.size,
+                )
+            )
+            continue
+        kept.append(item)
+        total += item.size
+    return kept, skipped
+
+
+def gitignore_exception_lines(project_name: str, folder_name: str) -> tuple[list[str], list[str]]:
+    root_lines = [
+        f"!cases/projects/{project_name}/results/",
+        f"cases/projects/{project_name}/results/*",
+        f"!cases/projects/{project_name}/results/{folder_name}/",
+        f"!cases/projects/{project_name}/results/{folder_name}/**",
+    ]
+    project_lines = [
+        f"!{project_name}/results/{folder_name}/",
+        f"!{project_name}/results/{folder_name}/**",
+    ]
+    return root_lines, project_lines
+
+
+def _read_lines(path: Path) -> list[str]:
+    if not path.is_file():
+        return []
+    return path.read_text(encoding="utf-8").splitlines()
+
+
+def planned_gitignore_additions(
+    repo_root: Path, project_name: str, folder_name: str
+) -> tuple[list[str], list[str]]:
+    root_needed, project_needed = gitignore_exception_lines(project_name, folder_name)
+    root_existing = set(_read_lines(repo_root / ".gitignore"))
+    project_existing = set(_read_lines(repo_root / "cases" / "projects" / ".gitignore"))
+    # Never re-append the catch-all results/* ignore if it is already present:
+    # a later copy would hide earlier named run folders.
+    root_add = [line for line in root_needed if line not in root_existing]
+    project_add = [line for line in project_needed if line not in project_existing]
+    return root_add, project_add
+
+
+def _append_unique_lines(path: Path, lines: list[str], header: str) -> list[str]:
+    existing = _read_lines(path)
+    existing_set = set(existing)
+    to_add = [line for line in lines if line not in existing_set]
+    if not to_add:
+        return []
+    text = path.read_text(encoding="utf-8") if path.is_file() else ""
+    if text and not text.endswith("\n"):
+        text += "\n"
+    if header and header not in existing:
+        text += f"{header}\n"
+    text += "\n".join(to_add) + "\n"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8")
+    return to_add
+
+
+def _load_json(path: Path) -> dict[str, Any] | None:
+    if not path.is_file():
+        return None
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return None
+    return data if isinstance(data, dict) else None
+
+
+def _metric_lines(case_dir: Path) -> list[str]:
+    lines: list[str] = []
+    job = _load_json(case_dir / "job.json")
+    if job:
+        lines.append(
+            f"- job.json: id `{job.get('job_id', 'unknown')}`, "
+            f"state `{job.get('state', 'unknown')}`, "
+            f"returncode `{job.get('returncode')}`"
+        )
+        meta = job.get("meta") if isinstance(job.get("meta"), dict) else {}
+        if meta.get("solver"):
+            lines.append(f"- solver: `{meta['solver']}`")
+    vcfd = _load_json(case_dir / "vcfd.json")
+    if vcfd:
+        lines.append(
+            f"- vcfd.json: case `{vcfd.get('name', case_dir.name)}`, "
+            f"project `{vcfd.get('project', '')}`, solver `{vcfd.get('solver', '')}`"
+        )
+    validation = _load_json(case_dir / "validation.json")
+    if validation:
+        data = validation.get("data") if isinstance(validation.get("data"), dict) else validation
+        summary = validation.get("summary")
+        if isinstance(summary, str) and summary.strip():
+            lines.append(f"- validation summary: {summary.strip()}")
+        for key in (
+            "validating",
+            "openfoam_mode",
+            "u_max_rel_error",
+            "delta_p_rel_error",
+            "delta_p_sampled_pa",
+            "delta_p_analytical_pa",
+        ):
+            if key in data:
+                lines.append(f"- {key}: `{data[key]}`")
+    if not lines:
+        lines.append("- No job.json, vcfd.json, or validation.json metrics were present.")
+    return lines
+
+
+def render_results_md(plan: ArchivePlan) -> str:
+    stamp = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+    included = [item.dest_relative for item in plan.files]
+    included.append("RESULTS.md")
+    notes = plan.summary_notes.strip()
+    body = [
+        f"# {plan.project_name} — {plan.run_label} {plan.run_date}",
+        "",
+        f"Compact results archived from workspace case `{plan.case_name}`.",
+        "",
+        f"- Project: `{plan.project_name}`",
+        f"- Run date: `{plan.run_date}`",
+        f"- Run label: `{plan.run_label}`",
+        f"- Source case: `{plan.case_name}`",
+        f"- Archived at: `{stamp}`",
+        "",
+        "## Metrics",
+        "",
+        *_metric_lines(plan.case_dir),
+        "",
+    ]
+    if notes:
+        body.extend(["## Notes", "", notes, ""])
+    body.extend(["## Included artifacts", ""])
+    for name in included:
+        body.append(f"- `{name}`")
+    if plan.skipped:
+        body.extend(["", "## Skipped", ""])
+        for item in plan.skipped:
+            size = f" ({item.size} bytes)" if item.size is not None else ""
+            body.append(f"- `{item.path}`: {item.reason}{size}")
+    body.append("")
+    return "\n".join(body)
+
+
+def _write_tailed_log(source: Path, dest: Path) -> int:
+    data = source.read_bytes()
+    tail = data[-LOG_TAIL_BYTES:]
+    header = (
+        f"# Truncated by archive_case_results. Original size {len(data)} bytes. "
+        f"Showing the last {len(tail)} bytes.\n"
+    ).encode()
+    dest.write_bytes(header + tail)
+    return dest.stat().st_size
+
+
+def _update_case_yaml(path: Path, project_name: str, dest_rel: str, run_date: str) -> None:
+    latest = f"results/{dest_rel.split('/')[-1]}"
+    status = f"results archived {run_date}"
+    if not path.is_file():
+        path.write_text(
+            (
+                f"name: {project_name}\n"
+                f"status: {status}\n"
+                f"latest_results: {latest}\n"
+            ),
+            encoding="utf-8",
+        )
+        return
+    text = path.read_text(encoding="utf-8")
+    if re.search(r"^status:", text, re.MULTILINE):
+        text = re.sub(r"^status:.*$", f"status: {status}", text, count=1, flags=re.MULTILINE)
+    else:
+        text = text.rstrip() + f"\nstatus: {status}\n"
+    if re.search(r"^latest_results:", text, re.MULTILINE):
+        text = re.sub(
+            r"^latest_results:.*$",
+            f"latest_results: {latest}",
+            text,
+            count=1,
+            flags=re.MULTILINE,
+        )
+    else:
+        text = text.rstrip() + f"\nlatest_results: {latest}\n"
+    path.write_text(text if text.endswith("\n") else text + "\n", encoding="utf-8")
+
+
+def _update_readme(
+    path: Path, project_name: str, folder_name: str, run_date: str, label: str
+) -> None:
+    marker = f"results/{folder_name}/"
+    bullet = (
+        f"- `{run_date}` `{label}`: [`{marker}RESULTS.md`]({marker}RESULTS.md)"
+    )
+    if not path.is_file():
+        path.write_text(
+            f"# {project_name}\n\n## Results\n\n{bullet}\n",
+            encoding="utf-8",
+        )
+        return
+    text = path.read_text(encoding="utf-8")
+    if marker in text:
+        return
+    if re.search(r"^## Results\s*$", text, re.MULTILINE):
+        text = text.rstrip() + f"\n\n{bullet}\n"
+    else:
+        text = text.rstrip() + f"\n\n## Results\n\n{bullet}\n"
+    path.write_text(text, encoding="utf-8")
+
+
+def build_plan(
+    settings: Settings,
+    *,
+    case_dir: str,
+    project_name: str,
+    run_label: str = "voice_run",
+    run_date: str | None = None,
+    summary_notes: str = "",
+    open_pr: bool = True,
+    auto_merge: bool = False,
+) -> ArchivePlan:
+    project = validate_project_name(project_name)
+    label = validate_run_label(run_label)
+    day = validate_run_date(run_date)
+    notes = summary_notes or ""
+    if len(notes) > MAX_NOTES_CHARS:
+        raise ValueError(f"summary_notes must be at most {MAX_NOTES_CHARS} characters.")
+    repo_root = infer_repo_root(settings.projects_root, settings.cases_root)
+    resolved = resolve_archive_case_dir(
+        case_dir,
+        cases_root=settings.cases_root,
+        projects_root=settings.projects_root,
+        repo_root=repo_root,
+    )
+    folder = f"{day}_{label}"
+    dest_rel = f"cases/projects/{project}/results/{folder}"
+    dest_dir = (settings.projects_root / project / "results" / folder).resolve()
+    projects_root = settings.projects_root.resolve()
+    if not _is_under(dest_dir, projects_root):
+        raise ValueError("Destination escapes cases/projects.")
+    files, skipped = collect_bundle_files(resolved)
+    root_add, project_add = planned_gitignore_additions(repo_root, project, folder)
+    total = sum(item.size for item in files)
+    return ArchivePlan(
+        case_dir=resolved,
+        case_name=resolved.name,
+        project_name=project,
+        run_label=label,
+        run_date=day,
+        folder_name=folder,
+        dest_dir=dest_dir,
+        dest_rel=dest_rel,
+        repo_root=repo_root,
+        files=files,
+        skipped=skipped,
+        gitignore_lines=root_add,
+        projects_gitignore_lines=project_add,
+        branch=f"results/{project}/{folder}",
+        summary_notes=notes,
+        open_pr=open_pr,
+        auto_merge=auto_merge,
+        total_bytes=total,
+    )
+
+
+def preview_payload(plan: ArchivePlan) -> dict[str, Any]:
+    return {
+        "dry_run": True,
+        "destination": plan.dest_rel,
+        "files_to_copy": [
+            {
+                "path": item.dest_relative,
+                "source": item.relative,
+                "bytes": item.size,
+                "action": item.action,
+            }
+            for item in plan.files
+        ],
+        "skipped": [
+            {"path": item.path, "reason": item.reason, "bytes": item.size} for item in plan.skipped
+        ],
+        "gitignore_exceptions": plan.gitignore_lines,
+        "projects_gitignore_exceptions": plan.projects_gitignore_lines,
+        "branch": plan.branch,
+        "pr_plan": {
+            "open_pr": plan.open_pr,
+            "auto_merge": plan.auto_merge,
+            "base": "master",
+            "head": plan.branch,
+            "title": f"Archive {plan.project_name} results {plan.folder_name}",
+        },
+        "total_bytes": plan.total_bytes,
+        "max_file_bytes": MAX_FILE_BYTES,
+        "max_bundle_bytes": MAX_BUNDLE_BYTES,
+    }
+
+
+def preview_summary(plan: ArchivePlan) -> str:
+    n_files = len(plan.files)
+    n_skip = len(plan.skipped)
+    action = "open a pull request" if plan.open_pr else "write the local bundle only"
+    return (
+        f"Preview for archiving '{plan.case_name}' into {plan.dest_rel}. "
+        f"{n_files} file(s) would be copied ({plan.total_bytes} bytes), "
+        f"{n_skip} skipped. Call again with confirm=true to write the bundle"
+        + (f" and {action}." if plan.open_pr else ".")
+        + " Dry-run writes nothing."
+    )
+
+
+def write_bundle(plan: ArchivePlan) -> list[str]:
+    dest = plan.dest_dir
+    dest.mkdir(parents=True, exist_ok=True)
+    written: list[str] = []
+    for item in plan.files:
+        target = dest / item.dest_relative
+        target.parent.mkdir(parents=True, exist_ok=True)
+        if item.action == "tail":
+            _write_tailed_log(item.source, target)
+        else:
+            shutil.copy2(item.source, target)
+        written.append(item.dest_relative)
+    results_md = dest / "RESULTS.md"
+    results_md.write_text(render_results_md(plan), encoding="utf-8")
+    written.append("RESULTS.md")
+
+    project_dir = plan.dest_dir.parent.parent
+    project_dir.mkdir(parents=True, exist_ok=True)
+    _update_case_yaml(
+        project_dir / "case.yaml",
+        plan.project_name,
+        plan.dest_rel,
+        plan.run_date,
+    )
+    _update_readme(
+        project_dir / "README.md",
+        plan.project_name,
+        plan.folder_name,
+        plan.run_date,
+        plan.run_label,
+    )
+    root_needed, project_needed = gitignore_exception_lines(plan.project_name, plan.folder_name)
+    _append_unique_lines(
+        plan.repo_root / ".gitignore",
+        root_needed,
+        f"# Compact results for {plan.project_name} {plan.folder_name}.",
+    )
+    _append_unique_lines(
+        plan.repo_root / "cases" / "projects" / ".gitignore",
+        project_needed,
+        f"# Compact results for {plan.project_name} {plan.folder_name}.",
+    )
+    return written
+
+
+def git_pr_commands(
+    plan: ArchivePlan, commit_message: str, pr_title: str, pr_body: str
+) -> list[list[str]]:
+    stage = [
+        plan.dest_rel,
+        ".gitignore",
+        "cases/projects/.gitignore",
+        f"cases/projects/{plan.project_name}/case.yaml",
+        f"cases/projects/{plan.project_name}/README.md",
+    ]
+    commands = [
+        ["git", "status", "--porcelain"],
+        ["git", "checkout", "-b", plan.branch],
+        ["git", "add", "--", *stage],
+        ["git", "commit", "-m", commit_message],
+        ["git", "push", "-u", "origin", plan.branch],
+        [
+            "gh",
+            "pr",
+            "create",
+            "--base",
+            "master",
+            "--head",
+            plan.branch,
+            "--title",
+            pr_title,
+            "--body",
+            pr_body,
+        ],
+    ]
+    if plan.auto_merge:
+        commands.append(["gh", "pr", "merge", "<pr_url>", "--squash", "--auto"])
+    return commands
+
+
+def _working_tree_dirty(run: CommandRunner, repo_root: Path) -> str | None:
+    result = run(["git", "status", "--porcelain"], repo_root)
+    if result.returncode != 0:
+        return (
+            "Could not read git status. Run this tool from the vCFD git checkout. "
+            + result.output.strip()
+        )
+    dirty = result.output.strip()
+    if dirty:
+        return (
+            "Working tree has unrelated local changes. Commit, stash, or discard them "
+            "before archive_case_results opens a pull request. "
+            f"git status --porcelain:\n{dirty}"
+        )
+    return None
+
+
+def _gh_ready(run: CommandRunner, repo_root: Path) -> str | None:
+    which = shutil.which("gh")
+    if not which:
+        probe = run(["gh", "--version"], repo_root)
+        if probe.returncode != 0:
+            return (
+                "GitHub CLI `gh` is not available. Install gh and run `gh auth login` "
+                "before archive_case_results can open a pull request."
+            )
+    auth = run(["gh", "auth", "status"], repo_root)
+    if auth.returncode != 0:
+        return (
+            "GitHub CLI `gh` is not authenticated. Run `gh auth login` and retry. "
+            + auth.output.strip()
+        )
+    return None
+
+
+def _parse_pr_url(output: str) -> str | None:
+    match = PR_URL_RE.search(output)
+    return match.group(0) if match else None
+
+
+def execute_git_pr(
+    plan: ArchivePlan,
+    *,
+    run: CommandRunner,
+    mock: bool,
+) -> dict[str, Any]:
+    title = f"Archive {plan.project_name} results {plan.folder_name}"
+    body = (
+        f"Compact results for `{plan.project_name}` from case `{plan.case_name}`.\n\n"
+        f"Bundle: `{plan.dest_rel}/`\n"
+    )
+    commit_message = f"Archive compact results for {plan.project_name} {plan.folder_name}."
+    commands = git_pr_commands(plan, commit_message, title, body)
+    recorded = [list(cmd) for cmd in commands]
+    if mock:
+        mock_url = "https://github.com/gpu7/vCFD/pull/0"
+        if plan.auto_merge:
+            recorded[-1] = ["gh", "pr", "merge", mock_url, "--squash", "--auto"]
+        return {
+            "mock": True,
+            "commands": recorded,
+            "branch": plan.branch,
+            "pr_url": mock_url,
+            "commit_sha": "0" * 40,
+            "auto_merge": plan.auto_merge,
+        }
+
+    dirty = _working_tree_dirty(run, plan.repo_root)
+    if dirty:
+        raise RuntimeError(dirty)
+    gh_error = _gh_ready(run, plan.repo_root)
+    if gh_error:
+        raise RuntimeError(gh_error)
+
+    checkout = run(["git", "checkout", "-b", plan.branch], plan.repo_root)
+    if checkout.returncode != 0:
+        raise RuntimeError(f"Could not create branch {plan.branch}. {checkout.output.strip()}")
+
+    stage = [
+        "git",
+        "add",
+        "--",
+        plan.dest_rel,
+        ".gitignore",
+        "cases/projects/.gitignore",
+        f"cases/projects/{plan.project_name}/case.yaml",
+        f"cases/projects/{plan.project_name}/README.md",
+    ]
+    added = run(stage, plan.repo_root)
+    if added.returncode != 0:
+        raise RuntimeError(f"git add failed. {added.output.strip()}")
+
+    committed = run(["git", "commit", "-m", commit_message], plan.repo_root)
+    if committed.returncode != 0:
+        raise RuntimeError(f"git commit failed. {committed.output.strip()}")
+
+    sha_result = run(["git", "rev-parse", "HEAD"], plan.repo_root)
+    sha = sha_result.output.strip().splitlines()[-1] if sha_result.output.strip() else ""
+
+    pushed = run(["git", "push", "-u", "origin", plan.branch], plan.repo_root)
+    if pushed.returncode != 0:
+        raise RuntimeError(f"git push failed. {pushed.output.strip()}")
+
+    created = run(
+        [
+            "gh",
+            "pr",
+            "create",
+            "--base",
+            "master",
+            "--head",
+            plan.branch,
+            "--title",
+            title,
+            "--body",
+            body,
+        ],
+        plan.repo_root,
+    )
+    if created.returncode != 0:
+        raise RuntimeError(f"gh pr create failed. {created.output.strip()}")
+    pr_url = _parse_pr_url(created.output)
+    if not pr_url:
+        raise RuntimeError(
+            f"gh pr create did not return a pull request URL. {created.output.strip()}"
+        )
+
+    merge_output = ""
+    if plan.auto_merge:
+        merged = run(["gh", "pr", "merge", pr_url, "--squash", "--auto"], plan.repo_root)
+        merge_output = merged.output
+        if merged.returncode != 0:
+            raise RuntimeError(f"gh pr merge --auto failed. {merged.output.strip()}")
+        recorded = git_pr_commands(plan, commit_message, title, body)
+        recorded[-1] = ["gh", "pr", "merge", pr_url, "--squash", "--auto"]
+
+    return {
+        "mock": False,
+        "commands": recorded if plan.auto_merge else [list(cmd) for cmd in commands],
+        "branch": plan.branch,
+        "pr_url": pr_url,
+        "commit_sha": sha,
+        "auto_merge": plan.auto_merge,
+        "merge_output": merge_output,
+    }
+
+
+def archive_case_results(
+    settings: Settings,
+    *,
+    case_dir: str,
+    project_name: str,
+    run_label: str = "voice_run",
+    run_date: str | None = None,
+    summary_notes: str = "",
+    open_pr: bool = True,
+    auto_merge: bool = False,
+    confirm: bool = False,
+    run: CommandRunner | None = None,
+) -> dict[str, Any]:
+    runner = run or default_run
+    if not isinstance(confirm, bool):
+        return fail("confirm must be true or false.")
+    if not isinstance(open_pr, bool):
+        return fail("open_pr must be true or false.")
+    if not isinstance(auto_merge, bool):
+        return fail("auto_merge must be true or false.")
+    try:
+        plan = build_plan(
+            settings,
+            case_dir=case_dir,
+            project_name=project_name,
+            run_label=run_label,
+            run_date=run_date,
+            summary_notes=summary_notes,
+            open_pr=open_pr,
+            auto_merge=auto_merge,
+        )
+    except (FileNotFoundError, ValueError) as exc:
+        return fail(str(exc))
+
+    if not confirm:
+        return ok(preview_summary(plan), data=preview_payload(plan))
+
+    mock = settings.openfoam_mode == OpenFOAMMode.MOCK
+    if open_pr and not mock:
+        dirty = _working_tree_dirty(runner, plan.repo_root)
+        if dirty:
+            return fail(dirty, data=preview_payload(plan))
+        gh_error = _gh_ready(runner, plan.repo_root)
+        if gh_error:
+            return fail(gh_error, data=preview_payload(plan))
+
+    written = write_bundle(plan)
+    archived = [f"{plan.dest_rel}/{name}" for name in written]
+    data: dict[str, Any] = {
+        "dry_run": False,
+        "destination": plan.dest_rel,
+        "archived_files": archived,
+        "skipped": preview_payload(plan)["skipped"],
+        "open_pr": open_pr,
+        "auto_merge": auto_merge,
+        "branch": plan.branch if open_pr else None,
+        "mock": mock,
+    }
+    if not open_pr:
+        return ok(
+            f"Archived compact results for '{plan.case_name}' into {plan.dest_rel}. "
+            "No git branch or pull request was created.",
+            data=data,
+        )
+
+    try:
+        git_data = execute_git_pr(plan, run=runner, mock=mock)
+    except RuntimeError as exc:
+        return fail(str(exc), data={**data, "bundle_written": True})
+    data.update(git_data)
+    summary = (
+        f"Archived compact results for '{plan.case_name}' into {plan.dest_rel}. "
+        f"Pull request {git_data['pr_url']} on branch {git_data['branch']}."
+    )
+    if mock:
+        summary += " Mock mode recorded the git and gh commands and did not push."
+    if auto_merge:
+        summary += " Auto-merge was requested."
+    return ok(summary, data=data)
