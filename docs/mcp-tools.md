@@ -20,6 +20,7 @@
 | `summarize_results` | Spoken results summary. `brief` defaults to true (latest time, last residual, Curle min/max) |
 | `compare_to_analytical` | Wedge pipe, 3D circular pipe, or planar Poiseuille comparison. Writes `validation.json` in the case. `brief` defaults to true. Fails if `U` or `p` cannot be read |
 | `export_for_paraview` | foamToVTK + zip, including Curle files. `open_paraview=true` opens `<case>/<case>.foam` as a wireframe in a solid color |
+| `visualize_case` | Write a ParaView view script under `<case>/figures/`. `mode="gui"` launches the interactive window; `mode="batch"` runs `pvbatch` and writes a PNG, plus a CSV when `plot_over_line` is requested |
 | `archive_case_results` | Compact results bundle under `cases/projects/<project>/results/<date>_<label>/`. `confirm` defaults to false (preview only). `confirm=true` writes the bundle; `open_pr=true` then opens a GitHub PR. `auto_merge` optionally requests squash auto-merge |
 | `describe_openfoam_runtime` | Image, CPU/GPU runtime, platform |
 | `create_adapted_case` | Write a Curle case from parameter overrides |
@@ -167,3 +168,22 @@ Copies a compact, size-capped results bundle from a solved workspace case into `
 When `confirm=true`, the tool writes `RESULTS.md`, copies the allow-list, updates `.gitignore` idempotently, and updates the project `case.yaml` and `README.md` `## Results` section. Allow-listed files are `job.json`, `vcfd.json`, `validation.json`, compact solver logs (`log.*`, `solver.log`, tailed if oversized), and small `.csv` / `.json` / `.md` / `.txt` / `.png` / `.svg` files from the case root or `postProcessing/`, `figures/`, and `analysis/`. Time directories, `processor*`, `constant/polyMesh/`, `VTK/`, `.vtk` / `.vtu` / `.vtp`, `.stl`, `.msh`, archives, files over 2 MB, and bundles over 10 MB are skipped.
 
 `open_pr=false` writes the local bundle only. `open_pr=true` (the default) with `confirm=true` requires a clean `git status --porcelain` and an authenticated `gh` CLI, then creates branch `results/<project_name>/<run_date>_<run_label>`, stages only the results folder, `.gitignore`, `case.yaml`, and `README.md`, commits, pushes, and runs `gh pr create --base master`. `auto_merge=true` then runs `gh pr merge <pr_url> --squash --auto`. In `VCFD_OPENFOAM_MODE=mock`, `confirm=false` is still a preview; `confirm=true` writes the bundle and records the git/gh argv lists without GitHub auth or network access.
+
+## `visualize_case`
+
+Writes a parameterized ParaView Python script for a solved case and either opens the live GUI or renders headless figures. `case_dir` is path-jailed to the workspace or repository. The tool creates `<case>/<case_name>.foam` when that marker is missing and writes the script to `<case>/figures/<output_name>.py`.
+
+Defaults: `field="U"`, `component="Magnitude"`, `filters=["slice"]`, `mode="gui"`, `camera="isometric"`, `slice_axis="z"`, `time_step="latest"`. `field` must match `^[A-Za-z][A-Za-z0-9_.-]{0,31}$` (`U`, `p`, `k`, `omega`, `nut`, `T`, `wallShearStress`). `component` is `Magnitude`, `X`, `Y`, or `Z`. Allowed filters are `slice`, `streamlines`, `glyph`, and `plot_over_line`. Unknown names fail with a clear message. `camera` is `isometric`, `xy`, `xz`, `yz`, or `auto`. `slice_axis` is `x`, `y`, or `z` and places the slice on the bounding-box center. `time_step` is `latest` or a numeric time string. `output_name` is an optional slug `^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$`; the default is `view_<field>_<filters>`.
+
+The generated script uses `paraview.simple`, matching `scripts/pvbatch/`. It opens the `.foam` file with `OpenFOAMReader`, enables cell and point arrays, jumps to the requested time, and reads dataset bounds at run time so slice origin, streamline seeds, glyph scale, and plot-over-line endpoints fit the loaded geometry. The view is colored by `field` (and `component` for vectors), the transfer function is rescaled to the data range, and a scalar bar is shown.
+
+- `slice` cuts a plane at the bounding-box center with the requested normal and leaves the base mesh as a translucent outline.
+- `streamlines` seeds a `StreamTracer` line across the bounds and colors the tubes by `field`.
+- `glyph` draws arrows scaled to the bounding-box length.
+- `plot_over_line` samples the principal axis through the bounds. In batch mode the script also writes `<output_name>_profile.csv`.
+
+`mode="gui"` launches `paraview --script=<script>` detached and returns `pid`, `script_path`, `foam_path`, and `command`. `mode="batch"` runs `pvbatch <script>` with a timeout and writes `<case>/figures/<output_name>.png` at 1600×900. Those PNG and CSV files sit under `figures/`, which `archive_case_results` already copies into a compact results bundle.
+
+`VCFD_PARAVIEW_CMD` and `VCFD_PVBATCH_CMD` override binary discovery. Empty discovery uses `PATH`, then macOS `/Applications/ParaView-*.app/Contents/MacOS/{paraview,pvbatch}` newest first, then `/Applications/ParaView.app`. Commands are argv lists, never a shell string. If the required binary is missing in docker or native mode, the tool fails with an actionable message and still returns `script_path` so the script can be inspected or run by hand.
+
+In `VCFD_OPENFOAM_MODE=mock`, the tool writes the real ParaView script, creates the `.foam` marker, records the argv that would run, and in batch mode writes a tiny placeholder PNG (and a placeholder CSV when `plot_over_line` is requested). `data.mock` is true. CI needs no ParaView install.

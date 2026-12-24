@@ -73,6 +73,10 @@ class Settings(BaseSettings):
     freecad_cmd: str | None = None
     # Optional override for Gmsh. Empty uses the Python API, PATH, then Homebrew.
     gmsh_cmd: str | None = None
+    # Optional override for the ParaView GUI binary used by visualize_case(mode="gui").
+    paraview_cmd: str | None = None
+    # Optional override for pvbatch used by visualize_case(mode="batch").
+    pvbatch_cmd: str | None = None
 
     # Remote openfoam-gpu host. Connect only when the instance is already running.
     # These settings never launch, start, stop, or modify EC2.
@@ -90,6 +94,8 @@ class Settings(BaseSettings):
         "docker_extra_mounts",
         "freecad_cmd",
         "gmsh_cmd",
+        "paraview_cmd",
+        "pvbatch_cmd",
         "gpu_host",
         "gpu_ssh_key",
         mode="before",

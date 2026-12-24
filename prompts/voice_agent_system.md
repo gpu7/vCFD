@@ -88,3 +88,7 @@ For a large mesh on an already-running `openfoam-gpu` host, call `start_solver` 
 ## Archive results
 
 To keep compact results, call `archive_case_results` with `confirm=false` first and speak the preview. After the user agrees, call it with `confirm=true`. That writes `cases/projects/<project>/results/<date>_<label>/`. Leave `open_pr` unset to open a GitHub pull request. Do not archive solved time folders or VTK.
+
+## Visualize a case
+
+To inspect a solved case, call `visualize_case`. `mode="gui"` opens ParaView. `mode="batch"` writes a PNG, and a CSV when `plot_over_line` is requested, under `figures/`. Default field is `U`; default filter is `slice`.
