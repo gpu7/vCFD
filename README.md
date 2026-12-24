@@ -30,6 +30,7 @@ The end-to-end round-trip from geometry through mesh, solve, and ParaView review
 
 - Python 3.12+ and [uv](https://github.com/astral-sh/uv)
 - Optional: Docker (for real OpenFOAM; mock mode works offline)
+- Optional: FreeCAD (`FreeCADCmd`) for `generate_cad_geometry` in docker/native mode
 - Optional: ParaView (visualization)
 - [Grok Build](https://x.ai) for agentic development / local MCP
 
@@ -86,6 +87,10 @@ Through MCP tools (or voice):
 `compare_to_analytical` reads the latest solved `U` and `p`. It fails when either field is missing or unreadable, and it does not fill in the analytical parabola. Velocity error is a fraction of the centerline speed `2 U_bulk`. Kinematic pressure is multiplied by density and compared, in pascals, with `Δp = 32 μ L U_bulk / D²` (the same as `8 μ L Q / (π R⁴)`). In mock mode the result is marked non-validating: the mock solver writes a placeholder field. Details: [docs/mcp-tools.md](docs/mcp-tools.md).
 
 The official coarse-mesh baseline is the voice case `full_test` (Re 100, 50 axial × 20 radial, OpenFOAM 2506): centerline velocity error 0.391% and pressure-drop error 19.5%, inside gates of 1% and 25%. Record: [docs/validation/hagen_poiseuille.md](docs/validation/hagen_poiseuille.md).
+
+### CAD pipe geometry
+
+`generate_cad_geometry` writes a 3-D pipe as `.FCStd`, `.step`, and named meter-scaled STLs (`inlet`, `outlet`, `walls`) under an existing case. Defaults: radius 0.5 m, length 10 m, axis `+X`. Mock mode writes placeholders and does not need FreeCAD. Details: [docs/mcp-tools.md](docs/mcp-tools.md). `snappyHexMesh` from those STLs is a later step.
 
 ### Aeroacoustic cylinder
 

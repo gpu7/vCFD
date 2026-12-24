@@ -69,11 +69,15 @@ class Settings(BaseSettings):
     # Mac only. When true, a successful export_for_paraview runs `open -a ParaView`.
     auto_open_paraview: bool = False
 
+    # Optional override for headless FreeCAD. Empty uses PATH / Mac app discovery.
+    freecad_cmd: str | None = None
+
     @field_validator(
         "openfoam_gpu_image",
         "openfoam_docker_platform",
         "openfoam_gpus",
         "docker_extra_mounts",
+        "freecad_cmd",
         mode="before",
     )
     @classmethod
