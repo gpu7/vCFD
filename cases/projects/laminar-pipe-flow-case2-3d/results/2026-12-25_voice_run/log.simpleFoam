@@ -1,0 +1,2552 @@
+
+==========
+== CUDA ==
+==========
+
+CUDA Version 12.4.1
+
+Container image Copyright (c) 2016-2023, NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+
+This container image and its contents are governed by the NVIDIA Deep Learning Container License.
+By pulling and using the container, you accept the terms and conditions of this license:
+https://developer.nvidia.com/ngc/nvidia-deep-learning-container-license
+
+A copy of this license is made available in this container at /NGC-DL-CONTAINER-LICENSE for your convenience.
+
+/*---------------------------------------------------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  2506                                  |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+Build  : _615aae61d7-20250627 OPENFOAM=2506 version=v2506
+Arch   : "LSB;label=32;scalar=64"
+Exec   : simpleFoam
+Date   : Dec 25 2026
+Time   : 15:37:45
+Host   : 6f4b46abb932
+PID    : 1
+I/O    : uncollated
+Case   : /case
+nProcs : 1
+trapFpe: Floating point exception trapping enabled (FOAM_SIGFPE).
+fileModificationChecking : Monitoring run-time modified files using timeStampMaster (fileModificationSkew 5, maxFileModificationPolls 20)
+allowSystemOperations : Allowing user-supplied system call operations
+
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+Create time
+
+Create mesh for time = 0
+
+
+SIMPLE: convergence criteria
+    field p	 tolerance 0.0001
+    field U	 tolerance 0.0001
+    field nuTilda	 tolerance 0.0001
+    field k	 tolerance 0.0001
+    field omega	 tolerance 0.0001
+
+Reading field p
+
+Reading field U
+
+Reading/calculating face flux field phi
+
+Selecting incompressible transport model Newtonian
+Selecting turbulence model type laminar
+Selecting laminar stress model Stokes
+No MRF models present
+
+No finite volume options present
+
+Starting time loop
+
+--> FOAM Warning : 
+Unknown function type surfaceRegion
+
+Valid function types :
+
+94
+(
+AMIWeights
+BilgerMixtureFraction
+CourantNo
+Curle
+DESModelRegions
+DMD
+LambVector
+Lambda2
+MachNo
+ObukhovLength
+PecletNo
+Q
+XiReactionRate
+add
+age
+binField
+blendingFactor
+cellDecomposer
+columnAverage
+comfort
+components
+continuityError
+ddt
+ddt2
+derivedFields
+div
+enstrophy
+exprField
+externalCoupled
+extractEulerianParticles
+fieldAverage
+fieldCoordinateSystemTransform
+fieldExtents
+fieldMinMax
+fieldStatistics
+flowType
+flux
+fluxSummary
+grad
+heatTransferCoeff
+histogram
+interfaceHeight
+limitFields
+log
+mag
+magSqr
+mapFields
+momentum
+momentumError
+multiFieldValue
+multiphaseInterHtcModel
+multiply
+nearWallFields
+norm
+particleDistribution
+patchProbes
+pow
+pressure
+probes
+processorField
+proudmanAcousticPower
+psiReactionThermoMoleFractions
+psiReactionsSensitivityAnalysis
+psiSpecieReactionRates
+randomise
+reactingEulerHtcModel
+readFields
+reference
+regionSizeDistribution
+resolutionIndex
+rhoReactionThermoMoleFractions
+rhoReactionsSensitivityAnalysis
+rhoSpecieReactionRates
+setFlow
+sets
+stabilityBlendingFactor
+streamFunction
+streamLine
+subtract
+surfaceDistance
+surfaceFieldValue
+surfaceInterpolate
+surfaces
+turbulenceFields
+valueAverage
+volFieldValue
+vorticity
+wallBoundedStreamLine
+wallHeatFlux
+wallShearStress
+writeCellCentres
+writeCellVolumes
+yPlus
+zeroGradient
+)
+
+
+
+    From static Foam::autoPtr<Foam::functionObject> Foam::functionObject::New(const Foam::word&, const Foam::Time&, const Foam::dictionary&)
+    in file db/functionObjects/functionObject/functionObject.C at line 129.
+--> loading function object 'inMassFlow'
+
+--> FOAM Warning : 
+Unknown function type surfaceRegion
+
+Valid function types :
+
+94
+(
+AMIWeights
+BilgerMixtureFraction
+CourantNo
+Curle
+DESModelRegions
+DMD
+LambVector
+Lambda2
+MachNo
+ObukhovLength
+PecletNo
+Q
+XiReactionRate
+add
+age
+binField
+blendingFactor
+cellDecomposer
+columnAverage
+comfort
+components
+continuityError
+ddt
+ddt2
+derivedFields
+div
+enstrophy
+exprField
+externalCoupled
+extractEulerianParticles
+fieldAverage
+fieldCoordinateSystemTransform
+fieldExtents
+fieldMinMax
+fieldStatistics
+flowType
+flux
+fluxSummary
+grad
+heatTransferCoeff
+histogram
+interfaceHeight
+limitFields
+log
+mag
+magSqr
+mapFields
+momentum
+momentumError
+multiFieldValue
+multiphaseInterHtcModel
+multiply
+nearWallFields
+norm
+particleDistribution
+patchProbes
+pow
+pressure
+probes
+processorField
+proudmanAcousticPower
+psiReactionThermoMoleFractions
+psiReactionsSensitivityAnalysis
+psiSpecieReactionRates
+randomise
+reactingEulerHtcModel
+readFields
+reference
+regionSizeDistribution
+resolutionIndex
+rhoReactionThermoMoleFractions
+rhoReactionsSensitivityAnalysis
+rhoSpecieReactionRates
+setFlow
+sets
+stabilityBlendingFactor
+streamFunction
+streamLine
+subtract
+surfaceDistance
+surfaceFieldValue
+surfaceInterpolate
+surfaces
+turbulenceFields
+valueAverage
+volFieldValue
+vorticity
+wallBoundedStreamLine
+wallHeatFlux
+wallShearStress
+writeCellCentres
+writeCellVolumes
+yPlus
+zeroGradient
+)
+
+
+
+    From static Foam::autoPtr<Foam::functionObject> Foam::functionObject::New(const Foam::word&, const Foam::Time&, const Foam::dictionary&)
+    in file db/functionObjects/functionObject/functionObject.C at line 129.
+--> loading function object 'outMassFlow'
+
+--> FOAM Warning : 
+Unknown function type surfaceRegion
+
+Valid function types :
+
+94
+(
+AMIWeights
+BilgerMixtureFraction
+CourantNo
+Curle
+DESModelRegions
+DMD
+LambVector
+Lambda2
+MachNo
+ObukhovLength
+PecletNo
+Q
+XiReactionRate
+add
+age
+binField
+blendingFactor
+cellDecomposer
+columnAverage
+comfort
+components
+continuityError
+ddt
+ddt2
+derivedFields
+div
+enstrophy
+exprField
+externalCoupled
+extractEulerianParticles
+fieldAverage
+fieldCoordinateSystemTransform
+fieldExtents
+fieldMinMax
+fieldStatistics
+flowType
+flux
+fluxSummary
+grad
+heatTransferCoeff
+histogram
+interfaceHeight
+limitFields
+log
+mag
+magSqr
+mapFields
+momentum
+momentumError
+multiFieldValue
+multiphaseInterHtcModel
+multiply
+nearWallFields
+norm
+particleDistribution
+patchProbes
+pow
+pressure
+probes
+processorField
+proudmanAcousticPower
+psiReactionThermoMoleFractions
+psiReactionsSensitivityAnalysis
+psiSpecieReactionRates
+randomise
+reactingEulerHtcModel
+readFields
+reference
+regionSizeDistribution
+resolutionIndex
+rhoReactionThermoMoleFractions
+rhoReactionsSensitivityAnalysis
+rhoSpecieReactionRates
+setFlow
+sets
+stabilityBlendingFactor
+streamFunction
+streamLine
+subtract
+surfaceDistance
+surfaceFieldValue
+surfaceInterpolate
+surfaces
+turbulenceFields
+valueAverage
+volFieldValue
+vorticity
+wallBoundedStreamLine
+wallHeatFlux
+wallShearStress
+writeCellCentres
+writeCellVolumes
+yPlus
+zeroGradient
+)
+
+
+
+    From static Foam::autoPtr<Foam::functionObject> Foam::functionObject::New(const Foam::word&, const Foam::Time&, const Foam::dictionary&)
+    in file db/functionObjects/functionObject/functionObject.C at line 129.
+--> loading function object 'inPre'
+
+--> FOAM Warning : 
+Unknown function type surfaceRegion
+
+Valid function types :
+
+94
+(
+AMIWeights
+BilgerMixtureFraction
+CourantNo
+Curle
+DESModelRegions
+DMD
+LambVector
+Lambda2
+MachNo
+ObukhovLength
+PecletNo
+Q
+XiReactionRate
+add
+age
+binField
+blendingFactor
+cellDecomposer
+columnAverage
+comfort
+components
+continuityError
+ddt
+ddt2
+derivedFields
+div
+enstrophy
+exprField
+externalCoupled
+extractEulerianParticles
+fieldAverage
+fieldCoordinateSystemTransform
+fieldExtents
+fieldMinMax
+fieldStatistics
+flowType
+flux
+fluxSummary
+grad
+heatTransferCoeff
+histogram
+interfaceHeight
+limitFields
+log
+mag
+magSqr
+mapFields
+momentum
+momentumError
+multiFieldValue
+multiphaseInterHtcModel
+multiply
+nearWallFields
+norm
+particleDistribution
+patchProbes
+pow
+pressure
+probes
+processorField
+proudmanAcousticPower
+psiReactionThermoMoleFractions
+psiReactionsSensitivityAnalysis
+psiSpecieReactionRates
+randomise
+reactingEulerHtcModel
+readFields
+reference
+regionSizeDistribution
+resolutionIndex
+rhoReactionThermoMoleFractions
+rhoReactionsSensitivityAnalysis
+rhoSpecieReactionRates
+setFlow
+sets
+stabilityBlendingFactor
+streamFunction
+streamLine
+subtract
+surfaceDistance
+surfaceFieldValue
+surfaceInterpolate
+surfaces
+turbulenceFields
+valueAverage
+volFieldValue
+vorticity
+wallBoundedStreamLine
+wallHeatFlux
+wallShearStress
+writeCellCentres
+writeCellVolumes
+yPlus
+zeroGradient
+)
+
+
+
+    From static Foam::autoPtr<Foam::functionObject> Foam::functionObject::New(const Foam::word&, const Foam::Time&, const Foam::dictionary&)
+    in file db/functionObjects/functionObject/functionObject.C at line 129.
+--> loading function object 'outMax'
+
+Time = 1
+
+ExecutionTime = 0.45 s  ClockTime = 2 s
+
+Initializing PETSc... success
+ExecutionTime = 0.61 s  ClockTime = 2 s
+
+PETSc-bicg:  Solving for Ux, Initial residual = 1, Final residual = 5.0565081e-09, No Iterations 20
+PETSc-bicg:  Solving for Uy, Initial residual = 0.99986994, Final residual = 9.6827543e-09, No Iterations 19
+PETSc-bicg:  Solving for Uz, Initial residual = 0.99986988, Final residual = 9.2079325e-09, No Iterations 19
+PETSc-cg:  Solving for p, Initial residual = 1, Final residual = 5.8104247e-07, No Iterations 22
+PETSc-cg:  Solving for p, Initial residual = 2.7651506e-09, Final residual = 2.7651506e-09, No Iterations 0
+time step continuity errors : sum local = 5.8104223e-08, global = -7.8610406e-11, cumulative = -7.8610406e-11
+ExecutionTime = 1.25 s  ClockTime = 3 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.54824737 -0.15344736 -0.15344736) in cell 0 at location (0.05 0.225 0.225)
+    max(U) = (0.62056158 0.080829007 -0.080829006) in cell 18 at location (0.05 -0.175 0.175)
+    min(p) = 0 in cell 9900 at location (10 0.225 0.225)
+    max(p) = 140.62431 in cell 30099 at location (0.05 0.31781641 -0.37346161)
+
+Time = 2
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.68328827, Final residual = 6.1575124e-09, No Iterations 23
+PETSc-bicg:  Solving for Uy, Initial residual = 0.51001867, Final residual = 3.4317671e-09, No Iterations 28
+PETSc-bicg:  Solving for Uz, Initial residual = 0.51001868, Final residual = 3.4317673e-09, No Iterations 28
+PETSc-cg:  Solving for p, Initial residual = 0.010758192, Final residual = 4.5383117e-07, No Iterations 18
+PETSc-cg:  Solving for p, Initial residual = 2.0603752e-07, Final residual = 2.0603752e-07, No Iterations 0
+time step continuity errors : sum local = 2.2501888e-06, global = -2.6083992e-09, cumulative = -2.6870096e-09
+ExecutionTime = 1.37 s  ClockTime = 3 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.89014481 -0.29110462 -0.29110462) in cell 0 at location (0.05 0.225 0.225)
+    max(U) = (1.1002805 0.13320826 0.13320828) in cell 77 at location (0.05 -0.125 -0.125)
+    min(p) = 0 in cell 9900 at location (10 0.225 0.225)
+    max(p) = 191.29281 in cell 40009 at location (0.05 -0.37346161 0.31781641)
+
+Time = 3
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.60063462, Final residual = 7.7731011e-09, No Iterations 21
+PETSc-bicg:  Solving for Uy, Initial residual = 0.1890922, Final residual = 5.1246441e-09, No Iterations 25
+PETSc-bicg:  Solving for Uz, Initial residual = 0.18909218, Final residual = 5.1248758e-09, No Iterations 25
+PETSc-cg:  Solving for p, Initial residual = 0.010295144, Final residual = 9.3430647e-07, No Iterations 17
+PETSc-cg:  Solving for p, Initial residual = 2.3676501e-06, Final residual = 5.3184533e-07, No Iterations 2
+time step continuity errors : sum local = 1.4518959e-06, global = 2.8677724e-09, cumulative = 1.8076285e-10
+ExecutionTime = 1.47 s  ClockTime = 4 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (1.0534037 -0.29120605 -0.29120607) in cell 0 at location (0.05 0.225 0.225)
+    max(U) = (1.3737073 0.22735643 -0.12293094) in cell 129 at location (0.15 -0.225 0.125)
+    min(p) = 0 in cell 9900 at location (10 0.225 0.225)
+    max(p) = 111.99841 in cell 30099 at location (0.05 0.31781641 -0.37346161)
+
+Time = 4
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.2957122, Final residual = 9.0158564e-09, No Iterations 21
+PETSc-bicg:  Solving for Uy, Initial residual = 0.12041786, Final residual = 4.2557535e-09, No Iterations 25
+PETSc-bicg:  Solving for Uz, Initial residual = 0.12041783, Final residual = 4.2551859e-09, No Iterations 25
+PETSc-cg:  Solving for p, Initial residual = 0.017973446, Final residual = 9.0293457e-07, No Iterations 18
+PETSc-cg:  Solving for p, Initial residual = 3.6892721e-07, Final residual = 3.6892721e-07, No Iterations 0
+time step continuity errors : sum local = 3.7262508e-06, global = -3.3411348e-10, cumulative = -1.5335064e-10
+ExecutionTime = 1.58 s  ClockTime = 4 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (1.0603192 -0.20639642 -0.21217855) in cell 10000 at location (0.05 0.22842821 0.25663126)
+    max(U) = (1.4914437 0.1441645 0.14416454) in cell 188 at location (0.15 -0.175 -0.175)
+    min(p) = -5.0078071 in cell 20109 at location (0.15 0.37346161 -0.31781641)
+    max(p) = 0 in cell 9900 at location (10 0.225 0.225)
+
+Time = 5
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.068634132, Final residual = 7.2056095e-09, No Iterations 18
+PETSc-bicg:  Solving for Uy, Initial residual = 0.22660069, Final residual = 9.1345824e-09, No Iterations 25
+PETSc-bicg:  Solving for Uz, Initial residual = 0.22660086, Final residual = 9.1322323e-09, No Iterations 25
+PETSc-cg:  Solving for p, Initial residual = 0.24905092, Final residual = 4.5331515e-07, No Iterations 21
+PETSc-cg:  Solving for p, Initial residual = 1.3985181e-08, Final residual = 1.3985181e-08, No Iterations 0
+time step continuity errors : sum local = 1.2350445e-07, global = 6.3980878e-12, cumulative = -1.4695255e-10
+ExecutionTime = 1.68 s  ClockTime = 4 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (1.0194837 -0.1527269 -0.14602341) in cell 10006 at location (0.05 0.28808441 0.3346019)
+    max(U) = (1.4264578 0.11201668 0.042883694) in cell 40166 at location (0.15 -0.40268544 -0.10158525)
+    min(p) = -74.630113 in cell 20109 at location (0.15 0.37346161 -0.31781641)
+    max(p) = 0 in cell 9900 at location (10 0.225 0.225)
+
+Time = 6
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.29041672, Final residual = 5.3893133e-09, No Iterations 19
+PETSc-bicg:  Solving for Uy, Initial residual = 0.21782069, Final residual = 3.3923562e-09, No Iterations 24
+PETSc-bicg:  Solving for Uz, Initial residual = 0.21782058, Final residual = 3.3923565e-09, No Iterations 24
+PETSc-cg:  Solving for p, Initial residual = 0.021801748, Final residual = 8.866281e-07, No Iterations 15
+PETSc-cg:  Solving for p, Initial residual = 9.659124e-07, Final residual = 9.659124e-07, No Iterations 0
+time step continuity errors : sum local = 2.4962886e-06, global = -8.6326613e-09, cumulative = -8.7796138e-09
+ExecutionTime = 1.77 s  ClockTime = 4 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.86550585 -0.13142486 -0.15654495) in cell 10007 at location (0.05 0.2979994 0.34756078)
+    max(U) = (1.3275186 0.084576083 0.050912976) in cell 40174 at location (0.15 -0.34494377 -0.15406018)
+    min(p) = -72.696539 in cell 30191 at location (0.15 0.2384008 -0.26966543)
+    max(p) = 0 in cell 9900 at location (10 0.225 0.225)
+
+Time = 7
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.29201629, Final residual = 1.5681765e-09, No Iterations 21
+PETSc-bicg:  Solving for Uy, Initial residual = 0.18713952, Final residual = 5.1009203e-09, No Iterations 24
+PETSc-bicg:  Solving for Uz, Initial residual = 0.18714006, Final residual = 5.0814808e-09, No Iterations 24
+PETSc-cg:  Solving for p, Initial residual = 0.019921681, Final residual = 6.0093942e-07, No Iterations 18
+PETSc-cg:  Solving for p, Initial residual = 4.8857083e-07, Final residual = 4.8857083e-07, No Iterations 0
+time step continuity errors : sum local = 1.6300452e-06, global = -1.2741622e-10, cumulative = -8.90703e-09
+ExecutionTime = 1.86 s  ClockTime = 4 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.93752664 -0.13697076 -0.17665329) in cell 10006 at location (0.05 0.28808441 0.3346019)
+    max(U) = (1.20885 0.077507196 0.064840665) in cell 40183 at location (0.15 -0.31156019 -0.20407979)
+    min(p) = -24.437404 in cell 144 at location (0.15 0.025 0.025)
+    max(p) = 0.068424235 in cell 29942 at location (9.95 0.3118362 -0.028429316)
+
+Time = 8
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.10616177, Final residual = 8.3679725e-09, No Iterations 20
+PETSc-bicg:  Solving for Uy, Initial residual = 0.17151738, Final residual = 8.0445614e-09, No Iterations 23
+PETSc-bicg:  Solving for Uz, Initial residual = 0.17151752, Final residual = 8.0450042e-09, No Iterations 23
+PETSc-cg:  Solving for p, Initial residual = 0.04875637, Final residual = 7.4457524e-07, No Iterations 19
+PETSc-cg:  Solving for p, Initial residual = 1.3102649e-07, Final residual = 1.3102649e-07, No Iterations 0
+time step continuity errors : sum local = 6.8946747e-07, global = -2.9735518e-10, cumulative = -9.2043852e-09
+ExecutionTime = 1.95 s  ClockTime = 4 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.98014787 -0.14129116 -0.18851292) in cell 10005 at location (0.05 0.27816402 0.32163596)
+    max(U) = (1.0229998 0.10269744 0.15392287) in cell 30002 at location (0.05 -0.24835769 -0.28267908)
+    min(p) = 0 in cell 9900 at location (10 0.225 0.225)
+    max(p) = 26.770905 in cell 30009 at location (0.05 -0.31781641 -0.37346161)
+
+Time = 9
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.091932766, Final residual = 9.7008688e-09, No Iterations 18
+PETSc-bicg:  Solving for Uy, Initial residual = 0.11270396, Final residual = 2.1564694e-09, No Iterations 25
+PETSc-bicg:  Solving for Uz, Initial residual = 0.11270411, Final residual = 2.1565696e-09, No Iterations 25
+PETSc-cg:  Solving for p, Initial residual = 0.042470025, Final residual = 7.5367509e-07, No Iterations 18
+PETSc-cg:  Solving for p, Initial residual = 2.1983441e-07, Final residual = 2.1983441e-07, No Iterations 0
+time step continuity errors : sum local = 7.6673217e-07, global = -1.3757359e-09, cumulative = -1.0580121e-08
+ExecutionTime = 2.04 s  ClockTime = 4 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (1.0091781 -0.14338275 -0.19423402) in cell 10004 at location (0.05 0.26823712 0.3086615)
+    max(U) = (1.1552764 0.10231005 0.10231003) in cell 199 at location (0.15 -0.225 -0.225)
+    min(p) = 0 in cell 9900 at location (10 0.225 0.225)
+    max(p) = 47.469063 in cell 30099 at location (0.05 0.31781641 -0.37346161)
+
+Time = 10
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.15037812, Final residual = 1.0990179e-09, No Iterations 21
+PETSc-bicg:  Solving for Uy, Initial residual = 0.071394983, Final residual = 6.4331148e-09, No Iterations 22
+PETSc-bicg:  Solving for Uz, Initial residual = 0.07139512, Final residual = 6.432998e-09, No Iterations 22
+PETSc-cg:  Solving for p, Initial residual = 0.022193281, Final residual = 6.104917e-07, No Iterations 17
+PETSc-cg:  Solving for p, Initial residual = 3.4231918e-06, Final residual = 7.4996443e-07, No Iterations 2
+time step continuity errors : sum local = 2.3480271e-07, global = 5.7616973e-10, cumulative = -1.0003951e-08
+ExecutionTime = 2.29 s  ClockTime = 4 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.99321943 -0.14874887 -0.18594417) in cell 10005 at location (0.05 0.27816402 0.32163596)
+    max(U) = (1.2095813 0.16044884 -0.016480943) in cell 40144 at location (0.15 -0.36121304 0.031250607)
+    min(p) = 0 in cell 9900 at location (10 0.225 0.225)
+    max(p) = 35.767254 in cell 30099 at location (0.05 0.31781641 -0.37346161)
+
+Time = 11
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.097328626, Final residual = 6.2895421e-09, No Iterations 18
+PETSc-bicg:  Solving for Uy, Initial residual = 0.086913273, Final residual = 3.9155733e-09, No Iterations 23
+PETSc-bicg:  Solving for Uz, Initial residual = 0.086913391, Final residual = 3.9155298e-09, No Iterations 23
+PETSc-cg:  Solving for p, Initial residual = 0.022128675, Final residual = 6.9744852e-07, No Iterations 18
+PETSc-cg:  Solving for p, Initial residual = 4.6377441e-07, Final residual = 4.6377441e-07, No Iterations 0
+time step continuity errors : sum local = 9.1771368e-07, global = -5.015688e-11, cumulative = -1.0054108e-08
+ExecutionTime = 2.39 s  ClockTime = 4 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (1.0026255 -0.14352314 -0.17512181) in cell 10005 at location (0.05 0.27816402 0.32163596)
+    max(U) = (1.2339328 0.11188545 0.11188547) in cell 299 at location (0.25 -0.225 -0.225)
+    min(p) = -0.050519113 in cell 29942 at location (9.95 0.3118362 -0.028429316)
+    max(p) = 9.7018967 in cell 20009 at location (0.05 0.37346161 -0.31781641)
+
+Time = 12
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.020845519, Final residual = 7.9789236e-09, No Iterations 18
+PETSc-bicg:  Solving for Uy, Initial residual = 0.11198625, Final residual = 6.620779e-09, No Iterations 23
+PETSc-bicg:  Solving for Uz, Initial residual = 0.11198632, Final residual = 6.6209092e-09, No Iterations 23
+PETSc-cg:  Solving for p, Initial residual = 0.075338052, Final residual = 7.7265694e-07, No Iterations 19
+PETSc-cg:  Solving for p, Initial residual = 1.2690691e-07, Final residual = 1.2690691e-07, No Iterations 0
+time step continuity errors : sum local = 2.7259515e-07, global = 6.9228022e-11, cumulative = -9.9848803e-09
+ExecutionTime = 2.48 s  ClockTime = 5 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.95210588 -0.13862851 -0.17002116) in cell 10006 at location (0.05 0.28808441 0.3346019)
+    max(U) = (1.3432625 0.052308133 0.043177513) in cell 398 at location (0.35 -0.175 -0.225)
+    min(p) = -11.115012 in cell 20302 at location (0.35 0.28267908 -0.24835769)
+    max(p) = 0 in cell 9900 at location (10 0.225 0.225)
+
+Time = 13
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.056368452, Final residual = 5.9427227e-09, No Iterations 17
+PETSc-bicg:  Solving for Uy, Initial residual = 0.10400777, Final residual = 6.4490445e-09, No Iterations 23
+PETSc-bicg:  Solving for Uz, Initial residual = 0.10400789, Final residual = 6.4492349e-09, No Iterations 23
+PETSc-cg:  Solving for p, Initial residual = 0.056333929, Final residual = 8.1164177e-07, No Iterations 17
+PETSc-cg:  Solving for p, Initial residual = 4.1479549e-07, Final residual = 4.1479549e-07, No Iterations 0
+time step continuity errors : sum local = 3.7112238e-07, global = -3.6149214e-10, cumulative = -1.0346372e-08
+ExecutionTime = 2.57 s  ClockTime = 5 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.95163823 -0.13699692 -0.17241116) in cell 10006 at location (0.05 0.28808441 0.3346019)
+    max(U) = (1.2618247 0.072829915 0.067533872) in cell 30210 at location (0.25 -0.1783657 -0.25889271)
+    min(p) = -14.73792 in cell 30300 at location (0.35 -0.22842821 -0.25663126)
+    max(p) = 0 in cell 9900 at location (10 0.225 0.225)
+
+Time = 14
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.064520332, Final residual = 9.6789788e-09, No Iterations 17
+PETSc-bicg:  Solving for Uy, Initial residual = 0.088811191, Final residual = 8.6134617e-09, No Iterations 23
+PETSc-bicg:  Solving for Uz, Initial residual = 0.088811341, Final residual = 8.6130541e-09, No Iterations 23
+PETSc-cg:  Solving for p, Initial residual = 0.036722645, Final residual = 5.9167068e-07, No Iterations 18
+PETSc-cg:  Solving for p, Initial residual = 5.390849e-07, Final residual = 5.390849e-07, No Iterations 0
+time step continuity errors : sum local = 3.4449636e-07, global = 3.8227488e-11, cumulative = -1.0308145e-08
+ExecutionTime = 2.66 s  ClockTime = 5 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (1.0047511 -0.13624118 -0.17692734) in cell 10005 at location (0.05 0.27816402 0.32163596)
+    max(U) = (1.2508856 0.067168215 0.06716818) in cell 299 at location (0.25 -0.225 -0.225)
+    min(p) = -5.6093619 in cell 377 at location (0.35 -0.125 -0.125)
+    max(p) = 0.026968792 in cell 39843 at location (9.85 -0.029839951 -0.33652444)
+
+Time = 15
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.030916758, Final residual = 8.472982e-09, No Iterations 17
+PETSc-bicg:  Solving for Uy, Initial residual = 0.073056362, Final residual = 8.6951471e-09, No Iterations 21
+PETSc-bicg:  Solving for Uz, Initial residual = 0.073056499, Final residual = 8.695204e-09, No Iterations 21
+PETSc-cg:  Solving for p, Initial residual = 0.067284085, Final residual = 7.2779275e-07, No Iterations 19
+PETSc-cg:  Solving for p, Initial residual = 1.3128526e-07, Final residual = 1.3128526e-07, No Iterations 0
+time step continuity errors : sum local = 1.7241675e-07, global = -8.7454363e-11, cumulative = -1.0395599e-08
+ExecutionTime = 2.76 s  ClockTime = 5 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (1.0016742 -0.13838746 -0.18162066) in cell 10005 at location (0.05 0.27816402 0.32163596)
+    max(U) = (1.2415623 0.080462885 0.096795063) in cell 30101 at location (0.15 -0.2384008 -0.26966543)
+    min(p) = 0 in cell 9900 at location (10 0.225 0.225)
+    max(p) = 7.2884517 in cell 30009 at location (0.05 -0.31781641 -0.37346161)
+
+Time = 16
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.011631428, Final residual = 6.2721218e-09, No Iterations 16
+PETSc-bicg:  Solving for Uy, Initial residual = 0.057066098, Final residual = 5.846718e-09, No Iterations 21
+PETSc-bicg:  Solving for Uz, Initial residual = 0.057066149, Final residual = 5.8467181e-09, No Iterations 21
+PETSc-cg:  Solving for p, Initial residual = 0.056537369, Final residual = 9.0287927e-07, No Iterations 18
+PETSc-cg:  Solving for p, Initial residual = 2.3221355e-07, Final residual = 2.3221355e-07, No Iterations 0
+time step continuity errors : sum local = 2.4962269e-07, global = -3.6458053e-10, cumulative = -1.076018e-08
+ExecutionTime = 2.85 s  ClockTime = 5 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.99968587 -0.14007895 -0.18310722) in cell 10005 at location (0.05 0.27816402 0.32163596)
+    max(U) = (1.0330262 0.12233304 0.16708808) in cell 30003 at location (0.05 -0.2583023 -0.29567669)
+    min(p) = 0 in cell 9900 at location (10 0.225 0.225)
+    max(p) = 13.934511 in cell 30009 at location (0.05 -0.31781641 -0.37346161)
+
+Time = 17
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.02979455, Final residual = 4.7485233e-09, No Iterations 16
+PETSc-bicg:  Solving for Uy, Initial residual = 0.042236889, Final residual = 6.8944955e-09, No Iterations 22
+PETSc-bicg:  Solving for Uz, Initial residual = 0.042236877, Final residual = 6.894507e-09, No Iterations 22
+PETSc-cg:  Solving for p, Initial residual = 0.027941169, Final residual = 8.2433274e-07, No Iterations 16
+PETSc-cg:  Solving for p, Initial residual = 1.1385729e-06, Final residual = 5.2325983e-07, No Iterations 1
+time step continuity errors : sum local = 1.9455346e-07, global = 9.5068839e-10, cumulative = -9.8094914e-09
+ExecutionTime = 2.94 s  ClockTime = 5 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.99921462 -0.14055207 -0.18182437) in cell 10005 at location (0.05 0.27816402 0.32163596)
+    max(U) = (1.2445373 0.098608274 0.098608304) in cell 299 at location (0.25 -0.225 -0.225)
+    min(p) = 0 in cell 9900 at location (10 0.225 0.225)
+    max(p) = 12.905087 in cell 20009 at location (0.05 0.37346161 -0.31781641)
+
+Time = 18
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.024426632, Final residual = 9.6784525e-09, No Iterations 17
+PETSc-bicg:  Solving for Uy, Initial residual = 0.040449353, Final residual = 5.5044263e-09, No Iterations 21
+PETSc-bicg:  Solving for Uz, Initial residual = 0.040449349, Final residual = 5.5044144e-09, No Iterations 21
+PETSc-cg:  Solving for p, Initial residual = 0.024010031, Final residual = 4.5879211e-07, No Iterations 18
+PETSc-cg:  Solving for p, Initial residual = 7.5836391e-07, Final residual = 7.5836391e-07, No Iterations 0
+time step continuity errors : sum local = 2.1443831e-07, global = -5.8586455e-11, cumulative = -9.8680779e-09
+ExecutionTime = 3.03 s  ClockTime = 5 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.99984733 -0.14010303 -0.17964031) in cell 10005 at location (0.05 0.27816402 0.32163596)
+    max(U) = (1.2483021 0.098689684 0.098689716) in cell 299 at location (0.25 -0.225 -0.225)
+    min(p) = 0 in cell 9900 at location (10 0.225 0.225)
+    max(p) = 7.4039097 in cell 20099 at location (0.05 0.37346161 0.31781641)
+
+Time = 19
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.0078643131, Final residual = 4.8232336e-09, No Iterations 16
+PETSc-bicg:  Solving for Uy, Initial residual = 0.042868218, Final residual = 8.728152e-09, No Iterations 21
+PETSc-bicg:  Solving for Uz, Initial residual = 0.042868236, Final residual = 8.7282775e-09, No Iterations 21
+PETSc-cg:  Solving for p, Initial residual = 0.036093863, Final residual = 7.4977136e-07, No Iterations 18
+PETSc-cg:  Solving for p, Initial residual = 4.5527518e-07, Final residual = 4.5527518e-07, No Iterations 0
+time step continuity errors : sum local = 1.945312e-07, global = 6.412633e-11, cumulative = -9.8039516e-09
+ExecutionTime = 3.12 s  ClockTime = 5 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (1.0008452 -0.13942474 -0.17815516) in cell 10005 at location (0.05 0.27816402 0.32163596)
+    max(U) = (1.2516572 0.09421019 0.094210212) in cell 299 at location (0.25 -0.225 -0.225)
+    min(p) = -0.0088809583 in cell 9945 at location (9.95 -0.025 0.025)
+    max(p) = 2.2729692 in cell 10009 at location (0.05 0.31781641 0.37346161)
+
+Time = 20
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.0099764879, Final residual = 8.6061237e-09, No Iterations 15
+PETSc-bicg:  Solving for Uy, Initial residual = 0.041240695, Final residual = 2.3599979e-09, No Iterations 22
+PETSc-bicg:  Solving for Uz, Initial residual = 0.041240713, Final residual = 2.3600061e-09, No Iterations 22
+PETSc-cg:  Solving for p, Initial residual = 0.12936168, Final residual = 9.9759721e-07, No Iterations 18
+PETSc-cg:  Solving for p, Initial residual = 3.5449172e-07, Final residual = 3.5449172e-07, No Iterations 0
+time step continuity errors : sum local = 6.9771486e-08, global = 1.4722994e-10, cumulative = -9.6567216e-09
+ExecutionTime = 3.37 s  ClockTime = 5 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (1.0016115 -0.13901508 -0.17787558) in cell 10005 at location (0.05 0.27816402 0.32163596)
+    max(U) = (1.2536816 0.089177948 0.089177962) in cell 299 at location (0.25 -0.225 -0.225)
+    min(p) = -0.57912662 in cell 854 at location (0.85 0.025 -0.025)
+    max(p) = 0.48526429 in cell 10009 at location (0.05 0.31781641 0.37346161)
+
+Time = 21
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.014204687, Final residual = 7.6113941e-09, No Iterations 15
+PETSc-bicg:  Solving for Uy, Initial residual = 0.035275946, Final residual = 7.1869491e-09, No Iterations 21
+PETSc-bicg:  Solving for Uz, Initial residual = 0.035275955, Final residual = 7.1870086e-09, No Iterations 21
+PETSc-cg:  Solving for p, Initial residual = 0.16652463, Final residual = 5.7092056e-07, No Iterations 19
+PETSc-cg:  Solving for p, Initial residual = 1.3393412e-07, Final residual = 1.3393412e-07, No Iterations 0
+time step continuity errors : sum local = 2.7040176e-08, global = -2.2407844e-11, cumulative = -9.6791295e-09
+ExecutionTime = 3.46 s  ClockTime = 6 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (1.0019125 -0.1389816 -0.17839581) in cell 10005 at location (0.05 0.27816402 0.32163596)
+    max(U) = (1.2466469 0.096224793 0.068838191) in cell 40280 at location (0.25 -0.25889271 -0.1783657)
+    min(p) = 0 in cell 9900 at location (10 0.225 0.225)
+    max(p) = 1.972498 in cell 30099 at location (0.05 0.31781641 -0.37346161)
+
+Time = 22
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.0086673996, Final residual = 7.0312529e-09, No Iterations 15
+PETSc-bicg:  Solving for Uy, Initial residual = 0.028724368, Final residual = 4.2033398e-09, No Iterations 21
+PETSc-bicg:  Solving for Uz, Initial residual = 0.028724369, Final residual = 4.2033279e-09, No Iterations 21
+PETSc-cg:  Solving for p, Initial residual = 0.097690566, Final residual = 6.6209979e-07, No Iterations 19
+PETSc-cg:  Solving for p, Initial residual = 1.037326e-07, Final residual = 1.037326e-07, No Iterations 0
+time step continuity errors : sum local = 4.1763259e-08, global = -2.1025734e-11, cumulative = -9.7001552e-09
+ExecutionTime = 3.55 s  ClockTime = 6 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (1.0018383 -0.13916992 -0.1790398) in cell 10005 at location (0.05 0.27816402 0.32163596)
+    max(U) = (1.2459512 0.097824778 0.066746421) in cell 40280 at location (0.25 -0.25889271 -0.1783657)
+    min(p) = 0 in cell 9900 at location (10 0.225 0.225)
+    max(p) = 4.6957701 in cell 30009 at location (0.05 -0.31781641 -0.37346161)
+
+Time = 23
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.0040700313, Final residual = 4.5017687e-09, No Iterations 15
+PETSc-bicg:  Solving for Uy, Initial residual = 0.022849487, Final residual = 2.3202282e-09, No Iterations 21
+PETSc-bicg:  Solving for Uz, Initial residual = 0.022849478, Final residual = 2.320236e-09, No Iterations 21
+PETSc-cg:  Solving for p, Initial residual = 0.033769813, Final residual = 4.4227829e-07, No Iterations 18
+PETSc-cg:  Solving for p, Initial residual = 1.859799e-07, Final residual = 1.859799e-07, No Iterations 0
+time step continuity errors : sum local = 7.2377538e-08, global = -6.8910646e-11, cumulative = -9.7690658e-09
+ExecutionTime = 3.64 s  ClockTime = 6 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (1.0016223 -0.13938112 -0.17937492) in cell 10005 at location (0.05 0.27816402 0.32163596)
+    max(U) = (1.2435882 0.082050681 0.092511275) in cell 30200 at location (0.25 -0.22842821 -0.25663126)
+    min(p) = 0 in cell 9900 at location (10 0.225 0.225)
+    max(p) = 6.5544314 in cell 40099 at location (0.05 -0.37346161 -0.31781641)
+
+Time = 24
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.0058180091, Final residual = 3.8527506e-09, No Iterations 15
+PETSc-bicg:  Solving for Uy, Initial residual = 0.018860033, Final residual = 9.5132625e-09, No Iterations 19
+PETSc-bicg:  Solving for Uz, Initial residual = 0.018860017, Final residual = 9.513349e-09, No Iterations 19
+PETSc-cg:  Solving for p, Initial residual = 0.021904794, Final residual = 7.1901237e-07, No Iterations 15
+PETSc-cg:  Solving for p, Initial residual = 6.8695785e-07, Final residual = 6.8695785e-07, No Iterations 0
+time step continuity errors : sum local = 1.6554238e-07, global = -9.4605076e-11, cumulative = -9.8636709e-09
+ExecutionTime = 3.72 s  ClockTime = 6 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (1.0014655 -0.13950498 -0.17934843) in cell 10005 at location (0.05 0.27816402 0.32163596)
+    max(U) = (1.2422891 0.083153344 0.094335241) in cell 30200 at location (0.25 -0.22842821 -0.25663126)
+    min(p) = 0 in cell 9900 at location (10 0.225 0.225)
+    max(p) = 6.6907762 in cell 10099 at location (0.05 -0.31781641 0.37346161)
+
+Time = 25
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.0057696352, Final residual = 9.0076106e-09, No Iterations 14
+PETSc-bicg:  Solving for Uy, Initial residual = 0.016793215, Final residual = 1.9255841e-09, No Iterations 21
+PETSc-bicg:  Solving for Uz, Initial residual = 0.016793205, Final residual = 1.9255687e-09, No Iterations 21
+PETSc-cg:  Solving for p, Initial residual = 0.018117854, Final residual = 4.7851078e-07, No Iterations 17
+PETSc-cg:  Solving for p, Initial residual = 1.195266e-06, Final residual = 6.2107672e-07, No Iterations 1
+time step continuity errors : sum local = 5.7735002e-08, global = -2.9578196e-11, cumulative = -9.8932491e-09
+ExecutionTime = 3.82 s  ClockTime = 6 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (1.0014511 -0.1395336 -0.17913899) in cell 10005 at location (0.05 0.27816402 0.32163596)
+    max(U) = (1.2413332 0.084114343 0.094885272) in cell 30200 at location (0.25 -0.22842821 -0.25663126)
+    min(p) = 0 in cell 9900 at location (10 0.225 0.225)
+    max(p) = 5.5930894 in cell 10009 at location (0.05 0.31781641 0.37346161)
+
+Time = 26
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.0033570152, Final residual = 7.5354418e-09, No Iterations 14
+PETSc-bicg:  Solving for Uy, Initial residual = 0.01601348, Final residual = 5.4354363e-09, No Iterations 21
+PETSc-bicg:  Solving for Uz, Initial residual = 0.016013491, Final residual = 5.4355552e-09, No Iterations 21
+PETSc-cg:  Solving for p, Initial residual = 0.018362489, Final residual = 6.2744924e-07, No Iterations 17
+PETSc-cg:  Solving for p, Initial residual = 3.3914652e-06, Final residual = 7.495275e-07, No Iterations 2
+time step continuity errors : sum local = 2.624919e-08, global = 5.5627222e-11, cumulative = -9.8376219e-09
+ExecutionTime = 3.91 s  ClockTime = 6 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (1.0015534 -0.13951002 -0.17894386) in cell 10005 at location (0.05 0.27816402 0.32163596)
+    max(U) = (1.2408901 0.08447203 0.094438545) in cell 30200 at location (0.25 -0.22842821 -0.25663126)
+    min(p) = 0 in cell 9900 at location (10 0.225 0.225)
+    max(p) = 4.339039 in cell 40099 at location (0.05 -0.37346161 -0.31781641)
+
+Time = 27
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.0035684119, Final residual = 2.2312208e-09, No Iterations 15
+PETSc-bicg:  Solving for Uy, Initial residual = 0.015209174, Final residual = 8.8421823e-09, No Iterations 19
+PETSc-bicg:  Solving for Uz, Initial residual = 0.015209189, Final residual = 8.8419588e-09, No Iterations 19
+PETSc-cg:  Solving for p, Initial residual = 0.022392629, Final residual = 4.0578626e-07, No Iterations 17
+PETSc-cg:  Solving for p, Initial residual = 8.0610435e-07, Final residual = 8.0610435e-07, No Iterations 0
+time step continuity errors : sum local = 5.768398e-08, global = -3.3579867e-11, cumulative = -9.8712018e-09
+ExecutionTime = 3.99 s  ClockTime = 6 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (1.0016978 -0.13947677 -0.17885745) in cell 10005 at location (0.05 0.27816402 0.32163596)
+    max(U) = (1.2434053 0.099589321 0.069031017) in cell 40280 at location (0.25 -0.25889271 -0.1783657)
+    min(p) = 0 in cell 9900 at location (10 0.225 0.225)
+    max(p) = 3.7360147 in cell 30009 at location (0.05 -0.31781641 -0.37346161)
+
+Time = 28
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.0040455396, Final residual = 8.7175617e-09, No Iterations 14
+PETSc-bicg:  Solving for Uy, Initial residual = 0.013699727, Final residual = 5.2139684e-09, No Iterations 19
+PETSc-bicg:  Solving for Uz, Initial residual = 0.013699716, Final residual = 5.213946e-09, No Iterations 19
+PETSc-cg:  Solving for p, Initial residual = 0.023144654, Final residual = 5.9403772e-07, No Iterations 16
+PETSc-cg:  Solving for p, Initial residual = 4.8545894e-07, Final residual = 4.8545894e-07, No Iterations 0
+time step continuity errors : sum local = 7.1384731e-08, global = 4.2130442e-11, cumulative = -9.8290713e-09
+ExecutionTime = 4.08 s  ClockTime = 6 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (1.0018184 -0.13945431 -0.17886843) in cell 10005 at location (0.05 0.27816402 0.32163596)
+    max(U) = (1.0343956 0.12224914 0.16157259) in cell 30003 at location (0.05 -0.2583023 -0.29567669)
+    min(p) = 0 in cell 9900 at location (10 0.225 0.225)
+    max(p) = 3.9195201 in cell 10009 at location (0.05 0.31781641 0.37346161)
+
+Time = 29
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.0034317961, Final residual = 9.3237848e-09, No Iterations 14
+PETSc-bicg:  Solving for Uy, Initial residual = 0.011573013, Final residual = 5.382292e-09, No Iterations 19
+PETSc-bicg:  Solving for Uz, Initial residual = 0.011572999, Final residual = 5.3823459e-09, No Iterations 19
+PETSc-cg:  Solving for p, Initial residual = 0.017706893, Final residual = 4.5421073e-07, No Iterations 17
+PETSc-cg:  Solving for p, Initial residual = 2.87844e-07, Final residual = 2.87844e-07, No Iterations 0
+time step continuity errors : sum local = 5.7912499e-08, global = -1.2044339e-10, cumulative = -9.9495147e-09
+ExecutionTime = 4.16 s  ClockTime = 6 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (1.0018853 -0.13944467 -0.17891897) in cell 10005 at location (0.05 0.27816402 0.32163596)
+    max(U) = (1.0345103 0.12222883 0.16162394) in cell 30003 at location (0.05 -0.2583023 -0.29567669)
+    min(p) = 0 in cell 9900 at location (10 0.225 0.225)
+    max(p) = 4.4987402 in cell 20009 at location (0.05 0.37346161 -0.31781641)
+
+Time = 30
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.0024964748, Final residual = 8.9071922e-09, No Iterations 13
+PETSc-bicg:  Solving for Uy, Initial residual = 0.0093480722, Final residual = 1.436649e-09, No Iterations 21
+PETSc-bicg:  Solving for Uz, Initial residual = 0.0093480728, Final residual = 1.4367086e-09, No Iterations 21
+PETSc-cg:  Solving for p, Initial residual = 0.01295365, Final residual = 7.7717493e-07, No Iterations 16
+PETSc-cg:  Solving for p, Initial residual = 5.5861607e-07, Final residual = 5.5861607e-07, No Iterations 0
+time step continuity errors : sum local = 1.1580423e-07, global = 1.0775531e-11, cumulative = -9.9387392e-09
+ExecutionTime = 4.4 s  ClockTime = 6 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (1.0019032 -0.13944291 -0.17896065) in cell 10005 at location (0.05 0.27816402 0.32163596)
+    max(U) = (1.0345625 0.12222098 0.16166918) in cell 30003 at location (0.05 -0.2583023 -0.29567669)
+    min(p) = 0 in cell 9900 at location (10 0.225 0.225)
+    max(p) = 4.97455 in cell 20009 at location (0.05 0.37346161 -0.31781641)
+
+Time = 31
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.0022037259, Final residual = 5.9025647e-09, No Iterations 13
+PETSc-bicg:  Solving for Uy, Initial residual = 0.0075623001, Final residual = 4.4844836e-09, No Iterations 19
+PETSc-bicg:  Solving for Uz, Initial residual = 0.0075623045, Final residual = 4.4843194e-09, No Iterations 19
+PETSc-cg:  Solving for p, Initial residual = 0.01035369, Final residual = 5.3475333e-07, No Iterations 15
+PETSc-cg:  Solving for p, Initial residual = 5.0071047e-07, Final residual = 5.0071047e-07, No Iterations 0
+time step continuity errors : sum local = 8.8799798e-08, global = -8.4492229e-11, cumulative = -1.0023231e-08
+ExecutionTime = 4.49 s  ClockTime = 7 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (1.0018935 -0.13944455 -0.17897621) in cell 10005 at location (0.05 0.27816402 0.32163596)
+    max(U) = (1.0345684 0.12221947 0.16168713) in cell 30003 at location (0.05 -0.2583023 -0.29567669)
+    min(p) = 0 in cell 9900 at location (10 0.225 0.225)
+    max(p) = 5.0819512 in cell 30009 at location (0.05 -0.31781641 -0.37346161)
+
+Time = 32
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.0020912336, Final residual = 6.3056856e-09, No Iterations 13
+PETSc-bicg:  Solving for Uy, Initial residual = 0.0066982579, Final residual = 4.2418659e-09, No Iterations 20
+PETSc-bicg:  Solving for Uz, Initial residual = 0.0066982631, Final residual = 4.242343e-09, No Iterations 20
+PETSc-cg:  Solving for p, Initial residual = 0.0086734336, Final residual = 8.6346468e-07, No Iterations 15
+PETSc-cg:  Solving for p, Initial residual = 1.0325451e-06, Final residual = 5.2417127e-07, No Iterations 1
+time step continuity errors : sum local = 7.4124363e-08, global = 4.5807745e-11, cumulative = -9.9774237e-09
+ExecutionTime = 4.58 s  ClockTime = 7 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (1.0018779 -0.1394471 -0.17897221) in cell 10005 at location (0.05 0.27816402 0.32163596)
+    max(U) = (1.2434004 0.099489848 0.068372723) in cell 40280 at location (0.25 -0.25889271 -0.1783657)
+    min(p) = 0 in cell 9900 at location (10 0.225 0.225)
+    max(p) = 4.8726682 in cell 30009 at location (0.05 -0.31781641 -0.37346161)
+
+Time = 33
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.0019961248, Final residual = 7.4070443e-09, No Iterations 13
+PETSc-bicg:  Solving for Uy, Initial residual = 0.0063061068, Final residual = 8.0022872e-09, No Iterations 18
+PETSc-bicg:  Solving for Uz, Initial residual = 0.0063061091, Final residual = 8.0002569e-09, No Iterations 18
+PETSc-cg:  Solving for p, Initial residual = 0.0075136368, Final residual = 4.6950993e-07, No Iterations 16
+PETSc-cg:  Solving for p, Initial residual = 6.1187489e-07, Final residual = 6.1187489e-07, No Iterations 0
+time step continuity errors : sum local = 7.5374801e-08, global = -4.8038729e-11, cumulative = -1.0025462e-08
+ExecutionTime = 4.66 s  ClockTime = 7 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (1.0018687 -0.13944898 -0.17896217) in cell 10005 at location (0.05 0.27816402 0.32163596)
+    max(U) = (1.243379 0.099471946 0.06852134) in cell 40280 at location (0.25 -0.25889271 -0.1783657)
+    min(p) = 0 in cell 9900 at location (10 0.225 0.225)
+    max(p) = 4.5754507 in cell 30009 at location (0.05 -0.31781641 -0.37346161)
+
+Time = 34
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.0020556834, Final residual = 7.6207327e-09, No Iterations 13
+PETSc-bicg:  Solving for Uy, Initial residual = 0.0060074099, Final residual = 5.7055557e-09, No Iterations 17
+PETSc-bicg:  Solving for Uz, Initial residual = 0.0060074032, Final residual = 5.7056324e-09, No Iterations 17
+PETSc-cg:  Solving for p, Initial residual = 0.0071856119, Final residual = 7.4409161e-07, No Iterations 15
+PETSc-cg:  Solving for p, Initial residual = 8.7064721e-07, Final residual = 8.7064721e-07, No Iterations 0
+time step continuity errors : sum local = 1.1093968e-07, global = 2.0675175e-10, cumulative = -9.8187106e-09
+ExecutionTime = 4.74 s  ClockTime = 7 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (1.0018682 -0.13944899 -0.17895511) in cell 10005 at location (0.05 0.27816402 0.32163596)
+    max(U) = (1.0345347 0.1222206 0.16167265) in cell 30003 at location (0.05 -0.2583023 -0.29567669)
+    min(p) = 0 in cell 9900 at location (10 0.225 0.225)
+    max(p) = 4.3954505 in cell 40099 at location (0.05 -0.37346161 -0.31781641)
+
+Time = 35
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.0020893298, Final residual = 6.9039368e-09, No Iterations 13
+PETSc-bicg:  Solving for Uy, Initial residual = 0.0055894354, Final residual = 4.7051603e-09, No Iterations 17
+PETSc-bicg:  Solving for Uz, Initial residual = 0.0055894307, Final residual = 4.7051121e-09, No Iterations 17
+PETSc-cg:  Solving for p, Initial residual = 0.0065513927, Final residual = 6.9363981e-07, No Iterations 13
+PETSc-cg:  Solving for p, Initial residual = 6.8813697e-07, Final residual = 6.8813697e-07, No Iterations 0
+time step continuity errors : sum local = 9.8730776e-08, global = 1.9631298e-10, cumulative = -9.6223977e-09
+ExecutionTime = 4.83 s  ClockTime = 7 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (1.0018728 -0.13944668 -0.17895313) in cell 10005 at location (0.05 0.27816402 0.32163596)
+    max(U) = (1.0345365 0.12221807 0.16167217) in cell 30003 at location (0.05 -0.2583023 -0.29567669)
+    min(p) = 0 in cell 9900 at location (10 0.225 0.225)
+    max(p) = 4.396459 in cell 20009 at location (0.05 0.37346161 -0.31781641)
+
+Time = 36
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.001949112, Final residual = 6.2956273e-09, No Iterations 13
+PETSc-bicg:  Solving for Uy, Initial residual = 0.0050013436, Final residual = 8.658635e-09, No Iterations 17
+PETSc-bicg:  Solving for Uz, Initial residual = 0.0050013539, Final residual = 8.6571847e-09, No Iterations 17
+PETSc-cg:  Solving for p, Initial residual = 0.0053803863, Final residual = 5.2742232e-07, No Iterations 15
+PETSc-cg:  Solving for p, Initial residual = 4.7820303e-07, Final residual = 4.7820303e-07, No Iterations 0
+time step continuity errors : sum local = 7.5126548e-08, global = -1.9835141e-10, cumulative = -9.8207491e-09
+ExecutionTime = 4.91 s  ClockTime = 7 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (1.0018776 -0.13944271 -0.17895438) in cell 10005 at location (0.05 0.27816402 0.32163596)
+    max(U) = (1.0345406 0.12221378 0.16167323) in cell 30003 at location (0.05 -0.2583023 -0.29567669)
+    min(p) = 0 in cell 9900 at location (10 0.225 0.225)
+    max(p) = 4.5099604 in cell 10099 at location (0.05 -0.31781641 0.37346161)
+
+Time = 37
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.0017054302, Final residual = 5.7971441e-09, No Iterations 13
+PETSc-bicg:  Solving for Uy, Initial residual = 0.0042988882, Final residual = 6.0112955e-09, No Iterations 17
+PETSc-bicg:  Solving for Uz, Initial residual = 0.0042988844, Final residual = 6.0113759e-09, No Iterations 17
+PETSc-cg:  Solving for p, Initial residual = 0.0043830271, Final residual = 4.6686901e-07, No Iterations 15
+PETSc-cg:  Solving for p, Initial residual = 4.2683326e-07, Final residual = 4.2683326e-07, No Iterations 0
+time step continuity errors : sum local = 6.8461232e-08, global = -1.5036129e-10, cumulative = -9.9711104e-09
+ExecutionTime = 4.99 s  ClockTime = 7 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (1.0018792 -0.13943854 -0.17895651) in cell 10005 at location (0.05 0.27816402 0.32163596)
+    max(U) = (1.0345424 0.12220898 0.16167387) in cell 30003 at location (0.05 -0.2583023 -0.29567669)
+    min(p) = 0 in cell 9900 at location (10 0.225 0.225)
+    max(p) = 4.6222357 in cell 10009 at location (0.05 0.31781641 0.37346161)
+
+Time = 38
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.0015119601, Final residual = 5.2378848e-09, No Iterations 13
+PETSc-bicg:  Solving for Uy, Initial residual = 0.0035859213, Final residual = 4.5394329e-09, No Iterations 17
+PETSc-bicg:  Solving for Uz, Initial residual = 0.0035859197, Final residual = 4.5399745e-09, No Iterations 17
+PETSc-cg:  Solving for p, Initial residual = 0.0036939612, Final residual = 4.4923308e-07, No Iterations 14
+PETSc-cg:  Solving for p, Initial residual = 4.3785501e-07, Final residual = 4.3785501e-07, No Iterations 0
+time step continuity errors : sum local = 6.7668821e-08, global = -8.1921143e-11, cumulative = -1.0053032e-08
+ExecutionTime = 5.08 s  ClockTime = 7 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (1.0018772 -0.13943553 -0.17895823) in cell 10005 at location (0.05 0.27816402 0.32163596)
+    max(U) = (1.0345402 0.12220511 0.1616739) in cell 30003 at location (0.05 -0.2583023 -0.29567669)
+    min(p) = 0 in cell 9900 at location (10 0.225 0.225)
+    max(p) = 4.6595285 in cell 10009 at location (0.05 0.31781641 0.37346161)
+
+Time = 39
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.0014211008, Final residual = 5.073235e-09, No Iterations 13
+PETSc-bicg:  Solving for Uy, Initial residual = 0.0030498664, Final residual = 4.8383985e-09, No Iterations 17
+PETSc-bicg:  Solving for Uz, Initial residual = 0.0030498666, Final residual = 4.8384422e-09, No Iterations 17
+PETSc-cg:  Solving for p, Initial residual = 0.0031620178, Final residual = 5.2925508e-07, No Iterations 14
+PETSc-cg:  Solving for p, Initial residual = 5.5000155e-07, Final residual = 5.5000155e-07, No Iterations 0
+time step continuity errors : sum local = 8.0304518e-08, global = 1.3930547e-10, cumulative = -9.913726e-09
+ExecutionTime = 5.16 s  ClockTime = 7 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (1.0018727 -0.13943425 -0.17895928) in cell 10005 at location (0.05 0.27816402 0.32163596)
+    max(U) = (1.2489668 0.11558461 -0.032280002) in cell 40232 at location (0.25 -0.30879812 0.085037838)
+    min(p) = 0 in cell 9900 at location (10 0.225 0.225)
+    max(p) = 4.6196441 in cell 10009 at location (0.05 0.31781641 0.37346161)
+
+Time = 40
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.0013833479, Final residual = 5.2064341e-09, No Iterations 13
+PETSc-bicg:  Solving for Uy, Initial residual = 0.0028650058, Final residual = 9.1837863e-09, No Iterations 16
+PETSc-bicg:  Solving for Uz, Initial residual = 0.002865019, Final residual = 9.1818811e-09, No Iterations 16
+PETSc-cg:  Solving for p, Initial residual = 0.0026546154, Final residual = 7.6198151e-07, No Iterations 14
+PETSc-cg:  Solving for p, Initial residual = 8.1217035e-07, Final residual = 8.1217035e-07, No Iterations 0
+time step continuity errors : sum local = 1.1426453e-07, global = 1.0795957e-10, cumulative = -9.8057665e-09
+ExecutionTime = 5.4 s  ClockTime = 7 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (1.0018677 -0.13943437 -0.17895982) in cell 10005 at location (0.05 0.27816402 0.32163596)
+    max(U) = (1.2435493 0.099400468 0.068603374) in cell 40280 at location (0.25 -0.25889271 -0.1783657)
+    min(p) = 0 in cell 9900 at location (10 0.225 0.225)
+    max(p) = 4.5488362 in cell 20009 at location (0.05 0.37346161 -0.31781641)
+
+Time = 41
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.001372963, Final residual = 5.3613482e-09, No Iterations 13
+PETSc-bicg:  Solving for Uy, Initial residual = 0.0028060777, Final residual = 9.2927655e-09, No Iterations 15
+PETSc-bicg:  Solving for Uz, Initial residual = 0.0028060941, Final residual = 9.2938269e-09, No Iterations 15
+PETSc-cg:  Solving for p, Initial residual = 0.002349482, Final residual = 5.7245337e-07, No Iterations 14
+PETSc-cg:  Solving for p, Initial residual = 5.9921591e-07, Final residual = 5.9921591e-07, No Iterations 0
+time step continuity errors : sum local = 8.4215997e-08, global = 1.7987122e-11, cumulative = -9.7877793e-09
+ExecutionTime = 5.49 s  ClockTime = 8 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (1.0018639 -0.13943507 -0.17895999) in cell 10005 at location (0.05 0.27816402 0.32163596)
+    max(U) = (1.2505611 0.088849453 0.088849455) in cell 299 at location (0.25 -0.225 -0.225)
+    min(p) = 0 in cell 9900 at location (10 0.225 0.225)
+    max(p) = 4.4968356 in cell 20009 at location (0.05 0.37346161 -0.31781641)
+
+Time = 42
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.0013443213, Final residual = 5.1466759e-09, No Iterations 13
+PETSc-bicg:  Solving for Uy, Initial residual = 0.0027198267, Final residual = 6.8114011e-09, No Iterations 15
+PETSc-bicg:  Solving for Uz, Initial residual = 0.0027198325, Final residual = 6.8118821e-09, No Iterations 15
+PETSc-cg:  Solving for p, Initial residual = 0.0020463609, Final residual = 4.6832546e-07, No Iterations 13
+PETSc-cg:  Solving for p, Initial residual = 4.7283385e-07, Final residual = 4.7283385e-07, No Iterations 0
+time step continuity errors : sum local = 6.7940542e-08, global = 3.8015558e-10, cumulative = -9.4076238e-09
+ExecutionTime = 5.57 s  ClockTime = 8 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (1.0018618 -0.13943564 -0.17895989) in cell 10005 at location (0.05 0.27816402 0.32163596)
+    max(U) = (1.0345209 0.12220424 0.16167534) in cell 30003 at location (0.05 -0.2583023 -0.29567669)
+    min(p) = 0 in cell 9900 at location (10 0.225 0.225)
+    max(p) = 4.4850987 in cell 20009 at location (0.05 0.37346161 -0.31781641)
+
+Time = 43
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.001278355, Final residual = 4.8182047e-09, No Iterations 13
+PETSc-bicg:  Solving for Uy, Initial residual = 0.0025610431, Final residual = 6.0500267e-09, No Iterations 15
+PETSc-bicg:  Solving for Uz, Initial residual = 0.0025610369, Final residual = 6.0500881e-09, No Iterations 15
+PETSc-cg:  Solving for p, Initial residual = 0.0017114618, Final residual = 6.5474325e-07, No Iterations 13
+PETSc-cg:  Solving for p, Initial residual = 6.44565e-07, Final residual = 6.44565e-07, No Iterations 0
+time step continuity errors : sum local = 9.4667673e-08, global = -8.528387e-13, cumulative = -9.4084766e-09
+ExecutionTime = 5.65 s  ClockTime = 8 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (1.0018611 -0.13943577 -0.17895965) in cell 10005 at location (0.05 0.27816402 0.32163596)
+    max(U) = (1.0345198 0.12220478 0.16167536) in cell 30003 at location (0.05 -0.2583023 -0.29567669)
+    min(p) = 0 in cell 9900 at location (10 0.225 0.225)
+    max(p) = 4.5032661 in cell 20009 at location (0.05 0.37346161 -0.31781641)
+
+Time = 44
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.0011891699, Final residual = 4.5692734e-09, No Iterations 13
+PETSc-bicg:  Solving for Uy, Initial residual = 0.0023482078, Final residual = 5.476553e-09, No Iterations 15
+PETSc-bicg:  Solving for Uz, Initial residual = 0.0023481959, Final residual = 5.4767655e-09, No Iterations 15
+PETSc-cg:  Solving for p, Initial residual = 0.0014347446, Final residual = 6.7983138e-07, No Iterations 13
+PETSc-cg:  Solving for p, Initial residual = 6.6734791e-07, Final residual = 6.6734791e-07, No Iterations 0
+time step continuity errors : sum local = 9.8724385e-08, global = -7.6277589e-11, cumulative = -9.4847542e-09
+ExecutionTime = 5.73 s  ClockTime = 8 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (1.0018612 -0.13943557 -0.17895942) in cell 10005 at location (0.05 0.27816402 0.32163596)
+    max(U) = (1.0345199 0.12220494 0.16167509) in cell 30003 at location (0.05 -0.2583023 -0.29567669)
+    min(p) = 0 in cell 9900 at location (10 0.225 0.225)
+    max(p) = 4.5263799 in cell 10099 at location (0.05 -0.31781641 0.37346161)
+
+Time = 45
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.0011054284, Final residual = 9.9845519e-09, No Iterations 12
+PETSc-bicg:  Solving for Uy, Initial residual = 0.002106119, Final residual = 4.869446e-09, No Iterations 15
+PETSc-bicg:  Solving for Uz, Initial residual = 0.0021061105, Final residual = 4.8697455e-09, No Iterations 15
+PETSc-cg:  Solving for p, Initial residual = 0.0012237554, Final residual = 5.4608294e-07, No Iterations 12
+PETSc-cg:  Solving for p, Initial residual = 5.4319253e-07, Final residual = 5.4319253e-07, No Iterations 0
+time step continuity errors : sum local = 7.9726438e-08, global = -1.8867903e-10, cumulative = -9.6734332e-09
+ExecutionTime = 5.8 s  ClockTime = 8 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (1.0018616 -0.1394353 -0.17895931) in cell 10005 at location (0.05 0.27816402 0.32163596)
+    max(U) = (1.0345205 0.12220491 0.16167479) in cell 30003 at location (0.05 -0.2583023 -0.29567669)
+    min(p) = 0 in cell 9900 at location (10 0.225 0.225)
+    max(p) = 4.5351901 in cell 40099 at location (0.05 -0.37346161 -0.31781641)
+
+Time = 46
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.0010440705, Final residual = 9.6172229e-09, No Iterations 12
+PETSc-bicg:  Solving for Uy, Initial residual = 0.0018865599, Final residual = 5.0403413e-09, No Iterations 15
+PETSc-bicg:  Solving for Uz, Initial residual = 0.001886564, Final residual = 5.0412697e-09, No Iterations 15
+PETSc-cg:  Solving for p, Initial residual = 0.0010635317, Final residual = 8.7792709e-07, No Iterations 11
+PETSc-cg:  Solving for p, Initial residual = 8.8705915e-07, Final residual = 8.8705915e-07, No Iterations 0
+time step continuity errors : sum local = 1.2835769e-07, global = -7.8840037e-10, cumulative = -1.0461834e-08
+ExecutionTime = 5.88 s  ClockTime = 8 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (1.0018619 -0.13943519 -0.17895932) in cell 10005 at location (0.05 0.27816402 0.32163596)
+    max(U) = (1.0345211 0.12220493 0.16167462) in cell 30003 at location (0.05 -0.2583023 -0.29567669)
+    min(p) = 0 in cell 9900 at location (10 0.225 0.225)
+    max(p) = 4.5260204 in cell 20099 at location (0.05 0.37346161 0.31781641)
+
+Time = 47
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.0010024976, Final residual = 9.2440585e-09, No Iterations 12
+PETSc-bicg:  Solving for Uy, Initial residual = 0.0017485945, Final residual = 3.5637691e-09, No Iterations 15
+PETSc-bicg:  Solving for Uz, Initial residual = 0.001748593, Final residual = 3.5637917e-09, No Iterations 15
+PETSc-cg:  Solving for p, Initial residual = 0.00091550474, Final residual = 5.28064e-07, No Iterations 13
+PETSc-cg:  Solving for p, Initial residual = 5.3758913e-07, Final residual = 5.3758913e-07, No Iterations 0
+time step continuity errors : sum local = 7.6954654e-08, global = 3.8145751e-11, cumulative = -1.0423688e-08
+ExecutionTime = 5.96 s  ClockTime = 8 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (1.001862 -0.1394353 -0.1789594) in cell 10005 at location (0.05 0.27816402 0.32163596)
+    max(U) = (1.0345217 0.12220511 0.16167463) in cell 30003 at location (0.05 -0.2583023 -0.29567669)
+    min(p) = 0 in cell 9900 at location (10 0.225 0.225)
+    max(p) = 4.507687 in cell 10009 at location (0.05 0.31781641 0.37346161)
+
+Time = 48
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.00096977577, Final residual = 8.8804435e-09, No Iterations 12
+PETSc-bicg:  Solving for Uy, Initial residual = 0.0017058753, Final residual = 3.1764039e-09, No Iterations 15
+PETSc-bicg:  Solving for Uz, Initial residual = 0.0017058813, Final residual = 3.1763146e-09, No Iterations 15
+PETSc-cg:  Solving for p, Initial residual = 0.0007903406, Final residual = 4.7082556e-07, No Iterations 13
+PETSc-cg:  Solving for p, Initial residual = 4.7799967e-07, Final residual = 4.7799967e-07, No Iterations 0
+time step continuity errors : sum local = 6.8235575e-08, global = 1.1879974e-10, cumulative = -1.0304888e-08
+ExecutionTime = 6.05 s  ClockTime = 8 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (1.001862 -0.13943554 -0.17895947) in cell 10005 at location (0.05 0.27816402 0.32163596)
+    max(U) = (1.0345222 0.12220542 0.16167473) in cell 30003 at location (0.05 -0.2583023 -0.29567669)
+    min(p) = 0 in cell 9900 at location (10 0.225 0.225)
+    max(p) = 4.4917958 in cell 10009 at location (0.05 0.31781641 0.37346161)
+
+Time = 49
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.00093552231, Final residual = 8.4880571e-09, No Iterations 12
+PETSc-bicg:  Solving for Uy, Initial residual = 0.0016718856, Final residual = 2.8433562e-09, No Iterations 15
+PETSc-bicg:  Solving for Uz, Initial residual = 0.0016718934, Final residual = 2.8433332e-09, No Iterations 15
+PETSc-cg:  Solving for p, Initial residual = 0.00068340315, Final residual = 9.0725619e-07, No Iterations 11
+PETSc-cg:  Solving for p, Initial residual = 9.1368905e-07, Final residual = 9.1368905e-07, No Iterations 0
+time step continuity errors : sum local = 1.30869e-07, global = 8.1618774e-11, cumulative = -1.0223269e-08
+ExecutionTime = 6.13 s  ClockTime = 8 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (1.0018622 -0.13943579 -0.17895947) in cell 10005 at location (0.05 0.27816402 0.32163596)
+    max(U) = (1.2407517 0.083625173 0.093216157) in cell 30200 at location (0.25 -0.22842821 -0.25663126)
+    min(p) = 0 in cell 9900 at location (10 0.225 0.225)
+    max(p) = 4.4846387 in cell 30009 at location (0.05 -0.31781641 -0.37346161)
+
+Time = 50
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.00089501298, Final residual = 8.1316053e-09, No Iterations 12
+PETSc-bicg:  Solving for Uy, Initial residual = 0.0016110135, Final residual = 2.515833e-09, No Iterations 15
+PETSc-bicg:  Solving for Uz, Initial residual = 0.0016110139, Final residual = 2.5159234e-09, No Iterations 15
+PETSc-cg:  Solving for p, Initial residual = 0.00058629385, Final residual = 5.3996513e-07, No Iterations 11
+PETSc-cg:  Solving for p, Initial residual = 5.4016273e-07, Final residual = 5.4016273e-07, No Iterations 0
+time step continuity errors : sum local = 7.7710781e-08, global = 2.2732863e-10, cumulative = -9.9959407e-09
+ExecutionTime = 6.35 s  ClockTime = 8 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (1.0018626 -0.13943597 -0.17895941) in cell 10005 at location (0.05 0.27816402 0.32163596)
+    max(U) = (1.2407504 0.083624359 0.093215674) in cell 30200 at location (0.25 -0.22842821 -0.25663126)
+    min(p) = 0 in cell 9900 at location (10 0.225 0.225)
+    max(p) = 4.4851344 in cell 30009 at location (0.05 -0.31781641 -0.37346161)
+
+Time = 51
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.00084905041, Final residual = 7.8286482e-09, No Iterations 12
+PETSc-bicg:  Solving for Uy, Initial residual = 0.0015263911, Final residual = 2.2381278e-09, No Iterations 15
+PETSc-bicg:  Solving for Uz, Initial residual = 0.0015263854, Final residual = 2.2378591e-09, No Iterations 15
+PETSc-cg:  Solving for p, Initial residual = 0.00050820784, Final residual = 7.0371516e-07, No Iterations 10
+PETSc-cg:  Solving for p, Initial residual = 7.0270802e-07, Final residual = 7.0270802e-07, No Iterations 0
+time step continuity errors : sum local = 1.012518e-07, global = -4.529819e-12, cumulative = -1.0000471e-08
+ExecutionTime = 6.44 s  ClockTime = 8 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (1.001863 -0.13943605 -0.17895933) in cell 10005 at location (0.05 0.27816402 0.32163596)
+    max(U) = (1.2489655 0.11558311 -0.032249443) in cell 40232 at location (0.25 -0.30879812 0.085037838)
+    min(p) = 0 in cell 9900 at location (10 0.225 0.225)
+    max(p) = 4.4879996 in cell 10009 at location (0.05 0.31781641 0.37346161)
+
+Time = 52
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.00080412204, Final residual = 7.5607025e-09, No Iterations 12
+PETSc-bicg:  Solving for Uy, Initial residual = 0.0014320931, Final residual = 1.9918134e-09, No Iterations 15
+PETSc-bicg:  Solving for Uz, Initial residual = 0.0014320885, Final residual = 1.9920312e-09, No Iterations 15
+PETSc-cg:  Solving for p, Initial residual = 0.00044837728, Final residual = 5.8693018e-07, No Iterations 11
+PETSc-cg:  Solving for p, Initial residual = 5.874927e-07, Final residual = 5.874927e-07, No Iterations 0
+time step continuity errors : sum local = 8.4475024e-08, global = 3.0206997e-11, cumulative = -9.9702635e-09
+ExecutionTime = 6.52 s  ClockTime = 9 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (1.0018635 -0.13943607 -0.17895926) in cell 10005 at location (0.05 0.27816402 0.32163596)
+    max(U) = (1.2489657 0.11558325 -0.03224928) in cell 40232 at location (0.25 -0.30879812 0.085037838)
+    min(p) = 0 in cell 9900 at location (10 0.225 0.225)
+    max(p) = 4.4884365 in cell 20099 at location (0.05 0.37346161 0.31781641)
+
+Time = 53
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.00076504779, Final residual = 7.3025452e-09, No Iterations 12
+PETSc-bicg:  Solving for Uy, Initial residual = 0.0013457793, Final residual = 9.6196703e-09, No Iterations 14
+PETSc-bicg:  Solving for Uz, Initial residual = 0.0013457785, Final residual = 9.6184266e-09, No Iterations 14
+PETSc-cg:  Solving for p, Initial residual = 0.00040027292, Final residual = 6.5876374e-07, No Iterations 11
+PETSc-cg:  Solving for p, Initial residual = 6.6175304e-07, Final residual = 6.6175304e-07, No Iterations 0
+time step continuity errors : sum local = 9.4776277e-08, global = -2.7224234e-10, cumulative = -1.0242506e-08
+ExecutionTime = 6.6 s  ClockTime = 9 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (1.0018639 -0.13943606 -0.17895921) in cell 10005 at location (0.05 0.27816402 0.32163596)
+    max(U) = (1.2505724 0.08882928 0.08882928) in cell 299 at location (0.25 -0.225 -0.225)
+    min(p) = 0 in cell 9900 at location (10 0.225 0.225)
+    max(p) = 4.4849014 in cell 20099 at location (0.05 0.37346161 0.31781641)
+
+Time = 54
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.00073223607, Final residual = 7.0356667e-09, No Iterations 12
+PETSc-bicg:  Solving for Uy, Initial residual = 0.0012830151, Final residual = 9.7532161e-09, No Iterations 13
+PETSc-bicg:  Solving for Uz, Initial residual = 0.0012830169, Final residual = 9.7529725e-09, No Iterations 13
+PETSc-cg:  Solving for p, Initial residual = 0.00035750032, Final residual = 5.6171447e-07, No Iterations 11
+PETSc-cg:  Solving for p, Initial residual = 5.6541039e-07, Final residual = 5.6541039e-07, No Iterations 0
+time step continuity errors : sum local = 8.06956e-08, global = -3.193994e-10, cumulative = -1.0561905e-08
+ExecutionTime = 6.68 s  ClockTime = 9 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (1.0018642 -0.13943605 -0.17895919) in cell 10005 at location (0.05 0.27816402 0.32163596)
+    max(U) = (1.2407473 0.08362074 0.093213005) in cell 30200 at location (0.25 -0.22842821 -0.25663126)
+    min(p) = 0 in cell 9900 at location (10 0.225 0.225)
+    max(p) = 4.4789374 in cell 30099 at location (0.05 0.31781641 -0.37346161)
+
+Time = 55
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.00070322124, Final residual = 6.7585555e-09, No Iterations 12
+PETSc-bicg:  Solving for Uy, Initial residual = 0.0012419773, Final residual = 9.256594e-09, No Iterations 13
+PETSc-bicg:  Solving for Uz, Initial residual = 0.0012419814, Final residual = 9.2560323e-09, No Iterations 13
+PETSc-cg:  Solving for p, Initial residual = 0.00032019804, Final residual = 6.0284169e-07, No Iterations 11
+PETSc-cg:  Solving for p, Initial residual = 6.0658973e-07, Final residual = 6.0658973e-07, No Iterations 0
+time step continuity errors : sum local = 8.6424642e-08, global = -2.3238377e-10, cumulative = -1.0794289e-08
+ExecutionTime = 6.76 s  ClockTime = 9 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (1.0018644 -0.13943606 -0.17895919) in cell 10005 at location (0.05 0.27816402 0.32163596)
+    max(U) = (1.2407464 0.083620404 0.093213026) in cell 30200 at location (0.25 -0.22842821 -0.25663126)
+    min(p) = 0 in cell 9900 at location (10 0.225 0.225)
+    max(p) = 4.4731619 in cell 30009 at location (0.05 -0.31781641 -0.37346161)
+
+Time = 56
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.00067523863, Final residual = 6.4800357e-09, No Iterations 12
+PETSc-bicg:  Solving for Uy, Initial residual = 0.0012011883, Final residual = 8.5539432e-09, No Iterations 13
+PETSc-bicg:  Solving for Uz, Initial residual = 0.0012011907, Final residual = 8.5533943e-09, No Iterations 13
+PETSc-cg:  Solving for p, Initial residual = 0.00028592228, Final residual = 4.303094e-07, No Iterations 11
+PETSc-cg:  Solving for p, Initial residual = 4.3219405e-07, Final residual = 4.3219405e-07, No Iterations 0
+time step continuity errors : sum local = 6.1569167e-08, global = -1.2761673e-10, cumulative = -1.0921906e-08
+ExecutionTime = 6.84 s  ClockTime = 9 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (1.0018646 -0.13943607 -0.17895919) in cell 10005 at location (0.05 0.27816402 0.32163596)
+    max(U) = (1.2435539 0.099393698 0.068577656) in cell 40280 at location (0.25 -0.25889271 -0.1783657)
+    min(p) = 0 in cell 9900 at location (10 0.225 0.225)
+    max(p) = 4.4692797 in cell 40099 at location (0.05 -0.37346161 -0.31781641)
+
+Time = 57
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.00064657763, Final residual = 6.2263949e-09, No Iterations 12
+PETSc-bicg:  Solving for Uy, Initial residual = 0.0011543093, Final residual = 7.6831037e-09, No Iterations 13
+PETSc-bicg:  Solving for Uz, Initial residual = 0.0011543089, Final residual = 7.6826971e-09, No Iterations 13
+PETSc-cg:  Solving for p, Initial residual = 0.00025589108, Final residual = 4.7296195e-07, No Iterations 11
+PETSc-cg:  Solving for p, Initial residual = 4.7419247e-07, Final residual = 4.7419247e-07, No Iterations 0
+time step continuity errors : sum local = 6.7576811e-08, global = 2.8019809e-11, cumulative = -1.0893886e-08
+ExecutionTime = 6.92 s  ClockTime = 9 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (1.0018647 -0.13943609 -0.17895918) in cell 10005 at location (0.05 0.27816402 0.32163596)
+    max(U) = (1.0345266 0.12220622 0.1616746) in cell 30003 at location (0.05 -0.2583023 -0.29567669)
+    min(p) = 0 in cell 9900 at location (10 0.225 0.225)
+    max(p) = 4.4673406 in cell 40099 at location (0.05 -0.37346161 -0.31781641)
+
+Time = 58
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.00061740648, Final residual = 6.0008577e-09, No Iterations 12
+PETSc-bicg:  Solving for Uy, Initial residual = 0.0011018704, Final residual = 6.8517165e-09, No Iterations 13
+PETSc-bicg:  Solving for Uz, Initial residual = 0.0011018675, Final residual = 6.8514456e-09, No Iterations 13
+PETSc-cg:  Solving for p, Initial residual = 0.00022834628, Final residual = 5.052909e-07, No Iterations 11
+PETSc-cg:  Solving for p, Initial residual = 5.0623286e-07, Final residual = 5.0623286e-07, No Iterations 0
+time step continuity errors : sum local = 7.2133375e-08, global = 7.1004629e-11, cumulative = -1.0822881e-08
+ExecutionTime = 6.99 s  ClockTime = 9 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (1.0018648 -0.13943609 -0.17895917) in cell 10005 at location (0.05 0.27816402 0.32163596)
+    max(U) = (1.0345267 0.12220621 0.16167459) in cell 30003 at location (0.05 -0.2583023 -0.29567669)
+    min(p) = 0 in cell 9900 at location (10 0.225 0.225)
+    max(p) = 4.4662691 in cell 20009 at location (0.05 0.37346161 -0.31781641)
+
+Time = 59
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.00058904636, Final residual = 5.7927297e-09, No Iterations 12
+PETSc-bicg:  Solving for Uy, Initial residual = 0.0010493154, Final residual = 6.2380822e-09, No Iterations 13
+PETSc-bicg:  Solving for Uz, Initial residual = 0.0010493142, Final residual = 6.2379198e-09, No Iterations 13
+PETSc-cg:  Solving for p, Initial residual = 0.00020663008, Final residual = 4.9518823e-07, No Iterations 11
+PETSc-cg:  Solving for p, Initial residual = 4.9626466e-07, Final residual = 4.9626466e-07, No Iterations 0
+time step continuity errors : sum local = 7.0645962e-08, global = -1.4976149e-11, cumulative = -1.0837857e-08
+ExecutionTime = 7.07 s  ClockTime = 9 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (1.0018648 -0.13943608 -0.17895916) in cell 10005 at location (0.05 0.27816402 0.32163596)
+    max(U) = (1.0345267 0.12220618 0.16167458) in cell 30003 at location (0.05 -0.2583023 -0.29567669)
+    min(p) = 0 in cell 9900 at location (10 0.225 0.225)
+    max(p) = 4.4649079 in cell 20099 at location (0.05 0.37346161 0.31781641)
+
+Time = 60
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.00056264095, Final residual = 5.5944266e-09, No Iterations 12
+PETSc-bicg:  Solving for Uy, Initial residual = 0.0010020932, Final residual = 5.9223389e-09, No Iterations 13
+PETSc-bicg:  Solving for Uz, Initial residual = 0.0010020934, Final residual = 5.9223076e-09, No Iterations 13
+PETSc-cg:  Solving for p, Initial residual = 0.00019128033, Final residual = 9.1030937e-07, No Iterations 10
+PETSc-cg:  Solving for p, Initial residual = 9.1294457e-07, Final residual = 9.1294457e-07, No Iterations 0
+time step continuity errors : sum local = 1.2977485e-07, global = 3.9769443e-10, cumulative = -1.0440163e-08
+ExecutionTime = 7.3 s  ClockTime = 9 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (1.0018649 -0.13943606 -0.17895915) in cell 10005 at location (0.05 0.27816402 0.32163596)
+    max(U) = (1.0345268 0.12220616 0.16167457) in cell 30003 at location (0.05 -0.2583023 -0.29567669)
+    min(p) = 0 in cell 9900 at location (10 0.225 0.225)
+    max(p) = 4.4627533 in cell 10009 at location (0.05 0.31781641 0.37346161)
+
+Time = 61
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.00053840797, Final residual = 5.3994313e-09, No Iterations 12
+PETSc-bicg:  Solving for Uy, Initial residual = 0.00096342519, Final residual = 5.7524761e-09, No Iterations 13
+PETSc-bicg:  Solving for Uz, Initial residual = 0.00096342725, Final residual = 5.7528986e-09, No Iterations 13
+PETSc-cg:  Solving for p, Initial residual = 0.00017886382, Final residual = 8.1484827e-07, No Iterations 10
+PETSc-cg:  Solving for p, Initial residual = 8.1758544e-07, Final residual = 8.1758544e-07, No Iterations 0
+time step continuity errors : sum local = 1.1605659e-07, global = 2.6679671e-10, cumulative = -1.0173366e-08
+ExecutionTime = 7.38 s  ClockTime = 9 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (1.0018649 -0.13943604 -0.17895915) in cell 10005 at location (0.05 0.27816402 0.32163596)
+    max(U) = (1.0345268 0.12220613 0.16167456) in cell 30003 at location (0.05 -0.2583023 -0.29567669)
+    min(p) = 0 in cell 9900 at location (10 0.225 0.225)
+    max(p) = 4.4600359 in cell 10009 at location (0.05 0.31781641 0.37346161)
+
+Time = 62
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.00051588963, Final residual = 5.2068704e-09, No Iterations 12
+PETSc-bicg:  Solving for Uy, Initial residual = 0.000930654, Final residual = 5.5561762e-09, No Iterations 13
+PETSc-bicg:  Solving for Uz, Initial residual = 0.00093065867, Final residual = 5.5564069e-09, No Iterations 13
+PETSc-cg:  Solving for p, Initial residual = 0.00016781722, Final residual = 7.6963377e-07, No Iterations 10
+PETSc-cg:  Solving for p, Initial residual = 7.7216258e-07, Final residual = 7.7216258e-07, No Iterations 0
+time step continuity errors : sum local = 1.094987e-07, global = 2.0872882e-10, cumulative = -9.9646375e-09
+ExecutionTime = 7.47 s  ClockTime = 10 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (1.0018649 -0.13943603 -0.17895915) in cell 10005 at location (0.05 0.27816402 0.32163596)
+    max(U) = (1.0345268 0.1222061 0.16167455) in cell 30003 at location (0.05 -0.2583023 -0.29567669)
+    min(p) = 0 in cell 9900 at location (10 0.225 0.225)
+    max(p) = 4.4573246 in cell 40009 at location (0.05 -0.37346161 0.31781641)
+
+Time = 63
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.00049443046, Final residual = 5.0190704e-09, No Iterations 12
+PETSc-bicg:  Solving for Uy, Initial residual = 0.00089888843, Final residual = 5.2643783e-09, No Iterations 13
+PETSc-bicg:  Solving for Uz, Initial residual = 0.00089889266, Final residual = 5.2644007e-09, No Iterations 13
+PETSc-cg:  Solving for p, Initial residual = 0.00015620752, Final residual = 7.2903009e-07, No Iterations 10
+PETSc-cg:  Solving for p, Initial residual = 7.3109056e-07, Final residual = 7.3109056e-07, No Iterations 0
+time step continuity errors : sum local = 1.0361259e-07, global = 1.8079209e-10, cumulative = -9.7838454e-09
+ExecutionTime = 7.55 s  ClockTime = 10 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (1.0018649 -0.13943602 -0.17895915) in cell 10005 at location (0.05 0.27816402 0.32163596)
+    max(U) = (1.2435545 0.0993937 0.068578717) in cell 40280 at location (0.25 -0.25889271 -0.1783657)
+    min(p) = 0 in cell 9900 at location (10 0.225 0.225)
+    max(p) = 4.4550556 in cell 30009 at location (0.05 -0.31781641 -0.37346161)
+
+Time = 64
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.00047353701, Final residual = 4.8392023e-09, No Iterations 12
+PETSc-bicg:  Solving for Uy, Initial residual = 0.0008654616, Final residual = 4.89641e-09, No Iterations 13
+PETSc-bicg:  Solving for Uz, Initial residual = 0.00086546277, Final residual = 4.8963122e-09, No Iterations 13
+PETSc-cg:  Solving for p, Initial residual = 0.0001442429, Final residual = 7.0750769e-07, No Iterations 10
+PETSc-cg:  Solving for p, Initial residual = 7.0915189e-07, Final residual = 7.0915189e-07, No Iterations 0
+time step continuity errors : sum local = 1.0046181e-07, global = 2.0051471e-10, cumulative = -9.5833307e-09
+ExecutionTime = 7.63 s  ClockTime = 10 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (1.0018649 -0.13943601 -0.17895915) in cell 10005 at location (0.05 0.27816402 0.32163596)
+    max(U) = (1.2435546 0.099393697 0.068578793) in cell 40280 at location (0.25 -0.25889271 -0.1783657)
+    min(p) = 0 in cell 9900 at location (10 0.225 0.225)
+    max(p) = 4.4533055 in cell 20009 at location (0.05 0.37346161 -0.31781641)
+
+Time = 65
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.00045314579, Final residual = 4.6705585e-09, No Iterations 12
+PETSc-bicg:  Solving for Uy, Initial residual = 0.00083034311, Final residual = 9.5436411e-09, No Iterations 12
+PETSc-bicg:  Solving for Uz, Initial residual = 0.00083034266, Final residual = 9.5433308e-09, No Iterations 12
+PETSc-cg:  Solving for p, Initial residual = 0.00013286483, Final residual = 6.9265807e-07, No Iterations 10
+PETSc-cg:  Solving for p, Initial residual = 6.9406734e-07, Final residual = 6.9406734e-07, No Iterations 0
+time step continuity errors : sum local = 9.8278372e-08, global = 2.4169492e-10, cumulative = -9.3416358e-09
+ExecutionTime = 7.7 s  ClockTime = 10 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (1.0018648 -0.139436 -0.17895915) in cell 10005 at location (0.05 0.27816402 0.32163596)
+    max(U) = (1.2435547 0.099393688 0.068578852) in cell 40280 at location (0.25 -0.25889271 -0.1783657)
+    min(p) = 0 in cell 9900 at location (10 0.225 0.225)
+    max(p) = 4.4518637 in cell 10009 at location (0.05 0.31781641 0.37346161)
+
+Time = 66
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.00043347835, Final residual = 4.5122542e-09, No Iterations 12
+PETSc-bicg:  Solving for Uy, Initial residual = 0.00079537532, Final residual = 8.864769e-09, No Iterations 12
+PETSc-bicg:  Solving for Uz, Initial residual = 0.000795375, Final residual = 8.8645712e-09, No Iterations 12
+PETSc-cg:  Solving for p, Initial residual = 0.00012334719, Final residual = 6.5926063e-07, No Iterations 10
+PETSc-cg:  Solving for p, Initial residual = 6.6057833e-07, Final residual = 6.6057833e-07, No Iterations 0
+time step continuity errors : sum local = 9.3476978e-08, global = 2.547618e-10, cumulative = -9.086874e-09
+ExecutionTime = 7.78 s  ClockTime = 10 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (1.0018648 -0.139436 -0.17895916) in cell 10005 at location (0.05 0.27816402 0.32163596)
+    max(U) = (1.2435547 0.099393675 0.068578889) in cell 40280 at location (0.25 -0.25889271 -0.1783657)
+    min(p) = 0 in cell 9900 at location (10 0.225 0.225)
+    max(p) = 4.4504579 in cell 10009 at location (0.05 0.31781641 0.37346161)
+
+Time = 67
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.00041477082, Final residual = 4.3611576e-09, No Iterations 12
+PETSc-bicg:  Solving for Uy, Initial residual = 0.00076268611, Final residual = 8.3404819e-09, No Iterations 12
+PETSc-bicg:  Solving for Uz, Initial residual = 0.00076268663, Final residual = 8.3402168e-09, No Iterations 12
+PETSc-cg:  Solving for p, Initial residual = 0.00011591779, Final residual = 6.1136668e-07, No Iterations 10
+PETSc-cg:  Solving for p, Initial residual = 6.1264412e-07, Final residual = 6.1264412e-07, No Iterations 0
+time step continuity errors : sum local = 8.6629097e-08, global = 2.3316442e-10, cumulative = -8.8537096e-09
+ExecutionTime = 7.86 s  ClockTime = 10 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (1.0018648 -0.139436 -0.17895916) in cell 10005 at location (0.05 0.27816402 0.32163596)
+    max(U) = (1.2435548 0.099393661 0.068578905) in cell 40280 at location (0.25 -0.25889271 -0.1783657)
+    min(p) = 0 in cell 9900 at location (10 0.225 0.225)
+    max(p) = 4.4489397 in cell 10009 at location (0.05 0.31781641 0.37346161)
+
+Time = 68
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.00039709633, Final residual = 4.2153489e-09, No Iterations 12
+PETSc-bicg:  Solving for Uy, Initial residual = 0.00073396354, Final residual = 7.9951895e-09, No Iterations 12
+PETSc-bicg:  Solving for Uz, Initial residual = 0.00073396489, Final residual = 7.9949698e-09, No Iterations 12
+PETSc-cg:  Solving for p, Initial residual = 0.00011021685, Final residual = 5.6604172e-07, No Iterations 10
+PETSc-cg:  Solving for p, Initial residual = 5.672573e-07, Final residual = 5.672573e-07, No Iterations 0
+time step continuity errors : sum local = 8.0152e-08, global = 2.0118546e-10, cumulative = -8.6525241e-09
+ExecutionTime = 7.93 s  ClockTime = 10 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (1.0018648 -0.13943599 -0.17895916) in cell 10005 at location (0.05 0.27816402 0.32163596)
+    max(U) = (1.2435548 0.099393649 0.068578903) in cell 40280 at location (0.25 -0.25889271 -0.1783657)
+    min(p) = 0 in cell 9900 at location (10 0.225 0.225)
+    max(p) = 4.4473308 in cell 10009 at location (0.05 0.31781641 0.37346161)
+
+Time = 69
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.00038035329, Final residual = 4.0737354e-09, No Iterations 12
+PETSc-bicg:  Solving for Uy, Initial residual = 0.00070880612, Final residual = 7.7336199e-09, No Iterations 12
+PETSc-bicg:  Solving for Uz, Initial residual = 0.0007088077, Final residual = 7.7335951e-09, No Iterations 12
+PETSc-cg:  Solving for p, Initial residual = 0.00010522954, Final residual = 5.3088183e-07, No Iterations 10
+PETSc-cg:  Solving for p, Initial residual = 5.3199177e-07, Final residual = 5.3199177e-07, No Iterations 0
+time step continuity errors : sum local = 7.5120922e-08, global = 1.7592904e-10, cumulative = -8.476595e-09
+ExecutionTime = 8.01 s  ClockTime = 10 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (1.0018648 -0.13943599 -0.17895916) in cell 10005 at location (0.05 0.27816402 0.32163596)
+    max(U) = (1.2435549 0.099393638 0.068578891) in cell 40280 at location (0.25 -0.25889271 -0.1783657)
+    min(p) = 0 in cell 9900 at location (10 0.225 0.225)
+    max(p) = 4.4457489 in cell 10009 at location (0.05 0.31781641 0.37346161)
+
+Time = 70
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.00036437675, Final residual = 3.9370141e-09, No Iterations 12
+PETSc-bicg:  Solving for Uy, Initial residual = 0.00068467426, Final residual = 7.4608756e-09, No Iterations 12
+PETSc-bicg:  Solving for Uz, Initial residual = 0.00068467504, Final residual = 7.4607676e-09, No Iterations 12
+PETSc-cg:  Solving for p, Initial residual = 0.00010003093, Final residual = 5.0354541e-07, No Iterations 10
+PETSc-cg:  Solving for p, Initial residual = 5.0452155e-07, Final residual = 5.0452155e-07, No Iterations 0
+time step continuity errors : sum local = 7.1204398e-08, global = 1.5904661e-10, cumulative = -8.3175484e-09
+ExecutionTime = 8.24 s  ClockTime = 10 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (1.0018648 -0.13943599 -0.17895916) in cell 10005 at location (0.05 0.27816402 0.32163596)
+    max(U) = (1.2435549 0.09939363 0.068578874) in cell 40280 at location (0.25 -0.25889271 -0.1783657)
+    min(p) = 0 in cell 9900 at location (10 0.225 0.225)
+    max(p) = 4.4442997 in cell 20009 at location (0.05 0.37346161 -0.31781641)
+
+Time = 71
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.00034902452, Final residual = 9.9417612e-09, No Iterations 11
+PETSc-bicg:  Solving for Uy, Initial residual = 0.00066038886, Final residual = 7.1312315e-09, No Iterations 12
+PETSc-bicg:  Solving for Uz, Initial residual = 0.00066038865, Final residual = 7.1311154e-09, No Iterations 12
+PETSc-cg:  Solving for p, Initial residual = 9.4562395e-05, Final residual = 4.810369e-07, No Iterations 10
+PETSc-cg:  Solving for p, Initial residual = 4.818859e-07, Final residual = 4.818859e-07, No Iterations 0
+time step continuity errors : sum local = 6.7978596e-08, global = 1.4941583e-10, cumulative = -8.1681326e-09
+ExecutionTime = 8.32 s  ClockTime = 10 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (1.0018648 -0.13943599 -0.17895916) in cell 10005 at location (0.05 0.27816402 0.32163596)
+    max(U) = (1.2435549 0.099393624 0.068578856) in cell 40280 at location (0.25 -0.25889271 -0.1783657)
+    min(p) = 0 in cell 9900 at location (10 0.225 0.225)
+    max(p) = 4.4430136 in cell 10009 at location (0.05 0.31781641 0.37346161)
+
+Time = 72
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.00033424417, Final residual = 9.5501258e-09, No Iterations 11
+PETSc-bicg:  Solving for Uy, Initial residual = 0.00063581509, Final residual = 6.749337e-09, No Iterations 12
+PETSc-bicg:  Solving for Uz, Initial residual = 0.00063581415, Final residual = 6.7492634e-09, No Iterations 12
+PETSc-cg:  Solving for p, Initial residual = 8.9234114e-05, Final residual = 4.6060302e-07, No Iterations 10
+PETSc-cg:  Solving for p, Initial residual = 4.6135625e-07, Final residual = 4.6135625e-07, No Iterations 0
+time step continuity errors : sum local = 6.505334e-08, global = 1.4479005e-10, cumulative = -8.0233426e-09
+ExecutionTime = 8.4 s  ClockTime = 10 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (1.0018648 -0.13943599 -0.17895916) in cell 10005 at location (0.05 0.27816402 0.32163596)
+    max(U) = (1.2435549 0.099393619 0.068578837) in cell 40280 at location (0.25 -0.25889271 -0.1783657)
+    min(p) = 0 in cell 9900 at location (10 0.225 0.225)
+    max(p) = 4.4418502 in cell 10009 at location (0.05 0.31781641 0.37346161)
+
+Time = 73
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.00032004496, Final residual = 9.1627393e-09, No Iterations 11
+PETSc-bicg:  Solving for Uy, Initial residual = 0.00061148267, Final residual = 6.3535974e-09, No Iterations 12
+PETSc-bicg:  Solving for Uz, Initial residual = 0.00061148172, Final residual = 6.3535183e-09, No Iterations 12
+PETSc-cg:  Solving for p, Initial residual = 8.4299107e-05, Final residual = 9.9985794e-07, No Iterations 9
+PETSc-cg:  Solving for p, Initial residual = 1.001425e-06, Final residual = 5.1957542e-07, No Iterations 1
+time step continuity errors : sum local = 7.3228143e-08, global = 1.8928136e-10, cumulative = -7.8340612e-09
+ExecutionTime = 8.47 s  ClockTime = 11 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (1.0018648 -0.13943599 -0.17895916) in cell 10005 at location (0.05 0.27816402 0.32163596)
+    max(U) = (1.2435549 0.099393615 0.068578819) in cell 40280 at location (0.25 -0.25889271 -0.1783657)
+    min(p) = 0 in cell 9900 at location (10 0.225 0.225)
+    max(p) = 4.4407459 in cell 10009 at location (0.05 0.31781641 0.37346161)
+
+Time = 74
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.00030646803, Final residual = 8.788259e-09, No Iterations 11
+PETSc-bicg:  Solving for Uy, Initial residual = 0.00058807638, Final residual = 5.9962895e-09, No Iterations 12
+PETSc-bicg:  Solving for Uz, Initial residual = 0.00058807179, Final residual = 5.9955145e-09, No Iterations 12
+PETSc-cg:  Solving for p, Initial residual = 8.0001003e-05, Final residual = 9.4466922e-07, No Iterations 9
+PETSc-cg:  Solving for p, Initial residual = 9.4612057e-07, Final residual = 9.4612057e-07, No Iterations 0
+time step continuity errors : sum local = 1.332802e-07, global = -5.7434038e-10, cumulative = -8.4084016e-09
+ExecutionTime = 8.55 s  ClockTime = 11 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (1.0018648 -0.13943599 -0.17895916) in cell 10005 at location (0.05 0.27816402 0.32163596)
+    max(U) = (1.2435549 0.099393612 0.068578802) in cell 40280 at location (0.25 -0.25889271 -0.1783657)
+    min(p) = 0 in cell 9900 at location (10 0.225 0.225)
+    max(p) = 4.4396588 in cell 10009 at location (0.05 0.31781641 0.37346161)
+
+Time = 75
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.00029351709, Final residual = 8.4316091e-09, No Iterations 11
+PETSc-bicg:  Solving for Uy, Initial residual = 0.00056634867, Final residual = 5.7202208e-09, No Iterations 12
+PETSc-bicg:  Solving for Uz, Initial residual = 0.00056634039, Final residual = 5.7208897e-09, No Iterations 12
+PETSc-cg:  Solving for p, Initial residual = 7.6238124e-05, Final residual = 8.938508e-07, No Iterations 9
+PETSc-cg:  Solving for p, Initial residual = 8.9519671e-07, Final residual = 8.9519671e-07, No Iterations 0
+time step continuity errors : sum local = 1.2604684e-07, global = -5.4800065e-10, cumulative = -8.9564022e-09
+ExecutionTime = 8.62 s  ClockTime = 11 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (1.0018648 -0.13943599 -0.17895916) in cell 10005 at location (0.05 0.27816402 0.32163596)
+    max(U) = (1.2435549 0.09939361 0.068578786) in cell 40280 at location (0.25 -0.25889271 -0.1783657)
+    min(p) = 0 in cell 9900 at location (10 0.225 0.225)
+    max(p) = 4.4385854 in cell 20099 at location (0.05 0.37346161 0.31781641)
+
+Time = 76
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.00028115805, Final residual = 8.0910728e-09, No Iterations 11
+PETSc-bicg:  Solving for Uy, Initial residual = 0.00054667194, Final residual = 5.5037948e-09, No Iterations 12
+PETSc-bicg:  Solving for Uz, Initial residual = 0.00054666782, Final residual = 5.5049337e-09, No Iterations 12
+PETSc-cg:  Solving for p, Initial residual = 7.3002306e-05, Final residual = 8.4699167e-07, No Iterations 9
+PETSc-cg:  Solving for p, Initial residual = 8.4822199e-07, Final residual = 8.4822199e-07, No Iterations 0
+time step continuity errors : sum local = 1.1938006e-07, global = -5.252346e-10, cumulative = -9.4816368e-09
+ExecutionTime = 8.7 s  ClockTime = 11 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (1.0018648 -0.13943599 -0.17895916) in cell 10005 at location (0.05 0.27816402 0.32163596)
+    max(U) = (1.2435549 0.099393608 0.068578772) in cell 40280 at location (0.25 -0.25889271 -0.1783657)
+    min(p) = 0 in cell 9900 at location (10 0.225 0.225)
+    max(p) = 4.4375478 in cell 10099 at location (0.05 -0.31781641 0.37346161)
+
+Time = 77
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.00026933932, Final residual = 7.7647514e-09, No Iterations 11
+PETSc-bicg:  Solving for Uy, Initial residual = 0.00052811099, Final residual = 5.3078771e-09, No Iterations 12
+PETSc-bicg:  Solving for Uz, Initial residual = 0.00052811323, Final residual = 5.3086363e-09, No Iterations 12
+PETSc-cg:  Solving for p, Initial residual = 6.990134e-05, Final residual = 8.0301632e-07, No Iterations 9
+PETSc-cg:  Solving for p, Initial residual = 8.0412256e-07, Final residual = 8.0412256e-07, No Iterations 0
+time step continuity errors : sum local = 1.1312806e-07, global = -5.0039513e-10, cumulative = -9.982032e-09
+ExecutionTime = 8.77 s  ClockTime = 11 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (1.0018648 -0.13943599 -0.17895916) in cell 10005 at location (0.05 0.27816402 0.32163596)
+    max(U) = (1.2435549 0.099393606 0.06857876) in cell 40280 at location (0.25 -0.25889271 -0.1783657)
+    min(p) = 0 in cell 9900 at location (10 0.225 0.225)
+    max(p) = 4.4365699 in cell 30009 at location (0.05 -0.31781641 -0.37346161)
+
+Time = 78
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.00025801215, Final residual = 7.4508924e-09, No Iterations 11
+PETSc-bicg:  Solving for Uy, Initial residual = 0.00050985844, Final residual = 5.104323e-09, No Iterations 12
+PETSc-bicg:  Solving for Uz, Initial residual = 0.00050986428, Final residual = 5.1048352e-09, No Iterations 12
+PETSc-cg:  Solving for p, Initial residual = 6.6842765e-05, Final residual = 7.624841e-07, No Iterations 9
+PETSc-cg:  Solving for p, Initial residual = 7.6347276e-07, Final residual = 7.6347276e-07, No Iterations 0
+time step continuity errors : sum local = 1.0736937e-07, global = -4.7321742e-10, cumulative = -1.0455249e-08
+ExecutionTime = 8.86 s  ClockTime = 11 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (1.0018648 -0.13943599 -0.17895916) in cell 10005 at location (0.05 0.27816402 0.32163596)
+    max(U) = (1.2435549 0.099393605 0.068578751) in cell 40280 at location (0.25 -0.25889271 -0.1783657)
+    min(p) = 0 in cell 9900 at location (10 0.225 0.225)
+    max(p) = 4.4356602 in cell 30009 at location (0.05 -0.31781641 -0.37346161)
+
+Time = 79
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.00024714686, Final residual = 7.1490876e-09, No Iterations 11
+PETSc-bicg:  Solving for Uy, Initial residual = 0.00049180229, Final residual = 4.8847681e-09, No Iterations 12
+PETSc-bicg:  Solving for Uz, Initial residual = 0.00049180767, Final residual = 4.8849658e-09, No Iterations 12
+PETSc-cg:  Solving for p, Initial residual = 6.382698e-05, Final residual = 7.2569098e-07, No Iterations 9
+PETSc-cg:  Solving for p, Initial residual = 7.2658022e-07, Final residual = 7.2658022e-07, No Iterations 0
+time step continuity errors : sum local = 1.0214477e-07, global = -4.4683799e-10, cumulative = -1.0902087e-08
+ExecutionTime = 8.93 s  ClockTime = 11 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (1.0018648 -0.13943599 -0.17895916) in cell 10005 at location (0.05 0.27816402 0.32163596)
+    max(U) = (1.0345267 0.12220605 0.16167456) in cell 30003 at location (0.05 -0.2583023 -0.29567669)
+    min(p) = 0 in cell 9900 at location (10 0.225 0.225)
+    max(p) = 4.4348106 in cell 10099 at location (0.05 -0.31781641 0.37346161)
+
+Time = 80
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.00023672317, Final residual = 6.8584018e-09, No Iterations 11
+PETSc-bicg:  Solving for Uy, Initial residual = 0.00047409101, Final residual = 4.654371e-09, No Iterations 12
+PETSc-bicg:  Solving for Uz, Initial residual = 0.00047409273, Final residual = 4.6544076e-09, No Iterations 12
+PETSc-cg:  Solving for p, Initial residual = 6.0952682e-05, Final residual = 6.927271e-07, No Iterations 9
+PETSc-cg:  Solving for p, Initial residual = 6.9353738e-07, Final residual = 6.9353738e-07, No Iterations 0
+time step continuity errors : sum local = 9.7465578e-08, global = -4.241759e-10, cumulative = -1.1326263e-08
+ExecutionTime = 9.16 s  ClockTime = 11 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (1.0018648 -0.13943599 -0.17895916) in cell 10005 at location (0.05 0.27816402 0.32163596)
+    max(U) = (1.0345267 0.12220605 0.16167456) in cell 30003 at location (0.05 -0.2583023 -0.29567669)
+    min(p) = 0 in cell 9900 at location (10 0.225 0.225)
+    max(p) = 4.4340055 in cell 20099 at location (0.05 0.37346161 0.31781641)
+
+Time = 81
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.00022674273, Final residual = 6.5792872e-09, No Iterations 11
+PETSc-bicg:  Solving for Uy, Initial residual = 0.0004569199, Final residual = 4.4300272e-09, No Iterations 12
+PETSc-bicg:  Solving for Uz, Initial residual = 0.00045691835, Final residual = 4.4300185e-09, No Iterations 12
+PETSc-cg:  Solving for p, Initial residual = 5.8248377e-05, Final residual = 6.6311417e-07, No Iterations 9
+PETSc-cg:  Solving for p, Initial residual = 6.6386047e-07, Final residual = 6.6386047e-07, No Iterations 0
+time step continuity errors : sum local = 9.3263103e-08, global = -4.059131e-10, cumulative = -1.1732176e-08
+ExecutionTime = 9.24 s  ClockTime = 11 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (1.0018648 -0.13943599 -0.17895916) in cell 10005 at location (0.05 0.27816402 0.32163596)
+    max(U) = (1.0345267 0.12220606 0.16167456) in cell 30003 at location (0.05 -0.2583023 -0.29567669)
+    min(p) = 0 in cell 9900 at location (10 0.225 0.225)
+    max(p) = 4.4332329 in cell 20099 at location (0.05 0.37346161 0.31781641)
+
+Time = 82
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.00021718779, Final residual = 6.3115417e-09, No Iterations 11
+PETSc-bicg:  Solving for Uy, Initial residual = 0.00044055557, Final residual = 4.2202963e-09, No Iterations 12
+PETSc-bicg:  Solving for Uz, Initial residual = 0.00044055313, Final residual = 4.2201938e-09, No Iterations 12
+PETSc-cg:  Solving for p, Initial residual = 5.5809635e-05, Final residual = 6.3612197e-07, No Iterations 9
+PETSc-cg:  Solving for p, Initial residual = 6.3681164e-07, Final residual = 6.3681164e-07, No Iterations 0
+time step continuity errors : sum local = 8.9433602e-08, global = -3.907893e-10, cumulative = -1.2122966e-08
+ExecutionTime = 9.31 s  ClockTime = 11 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (1.0018648 -0.13943599 -0.17895916) in cell 10005 at location (0.05 0.27816402 0.32163596)
+    max(U) = (1.0345267 0.12220606 0.16167456) in cell 30003 at location (0.05 -0.2583023 -0.29567669)
+    min(p) = 0 in cell 9900 at location (10 0.225 0.225)
+    max(p) = 4.4324892 in cell 10099 at location (0.05 -0.31781641 0.37346161)
+
+Time = 83
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.00020804529, Final residual = 6.0549675e-09, No Iterations 11
+PETSc-bicg:  Solving for Uy, Initial residual = 0.00042523096, Final residual = 4.0431185e-09, No Iterations 12
+PETSc-bicg:  Solving for Uz, Initial residual = 0.00042522972, Final residual = 4.0430905e-09, No Iterations 12
+PETSc-cg:  Solving for p, Initial residual = 5.3540856e-05, Final residual = 6.1137918e-07, No Iterations 9
+PETSc-cg:  Solving for p, Initial residual = 6.1201495e-07, Final residual = 6.1201495e-07, No Iterations 0
+time step continuity errors : sum local = 8.5924218e-08, global = -3.7718599e-10, cumulative = -1.2500152e-08
+ExecutionTime = 9.4 s  ClockTime = 11 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (1.0018648 -0.13943599 -0.17895916) in cell 10005 at location (0.05 0.27816402 0.32163596)
+    max(U) = (1.0345267 0.12220606 0.16167456) in cell 30003 at location (0.05 -0.2583023 -0.29567669)
+    min(p) = 0 in cell 9900 at location (10 0.225 0.225)
+    max(p) = 4.4317773 in cell 10099 at location (0.05 -0.31781641 0.37346161)
+
+Time = 84
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.00019929024, Final residual = 5.8088389e-09, No Iterations 11
+PETSc-bicg:  Solving for Uy, Initial residual = 0.0004107568, Final residual = 3.8903166e-09, No Iterations 12
+PETSc-bicg:  Solving for Uz, Initial residual = 0.00041075708, Final residual = 3.8902779e-09, No Iterations 12
+PETSc-cg:  Solving for p, Initial residual = 5.1447326e-05, Final residual = 5.88466e-07, No Iterations 9
+PETSc-cg:  Solving for p, Initial residual = 5.8904967e-07, Final residual = 5.8904967e-07, No Iterations 0
+time step continuity errors : sum local = 8.2675565e-08, global = -3.6430349e-10, cumulative = -1.2864455e-08
+ExecutionTime = 9.48 s  ClockTime = 12 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (1.0018648 -0.13943599 -0.17895916) in cell 10005 at location (0.05 0.27816402 0.32163596)
+    max(U) = (1.0345267 0.12220606 0.16167456) in cell 30003 at location (0.05 -0.2583023 -0.29567669)
+    min(p) = 0 in cell 9900 at location (10 0.225 0.225)
+    max(p) = 4.4311017 in cell 10099 at location (0.05 -0.31781641 0.37346161)
+
+Time = 85
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.00019090273, Final residual = 5.5727457e-09, No Iterations 11
+PETSc-bicg:  Solving for Uy, Initial residual = 0.00039672779, Final residual = 3.7512105e-09, No Iterations 12
+PETSc-bicg:  Solving for Uz, Initial residual = 0.00039672877, Final residual = 3.751147e-09, No Iterations 12
+PETSc-cg:  Solving for p, Initial residual = 4.9461297e-05, Final residual = 5.6718174e-07, No Iterations 9
+PETSc-cg:  Solving for p, Initial residual = 5.6771662e-07, Final residual = 5.6771662e-07, No Iterations 0
+time step continuity errors : sum local = 7.9659137e-08, global = -3.5223374e-10, cumulative = -1.3216689e-08
+ExecutionTime = 9.56 s  ClockTime = 12 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (1.0018648 -0.13943599 -0.17895916) in cell 10005 at location (0.05 0.27816402 0.32163596)
+    max(U) = (1.0345267 0.12220606 0.16167456) in cell 30003 at location (0.05 -0.2583023 -0.29567669)
+    min(p) = 0 in cell 9900 at location (10 0.225 0.225)
+    max(p) = 4.4304639 in cell 10099 at location (0.05 -0.31781641 0.37346161)
+
+Time = 86
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.00018286299, Final residual = 5.3467535e-09, No Iterations 11
+PETSc-bicg:  Solving for Uy, Initial residual = 0.00038305413, Final residual = 3.6101835e-09, No Iterations 12
+PETSc-bicg:  Solving for Uz, Initial residual = 0.00038305494, Final residual = 3.6101883e-09, No Iterations 12
+PETSc-cg:  Solving for p, Initial residual = 4.7524705e-05, Final residual = 5.4732836e-07, No Iterations 9
+PETSc-cg:  Solving for p, Initial residual = 5.4781944e-07, Final residual = 5.4781944e-07, No Iterations 0
+time step continuity errors : sum local = 7.6846778e-08, global = -3.4138472e-10, cumulative = -1.3558074e-08
+ExecutionTime = 9.64 s  ClockTime = 12 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (1.0018648 -0.13943599 -0.17895916) in cell 10005 at location (0.05 0.27816402 0.32163596)
+    max(U) = (1.0345267 0.12220605 0.16167456) in cell 30003 at location (0.05 -0.2583023 -0.29567669)
+    min(p) = 0 in cell 9900 at location (10 0.225 0.225)
+    max(p) = 4.4298615 in cell 10099 at location (0.05 -0.31781641 0.37346161)
+
+Time = 87
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.00017515435, Final residual = 5.1301095e-09, No Iterations 11
+PETSc-bicg:  Solving for Uy, Initial residual = 0.00036973921, Final residual = 3.4657629e-09, No Iterations 12
+PETSc-bicg:  Solving for Uz, Initial residual = 0.00036973956, Final residual = 3.4658162e-09, No Iterations 12
+PETSc-cg:  Solving for p, Initial residual = 4.5658079e-05, Final residual = 5.287438e-07, No Iterations 9
+PETSc-cg:  Solving for p, Initial residual = 5.2919643e-07, Final residual = 5.2919643e-07, No Iterations 0
+time step continuity errors : sum local = 7.4215355e-08, global = -3.3193769e-10, cumulative = -1.3890011e-08
+ExecutionTime = 9.71 s  ClockTime = 12 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (1.0018648 -0.13943599 -0.17895916) in cell 10005 at location (0.05 0.27816402 0.32163596)
+    max(U) = (1.0345267 0.12220605 0.16167456) in cell 30003 at location (0.05 -0.2583023 -0.29567669)
+    min(p) = 0 in cell 9900 at location (10 0.225 0.225)
+    max(p) = 4.4292903 in cell 10099 at location (0.05 -0.31781641 0.37346161)
+
+Time = 88
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.00016776804, Final residual = 4.9233747e-09, No Iterations 11
+PETSc-bicg:  Solving for Uy, Initial residual = 0.00035683004, Final residual = 3.3216441e-09, No Iterations 12
+PETSc-bicg:  Solving for Uz, Initial residual = 0.00035683011, Final residual = 3.3217694e-09, No Iterations 12
+PETSc-cg:  Solving for p, Initial residual = 4.3882653e-05, Final residual = 5.115022e-07, No Iterations 9
+PETSc-cg:  Solving for p, Initial residual = 5.1192105e-07, Final residual = 5.1192105e-07, No Iterations 0
+time step continuity errors : sum local = 7.1774896e-08, global = -3.2368595e-10, cumulative = -1.4213697e-08
+ExecutionTime = 9.79 s  ClockTime = 12 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (1.0018648 -0.13943599 -0.17895916) in cell 10005 at location (0.05 0.27816402 0.32163596)
+    max(U) = (1.0345267 0.12220605 0.16167456) in cell 30003 at location (0.05 -0.2583023 -0.29567669)
+    min(p) = 0 in cell 9900 at location (10 0.225 0.225)
+    max(p) = 4.4287463 in cell 10099 at location (0.05 -0.31781641 0.37346161)
+
+Time = 89
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.00016068924, Final residual = 4.7250701e-09, No Iterations 11
+PETSc-bicg:  Solving for Uy, Initial residual = 0.00034439276, Final residual = 3.1806872e-09, No Iterations 12
+PETSc-bicg:  Solving for Uz, Initial residual = 0.00034439289, Final residual = 3.1808587e-09, No Iterations 12
+PETSc-cg:  Solving for p, Initial residual = 4.2192383e-05, Final residual = 4.9546667e-07, No Iterations 9
+PETSc-cg:  Solving for p, Initial residual = 4.9585499e-07, Final residual = 4.9585499e-07, No Iterations 0
+time step continuity errors : sum local = 6.9505847e-08, global = -3.1621539e-10, cumulative = -1.4529913e-08
+ExecutionTime = 9.87 s  ClockTime = 12 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (1.0018648 -0.13943599 -0.17895916) in cell 10005 at location (0.05 0.27816402 0.32163596)
+    max(U) = (1.0345267 0.12220605 0.16167456) in cell 30003 at location (0.05 -0.2583023 -0.29567669)
+    min(p) = 0 in cell 9900 at location (10 0.225 0.225)
+    max(p) = 4.4282274 in cell 10099 at location (0.05 -0.31781641 0.37346161)
+
+Time = 90
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.00015391085, Final residual = 4.5348908e-09, No Iterations 11
+PETSc-bicg:  Solving for Uy, Initial residual = 0.00033253645, Final residual = 3.0499724e-09, No Iterations 12
+PETSc-bicg:  Solving for Uz, Initial residual = 0.00033253678, Final residual = 3.0499891e-09, No Iterations 12
+PETSc-cg:  Solving for p, Initial residual = 4.0569918e-05, Final residual = 4.8031897e-07, No Iterations 9
+PETSc-cg:  Solving for p, Initial residual = 4.8067884e-07, Final residual = 4.8067884e-07, No Iterations 0
+time step continuity errors : sum local = 6.7363312e-08, global = -3.0916482e-10, cumulative = -1.4839077e-08
+ExecutionTime = 10.08 s  ClockTime = 12 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (1.0018648 -0.13943599 -0.17895916) in cell 10005 at location (0.05 0.27816402 0.32163596)
+    max(U) = (1.0345267 0.12220605 0.16167456) in cell 30003 at location (0.05 -0.2583023 -0.29567669)
+    min(p) = 0 in cell 9900 at location (10 0.225 0.225)
+    max(p) = 4.4277332 in cell 10099 at location (0.05 -0.31781641 0.37346161)
+
+Time = 91
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.00014741786, Final residual = 4.352405e-09, No Iterations 11
+PETSc-bicg:  Solving for Uy, Initial residual = 0.00032122504, Final residual = 2.9321338e-09, No Iterations 12
+PETSc-bicg:  Solving for Uz, Initial residual = 0.00032122538, Final residual = 2.932062e-09, No Iterations 12
+PETSc-cg:  Solving for p, Initial residual = 3.9044203e-05, Final residual = 4.657147e-07, No Iterations 9
+PETSc-cg:  Solving for p, Initial residual = 4.6604762e-07, Final residual = 4.6604762e-07, No Iterations 0
+time step continuity errors : sum local = 6.5298814e-08, global = -3.0235907e-10, cumulative = -1.5141437e-08
+ExecutionTime = 10.16 s  ClockTime = 12 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (1.0018648 -0.13943599 -0.17895916) in cell 10005 at location (0.05 0.27816402 0.32163596)
+    max(U) = (1.0345267 0.12220605 0.16167456) in cell 30003 at location (0.05 -0.2583023 -0.29567669)
+    min(p) = 0 in cell 9900 at location (10 0.225 0.225)
+    max(p) = 4.427264 in cell 10099 at location (0.05 -0.31781641 0.37346161)
+
+Time = 92
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.00014120271, Final residual = 4.1774539e-09, No Iterations 11
+PETSc-bicg:  Solving for Uy, Initial residual = 0.00031031096, Final residual = 2.8246763e-09, No Iterations 12
+PETSc-bicg:  Solving for Uz, Initial residual = 0.00031031111, Final residual = 2.8245474e-09, No Iterations 12
+PETSc-cg:  Solving for p, Initial residual = 3.7613382e-05, Final residual = 4.5148521e-07, No Iterations 9
+PETSc-cg:  Solving for p, Initial residual = 4.5179275e-07, Final residual = 4.5179275e-07, No Iterations 0
+time step continuity errors : sum local = 6.3288583e-08, global = -2.9577306e-10, cumulative = -1.543721e-08
+ExecutionTime = 10.25 s  ClockTime = 12 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (1.0018648 -0.13943599 -0.17895916) in cell 10005 at location (0.05 0.27816402 0.32163596)
+    max(U) = (1.0345267 0.12220605 0.16167456) in cell 30003 at location (0.05 -0.2583023 -0.29567669)
+    min(p) = 0 in cell 9900 at location (10 0.225 0.225)
+    max(p) = 4.4268193 in cell 10099 at location (0.05 -0.31781641 0.37346161)
+
+Time = 93
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.00013524629, Final residual = 9.6664363e-09, No Iterations 10
+PETSc-bicg:  Solving for Uy, Initial residual = 0.00029977799, Final residual = 2.7234153e-09, No Iterations 12
+PETSc-bicg:  Solving for Uz, Initial residual = 0.00029977794, Final residual = 2.7232712e-09, No Iterations 12
+PETSc-cg:  Solving for p, Initial residual = 3.6246025e-05, Final residual = 4.3744953e-07, No Iterations 9
+PETSc-cg:  Solving for p, Initial residual = 4.3773336e-07, Final residual = 4.3773336e-07, No Iterations 0
+time step continuity errors : sum local = 6.1307137e-08, global = -2.8950977e-10, cumulative = -1.5726719e-08
+ExecutionTime = 10.32 s  ClockTime = 12 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (1.0018648 -0.13943599 -0.17895916) in cell 10005 at location (0.05 0.27816402 0.32163596)
+    max(U) = (1.0345267 0.12220605 0.16167456) in cell 30003 at location (0.05 -0.2583023 -0.29567669)
+    min(p) = 0 in cell 9900 at location (10 0.225 0.225)
+    max(p) = 4.4263982 in cell 10099 at location (0.05 -0.31781641 0.37346161)
+
+Time = 94
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.00012953734, Final residual = 9.2480444e-09, No Iterations 10
+PETSc-bicg:  Solving for Uy, Initial residual = 0.00028955268, Final residual = 2.6242103e-09, No Iterations 12
+PETSc-bicg:  Solving for Uz, Initial residual = 0.0002895525, Final residual = 2.6241839e-09, No Iterations 12
+PETSc-cg:  Solving for p, Initial residual = 3.4940153e-05, Final residual = 4.2363046e-07, No Iterations 9
+PETSc-cg:  Solving for p, Initial residual = 4.2389251e-07, Final residual = 4.2389251e-07, No Iterations 0
+time step continuity errors : sum local = 5.9357559e-08, global = -2.8328731e-10, cumulative = -1.6010007e-08
+ExecutionTime = 10.4 s  ClockTime = 12 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (1.0018648 -0.13943599 -0.17895916) in cell 10005 at location (0.05 0.27816402 0.32163596)
+    max(U) = (1.0345267 0.12220605 0.16167456) in cell 30003 at location (0.05 -0.2583023 -0.29567669)
+    min(p) = 0 in cell 9900 at location (10 0.225 0.225)
+    max(p) = 4.425999 in cell 10099 at location (0.05 -0.31781641 0.37346161)
+
+Time = 95
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.00012406253, Final residual = 8.8570396e-09, No Iterations 10
+PETSc-bicg:  Solving for Uy, Initial residual = 0.00027965508, Final residual = 2.5247922e-09, No Iterations 12
+PETSc-bicg:  Solving for Uz, Initial residual = 0.00027965492, Final residual = 2.5248291e-09, No Iterations 12
+PETSc-cg:  Solving for p, Initial residual = 3.3662446e-05, Final residual = 4.1005125e-07, No Iterations 9
+PETSc-cg:  Solving for p, Initial residual = 4.1029329e-07, Final residual = 4.1029329e-07, No Iterations 0
+time step continuity errors : sum local = 5.744299e-08, global = -2.7714949e-10, cumulative = -1.6287156e-08
+ExecutionTime = 10.47 s  ClockTime = 13 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (1.0018648 -0.13943599 -0.17895916) in cell 10005 at location (0.05 0.27816402 0.32163596)
+    max(U) = (1.0345267 0.12220605 0.16167456) in cell 30003 at location (0.05 -0.2583023 -0.29567669)
+    min(p) = 0 in cell 9900 at location (10 0.225 0.225)
+    max(p) = 4.4256198 in cell 10099 at location (0.05 -0.31781641 0.37346161)
+
+Time = 96
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.00011881438, Final residual = 8.4847778e-09, No Iterations 10
+PETSc-bicg:  Solving for Uy, Initial residual = 0.0002701035, Final residual = 2.4264501e-09, No Iterations 12
+PETSc-bicg:  Solving for Uz, Initial residual = 0.00027010346, Final residual = 2.4265204e-09, No Iterations 12
+PETSc-cg:  Solving for p, Initial residual = 3.2426513e-05, Final residual = 3.967645e-07, No Iterations 9
+PETSc-cg:  Solving for p, Initial residual = 3.9698801e-07, Final residual = 3.9698801e-07, No Iterations 0
+time step continuity errors : sum local = 5.5570685e-08, global = -2.7102662e-10, cumulative = -1.6558183e-08
+ExecutionTime = 10.55 s  ClockTime = 13 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (1.0018648 -0.13943599 -0.17895916) in cell 10005 at location (0.05 0.27816402 0.32163596)
+    max(U) = (1.0345267 0.12220605 0.16167456) in cell 30003 at location (0.05 -0.2583023 -0.29567669)
+    min(p) = 0 in cell 9900 at location (10 0.225 0.225)
+    max(p) = 4.4252596 in cell 10099 at location (0.05 -0.31781641 0.37346161)
+
+Time = 97
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.00011378314, Final residual = 8.1289229e-09, No Iterations 10
+PETSc-bicg:  Solving for Uy, Initial residual = 0.00026092553, Final residual = 2.3326576e-09, No Iterations 12
+PETSc-bicg:  Solving for Uz, Initial residual = 0.00026092557, Final residual = 2.3327434e-09, No Iterations 12
+PETSc-cg:  Solving for p, Initial residual = 3.1243877e-05, Final residual = 9.9072134e-07, No Iterations 8
+PETSc-cg:  Solving for p, Initial residual = 9.9125373e-07, Final residual = 9.9125373e-07, No Iterations 0
+time step continuity errors : sum local = 1.3873381e-07, global = 2.1696191e-10, cumulative = -1.6341221e-08
+ExecutionTime = 10.62 s  ClockTime = 13 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (1.0018648 -0.13943599 -0.17895916) in cell 10005 at location (0.05 0.27816402 0.32163596)
+    max(U) = (1.0345267 0.12220605 0.16167456) in cell 30003 at location (0.05 -0.2583023 -0.29567669)
+    min(p) = 0 in cell 9900 at location (10 0.225 0.225)
+    max(p) = 4.4249176 in cell 30009 at location (0.05 -0.31781641 -0.37346161)
+
+Time = 98
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.00010896006, Final residual = 7.7880849e-09, No Iterations 10
+PETSc-bicg:  Solving for Uy, Initial residual = 0.00025209238, Final residual = 2.2595206e-09, No Iterations 12
+PETSc-bicg:  Solving for Uz, Initial residual = 0.00025210042, Final residual = 2.2591082e-09, No Iterations 12
+PETSc-cg:  Solving for p, Initial residual = 3.0127337e-05, Final residual = 9.5438892e-07, No Iterations 8
+PETSc-cg:  Solving for p, Initial residual = 9.548776e-07, Final residual = 9.548776e-07, No Iterations 0
+time step continuity errors : sum local = 1.3362192e-07, global = 2.0621755e-10, cumulative = -1.6135003e-08
+ExecutionTime = 10.69 s  ClockTime = 13 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (1.0018648 -0.13943599 -0.17895916) in cell 10005 at location (0.05 0.27816402 0.32163596)
+    max(U) = (1.0345267 0.12220605 0.16167456) in cell 30003 at location (0.05 -0.2583023 -0.29567669)
+    min(p) = 0 in cell 9900 at location (10 0.225 0.225)
+    max(p) = 4.4245933 in cell 30009 at location (0.05 -0.31781641 -0.37346161)
+
+Time = 99
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.00010433481, Final residual = 7.46157e-09, No Iterations 10
+PETSc-bicg:  Solving for Uy, Initial residual = 0.00024358784, Final residual = 2.1781326e-09, No Iterations 12
+PETSc-bicg:  Solving for Uz, Initial residual = 0.00024359413, Final residual = 2.1774685e-09, No Iterations 12
+PETSc-cg:  Solving for p, Initial residual = 2.9069291e-05, Final residual = 9.1772458e-07, No Iterations 8
+PETSc-cg:  Solving for p, Initial residual = 9.1817201e-07, Final residual = 9.1817201e-07, No Iterations 0
+time step continuity errors : sum local = 1.2846647e-07, global = 1.9642597e-10, cumulative = -1.5938577e-08
+ExecutionTime = 10.78 s  ClockTime = 13 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (1.0018648 -0.13943599 -0.17895916) in cell 10005 at location (0.05 0.27816402 0.32163596)
+    max(U) = (1.0345267 0.12220605 0.16167456) in cell 30003 at location (0.05 -0.2583023 -0.29567669)
+    min(p) = 0 in cell 9900 at location (10 0.225 0.225)
+    max(p) = 4.4242862 in cell 30009 at location (0.05 -0.31781641 -0.37346161)
+
+Time = 100
+
+PETSc-bicg:  Solving for Ux, Initial residual = 9.9898974e-05, Final residual = 7.1483835e-09, No Iterations 10
+PETSc-bicg:  Solving for Uy, Initial residual = 0.00023537423, Final residual = 2.0962209e-09, No Iterations 12
+PETSc-bicg:  Solving for Uz, Initial residual = 0.00023537363, Final residual = 2.0958785e-09, No Iterations 12
+PETSc-cg:  Solving for p, Initial residual = 2.8056493e-05, Final residual = 8.8087964e-07, No Iterations 8
+PETSc-cg:  Solving for p, Initial residual = 8.8128847e-07, Final residual = 8.8128847e-07, No Iterations 0
+time step continuity errors : sum local = 1.232885e-07, global = 1.876742e-10, cumulative = -1.5750903e-08
+ExecutionTime = 11 s  ClockTime = 13 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (1.0018648 -0.13943599 -0.17895916) in cell 10005 at location (0.05 0.27816402 0.32163596)
+    max(U) = (1.0345267 0.12220605 0.16167456) in cell 30003 at location (0.05 -0.2583023 -0.29567669)
+    min(p) = 0 in cell 9900 at location (10 0.225 0.225)
+    max(p) = 4.4239953 in cell 30009 at location (0.05 -0.31781641 -0.37346161)
+
+Time = 101
+
+PETSc-bicg:  Solving for Ux, Initial residual = 9.5646875e-05, Final residual = 6.8481375e-09, No Iterations 10
+PETSc-bicg:  Solving for Uy, Initial residual = 0.00022743234, Final residual = 2.0173995e-09, No Iterations 12
+PETSc-bicg:  Solving for Uz, Initial residual = 0.00022742716, Final residual = 2.0171864e-09, No Iterations 12
+PETSc-cg:  Solving for p, Initial residual = 2.707668e-05, Final residual = 8.4414672e-07, No Iterations 8
+PETSc-cg:  Solving for p, Initial residual = 8.4451972e-07, Final residual = 8.4451972e-07, No Iterations 0
+time step continuity errors : sum local = 1.1812881e-07, global = 1.799019e-10, cumulative = -1.5571001e-08
+ExecutionTime = 11.08 s  ClockTime = 13 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (1.0018648 -0.13943599 -0.17895916) in cell 10005 at location (0.05 0.27816402 0.32163596)
+    max(U) = (1.0345267 0.12220605 0.16167456) in cell 30003 at location (0.05 -0.2583023 -0.29567669)
+    min(p) = 0 in cell 9900 at location (10 0.225 0.225)
+    max(p) = 4.4237199 in cell 30099 at location (0.05 0.31781641 -0.37346161)
+
+Time = 102
+
+PETSc-bicg:  Solving for Ux, Initial residual = 9.1566389e-05, Final residual = 6.5603331e-09, No Iterations 10
+PETSc-bicg:  Solving for Uy, Initial residual = 0.00021975966, Final residual = 1.9421097e-09, No Iterations 12
+PETSc-bicg:  Solving for Uz, Initial residual = 0.00021975485, Final residual = 1.9420661e-09, No Iterations 12
+PETSc-cg:  Solving for p, Initial residual = 2.6111143e-05, Final residual = 8.0767306e-07, No Iterations 8
+PETSc-cg:  Solving for p, Initial residual = 8.0801286e-07, Final residual = 8.0801286e-07, No Iterations 0
+time step continuity errors : sum local = 1.1300783e-07, global = 1.7296327e-10, cumulative = -1.5398038e-08
+ExecutionTime = 11.16 s  ClockTime = 13 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (1.0018648 -0.13943599 -0.17895916) in cell 10005 at location (0.05 0.27816402 0.32163596)
+    max(U) = (1.0345267 0.12220605 0.16167456) in cell 30003 at location (0.05 -0.2583023 -0.29567669)
+    min(p) = 0 in cell 9900 at location (10 0.225 0.225)
+    max(p) = 4.4234591 in cell 30009 at location (0.05 -0.31781641 -0.37346161)
+
+Time = 103
+
+PETSc-bicg:  Solving for Ux, Initial residual = 8.7656102e-05, Final residual = 6.2845348e-09, No Iterations 10
+PETSc-bicg:  Solving for Uy, Initial residual = 0.00021234521, Final residual = 1.8693114e-09, No Iterations 12
+PETSc-bicg:  Solving for Uz, Initial residual = 0.00021234359, Final residual = 1.869376e-09, No Iterations 12
+PETSc-cg:  Solving for p, Initial residual = 2.5186311e-05, Final residual = 7.7135959e-07, No Iterations 8
+PETSc-cg:  Solving for p, Initial residual = 7.7166852e-07, Final residual = 7.7166852e-07, No Iterations 0
+time step continuity errors : sum local = 1.0791153e-07, global = 1.6669934e-10, cumulative = -1.5231339e-08
+ExecutionTime = 11.24 s  ClockTime = 13 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (1.0018648 -0.13943599 -0.17895916) in cell 10005 at location (0.05 0.27816402 0.32163596)
+    max(U) = (1.0345267 0.12220605 0.16167456) in cell 30003 at location (0.05 -0.2583023 -0.29567669)
+    min(p) = 0 in cell 9900 at location (10 0.225 0.225)
+    max(p) = 4.423212 in cell 30009 at location (0.05 -0.31781641 -0.37346161)
+
+Time = 104
+
+PETSc-bicg:  Solving for Ux, Initial residual = 8.3904001e-05, Final residual = 6.0203516e-09, No Iterations 10
+PETSc-bicg:  Solving for Uy, Initial residual = 0.0002051909, Final residual = 1.8001155e-09, No Iterations 12
+PETSc-bicg:  Solving for Uz, Initial residual = 0.00020519187, Final residual = 1.8002575e-09, No Iterations 12
+PETSc-cg:  Solving for p, Initial residual = 2.428636e-05, Final residual = 7.3481921e-07, No Iterations 8
+PETSc-cg:  Solving for p, Initial residual = 7.3509923e-07, Final residual = 7.3509923e-07, No Iterations 0
+time step continuity errors : sum local = 1.0278563e-07, global = 1.609849e-10, cumulative = -1.5070354e-08
+ExecutionTime = 11.31 s  ClockTime = 13 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (1.0018648 -0.13943599 -0.17895916) in cell 10005 at location (0.05 0.27816402 0.32163596)
+    max(U) = (1.0345267 0.12220605 0.16167456) in cell 30003 at location (0.05 -0.2583023 -0.29567669)
+    min(p) = 0 in cell 9900 at location (10 0.225 0.225)
+    max(p) = 4.4229781 in cell 30009 at location (0.05 -0.31781641 -0.37346161)
+
+Time = 105
+
+PETSc-bicg:  Solving for Ux, Initial residual = 8.030896e-05, Final residual = 9.9845962e-09, No Iterations 9
+PETSc-bicg:  Solving for Uy, Initial residual = 0.000198303, Final residual = 1.7341066e-09, No Iterations 12
+PETSc-bicg:  Solving for Uz, Initial residual = 0.00019830424, Final residual = 1.7343036e-09, No Iterations 12
+PETSc-cg:  Solving for p, Initial residual = 2.3429597e-05, Final residual = 6.9781098e-07, No Iterations 8
+PETSc-cg:  Solving for p, Initial residual = 6.9806384e-07, Final residual = 6.9806384e-07, No Iterations 0
+time step continuity errors : sum local = 9.7596305e-08, global = 1.5373324e-10, cumulative = -1.4916621e-08
+ExecutionTime = 11.39 s  ClockTime = 13 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (1.0018648 -0.13943599 -0.17895916) in cell 10005 at location (0.05 0.27816402 0.32163596)
+    max(U) = (1.0345267 0.12220605 0.16167456) in cell 30003 at location (0.05 -0.2583023 -0.29567669)
+    min(p) = 0 in cell 9900 at location (10 0.225 0.225)
+    max(p) = 4.4227569 in cell 30009 at location (0.05 -0.31781641 -0.37346161)
+
+Time = 106
+
+PETSc-bicg:  Solving for Ux, Initial residual = 7.6858141e-05, Final residual = 9.7344065e-09, No Iterations 9
+PETSc-bicg:  Solving for Uy, Initial residual = 0.00019164651, Final residual = 1.6729262e-09, No Iterations 12
+PETSc-bicg:  Solving for Uz, Initial residual = 0.00019164637, Final residual = 1.6730607e-09, No Iterations 12
+PETSc-cg:  Solving for p, Initial residual = 2.2596317e-05, Final residual = 6.5939871e-07, No Iterations 8
+PETSc-cg:  Solving for p, Initial residual = 6.596258e-07, Final residual = 6.596258e-07, No Iterations 0
+time step continuity errors : sum local = 9.2212544e-08, global = 1.4912933e-10, cumulative = -1.4767491e-08
+ExecutionTime = 11.47 s  ClockTime = 14 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (1.0018648 -0.13943599 -0.17895916) in cell 10005 at location (0.05 0.27816402 0.32163596)
+    max(U) = (1.0345267 0.12220605 0.16167456) in cell 30003 at location (0.05 -0.2583023 -0.29567669)
+    min(p) = 0 in cell 9900 at location (10 0.225 0.225)
+    max(p) = 4.4225478 in cell 30009 at location (0.05 -0.31781641 -0.37346161)
+
+Time = 107
+
+PETSc-bicg:  Solving for Ux, Initial residual = 7.3551007e-05, Final residual = 9.3956425e-09, No Iterations 9
+PETSc-bicg:  Solving for Uy, Initial residual = 0.00018522409, Final residual = 1.614807e-09, No Iterations 12
+PETSc-bicg:  Solving for Uz, Initial residual = 0.00018522252, Final residual = 1.6149353e-09, No Iterations 12
+PETSc-cg:  Solving for p, Initial residual = 2.1803112e-05, Final residual = 6.19141e-07, No Iterations 8
+PETSc-cg:  Solving for p, Initial residual = 6.1934361e-07, Final residual = 6.1934361e-07, No Iterations 0
+time step continuity errors : sum local = 8.657258e-08, global = 1.4570931e-10, cumulative = -1.4621782e-08
+ExecutionTime = 11.54 s  ClockTime = 14 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (1.0018648 -0.13943599 -0.17895916) in cell 10005 at location (0.05 0.27816402 0.32163596)
+    max(U) = (1.0345267 0.12220605 0.16167456) in cell 30003 at location (0.05 -0.2583023 -0.29567669)
+    min(p) = 0 in cell 9900 at location (10 0.225 0.225)
+    max(p) = 4.4223503 in cell 30009 at location (0.05 -0.31781641 -0.37346161)
+
+Time = 108
+
+PETSc-bicg:  Solving for Ux, Initial residual = 7.037865e-05, Final residual = 9.0424742e-09, No Iterations 9
+PETSc-bicg:  Solving for Uy, Initial residual = 0.00017901193, Final residual = 1.5583252e-09, No Iterations 12
+PETSc-bicg:  Solving for Uz, Initial residual = 0.00017901009, Final residual = 1.5584458e-09, No Iterations 12
+PETSc-cg:  Solving for p, Initial residual = 2.1032665e-05, Final residual = 5.7624587e-07, No Iterations 8
+PETSc-cg:  Solving for p, Initial residual = 5.7642501e-07, Final residual = 5.7642501e-07, No Iterations 0
+time step continuity errors : sum local = 8.0565655e-08, global = 1.4236849e-10, cumulative = -1.4479413e-08
+ExecutionTime = 11.62 s  ClockTime = 14 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (1.0018648 -0.13943599 -0.17895916) in cell 10005 at location (0.05 0.27816402 0.32163596)
+    max(U) = (1.0345267 0.12220605 0.16167456) in cell 30003 at location (0.05 -0.2583023 -0.29567669)
+    min(p) = 0 in cell 9900 at location (10 0.225 0.225)
+    max(p) = 4.4221636 in cell 30009 at location (0.05 -0.31781641 -0.37346161)
+
+Time = 109
+
+PETSc-bicg:  Solving for Ux, Initial residual = 6.733723e-05, Final residual = 8.6962103e-09, No Iterations 9
+PETSc-bicg:  Solving for Uy, Initial residual = 0.00017302288, Final residual = 1.5028617e-09, No Iterations 12
+PETSc-bicg:  Solving for Uz, Initial residual = 0.00017302181, Final residual = 1.5029538e-09, No Iterations 12
+PETSc-cg:  Solving for p, Initial residual = 2.029998e-05, Final residual = 5.2924277e-07, No Iterations 8
+PETSc-cg:  Solving for p, Initial residual = 5.2939903e-07, Final residual = 5.2939903e-07, No Iterations 0
+time step continuity errors : sum local = 7.3986197e-08, global = 1.3867253e-10, cumulative = -1.4340741e-08
+ExecutionTime = 11.7 s  ClockTime = 14 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (1.0018648 -0.13943599 -0.17895916) in cell 10005 at location (0.05 0.27816402 0.32163596)
+    max(U) = (1.0345267 0.12220605 0.16167456) in cell 30003 at location (0.05 -0.2583023 -0.29567669)
+    min(p) = 0 in cell 9900 at location (10 0.225 0.225)
+    max(p) = 4.4219873 in cell 30009 at location (0.05 -0.31781641 -0.37346161)
+
+Time = 110
+
+PETSc-bicg:  Solving for Ux, Initial residual = 6.4420187e-05, Final residual = 8.3617498e-09, No Iterations 9
+PETSc-bicg:  Solving for Uy, Initial residual = 0.00016723026, Final residual = 1.4485079e-09, No Iterations 12
+PETSc-bicg:  Solving for Uz, Initial residual = 0.00016723002, Final residual = 1.4485753e-09, No Iterations 12
+PETSc-cg:  Solving for p, Initial residual = 1.9584503e-05, Final residual = 9.0057945e-07, No Iterations 7
+PETSc-cg:  Solving for p, Initial residual = 9.0083148e-07, Final residual = 9.0083148e-07, No Iterations 0
+time step continuity errors : sum local = 1.2588491e-07, global = -2.159573e-10, cumulative = -1.4556698e-08
+ExecutionTime = 11.93 s  ClockTime = 14 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (1.0018648 -0.13943599 -0.17895916) in cell 10005 at location (0.05 0.27816402 0.32163596)
+    max(U) = (1.0345267 0.12220605 0.16167456) in cell 30003 at location (0.05 -0.2583023 -0.29567669)
+    min(p) = 0 in cell 9900 at location (10 0.225 0.225)
+    max(p) = 4.4218213 in cell 30099 at location (0.05 0.31781641 -0.37346161)
+
+Time = 111
+
+PETSc-bicg:  Solving for Ux, Initial residual = 6.1622643e-05, Final residual = 8.0398885e-09, No Iterations 9
+PETSc-bicg:  Solving for Uy, Initial residual = 0.000161651, Final residual = 1.4091144e-09, No Iterations 12
+PETSc-bicg:  Solving for Uz, Initial residual = 0.00016164453, Final residual = 1.410435e-09, No Iterations 12
+PETSc-cg:  Solving for p, Initial residual = 1.8871594e-05, Final residual = 7.6224918e-07, No Iterations 7
+PETSc-cg:  Solving for p, Initial residual = 7.6245188e-07, Final residual = 7.6245188e-07, No Iterations 0
+time step continuity errors : sum local = 1.0653853e-07, global = -1.643111e-10, cumulative = -1.4721009e-08
+ExecutionTime = 12 s  ClockTime = 14 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (1.0018648 -0.13943599 -0.17895916) in cell 10005 at location (0.05 0.27816402 0.32163596)
+    max(U) = (1.0345267 0.12220605 0.16167456) in cell 30003 at location (0.05 -0.2583023 -0.29567669)
+    min(p) = 0 in cell 9900 at location (10 0.225 0.225)
+    max(p) = 4.4216643 in cell 30099 at location (0.05 0.31781641 -0.37346161)
+
+Time = 112
+
+PETSc-bicg:  Solving for Ux, Initial residual = 5.8941316e-05, Final residual = 7.7302963e-09, No Iterations 9
+PETSc-bicg:  Solving for Uy, Initial residual = 0.00015625151, Final residual = 1.3587732e-09, No Iterations 12
+PETSc-bicg:  Solving for Uz, Initial residual = 0.00015624559, Final residual = 1.360095e-09, No Iterations 12
+PETSc-cg:  Solving for p, Initial residual = 1.8196515e-05, Final residual = 6.2146497e-07, No Iterations 7
+PETSc-cg:  Solving for p, Initial residual = 6.216219e-07, Final residual = 6.216219e-07, No Iterations 0
+time step continuity errors : sum local = 8.6853323e-08, global = -1.0961328e-10, cumulative = -1.4830623e-08
+ExecutionTime = 12.07 s  ClockTime = 14 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (1.0018648 -0.13943599 -0.17895916) in cell 10005 at location (0.05 0.27816402 0.32163596)
+    max(U) = (1.0345267 0.12220605 0.16167456) in cell 30003 at location (0.05 -0.2583023 -0.29567669)
+    min(p) = 0 in cell 9900 at location (10 0.225 0.225)
+    max(p) = 4.421516 in cell 10009 at location (0.05 0.31781641 0.37346161)
+
+Time = 113
+
+PETSc-bicg:  Solving for Ux, Initial residual = 5.6369906e-05, Final residual = 7.4325174e-09, No Iterations 9
+PETSc-bicg:  Solving for Uy, Initial residual = 0.00015103938, Final residual = 1.3060978e-09, No Iterations 12
+PETSc-bicg:  Solving for Uz, Initial residual = 0.00015103844, Final residual = 1.3071335e-09, No Iterations 12
+PETSc-cg:  Solving for p, Initial residual = 1.7553918e-05, Final residual = 4.8773159e-07, No Iterations 7
+PETSc-cg:  Solving for p, Initial residual = 4.8784837e-07, Final residual = 4.8784837e-07, No Iterations 0
+time step continuity errors : sum local = 6.8157344e-08, global = -5.7163788e-11, cumulative = -1.4887786e-08
+ExecutionTime = 12.15 s  ClockTime = 14 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (1.0018648 -0.13943599 -0.17895916) in cell 10005 at location (0.05 0.27816402 0.32163596)
+    max(U) = (1.0345267 0.12220605 0.16167456) in cell 30003 at location (0.05 -0.2583023 -0.29567669)
+    min(p) = 0 in cell 9900 at location (10 0.225 0.225)
+    max(p) = 4.4213762 in cell 10009 at location (0.05 0.31781641 0.37346161)
+
+Time = 114
+
+PETSc-bicg:  Solving for Ux, Initial residual = 5.3905299e-05, Final residual = 7.1460008e-09, No Iterations 9
+PETSc-bicg:  Solving for Uy, Initial residual = 0.00014599913, Final residual = 1.2564628e-09, No Iterations 12
+PETSc-bicg:  Solving for Uz, Initial residual = 0.00014600239, Final residual = 1.2571524e-09, No Iterations 12
+PETSc-cg:  Solving for p, Initial residual = 1.6930949e-05, Final residual = 9.2784304e-07, No Iterations 6
+PETSc-cg:  Solving for p, Initial residual = 9.2805311e-07, Final residual = 9.2805311e-07, No Iterations 0
+time step continuity errors : sum local = 1.2964929e-07, global = -1.149304e-10, cumulative = -1.5002717e-08
+ExecutionTime = 12.22 s  ClockTime = 14 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (1.0018648 -0.13943599 -0.17895916) in cell 10005 at location (0.05 0.27816402 0.32163596)
+    max(U) = (1.0345267 0.12220605 0.16167456) in cell 30003 at location (0.05 -0.2583023 -0.29567669)
+    min(p) = 0 in cell 9900 at location (10 0.225 0.225)
+    max(p) = 4.4212449 in cell 10009 at location (0.05 0.31781641 0.37346161)
+
+Time = 115
+
+PETSc-bicg:  Solving for Ux, Initial residual = 5.1540822e-05, Final residual = 6.8703752e-09, No Iterations 9
+PETSc-bicg:  Solving for Uy, Initial residual = 0.00014114461, Final residual = 1.221124e-09, No Iterations 12
+PETSc-bicg:  Solving for Uz, Initial residual = 0.00014115299, Final residual = 1.2211614e-09, No Iterations 12
+PETSc-cg:  Solving for p, Initial residual = 1.6362764e-05, Final residual = 8.5061304e-07, No Iterations 6
+PETSc-cg:  Solving for p, Initial residual = 8.5079561e-07, Final residual = 8.5079561e-07, No Iterations 0
+time step continuity errors : sum local = 1.1884841e-07, global = -9.2143836e-11, cumulative = -1.5094861e-08
+ExecutionTime = 12.29 s  ClockTime = 14 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (1.0018648 -0.13943599 -0.17895916) in cell 10005 at location (0.05 0.27816402 0.32163596)
+    max(U) = (1.2407452 0.083620801 0.093213417) in cell 30200 at location (0.25 -0.22842821 -0.25663126)
+    min(p) = 0 in cell 9900 at location (10 0.225 0.225)
+    max(p) = 4.4211212 in cell 10009 at location (0.05 0.31781641 0.37346161)
+
+Time = 116
+
+PETSc-bicg:  Solving for Ux, Initial residual = 4.9275588e-05, Final residual = 6.6055313e-09, No Iterations 9
+PETSc-bicg:  Solving for Uy, Initial residual = 0.00013643579, Final residual = 1.1808023e-09, No Iterations 12
+PETSc-bicg:  Solving for Uz, Initial residual = 0.0001364412, Final residual = 1.1805959e-09, No Iterations 12
+PETSc-cg:  Solving for p, Initial residual = 1.5827176e-05, Final residual = 8.2702739e-07, No Iterations 6
+PETSc-cg:  Solving for p, Initial residual = 8.2719544e-07, Final residual = 8.2719544e-07, No Iterations 0
+time step continuity errors : sum local = 1.1554433e-07, global = -1.2857692e-10, cumulative = -1.5223437e-08
+ExecutionTime = 12.37 s  ClockTime = 14 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (1.0018648 -0.13943599 -0.17895916) in cell 10005 at location (0.05 0.27816402 0.32163596)
+    max(U) = (1.2505714 0.088829485 0.088829485) in cell 299 at location (0.25 -0.225 -0.225)
+    min(p) = 0 in cell 9900 at location (10 0.225 0.225)
+    max(p) = 4.4210048 in cell 10009 at location (0.05 0.31781641 0.37346161)
+
+Time = 117
+
+PETSc-bicg:  Solving for Ux, Initial residual = 4.7102779e-05, Final residual = 6.3515417e-09, No Iterations 9
+PETSc-bicg:  Solving for Uy, Initial residual = 0.00013188593, Final residual = 1.1364105e-09, No Iterations 12
+PETSc-bicg:  Solving for Uz, Initial residual = 0.00013188499, Final residual = 1.1361223e-09, No Iterations 12
+PETSc-cg:  Solving for p, Initial residual = 1.5305702e-05, Final residual = 8.4956314e-07, No Iterations 6
+PETSc-cg:  Solving for p, Initial residual = 8.497263e-07, Final residual = 8.497263e-07, No Iterations 0
+time step continuity errors : sum local = 1.1868435e-07, global = -2.1396845e-10, cumulative = -1.5437406e-08
+ExecutionTime = 12.44 s  ClockTime = 14 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (1.0018648 -0.13943599 -0.17895916) in cell 10005 at location (0.05 0.27816402 0.32163596)
+    max(U) = (1.2435549 0.099393603 0.068578733) in cell 40280 at location (0.25 -0.25889271 -0.1783657)
+    min(p) = 0 in cell 9900 at location (10 0.225 0.225)
+    max(p) = 4.4208956 in cell 20099 at location (0.05 0.37346161 0.31781641)
+
+Time = 118
+
+PETSc-bicg:  Solving for Ux, Initial residual = 4.5020718e-05, Final residual = 6.1071636e-09, No Iterations 9
+PETSc-bicg:  Solving for Uy, Initial residual = 0.00012749251, Final residual = 1.0938131e-09, No Iterations 12
+PETSc-bicg:  Solving for Uz, Initial residual = 0.00012748812, Final residual = 1.0934737e-09, No Iterations 12
+PETSc-cg:  Solving for p, Initial residual = 1.4787132e-05, Final residual = 9.0337818e-07, No Iterations 6
+PETSc-cg:  Solving for p, Initial residual = 9.0354196e-07, Final residual = 9.0354196e-07, No Iterations 0
+time step continuity errors : sum local = 1.2619381e-07, global = -3.2888143e-10, cumulative = -1.5766287e-08
+ExecutionTime = 12.52 s  ClockTime = 15 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (1.0018648 -0.13943599 -0.17895916) in cell 10005 at location (0.05 0.27816402 0.32163596)
+    max(U) = (1.2435549 0.099393603 0.068578733) in cell 40280 at location (0.25 -0.25889271 -0.1783657)
+    min(p) = 0 in cell 9900 at location (10 0.225 0.225)
+    max(p) = 4.4207933 in cell 30099 at location (0.05 0.31781641 -0.37346161)
+
+Time = 119
+
+PETSc-bicg:  Solving for Ux, Initial residual = 4.3023826e-05, Final residual = 5.8720205e-09, No Iterations 9
+PETSc-bicg:  Solving for Uy, Initial residual = 0.00012325356, Final residual = 1.053958e-09, No Iterations 12
+PETSc-bicg:  Solving for Uz, Initial residual = 0.00012325032, Final residual = 1.053716e-09, No Iterations 12
+PETSc-cg:  Solving for p, Initial residual = 1.4284568e-05, Final residual = 9.7075246e-07, No Iterations 6
+PETSc-cg:  Solving for p, Initial residual = 9.7091853e-07, Final residual = 9.7091853e-07, No Iterations 0
+time step continuity errors : sum local = 1.3559671e-07, global = -4.5226514e-10, cumulative = -1.6218552e-08
+ExecutionTime = 12.59 s  ClockTime = 15 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (1.0018648 -0.13943599 -0.17895916) in cell 10005 at location (0.05 0.27816402 0.32163596)
+    max(U) = (1.2435549 0.099393603 0.068578733) in cell 40280 at location (0.25 -0.25889271 -0.1783657)
+    min(p) = 0 in cell 9900 at location (10 0.225 0.225)
+    max(p) = 4.4206974 in cell 20009 at location (0.05 0.37346161 -0.31781641)
+
+Time = 120
+
+PETSc-bicg:  Solving for Ux, Initial residual = 4.1110266e-05, Final residual = 5.6456738e-09, No Iterations 9
+PETSc-bicg:  Solving for Uy, Initial residual = 0.00011915844, Final residual = 1.0169197e-09, No Iterations 12
+PETSc-bicg:  Solving for Uz, Initial residual = 0.00011915776, Final residual = 1.0167678e-09, No Iterations 12
+PETSc-cg:  Solving for p, Initial residual = 1.3795165e-05, Final residual = 5.5517891e-07, No Iterations 7
+PETSc-cg:  Solving for p, Initial residual = 5.5526819e-07, Final residual = 5.5526819e-07, No Iterations 0
+time step continuity errors : sum local = 7.7543833e-08, global = -1.8924286e-10, cumulative = -1.6407795e-08
+ExecutionTime = 12.81 s  ClockTime = 15 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (1.0018648 -0.13943599 -0.17895916) in cell 10005 at location (0.05 0.27816402 0.32163596)
+    max(U) = (1.2435549 0.099393603 0.068578733) in cell 40280 at location (0.25 -0.25889271 -0.1783657)
+    min(p) = 0 in cell 9900 at location (10 0.225 0.225)
+    max(p) = 4.4206082 in cell 30099 at location (0.05 0.31781641 -0.37346161)
+
+Time = 121
+
+PETSc-bicg:  Solving for Ux, Initial residual = 3.9274928e-05, Final residual = 5.4278801e-09, No Iterations 9
+PETSc-bicg:  Solving for Uy, Initial residual = 0.00011520527, Final residual = 9.8598001e-10, No Iterations 12
+PETSc-bicg:  Solving for Uz, Initial residual = 0.00011520525, Final residual = 9.8807673e-10, No Iterations 12
+PETSc-cg:  Solving for p, Initial residual = 1.3245245e-05, Final residual = 5.7953901e-07, No Iterations 7
+PETSc-cg:  Solving for p, Initial residual = 5.7962721e-07, Final residual = 5.7962721e-07, No Iterations 0
+time step continuity errors : sum local = 8.0941661e-08, global = -2.0452184e-10, cumulative = -1.6612317e-08
+ExecutionTime = 12.89 s  ClockTime = 15 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (1.0018648 -0.13943599 -0.17895916) in cell 10005 at location (0.05 0.27816402 0.32163596)
+    max(U) = (1.2435549 0.099393603 0.068578733) in cell 40280 at location (0.25 -0.25889271 -0.1783657)
+    min(p) = 0 in cell 9900 at location (10 0.225 0.225)
+    max(p) = 4.4205242 in cell 30099 at location (0.05 0.31781641 -0.37346161)
+
+Time = 122
+
+PETSc-bicg:  Solving for Ux, Initial residual = 3.7516913e-05, Final residual = 5.2182224e-09, No Iterations 9
+PETSc-bicg:  Solving for Uy, Initial residual = 0.00011137916, Final residual = 9.5566285e-10, No Iterations 12
+PETSc-bicg:  Solving for Uz, Initial residual = 0.0001113795, Final residual = 9.5836775e-10, No Iterations 12
+PETSc-cg:  Solving for p, Initial residual = 1.2749165e-05, Final residual = 5.9286106e-07, No Iterations 7
+PETSc-cg:  Solving for p, Initial residual = 5.9294641e-07, Final residual = 5.9294641e-07, No Iterations 0
+time step continuity errors : sum local = 8.2797788e-08, global = -2.1187721e-10, cumulative = -1.6824194e-08
+ExecutionTime = 12.97 s  ClockTime = 15 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (1.0018648 -0.13943599 -0.17895916) in cell 10005 at location (0.05 0.27816402 0.32163596)
+    max(U) = (1.2435549 0.099393603 0.068578733) in cell 40280 at location (0.25 -0.25889271 -0.1783657)
+    min(p) = 0 in cell 9900 at location (10 0.225 0.225)
+    max(p) = 4.4204451 in cell 30099 at location (0.05 0.31781641 -0.37346161)
+
+Time = 123
+
+PETSc-bicg:  Solving for Ux, Initial residual = 3.5832237e-05, Final residual = 5.0163233e-09, No Iterations 9
+PETSc-bicg:  Solving for Uy, Initial residual = 0.00010767579, Final residual = 9.2088802e-10, No Iterations 12
+PETSc-bicg:  Solving for Uz, Initial residual = 0.00010767587, Final residual = 9.2308753e-10, No Iterations 12
+PETSc-cg:  Solving for p, Initial residual = 1.229221e-05, Final residual = 5.9871392e-07, No Iterations 7
+PETSc-cg:  Solving for p, Initial residual = 5.9879523e-07, Final residual = 5.9879523e-07, No Iterations 0
+time step continuity errors : sum local = 8.3610869e-08, global = -2.134981e-10, cumulative = -1.7037693e-08
+ExecutionTime = 13.04 s  ClockTime = 15 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (1.0018648 -0.13943599 -0.17895916) in cell 10005 at location (0.05 0.27816402 0.32163596)
+    max(U) = (1.0345267 0.12220605 0.16167456) in cell 30003 at location (0.05 -0.2583023 -0.29567669)
+    min(p) = 0 in cell 9900 at location (10 0.225 0.225)
+    max(p) = 4.4203711 in cell 10009 at location (0.05 0.31781641 0.37346161)
+
+Time = 124
+
+PETSc-bicg:  Solving for Ux, Initial residual = 3.4218306e-05, Final residual = 4.8221888e-09, No Iterations 9
+PETSc-bicg:  Solving for Uy, Initial residual = 0.00010409763, Final residual = 8.8646949e-10, No Iterations 12
+PETSc-bicg:  Solving for Uz, Initial residual = 0.00010409736, Final residual = 8.8776296e-10, No Iterations 12
+PETSc-cg:  Solving for p, Initial residual = 1.1853237e-05, Final residual = 5.9759561e-07, No Iterations 7
+PETSc-cg:  Solving for p, Initial residual = 5.9767189e-07, Final residual = 5.9767189e-07, No Iterations 0
+time step continuity errors : sum local = 8.3450614e-08, global = -2.1028829e-10, cumulative = -1.7247981e-08
+ExecutionTime = 13.13 s  ClockTime = 15 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (1.0018648 -0.13943599 -0.17895916) in cell 10005 at location (0.05 0.27816402 0.32163596)
+    max(U) = (1.0345267 0.12220605 0.16167456) in cell 30003 at location (0.05 -0.2583023 -0.29567669)
+    min(p) = 0 in cell 9900 at location (10 0.225 0.225)
+    max(p) = 4.4203021 in cell 10009 at location (0.05 0.31781641 0.37346161)
+
+Time = 125
+
+PETSc-bicg:  Solving for Ux, Initial residual = 3.267131e-05, Final residual = 4.6352327e-09, No Iterations 9
+PETSc-bicg:  Solving for Uy, Initial residual = 0.00010064031, Final residual = 8.5376027e-10, No Iterations 12
+PETSc-bicg:  Solving for Uz, Initial residual = 0.00010064067, Final residual = 8.5433747e-10, No Iterations 12
+PETSc-cg:  Solving for p, Initial residual = 1.1436378e-05, Final residual = 5.8974532e-07, No Iterations 7
+PETSc-cg:  Solving for p, Initial residual = 5.8981593e-07, Final residual = 5.8981593e-07, No Iterations 0
+time step continuity errors : sum local = 8.2350565e-08, global = -2.0307308e-10, cumulative = -1.7451054e-08
+ExecutionTime = 13.21 s  ClockTime = 15 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (1.0018648 -0.13943599 -0.17895916) in cell 10005 at location (0.05 0.27816402 0.32163596)
+    max(U) = (1.0345267 0.12220605 0.16167456) in cell 30003 at location (0.05 -0.2583023 -0.29567669)
+    min(p) = 0 in cell 9900 at location (10 0.225 0.225)
+    max(p) = 4.420238 in cell 10009 at location (0.05 0.31781641 0.37346161)
+
+Time = 126
+
+PETSc-bicg:  Solving for Ux, Initial residual = 3.1188966e-05, Final residual = 4.4553872e-09, No Iterations 9
+PETSc-bicg:  Solving for Uy, Initial residual = 9.7300349e-05, Final residual = 8.227621e-10, No Iterations 12
+PETSc-bicg:  Solving for Uz, Initial residual = 9.7301909e-05, Final residual = 8.2303379e-10, No Iterations 12
+PETSc-cg:  Solving for p, Initial residual = 1.1034236e-05, Final residual = 5.763004e-07, No Iterations 7
+PETSc-cg:  Solving for p, Initial residual = 5.7636507e-07, Final residual = 5.7636507e-07, No Iterations 0
+time step continuity errors : sum local = 8.0469643e-08, global = -1.929139e-10, cumulative = -1.7643968e-08
+ExecutionTime = 13.28 s  ClockTime = 15 s
+
+
+SIMPLE solution converged in 126 iterations
+
+fieldMinMax minmaxdomain write:
+    min(U) = (1.0018648 -0.13943599 -0.17895916) in cell 10005 at location (0.05 0.27816402 0.32163596)
+    max(U) = (1.0345267 0.12220605 0.16167456) in cell 30003 at location (0.05 -0.2583023 -0.29567669)
+    min(p) = 0 in cell 9900 at location (10 0.225 0.225)
+    max(p) = 4.4201786 in cell 10009 at location (0.05 0.31781641 0.37346161)
+
+End
+
+Finalizing PETSc
+--> FOAM IOWarning :
+    Found [v1612] 'functionObjectLibs' entry instead of 'libs' in dictionary "system/controlDict/functions/minmaxdomain"
+
+    This keyword is 102 months old.
+
+--> FOAM IOWarning :
+    Found [v1612] 'functionObjectLibs' entry instead of 'libs' in dictionary "system/controlDict/functions/inMassFlow"
+
+    This keyword is 102 months old.
+
+--> FOAM IOWarning :
+    Found [v1612] 'functionObjectLibs' entry instead of 'libs' in dictionary "system/controlDict/functions/outMassFlow"
+
+    This keyword is 102 months old.
+
+--> FOAM IOWarning :
+    Found [v1612] 'functionObjectLibs' entry instead of 'libs' in dictionary "system/controlDict/functions/inPre"
+
+    This keyword is 102 months old.
+
+--> FOAM IOWarning :
+    Found [v1612] 'functionObjectLibs' entry instead of 'libs' in dictionary "system/controlDict/functions/outMax"
+
+    This keyword is 102 months old.
+

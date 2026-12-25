@@ -1,5 +1,5 @@
 name: laminar-pipe-flow-case2-3d
-status: run completed and validated 2026-12-17 (voice run); GPU campaign 2026-12-23 (50k/100k/300k CPU and GPU)
+status: results archived 2026-12-25
 derived_from: laminar-pipe-flow-case2
 geometry: circular_pipe_3d
 dimensions:
@@ -65,3 +65,4 @@ analytic:
   developed_drop_over_10_m: 3.2
   developed_drop_pa_at_density_1: 3.2
   entry_length_m: 5.0
+latest_results: results/2026-12-25_voice_run
