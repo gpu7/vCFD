@@ -95,3 +95,5 @@ The guarded CPU vs CPU+GPU campaign uses this project as Case Study #1. The comm
 Run completed and validated 2026-12-17 (voice run; compare_to_analytical validating). GPU campaign 2026-12-23 recorded 50k, 100k, and 300k CPU and GPU timings. See Results. Solved time directories, VTK, and solver logs stay in `cases/workspace/` and are not part of this project. Records: [`results/2026-12-17_voice_run/`](results/2026-12-17_voice_run/RESULTS.md), [`results/2026-12-23_gpu_campaign/`](results/2026-12-23_gpu_campaign/RESULTS.md).
 
 - `2026-12-25` `voice_run`: [`results/2026-12-25_voice_run/RESULTS.md`](results/2026-12-25_voice_run/RESULTS.md)
+
+- `2026-12-25` `pipe3d_roundtrip3_gpu`: [`results/2026-12-25_pipe3d_roundtrip3_gpu/RESULTS.md`](results/2026-12-25_pipe3d_roundtrip3_gpu/RESULTS.md)

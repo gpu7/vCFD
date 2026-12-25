@@ -68,3 +68,6 @@ cases/projects/inhaler-passage-3d/results/*
 # Compact results for laminar-pipe-flow-case2-3d 2026-12-25_voice_run.
 !cases/projects/laminar-pipe-flow-case2-3d/results/2026-12-25_voice_run/
 !cases/projects/laminar-pipe-flow-case2-3d/results/2026-12-25_voice_run/**
+# Compact results for laminar-pipe-flow-case2-3d 2026-12-25_pipe3d_roundtrip3_gpu.
+!cases/projects/laminar-pipe-flow-case2-3d/results/2026-12-25_pipe3d_roundtrip3_gpu/
+!cases/projects/laminar-pipe-flow-case2-3d/results/2026-12-25_pipe3d_roundtrip3_gpu/**
