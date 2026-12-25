@@ -99,8 +99,8 @@ ol {
 
 .meta-strip {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem 1rem;
+  flex-direction: column;
+  gap: 0.25rem;
   margin: 1rem 0 0.5rem;
   padding: 0.65rem 0.8rem;
   background: var(--strip);
