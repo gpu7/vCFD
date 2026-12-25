@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>laminar-pipe-flow-case2 — vCFD</title>
+    <link rel="stylesheet" href="../../assets/style.css" />
+  </head>
+  <body>
+    <nav class="site-nav">
+      <div class="inner">
+        <a class="brand" href="../../index.html">vCFD case studies</a>
+        <a href="../../index.html">Back to index</a>
+        <a href="#setup">Setup</a>
+        <a href="#figures">Figures</a>
+        <a href="#validation">Validation</a>
+        <a href="#workflow">Workflow</a>
+      </div>
+    </nav>
+
+    <main class="page">
+      <h1>laminar-pipe-flow-case2</h1>
+      <p class="lede">
+        Wolf Dynamics T2 case 2: a 2D planar laminar channel at
+        Re<sub>H</sub> = 100. Steady <code>simpleFoam</code>. The analytic
+        check is planar Poiseuille: centerline speed is 1.5 × U<sub>mean</sub>.
+      </p>
+
+      <div class="meta-strip">
+        <div><strong>Geometry:</strong> 2D planar channel, H = 1.0 m (y = −0.5 to 0.5 m), L = 10 m</div>
+        <div><strong>Re<sub>H</sub>:</strong> 100</div>
+        <div><strong>Solver:</strong> simpleFoam (laminar, steady-state)</div>
+        <div><strong>Mesh:</strong> 100 × 10 × 1 (1,000 cells), uniform blockMesh</div>
+        <div><strong>Run host:</strong> Local Docker OpenFOAM v2506 (serial CPU, 0.33 s)</div>
+      </div>
+
+      <h2 id="setup">Problem Description &amp; Setup</h2>
+      <p>
+        This is the Wolf Dynamics laminar-channel tutorial, case 2
+        (<code>T2_hagen_poiseuille.pdf</code>, joegi, 2017), path
+        <code>$PTOFC/101OF/laminar_pipe/case2</code>. The parent
+        <code>README.CASES</code> line is “Velocity BC + simpleFoam”.
+        Dictionary headers say OpenFOAM 4.x. The committed dictionaries are
+        the tutorial files. The voice run on 16 December 2026 used the same
+        dictionaries in <code>cases/workspace/channel2</code>.
+      </p>
+      <p>
+        The tutorial PDF says “diameter 0.5 m”. The mesh spans
+        y = −0.5 to 0.5, and Re = 100 uses H = 1.0 m, so 0.5 m is the
+        half-height. This project is distinct from the vCFD
+        <code>hagen_poiseuille</code> template, which is an axisymmetric
+        wedge.
+      </p>
+
+      <h3>Geometry</h3>
+      <p>
+        One <code>blockMesh</code> block, <code>simpleGrading (1 1 1)</code>.
+        Domain x from 0 to 10 m, y from −0.5 to 0.5 m, z from 0 to 0.1 m.
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Item</th>
+              <th>Value</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>x</td>
+              <td>0 to 10 m</td>
+            </tr>
+            <tr>
+              <td>y</td>
+              <td>−0.5 to 0.5 m</td>
+            </tr>
+            <tr>
+              <td>z</td>
+              <td>0 to 0.1 m</td>
+            </tr>
+            <tr>
+              <td>Height H</td>
+              <td>1.0 m (half-height 0.5 m)</td>
+            </tr>
+            <tr>
+              <td>Cells</td>
+              <td>100 × 10 × 1 (1,000 cells)</td>
+            </tr>
+            <tr>
+              <td>Walls</td>
+              <td>top, bottom</td>
+            </tr>
+            <tr>
+              <td>Patches</td>
+              <td>inlet, outlet</td>
+            </tr>
+            <tr>
+              <td>Empty</td>
+              <td>front, back</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Fluid and Reynolds number</h3>
+      <p>
+        <code>constant/transportProperties</code> sets
+        <code>transportModel Newtonian</code> and ν = 0.01 m²/s.
+        <code>constant/turbulenceProperties</code> sets
+        <code>simulationType laminar</code>. The <code>RAS</code>
+        sub-dictionary still names <code>kOmegaSST</code> with
+        <code>turbulence on</code>; that block is not the selected model.
+      </p>
+      <p>
+        Inlet velocity is (1 0 0) m/s. With H = 1.0 m,
+        Re<sub>H</sub> = U<sub>in</sub> H / ν = 100.
+      </p>
+
+      <h3>Boundary conditions</h3>
+      <p>Pressure is kinematic (<code>dimensions [0 2 -2 0 0 0 0]</code>).</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Patch</th>
+              <th>U</th>
+              <th>p</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>inlet</td>
+              <td><code>fixedValue (1 0 0)</code></td>
+              <td><code>zeroGradient</code></td>
+            </tr>
+            <tr>
+              <td>outlet</td>
+              <td><code>zeroGradient</code></td>
+              <td><code>fixedValue 0</code></td>
+            </tr>
+            <tr>
+              <td>top, bottom</td>
+              <td><code>fixedValue (0 0 0)</code> (no-slip)</td>
+              <td><code>zeroGradient</code></td>
+            </tr>
+            <tr>
+              <td>front, back</td>
+              <td><code>empty</code></td>
+              <td><code>empty</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Solver settings</h3>
+      <p>
+        <code>system/controlDict</code> sets
+        <code>application simpleFoam</code>, <code>endTime 1000</code>,
+        <code>deltaT 1</code>, <code>writeControl runTime</code>,
+        <code>writeInterval 10</code>, <code>writePrecision 8</code>.
+        <code>fvSchemes</code> uses <code>steadyState</code> time,
+        <code>div(phi,U) bounded Gauss linear</code>, and
+        <code>div((nuEff*dev2(T(grad(U))))) Gauss linear</code>.
+      </p>
+      <p>
+        <code>fvSolution</code> uses SIMPLE with
+        <code>nNonOrthogonalCorrectors 1</code>, <code>pRefCell 0</code>,
+        <code>pRefValue 0</code>, and <code>residualControl</code> of
+        1e-4 on <code>p</code>, <code>U</code>, <code>nuTilda</code>,
+        <code>k</code>, and <code>omega</code>. Relaxation is
+        <code>p 0.3</code> and <code>U 0.7</code>. A commented SIMPLEC
+        block that relaxes <code>U</code> at 0.9 is inactive.
+        <code>README.FIRST</code> runs <code>simpleFoam</code> in serial.
+        <code>decomposeParDict</code> asks for 4 Scotch subdomains and was
+        not used on this run.
+      </p>
+
+      <h3>modifyMesh</h3>
+      <p>
+        <code>system/modifyMeshDict</code> is present. The active move sends
+        (8 0 0) to (8.098 0.085 0) and (8 0 0.1) to (8.098 0.085 0.1).
+        The utility changes the mesh only when <code>modifyMesh</code> is
+        run. <code>README.FIRST</code> note 1 says to run
+        <code>modifyMesh</code> for a poor-quality mesh and then compare
+        solutions. The listed run steps are <code>blockMesh</code>,
+        <code>checkMesh</code>, and <code>simpleFoam</code>. The
+        16 December 2026 voice run did not run <code>modifyMesh</code>.
+      </p>
+
+      <h2 id="figures">Figures</h2>
+      <p>
+        Charts below are drawn from the archived analysis files of the
+        16 December 2026 voice run. Outlet Ux values are the adjacent cell
+        values on the outlet patch (x = 9.95 cell column). Residuals are
+        the per-iteration SIMPLE initial residuals.
+      </p>
+
+      <figure>
+        <img
+          src="media/outlet_profile.svg"
+          alt="Outlet Ux(y) cell values compared with the planar Poiseuille parabola"
+        />
+        <figcaption>
+          Outlet Ux(y) at the 10 cell centres, iteration 108, compared with
+          u(y) = 1.5 (1 − (y / 0.5)²). Computed peak 1.4679355 m/s at
+          y = ±0.05 m. Analytical centreline is 1.5 m/s.
+        </figcaption>
+      </figure>
+
+      <figure>
+        <img
+          src="media/residuals.svg"
+          alt="Log-scale SIMPLE initial residuals for Ux, Uy, and p over 108 iterations"
+        />
+        <figcaption>
+          SIMPLE initial residuals for Ux, Uy, and p, iterations 1–108, on a
+          log scale. The dashed line is residualControl 1e-4. The solve
+          stopped at iteration 108 with Ux 3.513443e-05, Uy 9.9603816e-05,
+          and p 1.1547183e-05.
+        </figcaption>
+      </figure>
+
+      <p class="note">
+        No ParaView field snapshot or animation is archived for this case
+        yet. The 16 December 2026 run wrote VTK on the Mac, and those files
+        are not in Git. When a ParaView export is added, drop the file into
+        <code>media/</code> and use:
+      </p>
+      <pre><code>&lt;figure&gt;
+  &lt;video autoplay loop muted playsinline&gt;
+    &lt;source src="media/flow.mp4" type="video/mp4" /&gt;
+  &lt;/video&gt;
+  &lt;figcaption&gt;Future ParaView animation of the planar channel.&lt;/figcaption&gt;
+&lt;/figure&gt;</code></pre>
+
+      <h2 id="validation">Analytical Validation &amp; Convergence</h2>
+      <p>
+        Fully developed planar Poiseuille. Incompressible volume flux fixes
+        U<sub>mean</sub> = U<sub>in</sub> = 1 m/s, and the centerline speed
+        is u<sub>max</sub> = 1.5 U<sub>mean</sub> = 1.5 m/s:
+      </p>
+      <ul>
+        <li>u(y) = 1.5 (1 − (y / 0.5)²)</li>
+        <li>u<sub>max</sub> = 1.5 m/s</li>
+        <li>kinematic dp = 12 ν L U / H² = 1.2</li>
+        <li>dp/dx = −0.12</li>
+      </ul>
+      <p>
+        Numbers below are from the archived write-up
+        <code>results/2026-12-16_voice_run/RESULTS.md</code> and the
+        analysis files written by <code>analysis/validate_channel.py</code>.
+        The MCP <code>compare_to_analytical</code> tool was not used.
+      </p>
+
+      <h3>Summary</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Quantity</th>
+              <th>Numerical</th>
+              <th>Analytical</th>
+              <th>Relative difference</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Outlet max Ux (cells at y = ±0.05 m)</td>
+              <td>1.4679355 m/s</td>
+              <td>1.5 m/s centreline</td>
+              <td>−2.14%</td>
+            </tr>
+            <tr>
+              <td>Outlet max Ux vs parabola at y = ±0.05 m</td>
+              <td>1.4679355 m/s</td>
+              <td>1.485 m/s</td>
+              <td>−1.15%</td>
+            </tr>
+            <tr>
+              <td>Profile max absolute error</td>
+              <td>0.01706 m/s</td>
+              <td>1.14% of u<sub>max</sub></td>
+              <td>at y = ±0.05 m</td>
+            </tr>
+            <tr>
+              <td>Profile L2 relative error</td>
+              <td>1.00%</td>
+              <td>—</td>
+              <td>—</td>
+            </tr>
+            <tr>
+              <td>Outlet mean Ux</td>
+              <td>1.0000094 m/s</td>
+              <td>1 m/s</td>
+              <td>mass conserved</td>
+            </tr>
+            <tr>
+              <td>Inlet-to-outlet pressure drop</td>
+              <td>1.5329</td>
+              <td>1.2</td>
+              <td>+27.7%</td>
+            </tr>
+            <tr>
+              <td>Developed-region gradient (x ≥ 5)</td>
+              <td>−0.11895</td>
+              <td>−0.12</td>
+              <td>−0.87%</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Outlet profile</h3>
+      <p>
+        Outlet patch, <code>zeroGradient</code>, so the values are the
+        adjacent cell values (x = 9.95 cell column).
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>y (m)</th>
+              <th>Ux computed</th>
+              <th>Ux analytical</th>
+              <th>rel. diff</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>−0.45</td>
+              <td>0.29493207</td>
+              <td>0.285</td>
+              <td>+3.485%</td>
+            </tr>
+            <tr>
+              <td>−0.35</td>
+              <td>0.7663365</td>
+              <td>0.765</td>
+              <td>+0.175%</td>
+            </tr>
+            <tr>
+              <td>−0.25</td>
+              <td>1.1187286</td>
+              <td>1.125</td>
+              <td>−0.557%</td>
+            </tr>
+            <tr>
+              <td>−0.15</td>
+              <td>1.3521146</td>
+              <td>1.365</td>
+              <td>−0.944%</td>
+            </tr>
+            <tr>
+              <td>−0.05</td>
+              <td>1.4679355</td>
+              <td>1.485</td>
+              <td>−1.149%</td>
+            </tr>
+            <tr>
+              <td>0.05</td>
+              <td>1.4679355</td>
+              <td>1.485</td>
+              <td>−1.149%</td>
+            </tr>
+            <tr>
+              <td>0.15</td>
+              <td>1.3521146</td>
+              <td>1.365</td>
+              <td>−0.944%</td>
+            </tr>
+            <tr>
+              <td>0.25</td>
+              <td>1.1187286</td>
+              <td>1.125</td>
+              <td>−0.557%</td>
+            </tr>
+            <tr>
+              <td>0.35</td>
+              <td>0.76633643</td>
+              <td>0.765</td>
+              <td>+0.175%</td>
+            </tr>
+            <tr>
+              <td>0.45</td>
+              <td>0.29493203</td>
+              <td>0.285</td>
+              <td>+3.485%</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        The profile is still developing from the uniform inlet. Max profile
+        error falls from 42% at x = 0.05 to about 1.15% by x ≈ 7.5 and
+        stays there.
+      </p>
+      <p>
+        The exact solution of the 2nd-order finite-volume scheme on this
+        10-cell uniform mesh (wall gradient over h/2) is
+        u = [50, 130, 190, 230, 250, 250, 230, 190, 130, 50]/170, peak
+        1.470588, dp/dx −0.117647. The computed outlet profile is within
+        0.0027 m/s (0.18% of 1.5) of that discrete solution, so the
+        ~1–2% deficit versus the continuum parabola is consistent with the
+        coarse 10-cell cross-stream mesh.
+      </p>
+
+      <h3>Pressure drop</h3>
+      <ul>
+        <li>Inlet patch mean p (<code>zeroGradient</code>, first cell column x = 0.05): 1.5328584</li>
+        <li>Outlet patch p (<code>fixedValue</code>): 0</li>
+        <li>Inlet-to-outlet pressure drop: 1.5329 vs analytical 1.2, +27.7%. The inlet is uniform U = 1, and the developing entry region adds extra pressure loss, so this drop is larger than the fully developed analytical drop.</li>
+        <li>Cell-column means: x = 0.05 → 1.53286, x = 9.95 → 0.005907; drop 1.52695 vs 1.188 analytic over 9.9 m (+28.5%)</li>
+        <li>Developed-region gradient (linear fit of column-mean p, x ≥ 5): −0.11895 vs −0.12, −0.87%; x ≥ 7: −0.11835 (−1.38%). Local slope for x &gt; 8 is about −0.1183.</li>
+        <li>Developed gradient extrapolated over L = 10 m: 1.1895 vs 1.2 (−0.87%)</li>
+        <li>Field ranges at 108: p in [0.005869, 1.683456] (cell values), Ux max 1.4679355, max |Uy| 0.11153</li>
+      </ul>
+
+      <h3>Convergence</h3>
+      <p>
+        <code>SIMPLE solution converged in 108 iterations</code>. Final time
+        directory 108. <code>ExecutionTime</code> 0.33 s. Cumulative
+        continuity error at 108: 1.1895418e-06. Written time directories:
+        0, 10, 20, …, 100, 108.
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Field</th>
+              <th>Initial residual at iteration 108</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Ux</td>
+              <td>3.513443e-05</td>
+            </tr>
+            <tr>
+              <td>Uy</td>
+              <td>9.9603816e-05</td>
+            </tr>
+            <tr>
+              <td>p</td>
+              <td>1.1547183e-05</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>All three final initial residuals are below 1e-4.</p>
+
+      <h2 id="workflow">Run Details &amp; Reproducibility</h2>
+      <p>
+        Voice run on 16 December 2026. The committed project was not run in
+        place. The live case was <code>cases/workspace/channel2</code>
+        (<code>vcfd.json</code>: project
+        <code>laminar-pipe-flow-case2</code>, solver
+        <code>simpleFoam</code>, geometry <code>planar_channel</code>).
+        Dictionary SHA-256 values matched the project. OpenFOAM 2506 ran in
+        Docker, image <code>opencfd/openfoam-default:2506</code>, serial
+        CPU. Solver job <code>0ed04e5fa8c2</code> finished with return code
+        0. <code>ExecutionTime</code> 0.33 s.
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Item</th>
+              <th>Value</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Case created</td>
+              <td>Dec 16, 2026 13:58:05 MST</td>
+            </tr>
+            <tr>
+              <td>Mesh written</td>
+              <td>Dec 16, 2026 13:59:09 MST</td>
+            </tr>
+            <tr>
+              <td>Solver started / finished</td>
+              <td>14:00:04 MST / 14:00:05 MST</td>
+            </tr>
+            <tr>
+              <td>OpenFOAM</td>
+              <td>2506 (Build <code>_615aae61-20250627</code>)</td>
+            </tr>
+            <tr>
+              <td>Image</td>
+              <td><code>opencfd/openfoam-default:2506</code></td>
+            </tr>
+            <tr>
+              <td>Case path in the container</td>
+              <td><code>/work/channel2</code></td>
+            </tr>
+            <tr>
+              <td>Mesh</td>
+              <td>1000 cells, 2222 points</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">
+        OpenFOAM v2506 does not know function type
+        <code>surfaceRegion</code>. The log contains 4
+        <code>Unknown function type surfaceRegion</code> warnings for
+        <code>inMassFlow</code>, <code>outMassFlow</code>,
+        <code>inPre</code>, and <code>outMax</code>. Those four objects
+        produced no output. They are unchanged in the archived record.
+        <code>minmaxdomain</code> (<code>fieldMinMax</code>) did run.
+      </p>
+      <p>
+        No <code>blockMesh</code> or <code>checkMesh</code> logs were found
+        for this collection, so mesh quality metrics are not available. The
+        mesh is evidenced by <code>polyMesh</code> (1000 cells) only.
+      </p>
+      <ul>
+        <li>
+          Project:
+          <a href="https://github.com/gpu7/vCFD/tree/master/cases/projects/laminar-pipe-flow-case2">cases/projects/laminar-pipe-flow-case2</a>
+        </li>
+        <li>
+          Voice-run archive:
+          <a href="https://github.com/gpu7/vCFD/tree/master/cases/projects/laminar-pipe-flow-case2/results/2026-12-16_voice_run">results/2026-12-16_voice_run</a>
+        </li>
+      </ul>
+    </main>
+
+    <footer class="site-footer">
+      <div class="inner">
+        <a href="../../index.html">Back to index</a>
+      </div>
+    </footer>
+  </body>
+</html>

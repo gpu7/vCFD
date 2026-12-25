@@ -20,6 +20,9 @@ REQUIRED = [
     WEB / "README.md",
     WEB / "cases" / "_template" / "index.html",
     WEB / "cases" / "_template" / "media" / ".gitkeep",
+    WEB / "cases" / "laminar-pipe-flow-case2" / "index.html",
+    WEB / "cases" / "laminar-pipe-flow-case2" / "media" / "outlet_profile.svg",
+    WEB / "cases" / "laminar-pipe-flow-case2" / "media" / "residuals.svg",
     WEB / "cases" / "laminar-pipe-flow-case2-3d" / "index.html",
     WEB / "cases" / "laminar-pipe-flow-case2-3d" / "media" / "axial_ux.png",
     WEB / "cases" / "laminar-pipe-flow-case2-3d" / "media" / "outlet_ux.png",
@@ -86,6 +89,7 @@ def test_preview_script_is_executable_and_parses() -> None:
     "html_path",
     [
         WEB / "index.html",
+        WEB / "cases" / "laminar-pipe-flow-case2" / "index.html",
         WEB / "cases" / "laminar-pipe-flow-case2-3d" / "index.html",
     ],
 )
