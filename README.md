@@ -187,6 +187,7 @@ Details: [`deploy/aws/README.md`](deploy/aws/README.md).
 src/vcfd/           # MCP server, OpenFOAM runner, analytics
 cases/templates/    # OpenFOAM case templates (not OF source)
 cases/projects/     # Named cases kept in Git. See cases/projects/README.md
+web/                # Static case-study pages. Preview: ./scripts/preview_web.sh
 docs/demos/         # Tandem baseline and adapted-case walk-through
 docs/workflow/      # End-to-end round-trip workflow (Phases 1–4)
 tests/              # pytest

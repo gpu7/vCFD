@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Case study template — vCFD</title>
+    <link rel="stylesheet" href="../../assets/style.css" />
+  </head>
+  <body>
+    <nav class="site-nav">
+      <div class="inner">
+        <a class="brand" href="../../index.html">vCFD case studies</a>
+        <a href="../../index.html">Back to index</a>
+      </div>
+    </nav>
+
+    <main class="page">
+      <h1>Case study title</h1>
+      <p class="lede">
+        One or two sentences on what this case is. Copy numbers from the project
+        <code>README.md</code>, <code>case.yaml</code>, and archived
+        <code>RESULTS.md</code> files. Do not invent metrics.
+      </p>
+
+      <div class="meta-strip">
+        <span><strong>Geometry:</strong> replace</span>
+        <span><strong>Solver:</strong> replace</span>
+        <span><strong>Mesh:</strong> replace</span>
+        <span><strong>Host:</strong> replace</span>
+      </div>
+
+      <!-- Optional: Overview -->
+      <h2>Overview</h2>
+      <p>Optional. Short summary of the run and what the page covers.</p>
+
+      <!-- Optional: Problem Setup -->
+      <h2>Problem Setup</h2>
+      <p>Optional. Geometry, fluid properties, boundary conditions, and the analytical or reference check.</p>
+      <table>
+        <thead>
+          <tr>
+            <th>Item</th>
+            <th>Value</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Example</td>
+            <td>Replace with a value from the project files</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- Optional: Static Figures -->
+      <h2>Static Figures</h2>
+      <p>Optional. Put PNG or SVG files in <code>media/</code> and link them below.</p>
+      <figure>
+        <!-- <img src="media/example.png" alt="Describe the figure" /> -->
+        <figcaption>Caption: what the figure shows, including mesh and time or iteration if known.</figcaption>
+      </figure>
+
+      <!-- Optional: Animation -->
+      <h2>Animation</h2>
+      <p>Optional. Drop a ParaView (or other) export into <code>media/</code> and paste:</p>
+      <pre><code>&lt;figure&gt;
+  &lt;video autoplay loop muted playsinline&gt;
+    &lt;source src="media/flow.mp4" type="video/mp4" /&gt;
+  &lt;/video&gt;
+  &lt;figcaption&gt;Caption for the animation.&lt;/figcaption&gt;
+&lt;/figure&gt;</code></pre>
+
+      <!-- Optional: Validation Table -->
+      <h2>Validation Table</h2>
+      <p>Optional. Numerical vs reference values, taken from the archived results.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Quantity</th>
+              <th>Numerical</th>
+              <th>Reference</th>
+              <th>Relative error</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Example</td>
+              <td>—</td>
+              <td>—</td>
+              <td>—</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Optional: GPU Performance & Cost -->
+      <h2>GPU Performance &amp; Cost</h2>
+      <p>Optional. Wall times, speedups, and list-price cost from the campaign record.</p>
+
+      <!-- Optional: Workflow & Reproducibility -->
+      <h2>Workflow &amp; Reproducibility</h2>
+      <p>Optional. Voice or MCP steps, and links to the GitHub project and archived results.</p>
+    </main>
+
+    <footer class="site-footer">
+      <div class="inner">
+        <a href="../../index.html">Back to index</a>
+      </div>
+    </footer>
+  </body>
+</html>
