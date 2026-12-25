@@ -65,4 +65,4 @@ analytic:
   developed_drop_over_10_m: 3.2
   developed_drop_pa_at_density_1: 3.2
   entry_length_m: 5.0
-latest_results: results/2026-12-25_voice_run
+latest_results: results/2026-12-25_pipe3d_roundtrip3_gpu_v2
