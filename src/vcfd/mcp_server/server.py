@@ -2017,7 +2017,8 @@ def archive_case_results(
     sizes, skipped heavy artifacts, gitignore exceptions, and the branch/PR
     plan. Nothing is written. confirm=true writes RESULTS.md and the
     allow-listed files. open_pr=true then creates branch
-    results/<project>/<date>_<label> and a GitHub PR against master.
+    results/<project>/<date>_<label> in an isolated git worktree and a GitHub
+    PR against master, without switching the caller's checkout.
     auto_merge=true requests squash auto-merge after the PR is opened.
     Heavy time directories, VTK, processor folders, and oversized files
     are never copied.

@@ -1,8 +1,9 @@
 """Compact case-results archive for cases/projects/<name>/results/.
 
 Dry-run by default. confirm=true writes a size-capped allow-list bundle.
-open_pr=true then branches, commits, and opens a GitHub PR. Mock mode
-records the git/gh argv lists and does not touch the network.
+open_pr=true then commits from an isolated git worktree and opens a GitHub
+PR, leaving the caller's checkout and branch untouched. Mock mode records
+the git/gh argv lists and does not touch the network.
 """
 
 from __future__ import annotations
@@ -11,8 +12,9 @@ import json
 import re
 import shutil
 import subprocess
+import tempfile
 from collections.abc import Callable, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Any
@@ -719,21 +721,25 @@ def write_bundle(plan: ArchivePlan) -> list[str]:
     return written
 
 
-def git_pr_commands(
-    plan: ArchivePlan, commit_message: str, pr_title: str, pr_body: str
-) -> list[list[str]]:
-    stage = [
+def _staged_archive_paths(plan: ArchivePlan) -> list[str]:
+    return [
         plan.dest_rel,
         ".gitignore",
         "cases/projects/.gitignore",
         f"cases/projects/{plan.project_name}/case.yaml",
         f"cases/projects/{plan.project_name}/README.md",
     ]
+
+
+def git_pr_commands(
+    plan: ArchivePlan, commit_message: str, pr_title: str, pr_body: str
+) -> list[list[str]]:
+    stage = _staged_archive_paths(plan)
     commands = [
-        ["git", "status", "--porcelain"],
-        ["git", "checkout", "-b", plan.branch],
+        ["git", "worktree", "add", "-b", plan.branch, "<worktree>", "origin/master"],
         ["git", "add", "--", *stage],
         ["git", "commit", "-m", commit_message],
+        ["git", "rev-parse", "HEAD"],
         ["git", "push", "-u", "origin", plan.branch],
         [
             "gh",
@@ -752,23 +758,6 @@ def git_pr_commands(
     if plan.auto_merge:
         commands.append(["gh", "pr", "merge", "<pr_url>", "--squash", "--auto"])
     return commands
-
-
-def _working_tree_dirty(run: CommandRunner, repo_root: Path) -> str | None:
-    result = run(["git", "status", "--porcelain"], repo_root)
-    if result.returncode != 0:
-        return (
-            "Could not read git status. Run this tool from the vCFD git checkout. "
-            + result.output.strip()
-        )
-    dirty = result.output.strip()
-    if dirty:
-        return (
-            "Working tree has unrelated local changes. Commit, stash, or discard them "
-            "before archive_case_results opens a pull request. "
-            f"git status --porcelain:\n{dirty}"
-        )
-    return None
 
 
 def _gh_ready(run: CommandRunner, repo_root: Path) -> str | None:
@@ -794,18 +783,53 @@ def _parse_pr_url(output: str) -> str | None:
     return match.group(0) if match else None
 
 
-def execute_git_pr(
-    plan: ArchivePlan,
-    *,
-    run: CommandRunner,
-    mock: bool,
-) -> dict[str, Any]:
+def _git_ref_exists(run: CommandRunner, repo_root: Path, ref: str) -> bool:
+    result = run(["git", "rev-parse", "--verify", "--quiet", f"{ref}^{{commit}}"], repo_root)
+    return result.returncode == 0
+
+
+def resolve_archive_base_ref(run: CommandRunner, repo_root: Path) -> str:
+    """Pick a clean worktree start: origin/master, else master, else HEAD."""
+    run(["git", "fetch", "origin", "master"], repo_root)
+    if _git_ref_exists(run, repo_root, "origin/master"):
+        return "origin/master"
+    if _git_ref_exists(run, repo_root, "master"):
+        return "master"
+    return "HEAD"
+
+
+def worktree_archive_plan(plan: ArchivePlan, worktree_root: Path) -> ArchivePlan:
+    """Copy plan paths into an isolated worktree; keep case_dir on the source case."""
+    root = worktree_root.resolve()
+    return replace(
+        plan,
+        repo_root=root,
+        dest_dir=(root / plan.dest_rel).resolve(),
+    )
+
+
+def _cleanup_archive_worktree(run: CommandRunner, repo_root: Path, worktree_dir: Path) -> None:
+    run(["git", "worktree", "remove", "--force", str(worktree_dir)], repo_root)
+    run(["git", "worktree", "prune"], repo_root)
+
+
+def _pr_messages(plan: ArchivePlan) -> tuple[str, str, str]:
     title = f"Archive {plan.project_name} results {plan.folder_name}"
     body = (
         f"Compact results for `{plan.project_name}` from case `{plan.case_name}`.\n\n"
         f"Bundle: `{plan.dest_rel}/`\n"
     )
     commit_message = f"Archive compact results for {plan.project_name} {plan.folder_name}."
+    return title, body, commit_message
+
+
+def execute_git_pr(
+    plan: ArchivePlan,
+    *,
+    run: CommandRunner,
+    mock: bool,
+) -> dict[str, Any]:
+    title, body, commit_message = _pr_messages(plan)
     commands = git_pr_commands(plan, commit_message, title, body)
     recorded = [list(cmd) for cmd in commands]
     if mock:
@@ -821,27 +845,11 @@ def execute_git_pr(
             "auto_merge": plan.auto_merge,
         }
 
-    dirty = _working_tree_dirty(run, plan.repo_root)
-    if dirty:
-        raise RuntimeError(dirty)
     gh_error = _gh_ready(run, plan.repo_root)
     if gh_error:
         raise RuntimeError(gh_error)
 
-    checkout = run(["git", "checkout", "-b", plan.branch], plan.repo_root)
-    if checkout.returncode != 0:
-        raise RuntimeError(f"Could not create branch {plan.branch}. {checkout.output.strip()}")
-
-    stage = [
-        "git",
-        "add",
-        "--",
-        plan.dest_rel,
-        ".gitignore",
-        "cases/projects/.gitignore",
-        f"cases/projects/{plan.project_name}/case.yaml",
-        f"cases/projects/{plan.project_name}/README.md",
-    ]
+    stage = ["git", "add", "--", *_staged_archive_paths(plan)]
     added = run(stage, plan.repo_root)
     if added.returncode != 0:
         raise RuntimeError(f"git add failed. {added.output.strip()}")
@@ -901,6 +909,60 @@ def execute_git_pr(
     }
 
 
+def archive_open_pr_in_worktree(
+    plan: ArchivePlan,
+    *,
+    run: CommandRunner,
+) -> tuple[list[str], dict[str, Any]]:
+    """Write the bundle in a temporary worktree, push a PR branch, then clean up."""
+    gh_error = _gh_ready(run, plan.repo_root)
+    if gh_error:
+        raise RuntimeError(gh_error)
+
+    title, body, commit_message = _pr_messages(plan)
+    with tempfile.TemporaryDirectory(prefix="vcfd-archive-wt-") as tmp_name:
+        worktree_dir = Path(tmp_name) / "checkout"
+        try:
+            base_ref = resolve_archive_base_ref(run, plan.repo_root)
+            added = run(
+                ["git", "worktree", "add", "-b", plan.branch, str(worktree_dir), base_ref],
+                plan.repo_root,
+            )
+            if added.returncode != 0:
+                raise RuntimeError(
+                    f"Could not create archive worktree for {plan.branch}. {added.output.strip()}"
+                )
+            wt_plan = worktree_archive_plan(plan, worktree_dir)
+            written = write_bundle(wt_plan)
+            git_data = execute_git_pr(wt_plan, run=run, mock=False)
+            recorded = [
+                ["git", "worktree", "add", "-b", plan.branch, str(worktree_dir), base_ref],
+                ["git", "add", "--", *_staged_archive_paths(plan)],
+                ["git", "commit", "-m", commit_message],
+                ["git", "rev-parse", "HEAD"],
+                ["git", "push", "-u", "origin", plan.branch],
+                [
+                    "gh",
+                    "pr",
+                    "create",
+                    "--base",
+                    "master",
+                    "--head",
+                    plan.branch,
+                    "--title",
+                    title,
+                    "--body",
+                    body,
+                ],
+            ]
+            if plan.auto_merge:
+                recorded.append(["gh", "pr", "merge", git_data["pr_url"], "--squash", "--auto"])
+            git_data["commands"] = recorded
+            return written, git_data
+        finally:
+            _cleanup_archive_worktree(run, plan.repo_root, worktree_dir)
+
+
 def archive_case_results(
     settings: Settings,
     *,
@@ -940,16 +1002,36 @@ def archive_case_results(
 
     mock = settings.openfoam_mode == OpenFOAMMode.MOCK
     if open_pr and not mock:
-        dirty = _working_tree_dirty(runner, plan.repo_root)
-        if dirty:
-            return fail(dirty, data=preview_payload(plan))
         gh_error = _gh_ready(runner, plan.repo_root)
         if gh_error:
             return fail(gh_error, data=preview_payload(plan))
+        try:
+            written, git_data = archive_open_pr_in_worktree(plan, run=runner)
+        except RuntimeError as exc:
+            return fail(str(exc), data=preview_payload(plan))
+        archived = [f"{plan.dest_rel}/{name}" for name in written]
+        data = {
+            "dry_run": False,
+            "destination": plan.dest_rel,
+            "archived_files": archived,
+            "skipped": preview_payload(plan)["skipped"],
+            "open_pr": open_pr,
+            "auto_merge": auto_merge,
+            "branch": plan.branch,
+            "mock": mock,
+        }
+        data.update(git_data)
+        summary = (
+            f"Archived compact results for '{plan.case_name}' into {plan.dest_rel}. "
+            f"Pull request {git_data['pr_url']} on branch {git_data['branch']}."
+        )
+        if auto_merge:
+            summary += " Auto-merge was requested."
+        return ok(summary, data=data)
 
     written = write_bundle(plan)
     archived = [f"{plan.dest_rel}/{name}" for name in written]
-    data: dict[str, Any] = {
+    data = {
         "dry_run": False,
         "destination": plan.dest_rel,
         "archived_files": archived,
