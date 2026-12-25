@@ -71,11 +71,10 @@ def test_num_procs_one_keeps_serial_command_and_skips_decompose_dict(tmp_path: P
     started = srv.start_solver(case_name="serial_pipe", num_procs=1)
     assert started["success"] is True
     assert started["data"]["command"] == serial_cmd
-    assert started["data"]["meta"] == {
-        "action": "solve",
-        "solver": "simpleFoam",
-        "timeout_sec": 60,
-    }
+    assert started["data"]["meta"]["action"] == "solve"
+    assert started["data"]["meta"]["solver"] == "simpleFoam"
+    assert started["data"]["meta"]["timeout_sec"] == 60
+    assert started["data"]["meta"]["backend_used"] == "local"
     assert "parallel" not in started["data"]
     assert "num_procs" not in started["data"]["meta"]
     assert not (case / "system" / "decomposeParDict").exists()

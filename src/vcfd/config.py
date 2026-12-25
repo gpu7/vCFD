@@ -86,6 +86,22 @@ class Settings(BaseSettings):
     gpu_remote_dir: str = "/home/ubuntu/vCFD/cases/workspace/remote_mcp"
     gpu_docker_image: str = "vcfd-openfoam-cuda:v2506"
     gpu_cpu_docker_image: str = "opencfd/openfoam-default:2506"
+    # auto prefers the already-running openfoam-gpu host when it is configured
+    # and reachable, then falls back to local CPU. Never launches EC2.
+    default_solver_backend: str = "auto"
+    # When true, backend="auto" starts on a reachable openfoam-gpu host without
+    # an extra confirm round-trip. Explicit backend="gpu" still previews unless
+    # confirm=true. Set false to restore preview-first confirmation for auto.
+    gpu_auto_confirm: bool = True
+
+    @field_validator("default_solver_backend")
+    @classmethod
+    def validate_default_solver_backend(cls, value: object) -> object:
+        if not isinstance(value, str) or value.strip() not in {"auto", "gpu", "local"}:
+            raise ValueError(
+                "VCFD_DEFAULT_SOLVER_BACKEND must be 'auto', 'gpu', or 'local'."
+            )
+        return value.strip()
 
     @field_validator(
         "openfoam_gpu_image",

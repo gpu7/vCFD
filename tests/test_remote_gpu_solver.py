@@ -100,16 +100,19 @@ def test_backend_local_keeps_serial_start_solver(tmp_path: Path) -> None:
     started = srv.start_solver(case_name="local_pipe")
     assert started["success"] is True
     assert started["data"]["command"] == serial_cmd
-    assert started["data"]["meta"] == {
-        "action": "solve",
-        "solver": "simpleFoam",
-        "timeout_sec": 60,
-    }
-    assert "backend" not in started["data"]
+    assert started["data"]["meta"]["action"] == "solve"
+    assert started["data"]["meta"]["solver"] == "simpleFoam"
+    assert started["data"]["meta"]["timeout_sec"] == 60
+    assert started["data"]["backend_requested"] == "auto"
+    assert started["data"]["backend_used"] == "local"
+    assert started["data"]["fallback_reason"] == "openfoam-gpu not configured"
     assert "Started simpleFoam for case 'local_pipe'" in started["summary"]
     explicit = srv.start_solver(case_name="local_pipe", backend="local")
     assert explicit["success"] is True
     assert explicit["data"]["command"] == serial_cmd
+    assert explicit["data"]["backend_requested"] == "local"
+    assert explicit["data"]["backend_used"] == "local"
+    assert "fallback_reason" not in explicit["data"]
 
 
 def test_gpu_confirm_false_returns_preview_and_does_not_execute(tmp_path: Path) -> None:

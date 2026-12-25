@@ -13,7 +13,7 @@
 | `generate_cad_geometry` | FreeCAD pipe CAD + named meter-scaled STLs |
 | `generate_mesh` | `blockMesh`, `snappyHexMesh`, or Gmsh (`mesher="gmsh"`: STEP → MSH v2.2 → `gmshToFoam`) |
 | `check_mesh` | checkMesh summary |
-| `start_solver` | Background solver → job_id. Optional `num_procs` (1–64) for local parallel MPI. `backend="gpu"` runs on an already-running `openfoam-gpu` host and needs `confirm=true` |
+| `start_solver` | Background solver → job_id. Default `backend="auto"` uses the Nvidia GPU on an already-running `openfoam-gpu` host when that host is configured and reachable, and falls back to local CPU otherwise. Optional `num_procs` (1–64) for parallel MPI. Explicit `backend="gpu"` still needs `confirm=true` |
 | `get_job_status` | Poll job |
 | `get_logs` | Log tail |
 | `stop_job` | Stop running job |
@@ -96,7 +96,11 @@ Use this after `generate_cad_geometry` when the volume mesh should come from the
 
 ## `start_solver`
 
-`start_solver(case_name, solver=None, timeout_sec=None, num_procs=1, backend="local", confirm=false, use_gpu=true)` starts the case solver as a background job and returns `job_id`. Poll with `get_job_status`. `timeout_sec` overrides `VCFD_DEFAULT_JOB_TIMEOUT_SEC` and is clamped to 60–86400 seconds.
+`start_solver(case_name, solver=None, timeout_sec=None, num_procs=1, backend=None, confirm=false, use_gpu=true)` starts the case solver as a background job and returns `job_id`. Poll with `get_job_status`. `timeout_sec` overrides `VCFD_DEFAULT_JOB_TIMEOUT_SEC` and is clamped to 60–86400 seconds.
+
+`backend` defaults to `VCFD_DEFAULT_SOLVER_BACKEND` (`auto`). `auto` prefers the Nvidia GPU on the already-running `openfoam-gpu` host when `VCFD_GPU_HOST` and `VCFD_GPU_SSH_KEY` are set and, in non-mock mode, a short SSH probe succeeds. If the host is unconfigured or unreachable, `auto` falls back to local CPU and records `fallback_reason`. `VCFD_GPU_AUTO_CONFIRM` defaults to true, so a reachable `auto` run starts without an extra confirmation step. Set `VCFD_GPU_AUTO_CONFIRM=false` to restore a GPU preview until `confirm=true`. These settings never launch, start, stop, or modify EC2.
+
+The tool records `backend_requested`, `backend_used`, and optional `fallback_reason` in the response and in `job.json`, so `get_job_status` shows which backend ran.
 
 `num_procs` is the local MPI rank count. It must be an integer from 1 to 64. The default `1` keeps the existing serial solver command and does not write `system/decomposeParDict`.
 
@@ -110,14 +114,28 @@ When `num_procs` is greater than 1, the tool:
 
 In `VCFD_OPENFOAM_MODE=mock`, the tool still writes `decomposeParDict`, records the parallel metadata, and writes the mock solved time directory. CI does not need OpenFOAM or Docker. This is a local CPU MPI path. It does not SSH to EC2 or start a GPU instance.
 
+### Default backend (`backend="auto"`)
+
+`start_solver` with `backend` omitted, or `backend="auto"`, is the default path:
+
+1. If `VCFD_GPU_HOST` or `VCFD_GPU_SSH_KEY` is empty, run local CPU and set `fallback_reason` to `openfoam-gpu not configured`. Standard mock CI uses this path.
+2. In `VCFD_OPENFOAM_MODE=mock`, a configured host routes to the mock GPU backend without SSH.
+3. In docker or native mode, a configured host is probed with SSH `ConnectTimeout=3`. Reachable hosts run on `openfoam-gpu` with `vcfd-openfoam-cuda:v2506`, petsc4Foam CUDA (`use_gpu=true`), and MPI when `num_procs > 1`.
+4. If that probe fails or times out, fall back to local CPU and set `fallback_reason` to `openfoam-gpu unreachable; fell back to local CPU`.
+5. When `VCFD_GPU_AUTO_CONFIRM=true` (the default) or `confirm=true`, a chosen GPU run starts immediately. When auto-confirm is false and `confirm=false`, the tool returns the GPU preview.
+
+`backend="local"` always runs local serial or MPI CPU and does not probe SSH, even when `VCFD_GPU_HOST` is set. Explicit `backend="gpu"` keeps the preview and confirm rules below. An explicit GPU request that cannot reach the host fails; it does not silently fall back.
+
 ### Remote GPU host (`backend="gpu"`)
 
 `start_solver(..., backend="gpu")` runs the case on an **already-running** `openfoam-gpu` EC2 host. It never launches, starts, stops, or modifies EC2 or any other AWS resource. If SSH fails, the tool tells the operator to verify that `openfoam-gpu` is running and to run `./update-aws-sg-my-ip.sh` when the operator IP changed.
 
-The first call with `confirm=false` (the default) returns a preview and does not execute. The preview names the target host, Docker image, solver, `num_procs`, and `use_gpu`. Call again with `backend="gpu"` and `confirm=true` to start the background job.
+The first explicit `backend="gpu"` call with `confirm=false` (the default) returns a preview and does not execute. The preview names the target host, Docker image, solver, `num_procs`, and `use_gpu`. Call again with `backend="gpu"` and `confirm=true` to start the background job.
 
 Connection settings, documented with placeholders in `.env.example`:
 
+- `VCFD_DEFAULT_SOLVER_BACKEND` — `auto` (default), `gpu`, or `local`
+- `VCFD_GPU_AUTO_CONFIRM` — default `true`; `false` restores preview-first confirmation for `backend="auto"`
 - `VCFD_GPU_HOST` — remote host or IP
 - `VCFD_GPU_USER` — default `ubuntu`
 - `VCFD_GPU_SSH_KEY` — path to the SSH private key
@@ -135,9 +153,9 @@ When `confirm=true`, the job:
 4. Serial runs call the solver directly. `num_procs` greater than 1 writes `decomposeParDict` and runs `decomposePar -force`, `mpirun --allow-run-as-root --use-hwthread-cpus -np <num_procs> <solver> -parallel`, then `reconstructPar -latestTime`.
 5. Syncs the solved case, including the latest time directory and solver log, back to the local case so `summarize_results`, `compare_to_analytical`, and `export_for_paraview` can run on the Mac.
 
-The job is tracked in `job.json` with `backend="gpu"`, `remote_host`, `docker_image`, and `commands_run`, so `get_job_status`, `get_logs`, and `stop_job` work as for a local solve.
+The job is tracked in `job.json` with `backend="gpu"`, `backend_requested`, `backend_used`, `remote_host`, `docker_image`, and `commands_run`, so `get_job_status`, `get_logs`, and `stop_job` work as for a local solve.
 
-In `VCFD_OPENFOAM_MODE=mock`, `confirm=true` is still required. The tool skips SSH and Docker, records the GPU metadata, and writes a mock solved time directory. CI needs neither AWS nor SSH.
+In `VCFD_OPENFOAM_MODE=mock`, explicit `backend="gpu"` still requires `confirm=true`. The tool skips SSH and Docker, records the GPU metadata, and writes a mock solved time directory. CI needs neither AWS nor SSH.
 
 ## `compare_to_analytical`
 

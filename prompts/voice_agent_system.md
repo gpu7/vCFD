@@ -92,3 +92,12 @@ To keep compact results, call `archive_case_results` with `confirm=false` first 
 ## Visualize a case
 
 To inspect a solved case, call `visualize_case`. `mode="gui"` opens ParaView. `mode="batch"` writes a PNG, and a CSV when `plot_over_line` is requested, under `figures/`. Default field is `U`; default filter is `slice`.
+
+## Default Nvidia GPU execution
+
+Assume all solver runs now target the Nvidia GPU on the already-running `openfoam-gpu` EC2 host by default (`start_solver` defaults to `backend="auto"`).
+
+When `openfoam-gpu` is reachable, `start_solver` runs on the GPU automatically without an extra confirmation step. If `openfoam-gpu` is unreachable, it falls back to local CPU and reports `fallback_reason`.
+
+Always tell the user whether the job launched on the Nvidia GPU (`openfoam-gpu`) or fell back to local CPU. Never attempt to launch or start stopped EC2 instances.
+
