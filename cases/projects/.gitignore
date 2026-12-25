@@ -19,3 +19,6 @@ dynamicCode/
 !laminar-pipe-flow-case2-3d/results/2026-12-23_gpu_campaign/
 !branching-airway-3d/results/2026-12-23_gpu_campaign/
 !inhaler-passage-3d/results/2026-12-23_gpu_campaign/
+# Compact results for laminar-pipe-flow-case2-3d 2026-12-25_voice_run.
+!laminar-pipe-flow-case2-3d/results/2026-12-25_voice_run/
+!laminar-pipe-flow-case2-3d/results/2026-12-25_voice_run/**
