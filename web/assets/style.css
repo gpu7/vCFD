@@ -1,0 +1,215 @@
+/* vCFD case-study pages. Local stylesheet; no webfonts or CDN. */
+
+:root {
+  --text: #1a1a1a;
+  --muted: #555;
+  --line: #d8d8d8;
+  --bg: #fff;
+  --strip: #f4f4f4;
+  --link: #0b4f8a;
+  --max: 900px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 16px;
+}
+
+body {
+  margin: 0;
+  color: var(--text);
+  background: var(--bg);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  line-height: 1.55;
+}
+
+a {
+  color: var(--link);
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+.site-nav {
+  border-bottom: 1px solid var(--line);
+  padding: 0.75rem 1.25rem;
+}
+
+.site-nav .inner,
+.page,
+.site-footer .inner {
+  max-width: var(--max);
+  margin: 0 auto;
+}
+
+.site-nav .inner {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
+  align-items: baseline;
+}
+
+.site-nav .brand {
+  font-weight: 650;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.page {
+  padding: 1.5rem 1.25rem 3rem;
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.25;
+  font-weight: 650;
+}
+
+h1 {
+  font-size: 1.75rem;
+  margin: 0.25rem 0 0.75rem;
+}
+
+h2 {
+  font-size: 1.3rem;
+  margin: 2rem 0 0.6rem;
+  padding-top: 0.4rem;
+  border-top: 1px solid var(--line);
+}
+
+h3 {
+  font-size: 1.05rem;
+  margin: 1.25rem 0 0.4rem;
+}
+
+p,
+ul,
+ol {
+  margin: 0.6rem 0;
+}
+
+.lede {
+  font-size: 1.05rem;
+}
+
+.meta-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1rem;
+  margin: 1rem 0 0.5rem;
+  padding: 0.65rem 0.8rem;
+  background: var(--strip);
+  border: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+.meta-strip strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0.75rem 0 1rem;
+  font-size: 0.95rem;
+}
+
+th,
+td {
+  border: 1px solid var(--line);
+  padding: 0.4rem 0.55rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+th {
+  background: var(--strip);
+  font-weight: 600;
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+figure {
+  margin: 1rem 0 1.5rem;
+}
+
+figure img,
+figure svg,
+video {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+  background: #fff;
+}
+
+figcaption,
+.caption {
+  margin-top: 0.4rem;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+.note {
+  padding: 0.7rem 0.85rem;
+  background: var(--strip);
+  border-left: 3px solid #888;
+  color: var(--muted);
+}
+
+.card-list {
+  list-style: none;
+  padding: 0;
+}
+
+.card-list li {
+  border: 1px solid var(--line);
+  padding: 0.85rem 1rem;
+  margin: 0.75rem 0;
+}
+
+.site-footer {
+  border-top: 1px solid var(--line);
+  padding: 1rem 1.25rem 1.5rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.9em;
+}
+
+pre {
+  overflow-x: auto;
+  margin: 0.75rem 0 1rem;
+  padding: 0.7rem 0.85rem;
+  background: var(--strip);
+  border: 1px solid var(--line);
+  font-size: 0.88rem;
+  line-height: 1.45;
+}
+
+pre code {
+  font-size: inherit;
+}
+
+@media (max-width: 640px) {
+  h1 {
+    font-size: 1.45rem;
+  }
+
+  th,
+  td {
+    padding: 0.35rem 0.4rem;
+  }
+}
