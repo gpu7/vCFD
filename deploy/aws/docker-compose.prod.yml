@@ -26,7 +26,7 @@ services:
       VCFD_OPENFOAM_GPUS: ${VCFD_OPENFOAM_GPUS:-}
       VCFD_DOCKER_EXTRA_MOUNTS: ${VCFD_DOCKER_EXTRA_MOUNTS:-}
       # Optional S3 export — set in /etc/vcfd/vcfd.env or here:
-      # VCFD_S3_BUCKET: vcfd-results-ACCOUNT
+      # VCFD_S3_BUCKET: vcfd-projects
       # VCFD_S3_PREFIX: paraview
       # VCFD_S3_REGION: us-east-1
     volumes:

@@ -9,7 +9,7 @@
 #   ./scripts/install_paraview_s3_watch.sh install
 #
 # Env:
-#   VCFD_S3_BUCKET   (default: vcfd-results-<account> or latest.env)
+#   VCFD_S3_BUCKET   (default: vcfd-projects or latest.env)
 #   VCFD_S3_PREFIX   default paraview
 #   VCFD_S3_REGION   default us-east-1
 #   DEST_DIR         default <repo>/results
@@ -50,10 +50,7 @@ if [[ -f "$ROOT/deploy/aws/out/latest.env" ]]; then
 fi
 
 if [[ -z "$BUCKET" ]]; then
-  ACCT=$(aws sts get-caller-identity --query Account --output text 2>/dev/null || true)
-  if [[ -n "$ACCT" && "$ACCT" != "None" ]]; then
-    BUCKET="vcfd-results-${ACCT}"
-  fi
+  BUCKET="vcfd-projects"
 fi
 
 if [[ -z "$BUCKET" ]]; then
