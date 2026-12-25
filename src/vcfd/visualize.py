@@ -153,25 +153,59 @@ def _version_key(app_name: str) -> tuple[int, ...]:
     return tuple(parts) if parts else (0,)
 
 
+def _mac_app_binaries(app: Path, binary_name: str) -> list[Path]:
+    """Return executable binary_name paths inside a ParaView.app bundle.
+
+    Official macOS builds put the GUI at Contents/MacOS/paraview and pvbatch
+    at Contents/bin/pvbatch. Check both locations and keep first-seen order.
+    """
+    found: list[Path] = []
+    seen: set[Path] = set()
+    for folder in ("MacOS", "bin"):
+        binary = app / "Contents" / folder / binary_name
+        if not _is_executable(binary):
+            continue
+        key = binary.resolve()
+        if key in seen:
+            continue
+        seen.add(key)
+        found.append(binary)
+    return found
+
+
 def mac_paraview_binaries(
     binary_name: str,
     *,
     applications_root: Path | None = None,
 ) -> list[Path]:
-    """macOS ParaView app binaries, versioned bundles newest first, then ParaView.app."""
+    """macOS ParaView app binaries, versioned bundles newest first, then ParaView.app.
+
+    Each bundle is searched under Contents/MacOS and Contents/bin so pvbatch
+    is found on real ParaView installs where it lives beside, not inside, MacOS.
+    """
     root = applications_root if applications_root is not None else APPLICATIONS_ROOT
     found: list[Path] = []
-    versioned: list[tuple[tuple[int, ...], Path]] = []
+    seen: set[Path] = set()
+    versioned: list[tuple[tuple[int, ...], list[Path]]] = []
     if root.is_dir():
         for app in root.glob("ParaView-*.app"):
-            binary = app / "Contents" / "MacOS" / binary_name
-            if _is_executable(binary):
-                versioned.append((_version_key(app.name), binary))
+            binaries = _mac_app_binaries(app, binary_name)
+            if binaries:
+                versioned.append((_version_key(app.name), binaries))
         versioned.sort(key=lambda item: item[0], reverse=True)
-        found.extend(path for _key, path in versioned)
-        unversioned = root / "ParaView.app" / "Contents" / "MacOS" / binary_name
-        if _is_executable(unversioned):
-            found.append(unversioned)
+        for _key, binaries in versioned:
+            for path in binaries:
+                resolved = path.resolve()
+                if resolved in seen:
+                    continue
+                seen.add(resolved)
+                found.append(path)
+        for path in _mac_app_binaries(root / "ParaView.app", binary_name):
+            resolved = path.resolve()
+            if resolved in seen:
+                continue
+            seen.add(resolved)
+            found.append(path)
     return found
 
 
@@ -184,7 +218,8 @@ def discover_paraview_binary(
     """Return a paraview or pvbatch path, or None if none of the known locations exist.
 
     Order: explicit / VCFD_PARAVIEW_CMD or VCFD_PVBATCH_CMD, PATH, then macOS
-    ``/Applications/ParaView-*.app`` (newest first) and ``ParaView.app``.
+    ``/Applications/ParaView-*.app`` (newest first) and ``ParaView.app``,
+    checking both ``Contents/MacOS`` and ``Contents/bin``.
     """
     if kind not in {"paraview", "pvbatch"}:
         raise ValueError("kind must be 'paraview' or 'pvbatch'.")

@@ -13,6 +13,7 @@ from vcfd.mcp_server import server as srv
 from vcfd.visualize import (
     APPLICATIONS_ROOT,
     discover_paraview_binary,
+    mac_paraview_binaries,
     placeholder_png_bytes,
     render_paraview_script,
 )
@@ -307,6 +308,46 @@ def test_binary_discovery_fallback_and_missing_binary(
     assert "pvbatch was not found" in missing_batch["summary"]
     assert Path(missing_batch["data"]["script_path"]).is_file()
     assert "VCFD_PVBATCH_CMD" in missing_batch["summary"]
+
+
+def _write_executable(path: Path) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("#!/bin/sh\n", encoding="utf-8")
+    path.chmod(0o755)
+
+
+def test_mac_pvbatch_discovered_under_contents_bin(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    apps = tmp_path / "Applications"
+    older_gui = apps / "ParaView-5.13.0.app" / "Contents" / "MacOS" / "paraview"
+    older_batch = apps / "ParaView-5.13.0.app" / "Contents" / "bin" / "pvbatch"
+    newer_gui = apps / "ParaView-6.2.0.app" / "Contents" / "MacOS" / "paraview"
+    newer_batch = apps / "ParaView-6.2.0.app" / "Contents" / "bin" / "pvbatch"
+    plain_gui = apps / "ParaView.app" / "Contents" / "MacOS" / "paraview"
+    plain_batch = apps / "ParaView.app" / "Contents" / "bin" / "pvbatch"
+    for path in (older_gui, older_batch, newer_gui, newer_batch, plain_gui, plain_batch):
+        _write_executable(path)
+
+    monkeypatch.setattr("vcfd.visualize.shutil.which", lambda _name: None)
+    assert discover_paraview_binary("paraview", applications_root=apps) == str(newer_gui)
+    assert discover_paraview_binary("pvbatch", applications_root=apps) == str(newer_batch)
+    batch_hits = mac_paraview_binaries("pvbatch", applications_root=apps)
+    assert batch_hits == [newer_batch, older_batch, plain_batch]
+    gui_hits = mac_paraview_binaries("paraview", applications_root=apps)
+    assert gui_hits == [newer_gui, older_gui, plain_gui]
+
+    only_plain = tmp_path / "plain-apps"
+    plain_only_gui = only_plain / "ParaView.app" / "Contents" / "MacOS" / "paraview"
+    plain_only_batch = only_plain / "ParaView.app" / "Contents" / "bin" / "pvbatch"
+    _write_executable(plain_only_gui)
+    _write_executable(plain_only_batch)
+    assert discover_paraview_binary("paraview", applications_root=only_plain) == str(
+        plain_only_gui
+    )
+    assert discover_paraview_binary("pvbatch", applications_root=only_plain) == str(
+        plain_only_batch
+    )
 
 
 def test_placeholder_png_is_valid_signature() -> None:

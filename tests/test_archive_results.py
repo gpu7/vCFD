@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from vcfd.archive import MAX_FILE_BYTES, CommandResult, archive_case_results
+from vcfd.archive import MAX_FILE_BYTES, CommandResult, archive_case_results, default_run
 from vcfd.config import OpenFOAMMode, Settings
 from vcfd.mcp_server import server as srv
 
@@ -256,22 +256,198 @@ def test_local_bundle_confirm_without_pr(tmp_path: Path) -> None:
     assert readme_again.count(bullet) == 1
 
 
-def test_dirty_working_tree_blocks_pr(tmp_path: Path) -> None:
-    settings, cases_root, _projects = _setup(tmp_path, mode=OpenFOAMMode.DOCKER)
+def _git_out(repo: Path, *args: str) -> str:
+    proc = subprocess.run(
+        ["git", *args], cwd=repo, check=True, capture_output=True, text=True
+    )
+    return proc.stdout
+
+
+def _clone_with_bare_remote(tmp_path: Path) -> tuple[Path, Path]:
+    remote = tmp_path / "remote.git"
+    seed = tmp_path / "seed"
+    clone = tmp_path / "repo"
+    seed.mkdir()
+    (seed / "cases" / "projects").mkdir(parents=True)
+    (seed / ".gitignore").write_text("results/\n*.log\ncases/workspace/\n", encoding="utf-8")
+    (seed / "cases" / "projects" / ".gitignore").write_text("# projects\n", encoding="utf-8")
+    (seed / "README.md").write_text("seed\n", encoding="utf-8")
+    subprocess.run(["git", "init", "--bare", str(remote)], check=True, capture_output=True)
+    _git(seed, "init")
+    _git(seed, "config", "user.email", "vcfd@example.test")
+    _git(seed, "config", "user.name", "vCFD Test")
+    _git(seed, "config", "commit.gpgsign", "false")
+    _git(seed, "checkout", "-B", "master")
+    _git(seed, "add", ".gitignore", "cases/projects/.gitignore", "README.md")
+    _git(seed, "commit", "-m", "init")
+    _git(seed, "remote", "add", "origin", str(remote))
+    _git(seed, "push", "-u", "origin", "master")
+    subprocess.run(
+        ["git", "--git-dir", str(remote), "symbolic-ref", "HEAD", "refs/heads/master"],
+        check=True,
+        capture_output=True,
+    )
+    subprocess.run(
+        ["git", "clone", "--branch", "master", str(remote), str(clone)],
+        check=True,
+        capture_output=True,
+    )
+    _git(clone, "config", "user.email", "vcfd@example.test")
+    _git(clone, "config", "user.name", "vCFD Test")
+    _git(clone, "config", "commit.gpgsign", "false")
+    (clone / "cases" / "workspace").mkdir(parents=True, exist_ok=True)
+    return remote, clone
+
+
+def _settings_for_clone(tmp_path: Path, clone: Path) -> tuple[Settings, Path]:
+    cases_root = clone / "cases" / "workspace"
+    projects_root = clone / "cases" / "projects"
+    settings = Settings(
+        cases_root=cases_root,
+        templates_root=REPO / "cases" / "templates",
+        projects_root=projects_root,
+        jobs_root=tmp_path / "jobs",
+        openfoam_mode=OpenFOAMMode.DOCKER,
+        max_concurrent_jobs=4,
+        default_job_timeout_sec=60,
+        auto_open_paraview=False,
+    )
+    settings.ensure_dirs()
+    srv._init(settings)
+    return settings, cases_root
+
+
+def _stub_gh_runner(argv, cwd):  # noqa: ANN001
+    args = list(argv)
+    if args[:1] == ["gh"]:
+        if args[:2] == ["gh", "--version"]:
+            return CommandResult(0, "gh version 2.0.0\n", args)
+        if args[:3] == ["gh", "auth", "status"]:
+            return CommandResult(0, "Logged in to github.com\n", args)
+        if args[:3] == ["gh", "pr", "create"]:
+            return CommandResult(0, "https://github.com/gpu7/vCFD/pull/99\n", args)
+        if args[:3] == ["gh", "pr", "merge"]:
+            return CommandResult(0, "auto-merge enabled\n", args)
+        return CommandResult(1, f"unexpected gh command: {args}", args)
+    return default_run(args, cwd)
+
+
+def _assert_worktree_archive_success(
+    *,
+    clone: Path,
+    remote: Path,
+    result: dict,
+    dirty_gitignore: str | None = None,
+    dirty_readme: str | None = None,
+) -> None:
+    branch = "results/demo-project/2026-12-24_voice_run"
+    assert result["success"] is True, result["summary"]
+    assert result["data"]["pr_url"] == "https://github.com/gpu7/vCFD/pull/99"
+    assert result["data"]["branch"] == branch
+    assert result["data"]["commit_sha"]
+    assert _git_out(clone, "rev-parse", "--abbrev-ref", "HEAD").strip() == "master"
+    worktrees = [line for line in _git_out(clone, "worktree", "list").splitlines() if line.strip()]
+    assert len(worktrees) == 1
+    assert str(clone.resolve()) in worktrees[0]
+    remote_branches = subprocess.run(
+        ["git", "--git-dir", str(remote), "branch"],
+        check=True,
+        capture_output=True,
+        text=True,
+    ).stdout
+    assert branch in remote_branches
+    results_md = subprocess.run(
+        [
+            "git",
+            "--git-dir",
+            str(remote),
+            "show",
+            f"{branch}:cases/projects/demo-project/results/2026-12-24_voice_run/RESULTS.md",
+        ],
+        check=True,
+        capture_output=True,
+        text=True,
+    ).stdout
+    assert "demo-project" in results_md
+    pushed_gitignore = subprocess.run(
+        ["git", "--git-dir", str(remote), "show", f"{branch}:.gitignore"],
+        check=True,
+        capture_output=True,
+        text=True,
+    ).stdout
+    assert "!cases/projects/demo-project/results/2026-12-24_voice_run/" in pushed_gitignore
+    if dirty_gitignore is not None:
+        assert "# local dirty edit" not in pushed_gitignore
+        assert (clone / ".gitignore").read_text(encoding="utf-8") == dirty_gitignore
+    if dirty_readme is not None:
+        assert (clone / "README.md").read_text(encoding="utf-8") == dirty_readme
+        pushed_readme = subprocess.run(
+            ["git", "--git-dir", str(remote), "show", f"{branch}:README.md"],
+            check=True,
+            capture_output=True,
+            text=True,
+        ).stdout
+        assert pushed_readme == "seed\n"
+    names = subprocess.run(
+        ["git", "--git-dir", str(remote), "ls-tree", "-r", "--name-only", branch],
+        check=True,
+        capture_output=True,
+        text=True,
+    ).stdout.splitlines()
+    assert "unrelated.txt" not in names
+    assert not (clone / "cases" / "projects" / "demo-project" / "results").exists()
+
+
+def test_open_pr_succeeds_on_clean_repo_with_isolated_worktree(tmp_path: Path) -> None:
+    remote, clone = _clone_with_bare_remote(tmp_path)
+    _settings, cases_root = _settings_for_clone(tmp_path, clone)
     case = _write_case(cases_root)
-    repo = settings.projects_root.parent.parent
-    _init_git(repo)
-    (repo / "unrelated.txt").write_text("dirty\n", encoding="utf-8")
-    result = srv.archive_case_results(
+    result = archive_case_results(
+        _settings,
         case_dir=str(case),
         project_name="demo-project",
+        run_label="voice_run",
         run_date="2026-12-24",
         open_pr=True,
         confirm=True,
+        run=_stub_gh_runner,
     )
-    assert result["success"] is False
-    assert "unrelated local changes" in result["summary"]
-    assert not (settings.projects_root / "demo-project" / "results").exists()
+    _assert_worktree_archive_success(clone=clone, remote=remote, result=result)
+    assert _git_out(clone, "status", "--porcelain").strip() == ""
+
+
+def test_open_pr_succeeds_with_unrelated_dirty_local_edits(tmp_path: Path) -> None:
+    remote, clone = _clone_with_bare_remote(tmp_path)
+    _settings, cases_root = _settings_for_clone(tmp_path, clone)
+    case = _write_case(cases_root)
+    gitignore = clone / ".gitignore"
+    dirty_gitignore = gitignore.read_text(encoding="utf-8") + "# local dirty edit\n"
+    gitignore.write_text(dirty_gitignore, encoding="utf-8")
+    dirty_readme = "seed\nlocal edit\n"
+    (clone / "README.md").write_text(dirty_readme, encoding="utf-8")
+    (clone / "unrelated.txt").write_text("keep me\n", encoding="utf-8")
+    result = archive_case_results(
+        _settings,
+        case_dir=str(case),
+        project_name="demo-project",
+        run_label="voice_run",
+        run_date="2026-12-24",
+        open_pr=True,
+        confirm=True,
+        run=_stub_gh_runner,
+    )
+    _assert_worktree_archive_success(
+        clone=clone,
+        remote=remote,
+        result=result,
+        dirty_gitignore=dirty_gitignore,
+        dirty_readme=dirty_readme,
+    )
+    assert (clone / "unrelated.txt").read_text(encoding="utf-8") == "keep me\n"
+    status = _git_out(clone, "status", "--porcelain")
+    assert "README.md" in status
+    assert ".gitignore" in status
+    assert "unrelated.txt" in status
 
 
 def test_missing_gh_blocks_pr(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -349,15 +525,24 @@ def test_mock_git_gh_sequence_without_auto_merge(tmp_path: Path) -> None:
     result = _mock_pr(tmp_path, auto_merge=False)
     data = result["data"]
     commands = data["commands"]
-    assert commands[0] == ["git", "status", "--porcelain"]
-    assert commands[1] == ["git", "checkout", "-b", "results/demo-project/2026-12-24_voice_run"]
-    assert commands[2][0:3] == ["git", "add", "--"]
-    staged = commands[2][3:]
+    assert commands[0] == [
+        "git",
+        "worktree",
+        "add",
+        "-b",
+        "results/demo-project/2026-12-24_voice_run",
+        "<worktree>",
+        "origin/master",
+    ]
+    assert commands[1][0:3] == ["git", "add", "--"]
+    staged = commands[1][3:]
     assert "cases/projects/demo-project/results/2026-12-24_voice_run" in staged
     assert ".gitignore" in staged
+    assert "cases/projects/.gitignore" in staged
     assert "cases/projects/demo-project/case.yaml" in staged
     assert "cases/projects/demo-project/README.md" in staged
-    assert commands[3][0:2] == ["git", "commit"]
+    assert commands[2][0:2] == ["git", "commit"]
+    assert commands[3] == ["git", "rev-parse", "HEAD"]
     assert commands[4] == [
         "git",
         "push",
