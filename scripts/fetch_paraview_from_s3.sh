@@ -8,7 +8,7 @@
 #   VCFD_S3_BUCKET=my-bucket ./scripts/fetch_paraview_from_s3.sh --latest
 #
 # Env:
-#   VCFD_S3_BUCKET   default: vcfd-results-<account-id> or from deploy/aws/out/latest.env
+#   VCFD_S3_BUCKET   default: vcfd-projects or from deploy/aws/out/latest.env
 #   VCFD_S3_PREFIX   default: paraview
 #   VCFD_S3_REGION   default: us-east-1
 #   DEST_DIR         default: ./results
@@ -53,11 +53,7 @@ export AWS_PAGER=""
 export AWS_DEFAULT_REGION="$AWS_REGION"
 
 if [[ -z "$BUCKET" && -z "$URI" ]]; then
-  # Try default naming convention
-  ACCT=$(aws sts get-caller-identity --query Account --output text 2>/dev/null || true)
-  if [[ -n "$ACCT" && "$ACCT" != "None" ]]; then
-    BUCKET="vcfd-results-${ACCT}"
-  fi
+  BUCKET="vcfd-projects"
 fi
 
 mkdir -p "$DEST_DIR"

@@ -35,7 +35,7 @@ Logs: `~/.config/vcfd/s3-watch.log`
 
 3. Files land under `results/`; the watcher opens ParaView automatically.
 
-Bucket default: `vcfd-results-<aws-account-id>`, prefix `paraview/`, private + AES256, 30-day expiry on `paraview/`.
+Bucket default: `vcfd-projects`, prefix `paraview/`. Override with `VCFD_S3_BUCKET`, `--bucket`, or `deploy/aws/out/latest.env`.
 
 ## Manual
 

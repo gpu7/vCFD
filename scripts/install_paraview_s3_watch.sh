@@ -2,8 +2,12 @@
 # Install / uninstall a launchd agent that runs watch_paraview_s3.sh on the Mac.
 #
 #   ./scripts/install_paraview_s3_watch.sh install
+#   ./scripts/install_paraview_s3_watch.sh install --bucket vcfd-projects
 #   ./scripts/install_paraview_s3_watch.sh uninstall
 #   ./scripts/install_paraview_s3_watch.sh status
+#
+# Bucket resolution for install:
+#   --bucket, then VCFD_S3_BUCKET, then deploy/aws/out/latest.env, then vcfd-projects
 
 set -euo pipefail
 
@@ -15,6 +19,29 @@ LOG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/vcfd"
 mkdir -p "$LOG_DIR" "$(dirname "$PLIST")"
 
 cmd="${1:-status}"
+shift $(( $# > 0 ? 1 : 0 )) || true
+BUCKET_CLI=""
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --bucket)
+      BUCKET_CLI="${2:-}"
+      if [[ -z "$BUCKET_CLI" ]]; then
+        echo "--bucket requires a bucket name" >&2
+        exit 1
+      fi
+      shift 2
+      ;;
+    -h|--help)
+      sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//'
+      exit 0
+      ;;
+    *)
+      echo "Unknown: $1" >&2
+      echo "Usage: $0 install|uninstall|status [--bucket NAME]" >&2
+      exit 1
+      ;;
+  esac
+done
 
 case "$cmd" in
   install)
@@ -27,15 +54,14 @@ case "$cmd" in
       echo "aws CLI not found on PATH. Install AWS CLI and re-run." >&2
       exit 1
     fi
-    # Prefer repo latest.env bucket if set
-    BUCKET_LINE=""
-    if [[ -f "$ROOT/deploy/aws/out/latest.env" ]]; then
+    # --bucket, then VCFD_S3_BUCKET, then latest.env, then vcfd-projects
+    BUCKET_LINE="${BUCKET_CLI:-${VCFD_S3_BUCKET:-}}"
+    if [[ -z "$BUCKET_LINE" && -f "$ROOT/deploy/aws/out/latest.env" ]]; then
       B=$(grep '^VCFD_S3_BUCKET=' "$ROOT/deploy/aws/out/latest.env" | cut -d= -f2- || true)
       [[ -n "$B" ]] && BUCKET_LINE="$B"
     fi
     if [[ -z "$BUCKET_LINE" ]]; then
-      ACCT=$(aws sts get-caller-identity --query Account --output text 2>/dev/null || true)
-      [[ -n "$ACCT" && "$ACCT" != "None" ]] && BUCKET_LINE="vcfd-results-${ACCT}"
+      BUCKET_LINE="vcfd-projects"
     fi
 
     cat >"$PLIST" <<EOF
@@ -114,7 +140,7 @@ EOF
     fi
     ;;
   *)
-    echo "Usage: $0 install|uninstall|status" >&2
+    echo "Usage: $0 install|uninstall|status [--bucket NAME]" >&2
     exit 1
     ;;
 esac
