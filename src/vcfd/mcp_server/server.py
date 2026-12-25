@@ -63,6 +63,7 @@ from vcfd.mcp_server.remote_gpu import (
     preview_data,
     preview_summary,
     real_gpu_command,
+    resolve_solver_backend,
     target_from_settings,
     validate_backend,
 )
@@ -101,8 +102,10 @@ mcp = FastMCP(
         "visualize_case writes a ParaView script under figures/. mode='gui' opens "
         "the interactive window; mode='batch' writes a PNG, and a CSV when "
         "plot_over_line is requested. "
-        "start_solver backend='gpu' runs on an already-running openfoam-gpu "
-        "host and needs confirm=true. It never starts EC2. "
+        "start_solver defaults to backend='auto': Nvidia GPU on an already-running "
+        "openfoam-gpu host when that host is configured and reachable, otherwise "
+        "local CPU. Explicit backend='gpu' still needs confirm=true. It never "
+        "starts EC2. "
         "For a 3D CAD pipe, create_case with template pipe_cad_3d, then "
         "generate_cad_geometry. That writes FCStd, STEP, and meter-scaled "
         "inlet/outlet/walls STLs. generate_mesh then runs blockMesh, "
@@ -901,7 +904,7 @@ def start_solver(
     solver: str | None = None,
     timeout_sec: int | None = None,
     num_procs: int = 1,
-    backend: str = "local",
+    backend: str | None = None,
     confirm: bool = False,
     use_gpu: bool = True,
 ) -> dict[str, Any]:
@@ -915,9 +918,12 @@ def start_solver(
     writes system/decomposeParDict and runs decomposePar, mpirun, then
     reconstructPar -latestTime in the same background job.
 
-    backend defaults to local. backend='gpu' runs on an already-running
-    openfoam-gpu host. The first GPU call with confirm=false returns a
-    preview. confirm=true is required to execute. This never starts EC2.
+    backend defaults to VCFD_DEFAULT_SOLVER_BACKEND (auto). auto uses the
+    Nvidia GPU on an already-running openfoam-gpu host when that host is
+    configured and reachable, and falls back to local CPU otherwise.
+    backend='gpu' runs on that host. The first explicit GPU call with
+    confirm=false returns a preview. confirm=true is required to execute
+    an explicit GPU request. This never starts EC2.
     """
     try:
         path = resolve_case_dir(_s().cases_root, case_name, must_exist=True)
@@ -925,7 +931,8 @@ def start_solver(
         return fail(str(exc))
     try:
         ranks = validate_num_procs(num_procs)
-        backend_name = validate_backend(backend)
+        requested = _s().default_solver_backend if backend is None else backend
+        backend_requested = validate_backend(requested)
     except ValueError as exc:
         return fail(str(exc))
     if not isinstance(use_gpu, bool):
@@ -954,16 +961,24 @@ def start_solver(
     except ValueError as exc:
         return fail(str(exc))
     timeout = clamp_job_timeout(timeout_sec, _s().default_job_timeout_sec)
-    if backend_name == "gpu":
+    try:
+        backend_used, fallback_reason = resolve_solver_backend(_s(), backend_requested)
+    except ValueError as exc:
+        return fail(str(exc))
+    if backend_used == "gpu":
+        gpu_confirm = confirm
+        if backend_requested == "auto" and _s().gpu_auto_confirm:
+            gpu_confirm = True
         return _start_remote_gpu_solver(
             case_name=case_name,
             path=path,
             solver_name=solver_name,
             ranks=ranks,
             timeout=timeout,
-            confirm=confirm,
+            confirm=gpu_confirm,
             use_gpu=use_gpu,
             setup_warnings=setup_warnings,
+            backend_requested=backend_requested,
         )
     parallel = ranks > 1
     commands_run: list[str] = [solver_name]
@@ -971,7 +986,11 @@ def start_solver(
         "action": "solve",
         "solver": solver_name,
         "timeout_sec": timeout,
+        "backend_requested": backend_requested,
+        "backend_used": "local",
     }
+    if fallback_reason:
+        job_meta["fallback_reason"] = fallback_reason
     try:
         if parallel:
             write_decompose_par_dict(path, ranks)
@@ -1015,6 +1034,13 @@ def start_solver(
             "I will not block; use get_job_status to monitor progress."
         )
         data = rec.to_dict()
+    data["backend_requested"] = backend_requested
+    data["backend_used"] = "local"
+    if fallback_reason:
+        data["fallback_reason"] = fallback_reason
+        summary += f" {fallback_reason}."
+    elif backend_requested == "auto":
+        summary += " Ran on local CPU."
     return ok(
         summary,
         job_id=rec.job_id,
@@ -1033,6 +1059,7 @@ def _start_remote_gpu_solver(
     confirm: bool,
     use_gpu: bool,
     setup_warnings: list[str],
+    backend_requested: str = "gpu",
 ) -> dict[str, Any]:
     settings = _s()
     try:
@@ -1048,7 +1075,7 @@ def _start_remote_gpu_solver(
     if not confirm:
         return ok(
             preview_summary(plan),
-            data=preview_data(plan),
+            data=preview_data(plan, backend_requested=backend_requested),
             warnings=setup_warnings,
         )
     try:
@@ -1060,7 +1087,11 @@ def _start_remote_gpu_solver(
             num_procs=ranks,
             use_gpu=use_gpu,
         )
-        job_meta = job_meta_for_plan(plan, timeout)
+        job_meta = job_meta_for_plan(
+            plan,
+            timeout,
+            backend_requested=backend_requested,
+        )
         if is_mock_mode(settings):
             host = plan.host or "mock-gpu-host"
             job_meta["remote_host"] = host
@@ -1106,6 +1137,8 @@ def _start_remote_gpu_solver(
     data = {
         **rec.to_dict(),
         "backend": "gpu",
+        "backend_requested": backend_requested,
+        "backend_used": "gpu",
         "remote_host": job_meta.get("remote_host"),
         "docker_image": plan.docker_image,
         "commands_run": plan.commands_run,

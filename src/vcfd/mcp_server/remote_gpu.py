@@ -29,7 +29,10 @@ from vcfd.mcp_server.parallel import (
 )
 from vcfd.mcp_server.paths import resolve_case_dir, validate_case_name
 
-BACKENDS = ("local", "gpu")
+BACKENDS = ("auto", "local", "gpu")
+AUTO_PROBE_CONNECT_TIMEOUT = 3
+FALLBACK_UNCONFIGURED = "openfoam-gpu not configured"
+FALLBACK_UNREACHABLE = "openfoam-gpu unreachable; fell back to local CPU"
 HOST_UNREACHABLE = (
     "Could not reach the remote GPU host over SSH. "
     "Verify that openfoam-gpu is running, and run ./update-aws-sg-my-ip.sh "
@@ -127,7 +130,7 @@ class RemoteGpuPlan:
 
 def validate_backend(backend: object) -> str:
     if not isinstance(backend, str) or backend not in BACKENDS:
-        raise ValueError("backend must be 'local' or 'gpu'.")
+        raise ValueError("backend must be 'auto', 'gpu', or 'local'.")
     return backend
 
 
@@ -326,6 +329,66 @@ def default_run(argv: Sequence[str], timeout: int | None) -> CommandResult:
     return CommandResult(proc.returncode, out, list(argv))
 
 
+def gpu_backend_configured(settings: Settings) -> bool:
+    """True when host and key are both set. Does not contact the host or AWS."""
+    host = (settings.gpu_host or "").strip()
+    key = (settings.gpu_ssh_key or "").strip()
+    return bool(host and key)
+
+
+def ssh_reachability_argv(
+    settings: Settings,
+    *,
+    connect_timeout: int = AUTO_PROBE_CONNECT_TIMEOUT,
+) -> list[str]:
+    host, key = require_gpu_connection(settings)
+    user = validate_gpu_user(settings.gpu_user)
+    return [
+        *ssh_base_argv(key, connect_timeout=connect_timeout),
+        f"{user}@{host}",
+        "true",
+    ]
+
+
+def probe_gpu_reachable(
+    settings: Settings,
+    *,
+    run: CommandFn = default_run,
+    connect_timeout: int = AUTO_PROBE_CONNECT_TIMEOUT,
+) -> bool:
+    """Fast SSH check against an already-running openfoam-gpu host. No AWS calls."""
+    try:
+        argv = ssh_reachability_argv(settings, connect_timeout=connect_timeout)
+    except ValueError:
+        return False
+    result = run(argv, int(connect_timeout) + 2)
+    return result.returncode == 0
+
+
+def resolve_solver_backend(
+    settings: Settings,
+    requested: str,
+    *,
+    run: CommandFn = default_run,
+) -> tuple[str, str | None]:
+    """Map auto/gpu/local to the backend that will run.
+
+    Explicit gpu and local are returned unchanged. auto prefers a configured
+    openfoam-gpu host, probes SSH in non-mock mode, and otherwise falls back
+    to local CPU. This never launches or starts EC2.
+    """
+    name = validate_backend(requested)
+    if name != "auto":
+        return name, None
+    if not gpu_backend_configured(settings):
+        return "local", FALLBACK_UNCONFIGURED
+    if is_mock_mode(settings):
+        return "gpu", None
+    if probe_gpu_reachable(settings, run=run):
+        return "gpu", None
+    return "local", FALLBACK_UNREACHABLE
+
+
 def _jailed_system_file(case_dir: Path, name: str) -> Path:
     case_root = case_dir.resolve()
     system = (case_root / "system").resolve()
@@ -441,9 +504,15 @@ def build_plan(
     )
 
 
-def preview_data(plan: RemoteGpuPlan) -> dict[str, Any]:
+def preview_data(
+    plan: RemoteGpuPlan,
+    *,
+    backend_requested: str = "gpu",
+) -> dict[str, Any]:
     return {
         "backend": "gpu",
+        "backend_requested": backend_requested,
+        "backend_used": "gpu",
         "confirm_required": True,
         "executed": False,
         "host": plan.host,
@@ -707,12 +776,19 @@ def prepare_local_case_for_gpu(
     return warnings
 
 
-def job_meta_for_plan(plan: RemoteGpuPlan, timeout_sec: int) -> dict[str, Any]:
+def job_meta_for_plan(
+    plan: RemoteGpuPlan,
+    timeout_sec: int,
+    *,
+    backend_requested: str = "gpu",
+) -> dict[str, Any]:
     meta: dict[str, Any] = {
         "action": "solve",
         "solver": plan.solver,
         "timeout_sec": timeout_sec,
         "backend": "gpu",
+        "backend_requested": backend_requested,
+        "backend_used": "gpu",
         "remote_host": plan.host,
         "docker_image": plan.docker_image,
         "commands_run": plan.commands_run,

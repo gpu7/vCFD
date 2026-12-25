@@ -17,4 +17,7 @@ def test_voice_prompt_has_proven_pipe_phrasing():
     assert "export_for_paraview" in text
     assert "laminar-pipe-flow-case2-3d-gpu" in text
     assert "brief" in text
-    assert len(text.encode()) < 8000
+    assert "Default Nvidia GPU execution" in text
+    assert 'backend="auto"' in text
+    assert "fallback_reason" in text
+    assert len(text.encode()) < 8500
