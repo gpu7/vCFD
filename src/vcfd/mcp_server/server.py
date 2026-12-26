@@ -75,6 +75,7 @@ from vcfd.mcp_server.snappy import (
     mesh_commands,
     resolve_mesher,
 )
+from vcfd.postprocess import build_run_artifacts as write_run_artifacts
 from vcfd.visualize import visualize_case as write_visualize_case
 
 mcp = FastMCP(
@@ -84,7 +85,7 @@ mcp = FastMCP(
         "(create_case with template hagen_poiseuille, set_pipe_parameters, "
         "generate_mesh, start_solver, get_job_status, summarize_results, "
         "compare_to_analytical, export_for_paraview, visualize_case, "
-        "archive_case_results). "
+        "build_run_artifacts, archive_case_results). "
         "Committed projects are listed with list_projects and copied with "
         "create_case(project=the name). "
         "Long runs return job_id; poll with get_job_status. "
@@ -746,26 +747,46 @@ def generate_mesh(
     )
 
 
+def _save_check_mesh_log(case_dir: Path, output: str) -> tuple[str | None, str | None]:
+    """Write checkMesh stdout/stderr to <case>/log.checkMesh. Returns path, error."""
+    log_path = case_dir / "log.checkMesh"
+    try:
+        log_path.write_text(output, encoding="utf-8")
+    except OSError as exc:
+        return None, f"Could not write {log_path.name}: {exc}"
+    return str(log_path), None
+
+
 @mcp.tool
 def check_mesh(case_name: str) -> dict[str, Any]:
-    """Run checkMesh and return a quality summary."""
+    """Run checkMesh and return a quality summary.
+
+    The full checkMesh output is written to ``<case>/log.checkMesh``.
+    ``data.log_path`` is that file.
+    """
     try:
         path = resolve_case_dir(_s().cases_root, case_name, must_exist=True)
     except (FileNotFoundError, ValueError) as exc:
         return fail(str(exc))
     result = _r().run(path, ["checkMesh"])
     parsed = case_ops.parse_check_mesh(result.stdout)
+    log_path, log_error = _save_check_mesh_log(path, result.stdout)
+    payload = {**parsed, "log_path": log_path}
+    warnings = [log_error] if log_error else []
     if not result.ok:
         return fail(
             f"checkMesh failed for '{case_name}'.",
-            data={"parsed": parsed, "output_tail": result.stdout[-2000:]},
+            data={"parsed": parsed, "output_tail": result.stdout[-2000:], "log_path": log_path},
+            warnings=warnings,
         )
     cells = parsed.get("cells")
     nonortho = parsed.get("max_non_orthogonality")
+    saved = f" Saved {Path(log_path).name}." if log_path else ""
     return ok(
         f"Mesh check for '{case_name}': cells={cells}, max non-orthogonality={nonortho}. "
-        f"{'Mesh OK.' if parsed.get('mesh_ok') else 'Review mesh quality carefully.'}",
-        data=parsed,
+        f"{'Mesh OK.' if parsed.get('mesh_ok') else 'Review mesh quality carefully.'}{saved}",
+        data=payload,
+        warnings=warnings,
     )
 
 
@@ -1998,6 +2019,73 @@ def visualize_case(
         time_step=time_step,
         output_name=output_name,
     )
+
+
+def _latest_solver_job_log(case_name: str) -> tuple[str | None, str | None]:
+    """Return the newest solve-job log text and solver name for a case."""
+    for job in _j().list_jobs(case_name):
+        action = job.meta.get("action") if isinstance(job.meta, dict) else None
+        solver = job.meta.get("solver") if isinstance(job.meta, dict) else None
+        if action not in {None, "solve"} and solver is None:
+            continue
+        if not job.log_path:
+            continue
+        path = Path(job.log_path)
+        if not path.is_file():
+            continue
+        text = path.read_text(encoding="utf-8", errors="replace")
+        if not text.strip():
+            continue
+        if "Solving for" not in text and "Time = " not in text:
+            continue
+        name = solver if isinstance(solver, str) and solver else None
+        return text, name
+    return None, None
+
+
+@mcp.tool
+def build_run_artifacts(case_name: str) -> dict[str, Any]:
+    """Write residuals, continuity, profile, and mesh-convergence files.
+
+    Inspects a solved workspace case and writes ``analysis/residuals.csv``,
+    ``analysis/continuity.csv``, ``analysis/profile.csv``,
+    ``analysis/mesh_convergence.json``, ``analysis/residuals.svg``, and
+    ``analysis/profile.svg`` when profile data exists. Missing optional
+    inputs are recorded as notes; the tool still writes what it can.
+    """
+    try:
+        path = resolve_case_dir(_s().cases_root, case_name, must_exist=True)
+    except (FileNotFoundError, ValueError) as exc:
+        return fail(str(exc))
+    extra_log, extra_solver = _latest_solver_job_log(case_name)
+    if extra_solver is None:
+        meta = case_ops.read_meta(path)
+        solver = meta.get("solver")
+        extra_solver = solver if isinstance(solver, str) and solver else None
+    try:
+        payload = write_run_artifacts(
+            path,
+            extra_solver_log=extra_log,
+            extra_solver_name=extra_solver,
+        )
+    except OSError as exc:
+        return fail(f"Could not write analysis artifacts for '{case_name}': {exc}")
+    notes = payload.get("notes") or []
+    mass = payload.get("mass_balance") or {}
+    relative = mass.get("relative")
+    mass_txt = (
+        f" Mass-balance relative imbalance {relative:.3g}."
+        if isinstance(relative, float)
+        else " Mass balance was not available."
+    )
+    iterations = payload.get("iterations")
+    iter_txt = f"{iterations} iterations" if iterations is not None else "unknown iterations"
+    summary = (
+        f"Wrote analysis artifacts for '{case_name}' under analysis/. "
+        f"{iter_txt}.{mass_txt}"
+    )
+    warnings = [note for note in notes if isinstance(note, str)]
+    return ok(summary, data=payload, warnings=warnings)
 
 
 @mcp.tool

@@ -12,7 +12,8 @@
 | `set_pipe_parameters` | Geometry/fluid/mesh for pipe |
 | `generate_cad_geometry` | FreeCAD pipe CAD + named meter-scaled STLs |
 | `generate_mesh` | `blockMesh`, `snappyHexMesh`, or Gmsh (`mesher="gmsh"`: STEP → MSH v2.2 → `gmshToFoam`) |
-| `check_mesh` | checkMesh summary |
+| `check_mesh` | checkMesh summary. Writes `<case>/log.checkMesh` and returns `data.log_path` |
+| `build_run_artifacts` | Write `analysis/` residuals, continuity, profile, mesh-convergence JSON, and SVG charts |
 | `start_solver` | Background solver → job_id. Default `backend="auto"` uses the Nvidia GPU on an already-running `openfoam-gpu` host when that host is configured and reachable, and falls back to local CPU otherwise. Optional `num_procs` (1–64) for parallel MPI. Explicit `backend="gpu"` still needs `confirm=true` |
 | `get_job_status` | Poll job |
 | `get_logs` | Log tail |
@@ -176,6 +177,22 @@ Samples are cell-center `Ux` bands inside an x window, with x the fastest blockM
 A `circular_pipe_3d` case is the full pipe, not the wedge. `u(r) = 2 U_mean (1 - (r/R)²)` and the centerline is `2 U_mean`. The same 80% to 90% window is the default. Each cell in the window is compared at its own radius `sqrt(y² + z²)`. Cell centres come from `constant/polyMesh` or from a `C` field when that file is present. The pressure comparison uses the gradient between the first and last cross-section stations in the window, scaled to the full length, because the inlet drop includes entry losses. Kinematic `dp/dx = -8 nu U / R²`. Cross-section pressure means are volume-weighted when cell volumes are available; otherwise they are unweighted and the result says so. The client response leaves out the per-cell `points` list. `points_omitted` is that count, and the full list stays in `validation.json`. `set_pipe_parameters` is refused so the O-grid is not rewritten as a wedge.
 
 The short cylinder demo (`create_case` → `generate_mesh` → `check_mesh` → `start_solver` → `summarize_results` → `export_for_paraview`) is in [aeroacoustics.md](aeroacoustics.md). The tandem baseline plus the 30 m/s adaptation is in [demos/tandem-adapted/README.md](demos/tandem-adapted/README.md). `create_adapted_case` and `stage_gpu_run` are the adaptation and GPU staging steps. Staging does not launch an instance.
+
+## `check_mesh`
+
+Runs `checkMesh` and returns cell count, max non-orthogonality, and whether the log contains `Mesh OK`. The full stdout/stderr is written to `<case>/log.checkMesh` on every call, including a failed check. `data.log_path` is that file. `archive_case_results` already copies `log.*`, so the mesh log is included in a compact results bundle.
+
+## `build_run_artifacts`
+
+`build_run_artifacts(case_name)` inspects a solved workspace case and writes compact analysis files under `<case>/analysis/`:
+
+- `residuals.csv` — first-solve initial and final residuals per iteration, parsed from `log.simpleFoam`, `log.pimpleFoam`, `log.icoFoam`, or another solver log in the case. If the case has no solver log, the latest solve-job log is copied to `log.<solver>` first.
+- `continuity.csv` — local, global, and cumulative continuity errors per iteration.
+- `profile.csv` — from `validation.json` `points` or `radial_bins`, otherwise from `figures/*_profile.csv`. The file is still written when no profile exists.
+- `mesh_convergence.json` — `checkMesh` status, iteration count, final residuals versus `system/fvSolution` `residualControl`, last continuity errors, and inlet/outlet mass balance from `postProcessing/` `surfaceFieldValue` output or solver-log `surfaceFieldValue` lines.
+- `residuals.svg`, and `profile.svg` when profile data exists.
+
+Missing optional inputs are recorded as notes. The tool does not fail just because `log.checkMesh`, `validation.json`, or mass-flux output is absent. Case templates and committed project dictionaries record inlet and outlet `phi` with OpenFOAM v2506 `surfaceFieldValue` function objects.
 
 ## `archive_case_results`
 

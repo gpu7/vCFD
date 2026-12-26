@@ -59,7 +59,7 @@ minmaxdomain
 {
     type fieldMinMax;
 
-    functionObjectLibs ("libfieldFunctionObjects.so");
+    libs            (fieldFunctionObjects);
 
     enabled true; //true or false
 
@@ -78,8 +78,8 @@ minmaxdomain
 ///////////////////////////////////////////////////////////////////////////
 inMassFlow
 {
-    type            surfaceRegion;
-    functionObjectLibs ("libfieldFunctionObjects.so");
+    type            surfaceFieldValue;
+    libs            (fieldFunctionObjects);
     enabled         true;
 
     //writeControl     outputTime;
@@ -105,8 +105,8 @@ inMassFlow
 ///////////////////////////////////////////////////////////////////////////
 outMassFlow
 {
-    type            surfaceRegion;
-    functionObjectLibs ("libfieldFunctionObjects.so");
+    type            surfaceFieldValue;
+    libs            (fieldFunctionObjects);
     enabled         true;
 
     //writeControl     outputTime;
@@ -133,8 +133,8 @@ outMassFlow
 
 inPre
 {
-    type            surfaceRegion;
-    functionObjectLibs ("libfieldFunctionObjects.so");
+    type            surfaceFieldValue;
+    libs            (fieldFunctionObjects);
     enabled         true;
 
     //writeControl     outputTime;
@@ -182,8 +182,8 @@ weightedAverage
 
 outMax
 {
-    type            surfaceRegion;
-    functionObjectLibs ("libfieldFunctionObjects.so");
+    type            surfaceFieldValue;
+    libs            (fieldFunctionObjects);
     enabled         true;
 
     //writeControl     outputTime;
