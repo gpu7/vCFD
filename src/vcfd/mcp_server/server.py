@@ -102,6 +102,7 @@ mcp = FastMCP(
         "Always confirm before delete_case or clean_case with confirm=true. "
         "archive_case_results defaults to confirm=false and returns a preview. "
         "confirm=true writes a compact results bundle; open_pr=true then opens a PR. "
+        "deliverables=true also writes HANDOFF.md and REPORT.pdf. "
         "visualize_case writes a ParaView script under figures/. mode='gui' opens "
         "the interactive window; mode='batch' writes a PNG, and a CSV when "
         "plot_over_line is requested. "
@@ -187,11 +188,7 @@ def list_projects() -> dict[str, Any]:
         )
     parts = []
     for item in items:
-        detail = ", ".join(
-            bit
-            for bit in (item.get("geometry"), item.get("application"))
-            if bit
-        )
+        detail = ", ".join(bit for bit in (item.get("geometry"), item.get("application")) if bit)
         parts.append(f"{item['name']} ({detail})" if detail else item["name"])
     return ok(
         f"Found {len(items)} project(s): {', '.join(parts)}.",
@@ -296,9 +293,7 @@ def _create_from_project(
     meta = case_ops.read_meta(path)
     solver_name = meta.get("solver") or "simpleFoam"
     if template != "hagen_poiseuille":
-        warnings.append(
-            f"Template '{template}' was not used because project '{project}' was set."
-        )
+        warnings.append(f"Template '{template}' was not used because project '{project}' was set.")
     summary = (
         f"Created case '{name}' from project '{project}'. "
         f"Solver is {solver_name}. "
@@ -422,9 +417,7 @@ def clean_case(case_name: str, confirm: bool = False) -> dict[str, Any]:
     Requires confirm=true.
     """
     if not confirm:
-        return fail(
-            f"Refusing to clean '{case_name}' without confirm=true."
-        )
+        return fail(f"Refusing to clean '{case_name}' without confirm=true.")
     try:
         path = resolve_case_dir(_s().cases_root, case_name, must_exist=True)
         removed = case_ops.clean_case(path)
@@ -1217,9 +1210,8 @@ def get_job_status(job_id: str | None = None, case_name: str | None = None) -> d
             return fail(f"Unknown job_id '{job_id}'.")
         log_tail = _j().tail_log(job_id, lines=15)
         residuals = case_ops.parse_residuals_from_log(log_tail)
-        summary = (
-            f"Job {job_id} for case '{rec.case_name}' is {rec.state.value}."
-            + (f" Error: {rec.error}" if rec.error else "")
+        summary = f"Job {job_id} for case '{rec.case_name}' is {rec.state.value}." + (
+            f" Error: {rec.error}" if rec.error else ""
         )
         return ok(
             summary,
@@ -1382,9 +1374,7 @@ def summarize_results(case_name: str, brief: bool = True) -> dict[str, Any]:
     acoustics = physics.get("acoustics")
     max_residual = _max_residual_for_case(case_name)
     if (not latest or latest in {"0", "0.orig"}) and not curle:
-        summary = (
-            f"Case '{case_name}' has no solved time directories yet. Run start_solver first."
-        )
+        summary = f"Case '{case_name}' has no solved time directories yet. Run start_solver first."
         if acoustics == "curle":
             summary += " Curle observer files are not in postProcessing yet."
         full = ok(summary, data={**status, "curle": curle})
@@ -1394,10 +1384,7 @@ def summarize_results(case_name: str, brief: bool = True) -> dict[str, Any]:
     p = _pipe_from_params(params)
     dp = pressure_drop(p) if p else None
     shown = latest if latest and latest not in {"0", "0.orig"} else "none"
-    summary = (
-        f"Case '{case_name}' latest time is {shown}. "
-        f"Meshed: {status['meshed']}. "
-    )
+    summary = f"Case '{case_name}' latest time is {shown}. Meshed: {status['meshed']}. "
     if p and dp is not None:
         summary += (
             f"Expected analytical pressure drop is about {dp:.4g} Pa for bulk velocity "
@@ -1525,8 +1512,7 @@ def compare_to_analytical(
         )
     p = _pipe_from_params(params)
     is_curle = (
-        physics.get("acoustics") == "curle"
-        or meta.get("template") == "cylinder_aeroacoustic"
+        physics.get("acoustics") == "curle" or meta.get("template") == "cylinder_aeroacoustic"
     )
     if not p and is_curle:
         return publish(
@@ -1578,9 +1564,7 @@ def compare_to_analytical(
     except (OSError, ValueError) as exc:
         return publish(
             path,
-            fail(
-                f"Could not read solved fields for '{case_name}' at time {latest}: {exc}"
-            ),
+            fail(f"Could not read solved fields for '{case_name}' at time {latest}: {exc}"),
         )
 
     pct = 100.0 * cmp["max_rel_error"]
@@ -1601,9 +1585,7 @@ def compare_to_analytical(
     warnings: list[str] = []
     if not validating:
         summary = "Mock OpenFOAM result is non-validating. " + summary
-        warnings.append(
-            "OpenFOAM mode is mock, so this comparison is non-validating."
-        )
+        warnings.append("OpenFOAM mode is mock, so this comparison is non-validating.")
     if not cmp["laminar_ok"]:
         warnings.append(
             "Reynolds number is above the typical laminar range; "
@@ -1949,9 +1931,7 @@ def export_for_paraview(
                         paraview_opened = True
                         paraview_command = command
                         paraview_tried = command
-                        parts.append(
-                            f"Opened ParaView on {target} in wireframe, solid color."
-                        )
+                        parts.append(f"Opened ParaView on {target} in wireframe, solid color.")
                     elif script_warning:
                         warnings.append(script_warning)
                 if not paraview_opened:
@@ -2126,10 +2106,7 @@ def build_run_artifacts(case_name: str) -> dict[str, Any]:
     )
     iterations = payload.get("iterations")
     iter_txt = f"{iterations} iterations" if iterations is not None else "unknown iterations"
-    summary = (
-        f"Wrote analysis artifacts for '{case_name}' under analysis/. "
-        f"{iter_txt}.{mass_txt}"
-    )
+    summary = f"Wrote analysis artifacts for '{case_name}' under analysis/. {iter_txt}.{mass_txt}"
     warnings = [note for note in notes if isinstance(note, str)]
     return ok(summary, data=payload, warnings=warnings)
 
@@ -2144,6 +2121,7 @@ def archive_case_results(
     open_pr: bool = True,
     auto_merge: bool = False,
     confirm: bool = False,
+    deliverables: bool = False,
 ) -> dict[str, Any]:
     """Archive a compact results bundle under cases/projects/<project>/results/.
 
@@ -2154,8 +2132,9 @@ def archive_case_results(
     results/<project>/<date>_<label> in an isolated git worktree and a GitHub
     PR against master, without switching the caller's checkout.
     auto_merge=true requests squash auto-merge after the PR is opened.
-    Heavy time directories, VTK, processor folders, and oversized files
-    are never copied.
+    deliverables=true also writes HANDOFF.md and REPORT.pdf into the
+    archived results directory. Heavy time directories, VTK, processor
+    folders, and oversized files are never copied.
     """
     return write_archive_case_results(
         _s(),
@@ -2167,6 +2146,7 @@ def archive_case_results(
         open_pr=open_pr,
         auto_merge=auto_merge,
         confirm=confirm,
+        deliverables=deliverables,
     )
 
 

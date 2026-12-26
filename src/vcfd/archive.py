@@ -20,6 +20,7 @@ from pathlib import Path
 from typing import Any
 
 from vcfd.config import OpenFOAMMode, Settings
+from vcfd.deliverables import write_client_deliverables
 from vcfd.mcp_server.responses import fail, ok
 
 PROJECT_NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$")
@@ -32,7 +33,7 @@ MAX_NOTES_CHARS = 2000
 LOG_TAIL_BYTES = MAX_FILE_BYTES
 
 ROOT_JSON_NAMES = frozenset({"job.json", "vcfd.json", "validation.json"})
-ANALYSIS_SUFFIXES = frozenset({".csv", ".json", ".md", ".txt", ".png", ".svg"})
+ANALYSIS_SUFFIXES = frozenset({".csv", ".json", ".md", ".txt", ".png", ".svg", ".dat", ".pdf"})
 ANALYSIS_DIRS = ("postProcessing", "figures", "analysis", "renders")
 BLOCKED_DIR_NAMES = frozenset({"vtk", "polymesh", "dynamiccode"})
 BLOCKED_SUFFIXES = frozenset(
@@ -86,6 +87,7 @@ class ArchivePlan:
     summary_notes: str = ""
     open_pr: bool = True
     auto_merge: bool = False
+    deliverables: bool = False
     total_bytes: int = 0
 
 
@@ -480,6 +482,8 @@ def render_results_md(plan: ArchivePlan) -> str:
     stamp = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
     included = [item.dest_relative for item in plan.files]
     included.append("RESULTS.md")
+    if plan.deliverables:
+        included.extend(["HANDOFF.md", "REPORT.pdf"])
     notes = plan.summary_notes.strip()
     body = [
         f"# {plan.project_name} — {plan.run_label} {plan.run_date}",
@@ -527,11 +531,7 @@ def _update_case_yaml(path: Path, project_name: str, dest_rel: str, run_date: st
     status = f"results archived {run_date}"
     if not path.is_file():
         path.write_text(
-            (
-                f"name: {project_name}\n"
-                f"status: {status}\n"
-                f"latest_results: {latest}\n"
-            ),
+            (f"name: {project_name}\nstatus: {status}\nlatest_results: {latest}\n"),
             encoding="utf-8",
         )
         return
@@ -557,9 +557,7 @@ def _update_readme(
     path: Path, project_name: str, folder_name: str, run_date: str, label: str
 ) -> None:
     marker = f"results/{folder_name}/"
-    bullet = (
-        f"- `{run_date}` `{label}`: [`{marker}RESULTS.md`]({marker}RESULTS.md)"
-    )
+    bullet = f"- `{run_date}` `{label}`: [`{marker}RESULTS.md`]({marker}RESULTS.md)"
     if not path.is_file():
         path.write_text(
             f"# {project_name}\n\n## Results\n\n{bullet}\n",
@@ -586,6 +584,7 @@ def build_plan(
     summary_notes: str = "",
     open_pr: bool = True,
     auto_merge: bool = False,
+    deliverables: bool = False,
 ) -> ArchivePlan:
     project = validate_project_name(project_name)
     label = validate_run_label(run_label)
@@ -627,8 +626,19 @@ def build_plan(
         summary_notes=notes,
         open_pr=open_pr,
         auto_merge=auto_merge,
+        deliverables=deliverables,
         total_bytes=total,
     )
+
+
+def _deliverable_paths(plan: ArchivePlan) -> dict[str, Any]:
+    if not plan.deliverables:
+        return {"deliverables": False}
+    return {
+        "deliverables": True,
+        "report_pdf": f"{plan.dest_rel}/REPORT.pdf",
+        "handoff_md": f"{plan.dest_rel}/HANDOFF.md",
+    }
 
 
 def preview_payload(plan: ArchivePlan) -> dict[str, Any]:
@@ -660,6 +670,8 @@ def preview_payload(plan: ArchivePlan) -> dict[str, Any]:
         "total_bytes": plan.total_bytes,
         "max_file_bytes": MAX_FILE_BYTES,
         "max_bundle_bytes": MAX_BUNDLE_BYTES,
+        "deliverables": plan.deliverables,
+        "generated_files": ["HANDOFF.md", "REPORT.pdf"] if plan.deliverables else [],
     }
 
 
@@ -672,6 +684,11 @@ def preview_summary(plan: ArchivePlan) -> str:
         f"{n_files} file(s) would be copied ({plan.total_bytes} bytes), "
         f"{n_skip} skipped. Call again with confirm=true to write the bundle"
         + (f" and {action}." if plan.open_pr else ".")
+        + (
+            " deliverables=true will also write HANDOFF.md and REPORT.pdf."
+            if plan.deliverables
+            else ""
+        )
         + " Dry-run writes nothing."
     )
 
@@ -691,6 +708,18 @@ def write_bundle(plan: ArchivePlan) -> list[str]:
     results_md = dest / "RESULTS.md"
     results_md.write_text(render_results_md(plan), encoding="utf-8")
     written.append("RESULTS.md")
+    if plan.deliverables:
+        write_client_deliverables(
+            dest,
+            case_dir=plan.case_dir,
+            project_name=plan.project_name,
+            case_name=plan.case_name,
+            run_label=plan.run_label,
+            run_date=plan.run_date,
+            summary_notes=plan.summary_notes,
+            included_files=written,
+        )
+        written.extend(["HANDOFF.md", "REPORT.pdf"])
 
     project_dir = plan.dest_dir.parent.parent
     project_dir.mkdir(parents=True, exist_ok=True)
@@ -974,6 +1003,7 @@ def archive_case_results(
     open_pr: bool = True,
     auto_merge: bool = False,
     confirm: bool = False,
+    deliverables: bool = False,
     run: CommandRunner | None = None,
 ) -> dict[str, Any]:
     runner = run or default_run
@@ -983,6 +1013,8 @@ def archive_case_results(
         return fail("open_pr must be true or false.")
     if not isinstance(auto_merge, bool):
         return fail("auto_merge must be true or false.")
+    if not isinstance(deliverables, bool):
+        return fail("deliverables must be true or false.")
     try:
         plan = build_plan(
             settings,
@@ -993,6 +1025,7 @@ def archive_case_results(
             summary_notes=summary_notes,
             open_pr=open_pr,
             auto_merge=auto_merge,
+            deliverables=deliverables,
         )
     except (FileNotFoundError, ValueError) as exc:
         return fail(str(exc))
@@ -1020,11 +1053,14 @@ def archive_case_results(
             "branch": plan.branch,
             "mock": mock,
         }
+        data.update(_deliverable_paths(plan))
         data.update(git_data)
         summary = (
             f"Archived compact results for '{plan.case_name}' into {plan.dest_rel}. "
             f"Pull request {git_data['pr_url']} on branch {git_data['branch']}."
         )
+        if plan.deliverables:
+            summary += " Wrote HANDOFF.md and REPORT.pdf."
         if auto_merge:
             summary += " Auto-merge was requested."
         return ok(summary, data=data)
@@ -1041,12 +1077,15 @@ def archive_case_results(
         "branch": plan.branch if open_pr else None,
         "mock": mock,
     }
+    data.update(_deliverable_paths(plan))
     if not open_pr:
-        return ok(
+        summary = (
             f"Archived compact results for '{plan.case_name}' into {plan.dest_rel}. "
-            "No git branch or pull request was created.",
-            data=data,
+            "No git branch or pull request was created."
         )
+        if plan.deliverables:
+            summary += " Wrote HANDOFF.md and REPORT.pdf."
+        return ok(summary, data=data)
 
     try:
         git_data = execute_git_pr(plan, run=runner, mock=mock)
@@ -1057,6 +1096,8 @@ def archive_case_results(
         f"Archived compact results for '{plan.case_name}' into {plan.dest_rel}. "
         f"Pull request {git_data['pr_url']} on branch {git_data['branch']}."
     )
+    if plan.deliverables:
+        summary += " Wrote HANDOFF.md and REPORT.pdf."
     if mock:
         summary += " Mock mode recorded the git and gh commands and did not push."
     if auto_merge:
