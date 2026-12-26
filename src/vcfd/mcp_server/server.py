@@ -75,6 +75,8 @@ from vcfd.mcp_server.snappy import (
     mesh_commands,
     resolve_mesher,
 )
+from vcfd.paraview_render import paraview_capture as write_paraview_capture
+from vcfd.paraview_render import validate_preset
 from vcfd.postprocess import build_run_artifacts as write_run_artifacts
 from vcfd.visualize import visualize_case as write_visualize_case
 
@@ -85,7 +87,7 @@ mcp = FastMCP(
         "(create_case with template hagen_poiseuille, set_pipe_parameters, "
         "generate_mesh, start_solver, get_job_status, summarize_results, "
         "compare_to_analytical, export_for_paraview, visualize_case, "
-        "build_run_artifacts, archive_case_results). "
+        "paraview_capture, build_run_artifacts, archive_case_results). "
         "Committed projects are listed with list_projects and copied with "
         "create_case(project=the name). "
         "Long runs return job_id; poll with get_job_status. "
@@ -103,6 +105,8 @@ mcp = FastMCP(
         "visualize_case writes a ParaView script under figures/. mode='gui' opens "
         "the interactive window; mode='batch' writes a PNG, and a CSV when "
         "plot_over_line is requested. "
+        "paraview_capture preset='deliverables' writes velocity_slice.png, "
+        "pressure_slice.png, and mesh_overview.png under renders/. "
         "start_solver defaults to backend='auto': Nvidia GPU on an already-running "
         "openfoam-gpu host when that host is configured and reachable, otherwise "
         "local CPU. Explicit backend='gpu' still needs confirm=true. It never "
@@ -1996,6 +2000,7 @@ def visualize_case(
     slice_axis: str = "z",
     time_step: str = "latest",
     output_name: str | None = None,
+    preset: str | None = None,
 ) -> dict[str, Any]:
     """Write a ParaView view script and open the GUI or render a batch PNG.
 
@@ -2005,8 +2010,21 @@ def visualize_case(
     paraview --script=<script> without waiting. mode="batch" runs pvbatch and
     writes figures/<output_name>.png, plus a CSV profile when plot_over_line is
     requested. Mock mode writes the script and placeholder figures without
-    ParaView.
+    ParaView. preset="deliverables" writes the three-PNG publication bundle
+    under renders/ instead of a single figures/ view.
     """
+    if preset is not None and preset != "":
+        try:
+            chosen = validate_preset(preset)
+        except ValueError as exc:
+            return fail(str(exc))
+        if chosen == "deliverables":
+            return write_paraview_capture(
+                _s(),
+                case_dir=case_dir,
+                preset="deliverables",
+                time_step=time_step,
+            )
     return write_visualize_case(
         _s(),
         case_dir=case_dir,
@@ -2018,6 +2036,34 @@ def visualize_case(
         slice_axis=slice_axis,
         time_step=time_step,
         output_name=output_name,
+    )
+
+
+@mcp.tool
+def paraview_capture(
+    case_dir: str,
+    preset: str = "deliverables",
+    output_dir: str | None = None,
+    time_step: str = "latest",
+    dry_run: bool = False,
+) -> dict[str, Any]:
+    """Render a ParaView PNG preset for a solved case.
+
+    preset="deliverables" writes velocity_slice.png, pressure_slice.png, and
+    mesh_overview.png at 1920x1080. The default output directory is
+    <case>/renders/. Missing U or p skips that slice and records a warning.
+    output_dir is jailed to the case directory. Mock mode writes placeholder
+    PNGs and the real pvbatch script. dry_run writes the script and reports
+    planned paths without rendering.
+    """
+    return write_paraview_capture(
+        _s(),
+        case_dir=case_dir,
+        preset=preset,
+        output_dir=output_dir,
+        time_step=time_step,
+        dry_run=dry_run,
+        jail_output=True,
     )
 
 

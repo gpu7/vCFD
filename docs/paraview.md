@@ -49,3 +49,13 @@ Bucket default: `vcfd-projects`, prefix `paraview/`. Override with `VCFD_S3_BUCK
    - **Plot Over Line** from axis (r=0) to wall (r=R) for Ux(r)
    - **Glyph** for velocity vectors
 5. Analytical Hagen–Poiseuille: Ux(r) = 2 U_bulk (1 − (r/R)²); compare with `compare_to_analytical`.
+
+## Publication PNG bundle
+
+`paraview_capture(preset="deliverables")` or:
+
+```bash
+uv run python scripts/paraview_render.py cases/workspace/<case> --preset deliverables
+```
+
+writes `velocity_slice.png`, `pressure_slice.png`, and `mesh_overview.png` under `<case>/renders/` at 1920×1080. Mock mode writes placeholder PNGs.
