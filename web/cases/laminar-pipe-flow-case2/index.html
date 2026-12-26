@@ -15,6 +15,7 @@
         <a href="#figures">Figures</a>
         <a href="#validation">Validation</a>
         <a href="#workflow">Workflow</a>
+        <a href="#deliverables">Deliverables</a>
       </div>
     </nav>
 
@@ -524,6 +525,69 @@
           <a href="https://github.com/gpu7/vCFD/tree/master/cases/projects/laminar-pipe-flow-case2/results/2026-12-16_voice_run">results/2026-12-16_voice_run</a>
         </li>
       </ul>
+
+      <h2 id="deliverables">Client Deliverables Demonstrated</h2>
+      <p class="note">
+        vCFD provides CFD simulation and modeling services and does not
+        provide licensed professional engineering (PE) design or stamping.
+      </p>
+      <p>
+        The six items below are the vCFD Standard Deliverables Package,
+        shown from the archived 16 December 2026 voice run.
+      </p>
+      <ol>
+        <li>
+          <strong>CFD Simulation Report (PDF).</strong>
+          This page is the report-style narrative: setup, boundary
+          conditions, planar Poiseuille findings, and the disclaimer
+          above. Clients receive that narrative as a PDF.
+        </li>
+        <li>
+          <strong>Quantitative Summary &amp; Profile Data (CSV).</strong>
+          Archived analysis tables:
+          <a href="https://github.com/gpu7/vCFD/blob/master/cases/projects/laminar-pipe-flow-case2/results/2026-12-16_voice_run/analysis/outlet_profile.csv">outlet_profile.csv</a>,
+          <a href="https://github.com/gpu7/vCFD/blob/master/cases/projects/laminar-pipe-flow-case2/results/2026-12-16_voice_run/analysis/profile_x9.95_cells.csv">profile_x9.95_cells.csv</a>,
+          and
+          <a href="https://github.com/gpu7/vCFD/blob/master/cases/projects/laminar-pipe-flow-case2/results/2026-12-16_voice_run/analysis/residuals.csv">residuals.csv</a>.
+          This run does not archive <code>timing.csv</code>.
+        </li>
+        <li>
+          <strong>Publication-Ready ParaView Visuals (PNG).</strong>
+          Offline SVG validation charts are shown above: outlet Ux(y)
+          and SIMPLE residuals. ParaView PNG renders were not archived
+          for the 16 December 2026 run. The VTK export stayed on the
+          run machine and is not in Git.
+        </li>
+        <li>
+          <strong>Mesh &amp; Convergence Proof.</strong>
+          No <code>blockMesh</code> or <code>checkMesh</code> logs were
+          found for this collection, so mesh quality metrics are not
+          available. The mesh is evidenced by <code>polyMesh</code>
+          (1,000 cells, 2,222 points). SIMPLE
+          <code>residualControl</code> is 1e-4. The solver log records
+          <code>SIMPLE solution converged in 108 iterations</code>.
+          Final initial residuals at iteration 108: Ux 3.513443e-05,
+          Uy 9.9603816e-05, p 1.1547183e-05, all below 1e-4.
+          Cumulative continuity error at 108 is 1.1895418e-06. Outlet
+          mean Ux is 1.0000094 m/s. The tutorial
+          <code>surfaceRegion</code> mass-flow monitors produced no
+          output on OpenFOAM v2506.
+        </li>
+        <li>
+          <strong>Reproducible OpenFOAM Case &amp; Mesh Archive.</strong>
+          Project and results:
+          <a href="https://github.com/gpu7/vCFD/tree/master/cases/projects/laminar-pipe-flow-case2">cases/projects/laminar-pipe-flow-case2</a>.
+          Paying clients receive the full compressed
+          <code>.tar.zst</code> / <code>.tar.gz</code> OpenFOAM case and
+          mesh archive upon full payment. Reusable automation and AI
+          workflow scripts remain vCFD IP.
+        </li>
+        <li>
+          <strong>Handoff &amp; Walkthrough.</strong>
+          Written handoff notes are included on Tier 1. A 30–60 minute
+          review call is included on Tier 2.
+        </li>
+      </ol>
     </main>
 
     <footer class="site-footer">

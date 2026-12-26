@@ -13,6 +13,27 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 WEB = ROOT / "web"
 SCRIPT = ROOT / "scripts" / "preview_web.sh"
+GITHUB_REPO_PREFIXES = (
+    "https://github.com/gpu7/vCFD/blob/master/",
+    "https://github.com/gpu7/vCFD/tree/master/",
+)
+DELIVERABLE_TITLES = (
+    "CFD Simulation Report (PDF)",
+    "Quantitative Summary &amp; Profile Data (CSV)",
+    "Publication-Ready ParaView Visuals (PNG)",
+    "Mesh &amp; Convergence Proof",
+    "Reproducible OpenFOAM Case &amp; Mesh Archive",
+    "Handoff &amp; Walkthrough",
+)
+DISCLAIMER = (
+    "vCFD provides CFD simulation and modeling services and does not "
+    "provide licensed professional engineering (PE) design or stamping."
+)
+CASE_PAGES = (
+    WEB / "cases" / "laminar-pipe-flow-case2" / "index.html",
+    WEB / "cases" / "laminar-pipe-flow-case2-3d" / "index.html",
+)
+TEMPLATE_PAGE = WEB / "cases" / "_template" / "index.html"
 
 REQUIRED = [
     WEB / "assets" / "style.css",
@@ -89,6 +110,7 @@ def test_preview_script_is_executable_and_parses() -> None:
     "html_path",
     [
         WEB / "index.html",
+        TEMPLATE_PAGE,
         WEB / "cases" / "laminar-pipe-flow-case2" / "index.html",
         WEB / "cases" / "laminar-pipe-flow-case2-3d" / "index.html",
     ],
@@ -104,3 +126,114 @@ def test_local_relative_links_resolve(html_path: Path) -> None:
         if not target.exists():
             unresolved.append(url)
     assert unresolved == []
+
+
+def _github_repo_path(url: str) -> Path | None:
+    for prefix in GITHUB_REPO_PREFIXES:
+        if url.startswith(prefix):
+            relative = unquote(urlparse(url).path[len(urlparse(prefix).path) :])
+            return (ROOT / relative).resolve()
+    return None
+
+
+@pytest.mark.parametrize(
+    "html_path",
+    [
+        WEB / "index.html",
+        *CASE_PAGES,
+    ],
+)
+def test_github_archive_links_exist_on_disk(html_path: Path) -> None:
+    parser = _LinkParser()
+    parser.feed(html_path.read_text(encoding="utf-8"))
+    missing: list[str] = []
+    for url in parser.urls:
+        target = _github_repo_path(url)
+        if target is None:
+            continue
+        if ROOT.resolve() not in target.parents and target != ROOT.resolve():
+            missing.append(url)
+            continue
+        if not target.exists():
+            missing.append(url)
+    assert missing == []
+
+
+@pytest.mark.parametrize("html_path", [*CASE_PAGES, TEMPLATE_PAGE])
+def test_client_deliverables_section_and_disclaimer(html_path: Path) -> None:
+    text = html_path.read_text(encoding="utf-8")
+    collapsed = " ".join(text.split())
+    assert 'id="deliverables"' in text
+    assert "Client Deliverables Demonstrated" in text
+    assert DISCLAIMER in collapsed
+    for title in DELIVERABLE_TITLES:
+        assert title in text
+    remainder = collapsed.replace(DISCLAIMER, "")
+    assert "PE-stamped" not in remainder
+    assert "engineering design" not in remainder
+    assert "professional engineering" not in remainder
+
+
+def test_case2_deliverable_csv_links_match_archive() -> None:
+    text = (WEB / "cases" / "laminar-pipe-flow-case2" / "index.html").read_text(
+        encoding="utf-8"
+    )
+    archive = (
+        ROOT
+        / "cases"
+        / "projects"
+        / "laminar-pipe-flow-case2"
+        / "results"
+        / "2026-12-16_voice_run"
+        / "analysis"
+    )
+    for name in (
+        "outlet_profile.csv",
+        "profile_x9.95_cells.csv",
+        "residuals.csv",
+    ):
+        assert (archive / name).is_file()
+        assert name in text
+    assert "timing.csv" in text
+    assert not (
+        ROOT
+        / "cases"
+        / "projects"
+        / "laminar-pipe-flow-case2"
+        / "results"
+        / "2026-12-16_voice_run"
+        / "timing.csv"
+    ).exists()
+
+
+def test_case2_3d_deliverable_csv_links_match_archive() -> None:
+    text = (WEB / "cases" / "laminar-pipe-flow-case2-3d" / "index.html").read_text(
+        encoding="utf-8"
+    )
+    timing = (
+        ROOT
+        / "cases"
+        / "projects"
+        / "laminar-pipe-flow-case2-3d"
+        / "results"
+        / "2026-12-23_gpu_campaign"
+        / "timing.csv"
+    )
+    assert timing.is_file()
+    assert "timing.csv" in text
+    project = ROOT / "cases" / "projects" / "laminar-pipe-flow-case2-3d"
+    for name in (
+        "outlet_profile.csv",
+        "profile_x9.95_cells.csv",
+        "residuals.csv",
+    ):
+        assert name in text
+        assert list(project.rglob(name)) == []
+
+
+def test_meta_strip_stays_stacked() -> None:
+    css = (WEB / "assets" / "style.css").read_text(encoding="utf-8")
+    assert "flex-direction: column;" in css
+    for html_path in CASE_PAGES:
+        text = html_path.read_text(encoding="utf-8")
+        assert '<div class="meta-strip">' in text

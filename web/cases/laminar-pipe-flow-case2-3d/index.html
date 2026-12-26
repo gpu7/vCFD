@@ -16,6 +16,7 @@
         <a href="#validation">Validation</a>
         <a href="#gpu">GPU</a>
         <a href="#workflow">Workflow</a>
+        <a href="#deliverables">Deliverables</a>
       </div>
     </nav>
 
@@ -537,6 +538,73 @@
           <a href="https://github.com/gpu7/vCFD/tree/master/cases/projects/laminar-pipe-flow-case2-3d/results/2026-12-23_gpu_campaign">results/2026-12-23_gpu_campaign</a>
         </li>
       </ul>
+
+      <h2 id="deliverables">Client Deliverables Demonstrated</h2>
+      <p class="note">
+        vCFD provides CFD simulation and modeling services and does not
+        provide licensed professional engineering (PE) design or stamping.
+      </p>
+      <p>
+        The six items below are the vCFD Standard Deliverables Package,
+        shown from the archived records of this case.
+      </p>
+      <ol>
+        <li>
+          <strong>CFD Simulation Report (PDF).</strong>
+          This page is the report-style narrative: setup, boundary
+          conditions, Hagen–Poiseuille findings, and the disclaimer above.
+          Clients receive that narrative as a PDF.
+        </li>
+        <li>
+          <strong>Quantitative Summary &amp; Profile Data (CSV).</strong>
+          The archived campaign table is
+          <a href="https://github.com/gpu7/vCFD/blob/master/cases/projects/laminar-pipe-flow-case2-3d/results/2026-12-23_gpu_campaign/timing.csv">timing.csv</a>.
+          This project does not archive <code>outlet_profile.csv</code>,
+          <code>profile_x9.95_cells.csv</code>, or
+          <code>residuals.csv</code>. Hagen–Poiseuille numbers for the
+          25 December 2026 round-trip are in
+          <a href="https://github.com/gpu7/vCFD/blob/master/cases/projects/laminar-pipe-flow-case2-3d/results/2026-12-25_pipe3d_roundtrip3_gpu_v2/validation.json">validation.json</a>.
+        </li>
+        <li>
+          <strong>Publication-Ready ParaView Visuals (PNG).</strong>
+          The figures above are the archived ParaView PNGs: axial Ux on
+          the z = 0 plane and outlet Ux at x = 10 m, both from the 300k
+          GPU solve at iteration 220. Streamline and vorticity PNGs were
+          not archived for this case. <code>timing.svg</code> is a
+          campaign wall-clock chart.
+        </li>
+        <li>
+          <strong>Mesh &amp; Convergence Proof.</strong>
+          The 25 December 2026 round-trip archive has no
+          <code>checkMesh</code> log. Campaign run records from
+          23 December 2026 report <code>checkMesh</code> passed, Mesh OK,
+          and 0 failed checks at 50,000, 99,710, and 299,700 cells
+          (<a href="https://github.com/gpu7/vCFD/tree/master/cases/projects/laminar-pipe-flow-case2-3d/results/2026-12-23_gpu_campaign/campaign_run_records">campaign_run_records</a>).
+          SIMPLE <code>residualControl</code> is 1e-4. The round-trip GPU
+          log records
+          <code>SIMPLE solution converged in 126 iterations</code>.
+          Final initial residuals at iteration 126: Ux 3.1188966e-05,
+          Uy 9.7300349e-05, Uz 9.7301909e-05, p 1.1034236e-05, all below
+          1e-4. Cumulative continuity error at 126 is -1.7643969e-08.
+          Campaign <code>mass_balance_rel</code> is null because inlet
+          and outlet flux were not recorded. The validation summary uses
+          mean velocity 1 m/s.
+        </li>
+        <li>
+          <strong>Reproducible OpenFOAM Case &amp; Mesh Archive.</strong>
+          Project and results:
+          <a href="https://github.com/gpu7/vCFD/tree/master/cases/projects/laminar-pipe-flow-case2-3d">cases/projects/laminar-pipe-flow-case2-3d</a>.
+          Paying clients receive the full compressed
+          <code>.tar.zst</code> / <code>.tar.gz</code> OpenFOAM case and
+          mesh archive upon full payment. Reusable automation and AI
+          workflow scripts remain vCFD IP.
+        </li>
+        <li>
+          <strong>Handoff &amp; Walkthrough.</strong>
+          Written handoff notes are included on Tier 1. A 30–60 minute
+          review call is included on Tier 2.
+        </li>
+      </ol>
     </main>
 
     <footer class="site-footer">
