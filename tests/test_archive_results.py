@@ -164,9 +164,7 @@ def test_dry_run_preview_writes_nothing(tmp_path: Path) -> None:
 def test_invalid_names_and_traversal_are_rejected(tmp_path: Path) -> None:
     _settings_obj, cases_root, _projects = _setup(tmp_path)
     case = _write_case(cases_root)
-    bad_project = srv.archive_case_results(
-        case_dir=str(case), project_name="../etc", confirm=False
-    )
+    bad_project = srv.archive_case_results(case_dir=str(case), project_name="../etc", confirm=False)
     assert bad_project["success"] is False
     bad_label = srv.archive_case_results(
         case_dir=str(case),
@@ -257,9 +255,7 @@ def test_local_bundle_confirm_without_pr(tmp_path: Path) -> None:
 
 
 def _git_out(repo: Path, *args: str) -> str:
-    proc = subprocess.run(
-        ["git", *args], cwd=repo, check=True, capture_output=True, text=True
-    )
+    proc = subprocess.run(["git", *args], cwd=repo, check=True, capture_output=True, text=True)
     return proc.stdout
 
 
@@ -568,3 +564,200 @@ def test_mock_git_gh_sequence_with_auto_merge(tmp_path: Path) -> None:
     assert merge[-2:] == ["--squash", "--auto"]
     assert result["data"]["pr_url"] in merge
     assert result["data"]["auto_merge"] is True
+
+
+def _pdf_text(path: Path) -> str:
+    return path.read_bytes().decode("latin-1", errors="replace")
+
+
+def _assert_valid_report_pdf(path: Path, *, case_name: str) -> None:
+    data = path.read_bytes()
+    assert data.startswith(b"%PDF-")
+    assert b"%%EOF" in data
+    assert b"xref" in data
+    assert b"trailer" in data
+    assert len(data) > 200
+    text = data.decode("latin-1", errors="replace")
+    assert case_name in text
+    assert "Professional Engineering" in text
+    assert "CFD simulation and modeling" in text
+    assert "v2506" in text
+
+
+def test_allow_list_preserves_dat_and_pdf(tmp_path: Path) -> None:
+    settings, cases_root, projects_root = _setup(tmp_path)
+    case = _write_case(cases_root)
+    dat = case / "postProcessing" / "inletPhi" / "0" / "surfaceFieldValue.dat"
+    dat.parent.mkdir(parents=True)
+    dat.write_text("# Time sum(phi)\n1 -0.1\n", encoding="utf-8")
+    (case / "analysis" / "prior.pdf").write_bytes(b"%PDF-1.4\nprior\n%%EOF\n")
+    preview = srv.archive_case_results(
+        case_dir=str(case),
+        project_name="demo-project",
+        run_date="2026-12-24",
+        confirm=False,
+    )
+    copied = {item["path"] for item in preview["data"]["files_to_copy"]}
+    assert "postProcessing/inletPhi/0/surfaceFieldValue.dat" in copied
+    assert "analysis/prior.pdf" in copied
+    result = srv.archive_case_results(
+        case_dir=str(case),
+        project_name="demo-project",
+        run_label="voice_run",
+        run_date="2026-12-24",
+        open_pr=False,
+        confirm=True,
+    )
+    assert result["success"] is True
+    dest = projects_root / "demo-project" / "results" / "2026-12-24_voice_run"
+    assert (dest / "postProcessing" / "inletPhi" / "0" / "surfaceFieldValue.dat").is_file()
+    assert (dest / "analysis" / "prior.pdf").is_file()
+    assert "deliverables" not in result["data"] or result["data"]["deliverables"] is False
+    assert not (dest / "REPORT.pdf").exists()
+    assert not (dest / "HANDOFF.md").exists()
+    assert settings.projects_root == projects_root
+
+
+def test_deliverables_false_keeps_default_archive(tmp_path: Path) -> None:
+    _settings, cases_root, projects_root = _setup(tmp_path)
+    case = _write_case(cases_root)
+    result = srv.archive_case_results(
+        case_dir=str(case),
+        project_name="demo-project",
+        run_label="voice_run",
+        run_date="2026-12-24",
+        open_pr=False,
+        confirm=True,
+        deliverables=False,
+    )
+    assert result["success"] is True
+    dest = projects_root / "demo-project" / "results" / "2026-12-24_voice_run"
+    assert (dest / "RESULTS.md").is_file()
+    assert not (dest / "REPORT.pdf").exists()
+    assert not (dest / "HANDOFF.md").exists()
+    assert "report_pdf" not in result["data"]
+    assert "handoff_md" not in result["data"]
+
+
+def _write_full_deliverable_inputs(case: Path) -> None:
+    analysis = case / "analysis"
+    analysis.mkdir(exist_ok=True)
+    (analysis / "residuals.csv").write_text("iteration,Ux_initial\n1,1e-5\n", encoding="utf-8")
+    (analysis / "continuity.csv").write_text(
+        "iteration,local,global,cumulative\n1,1e-6,1e-7,1e-7\n", encoding="utf-8"
+    )
+    (analysis / "profile.csv").write_text("x,u\n0,0.2\n", encoding="utf-8")
+    (analysis / "mesh_convergence.json").write_text(
+        json.dumps(
+            {
+                "check_mesh": {
+                    "present": True,
+                    "passed": True,
+                    "cells": 1000,
+                    "max_non_orthogonality": 12.5,
+                },
+                "iterations": 42,
+                "converged": True,
+                "final_residuals": {"Ux": 1.0e-5, "p": 3.0e-5},
+                "residuals_meet_control": True,
+                "continuity": {"local": 1.0e-6, "global": 1.0e-7, "cumulative": 1.0e-7},
+                "mass_balance": {
+                    "inlet_phi": -0.1,
+                    "outlet_phi": 0.1,
+                    "relative": 0.0,
+                },
+            }
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    (case / "log.checkMesh").write_text(
+        "Mesh stats\n    cells: 1000\nMax non-orthogonality = 12.5 OK.\nMesh OK.\n",
+        encoding="utf-8",
+    )
+    renders = case / "renders"
+    renders.mkdir()
+    png = b"\x89PNG\r\n\x1a\n" + b"0" * 32
+    (renders / "velocity_slice.png").write_bytes(png)
+    (renders / "pressure_slice.png").write_bytes(png)
+    (renders / "mesh_overview.png").write_bytes(png)
+    dat = case / "postProcessing" / "outletPhi" / "0" / "surfaceFieldValue.dat"
+    dat.parent.mkdir(parents=True)
+    dat.write_text("# Time sum(phi)\n1 0.1\n", encoding="utf-8")
+
+
+def test_deliverables_true_writes_report_and_handoff_with_full_inputs(tmp_path: Path) -> None:
+    _settings, cases_root, projects_root = _setup(tmp_path)
+    case = _write_case(cases_root)
+    _write_full_deliverable_inputs(case)
+    preview = srv.archive_case_results(
+        case_dir=str(case),
+        project_name="demo-project",
+        run_date="2026-12-24",
+        confirm=False,
+        deliverables=True,
+    )
+    assert preview["success"] is True
+    assert preview["data"]["deliverables"] is True
+    assert preview["data"]["generated_files"] == ["HANDOFF.md", "REPORT.pdf"]
+    assert "HANDOFF.md" in preview["summary"]
+    result = srv.archive_case_results(
+        case_dir=str(case),
+        project_name="demo-project",
+        run_label="voice_run",
+        run_date="2026-12-24",
+        summary_notes="Client package.",
+        open_pr=False,
+        confirm=True,
+        deliverables=True,
+    )
+    assert result["success"] is True
+    dest = projects_root / "demo-project" / "results" / "2026-12-24_voice_run"
+    assert result["data"]["report_pdf"].endswith("REPORT.pdf")
+    assert result["data"]["handoff_md"].endswith("HANDOFF.md")
+    _assert_valid_report_pdf(dest / "REPORT.pdf", case_name="pipe_demo")
+    handoff = (dest / "HANDOFF.md").read_text(encoding="utf-8")
+    assert "pipe_demo" in handoff
+    assert "simpleFoam" in handoff
+    assert "v2506" in handoff
+    assert "1000" in handoff
+    assert "package_client_case.sh" in handoff
+    assert "Professional Engineering (PE) design sign-off" in handoff
+    assert "velocity_slice.png" in handoff
+    assert "residuals.csv" in handoff
+    assert (dest / "renders" / "velocity_slice.png").is_file()
+    assert (dest / "analysis" / "mesh_convergence.json").is_file()
+    assert (dest / "log.checkMesh").is_file()
+    results_md = (dest / "RESULTS.md").read_text(encoding="utf-8")
+    assert "REPORT.pdf" in results_md
+    assert "HANDOFF.md" in results_md
+    pdf_text = _pdf_text(dest / "REPORT.pdf")
+    assert "pipe_demo" in pdf_text
+    assert "simpleFoam" in pdf_text
+
+
+def test_deliverables_true_degrades_with_minimal_inputs(tmp_path: Path) -> None:
+    settings, cases_root, projects_root = _setup(tmp_path)
+    case = cases_root / "bare_case"
+    case.mkdir()
+    (case / "notes.txt").write_text("minimal\n", encoding="utf-8")
+    result = archive_case_results(
+        settings,
+        case_dir=str(case),
+        project_name="demo-project",
+        run_label="minimal",
+        run_date="2026-12-24",
+        open_pr=False,
+        confirm=True,
+        deliverables=True,
+    )
+    assert result["success"] is True
+    dest = projects_root / "demo-project" / "results" / "2026-12-24_minimal"
+    _assert_valid_report_pdf(dest / "REPORT.pdf", case_name="bare_case")
+    handoff = (dest / "HANDOFF.md").read_text(encoding="utf-8")
+    assert "bare_case" in handoff
+    assert "not available" in handoff or "not present" in handoff
+    assert "Professional Engineering (PE) design sign-off" in handoff
+    assert "package_client_case.sh" in handoff
+    assert result["data"]["report_pdf"].endswith("REPORT.pdf")
+    assert result["data"]["handoff_md"].endswith("HANDOFF.md")

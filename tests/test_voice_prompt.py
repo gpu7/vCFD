@@ -20,4 +20,7 @@ def test_voice_prompt_has_proven_pipe_phrasing():
     assert "Default Nvidia GPU execution" in text
     assert 'backend="auto"' in text
     assert "fallback_reason" in text
-    assert len(text.encode()) < 8500
+    assert "build_run_artifacts" in text
+    assert 'preset="deliverables"' in text
+    assert "deliverables=true" in text
+    assert len(text.encode()) < 9500

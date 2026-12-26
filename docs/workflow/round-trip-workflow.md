@@ -116,3 +116,20 @@ flowchart LR
 | 4. Core CFD filters | ParaView Filter Pipeline | 3-D volume mesh + fields | **Slice** (axial/radial planes), **Clip** (cutaway), **Stream Tracer** (3-D streamlines/swirl), **Glyph** (vectors), **Plot Over Line** (1-D profiles) | **Plot Over Line** extracts radial/axial curves for direct analytical validation (e.g., parabolic Hagen–Poiseuille velocity). |
 | 5. Export & repeatability | GUI (**Save Screenshot / Data / State**) or headless `pvbatch` | Filtered views | `.png` figures, `.csv` profiles, `.pvsm` state, Python render scripts | Use the GUI for interactive exploration; use `pvbatch` scripts on `openfoam-gpu` (or Mac) for repeatable, automated figures. |
 | 6. Review & round-trip | User + Voice Agent + GitHub | Figures, CSVs, `RESULTS.md`, `validation.json` | Approved PR in `cases/projects/<name>/results/` **or** next iteration brief | Closes the vCFD loop: commit compact results (keeping solved time folders gitignored), or loop back to FreeCAD or OpenFOAM. |
+
+---
+
+## Standard Deliverables automation pipeline
+
+After a solve, the 6-item Standard Deliverables Package is produced by this automation path. Each step writes compact artifacts that the next step can read. Missing optional inputs degrade to notes rather than stopping the later steps.
+
+| Step | Tool / script | Writes | Notes |
+| :--- | :--- | :--- | :--- |
+| 1. Mesh proof | `check_mesh` | `<case>/log.checkMesh` | Full checkMesh stdout/stderr is saved on every call, including a failed check. |
+| 2. Mass-flux probes | Case templates (`surfaceFieldValue`) | `postProcessing/*/surfaceFieldValue.dat` | Inlet and outlet `phi` sums for the mass-balance check. OpenFOAM v2506 dictionaries use `surfaceFieldValue`, not legacy `surfaceRegion`. |
+| 3. Analysis artifacts | `build_run_artifacts` | `analysis/` CSVs, `mesh_convergence.json`, and SVGs | Residuals, continuity, profile, checkMesh status, and mass balance. |
+| 4. Publication PNGs | `paraview_capture(..., preset="deliverables")` or `scripts/paraview_render.py` | 1920×1080 PNG bundle in `renders/` | `velocity_slice.png`, `pressure_slice.png`, and `mesh_overview.png`. |
+| 5. Report and handoff | `archive_case_results(..., deliverables=True)` | Compact bundle plus `REPORT.pdf` and `HANDOFF.md` | Also preserves `.dat` and `.pdf` files on the compact allow-list. Default `deliverables=False` keeps the previous archive behavior. |
+| 6. Client case archive | `scripts/package_client_case.sh` | Clean `.tar.zst` / `.tar.gz` | Reproducible OpenFOAM case and mesh. Wording is CFD simulation and modeling, not licensed PE design sign-off. Reusable vCFD automation and AI scripts stay vCFD IP and are excluded from the client archive. |
+
+`archive_case_results` remains dry-run until `confirm=true`. `REPORT.pdf` is generated in pure Python so CI does not need WeasyPrint, wkhtmltopdf, Chrome, or LaTeX.

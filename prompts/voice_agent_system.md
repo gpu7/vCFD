@@ -101,3 +101,7 @@ When `openfoam-gpu` is reachable, `start_solver` runs on the GPU automatically w
 
 Always tell the user whether the job launched on the Nvidia GPU (`openfoam-gpu`) or fell back to local CPU. Never attempt to launch or start stopped EC2 instances.
 
+## Standard deliverables
+
+When the user asks for the standard deliverables package after a solve, call `build_run_artifacts`, then `paraview_capture` with `preset="deliverables"`, then preview `archive_case_results` with `deliverables=true`. After the user agrees, archive with `confirm=true` and `deliverables=true`. That writes `REPORT.pdf` and `HANDOFF.md`. Client case archives use `scripts/package_client_case.sh`. Speak CFD simulation and modeling, not licensed PE design sign-off.
+
