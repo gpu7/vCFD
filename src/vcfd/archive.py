@@ -33,7 +33,7 @@ LOG_TAIL_BYTES = MAX_FILE_BYTES
 
 ROOT_JSON_NAMES = frozenset({"job.json", "vcfd.json", "validation.json"})
 ANALYSIS_SUFFIXES = frozenset({".csv", ".json", ".md", ".txt", ".png", ".svg"})
-ANALYSIS_DIRS = ("postProcessing", "figures", "analysis")
+ANALYSIS_DIRS = ("postProcessing", "figures", "analysis", "renders")
 BLOCKED_DIR_NAMES = frozenset({"vtk", "polymesh", "dynamiccode"})
 BLOCKED_SUFFIXES = frozenset(
     {".vtk", ".vtu", ".vtp", ".stl", ".msh", ".zip", ".tar", ".tgz", ".gz", ".bz2", ".xz"}

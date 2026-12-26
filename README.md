@@ -85,6 +85,8 @@ Through MCP tools (or voice):
 5. `summarize_results` / `compare_to_analytical`
 6. `build_run_artifacts(case_name="pipe1")` → `analysis/` CSVs, JSON, and SVG charts
 7. `export_for_paraview` → open zip/VTK in ParaView
+8. `paraview_capture(case_dir="pipe1", preset="deliverables")` → `renders/` PNG bundle
+9. `./scripts/package_client_case.sh cases/workspace/pipe1` → client `.tar.zst` / `.tar.gz` archive
 
 `compare_to_analytical` reads the latest solved `U` and `p`. It fails when either field is missing or unreadable, and it does not fill in the analytical parabola. Velocity error is a fraction of the centerline speed `2 U_bulk`. Kinematic pressure is multiplied by density and compared, in pascals, with `Δp = 32 μ L U_bulk / D²` (the same as `8 μ L Q / (π R⁴)`). In mock mode the result is marked non-validating: the mock solver writes a placeholder field. Details: [docs/mcp-tools.md](docs/mcp-tools.md).
 

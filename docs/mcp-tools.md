@@ -21,7 +21,8 @@
 | `summarize_results` | Spoken results summary. `brief` defaults to true (latest time, last residual, Curle min/max) |
 | `compare_to_analytical` | Wedge pipe, 3D circular pipe, or planar Poiseuille comparison. Writes `validation.json` in the case. `brief` defaults to true. Fails if `U` or `p` cannot be read |
 | `export_for_paraview` | foamToVTK + zip, including Curle files. `open_paraview=true` opens `<case>/<case>.foam` as a wireframe in a solid color |
-| `visualize_case` | Write a ParaView view script under `<case>/figures/`. `mode="gui"` launches the interactive window; `mode="batch"` runs `pvbatch` and writes a PNG, plus a CSV when `plot_over_line` is requested |
+| `visualize_case` | Write a ParaView view script under `<case>/figures/`. `mode="gui"` launches the interactive window; `mode="batch"` runs `pvbatch` and writes a PNG, plus a CSV when `plot_over_line` is requested. `preset="deliverables"` writes the three-PNG publication bundle under `renders/` |
+| `paraview_capture` | Render a named ParaView preset. `preset="deliverables"` writes `velocity_slice.png`, `pressure_slice.png`, and `mesh_overview.png` at 1920×1080 under `<case>/renders/` |
 | `archive_case_results` | Compact results bundle under `cases/projects/<project>/results/<date>_<label>/`. `confirm` defaults to false (preview only). `confirm=true` writes the bundle; `open_pr=true` then opens a GitHub PR. `auto_merge` optionally requests squash auto-merge |
 | `describe_openfoam_runtime` | Image, CPU/GPU runtime, platform |
 | `create_adapted_case` | Write a Curle case from parameter overrides |
@@ -200,7 +201,7 @@ Copies a compact, size-capped results bundle from a solved workspace case into `
 
 `confirm` defaults to false. That call is a dry-run preview: destination folder, files to copy with byte sizes, skipped or excluded paths and why, the `.gitignore` exception lines, and the branch/PR plan. Nothing is written and git is not touched.
 
-When `confirm=true`, the tool writes `RESULTS.md`, copies the allow-list, updates `.gitignore` idempotently, and updates the project `case.yaml` and `README.md` `## Results` section. Allow-listed files are `job.json`, `vcfd.json`, `validation.json`, compact solver logs (`log.*`, `solver.log`, tailed if oversized), and small `.csv` / `.json` / `.md` / `.txt` / `.png` / `.svg` files from the case root or `postProcessing/`, `figures/`, and `analysis/`. Time directories, `processor*`, `constant/polyMesh/`, `VTK/`, `.vtk` / `.vtu` / `.vtp`, `.stl`, `.msh`, archives, files over 2 MB, and bundles over 10 MB are skipped.
+When `confirm=true`, the tool writes `RESULTS.md`, copies the allow-list, updates `.gitignore` idempotently, and updates the project `case.yaml` and `README.md` `## Results` section. Allow-listed files are `job.json`, `vcfd.json`, `validation.json`, compact solver logs (`log.*`, `solver.log`, tailed if oversized), and small `.csv` / `.json` / `.md` / `.txt` / `.png` / `.svg` files from the case root or `postProcessing/`, `figures/`, `renders/`, and `analysis/`. Time directories, `processor*`, `constant/polyMesh/`, `VTK/`, `.vtk` / `.vtu` / `.vtp`, `.stl`, `.msh`, archives, files over 2 MB, and bundles over 10 MB are skipped.
 
 `open_pr=false` writes the local bundle only. `open_pr=true` (the default) with `confirm=true` requires an authenticated `gh` CLI, then creates an isolated temporary git worktree from `origin/master` (falling back to `master` or `HEAD`), writes the bundle and metadata inside that worktree, stages only the results folder, `.gitignore`, `cases/projects/.gitignore`, `case.yaml`, and `README.md`, commits on branch `results/<project_name>/<run_date>_<run_label>`, pushes, and runs `gh pr create --base master`. The caller's checkout, current branch, and unrelated local edits stay untouched. The temporary worktree is removed even if push or `gh pr create` fails. `auto_merge=true` then runs `gh pr merge <pr_url> --squash --auto`. In `VCFD_OPENFOAM_MODE=mock`, `confirm=false` is still a preview; `confirm=true` writes the bundle and records the git/gh argv lists without GitHub auth or network access.
 
@@ -222,3 +223,19 @@ The generated script uses `paraview.simple`, matching `scripts/pvbatch/`. It ope
 `VCFD_PARAVIEW_CMD` and `VCFD_PVBATCH_CMD` override binary discovery. Empty discovery uses `PATH`, then macOS `/Applications/ParaView-*.app` newest first and `/Applications/ParaView.app`, checking both `Contents/MacOS/{paraview,pvbatch}` and `Contents/bin/{paraview,pvbatch}` (official Mac builds put `pvbatch` in `Contents/bin`). Commands are argv lists, never a shell string. If the required binary is missing in docker or native mode, the tool fails with an actionable message and still returns `script_path` so the script can be inspected or run by hand.
 
 In `VCFD_OPENFOAM_MODE=mock`, the tool writes the real ParaView script, creates the `.foam` marker, records the argv that would run, and in batch mode writes a tiny placeholder PNG (and a placeholder CSV when `plot_over_line` is requested). `data.mock` is true. CI needs no ParaView install.
+
+## `paraview_capture`
+
+Renders a named ParaView preset. Allowed presets are `slice` and `deliverables`. `case_dir` is path-jailed to the workspace or repository.
+
+`preset="deliverables"` writes a publication-ready three-PNG bundle at 1920×1080 with a white background:
+
+- `velocity_slice.png` — velocity magnitude slice with scalar bar and title
+- `pressure_slice.png` — pressure slice with scalar bar and title
+- `mesh_overview.png` — surface-with-edges mesh overview
+
+The default output directory is `<case>/renders/`. Pass `output_dir` to choose another folder inside the case. If `U` or `p` is missing, that slice is skipped and a warning is returned; the mesh overview is still written. Two-dimensional and wedge cases pick the thin axis for the slice normal and camera. `dry_run=true` writes the `pvbatch` script and reports planned PNG paths without rendering.
+
+The same bundle is available from `visualize_case(..., preset="deliverables")` and from `uv run python scripts/paraview_render.py <case> --preset deliverables`. Mock mode writes placeholder PNGs. `data.png_paths` lists the generated files.
+
+Client case archives are built with `./scripts/package_client_case.sh <case>`. Default format is `.tar.zst` when `zstd` is installed, otherwise `.tar.gz`. The default archive includes `0/` or `0.orig/`, `constant/`, `system/`, and optional notes, `log.checkMesh`, `analysis/`, and `renders/`. Pass `--include-latest-time` to add the latest solved time directory. Secrets, processor directories, VTK, and vCFD automation paths are excluded.
