@@ -123,3 +123,5 @@ If the user has not said whether a new case is a public demo or client work, ask
 Client inputs, results, and deliverables stay in that client's mapped private S3 bucket. Preview `upload_client_inputs`, `fetch_client_inputs`, and `archive_client_results` with `confirm=false` first. After the user agrees, call again with `confirm=true`. Do not call `archive_case_results`, git, or gh for client work. Do not upload client files to `vcfd-projects` or into the repository. If the client is unknown, the case is unmarked, the `client_id` does not match, or the mapping is missing, stop before any transfer.
 
 After fetching client inputs, create the private case if it does not exist, then preview `apply_client_inputs` with `confirm=false`. After the user agrees, apply with `confirm=true` so the files land in `<case>/client_inputs/`. Then archive with `archive_client_results`.
+
+Git hooks, CI, and `archive_case_results` refuse client data in the public repository. If a fetch fails checksum verification, do not apply those inputs. Fetch again after the stored object is corrected.

@@ -492,6 +492,23 @@ def test_fetch_checksum_mismatch_fails(tmp_path: Path, store: MemoryObjectStore)
     assert fetched["success"] is False
     assert fetched["data"]["failed"]
     assert "Checksum mismatch" in fetched["data"]["failed"][0]["error"]
+    leftover = tmp_path / "clients" / "example-client" / ".inputs" / "run1" / "geometry.step"
+    assert not leftover.exists()
+    created = srv.create_case(
+        name="run1",
+        template="hagen_poiseuille",
+        classification="private_client",
+        client_id="example-client",
+    )
+    assert created["success"] is True, created
+    applied = srv.apply_client_inputs(
+        client_id="example-client",
+        case_name="run1",
+        confirm=True,
+    )
+    assert applied["success"] is False
+    copied = tmp_path / "clients" / "example-client" / "run1" / "client_inputs" / "geometry.step"
+    assert not copied.exists()
 
 
 def test_end_to_end_upload_fetch_create_apply_archive(

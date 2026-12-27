@@ -8,7 +8,7 @@ Three places in this repository hold public demo cases:
 | `cases/workspace/` | Live public demo run directories. Gitignored. |
 | `cases/projects/<name>/` | A named public project kept in Git. |
 
-Approved public demos are listed in [`cases/public_demos.json`](public_demos.json). Client working files stay outside the repository. See [docs/client-data-separation.md](../../docs/client-data-separation.md).
+Approved public demos are listed in [`cases/public_demos.json`](public_demos.json). Client working files stay outside the repository. Git hooks and CI refuse unapproved project folders. See [docs/client-data-separation.md](../../docs/client-data-separation.md).
 
 Run public demos in `cases/workspace/`. `create_case` with `project` set to a directory name copies that project into the workspace and does not rewrite its dictionaries. Copy into `cases/projects/<name>/` only the files you intend to keep: `README.md`, `case.yaml`, `system/`, `constant/`, `0/`, `0.orig/`, and notes. `archive_case_results` refuses any case or project that is not an approved public demo.
 

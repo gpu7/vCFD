@@ -48,6 +48,7 @@ INPUTS_PREFIX = "inputs"
 RESULTS_PREFIX = "results"
 LOCAL_INPUTS_DIR = ".inputs"
 CASE_INPUTS_DIR = "client_inputs"
+VERIFIED_MANIFEST = ".vcfd-verified.json"
 SECRET_NAMES = frozenset(
     {
         ".env",
@@ -470,6 +471,7 @@ def fetch_client_inputs(
     downloaded: list[dict[str, str]] = []
     failed: list[dict[str, str]] = []
     dest_root.mkdir(parents=True, exist_ok=True)
+    verified = _read_verified_manifest(dest_root)
     for item in planned:
         target = dest_root / item["path"]
         try:
@@ -479,8 +481,12 @@ def fetch_client_inputs(
                 backend, mapping.s3_bucket, item["key"], target
             )
             downloaded.append({"path": item["path"], "sha256": digest})
+            verified[item["path"]] = digest
         except (ClientS3Error, OSError, ValueError) as exc:
+            _discard_unverified(target)
+            verified.pop(item["path"], None)
             failed.append({"path": item["path"], "error": str(exc)})
+    _write_verified_manifest(dest_root, verified)
     data = {
         **preview,
         "dry_run": False,
@@ -556,6 +562,8 @@ def apply_client_inputs(
         files, skipped = _collect_transfer_files(
             source, mapping.cases_root, repo_root_for(settings)
         )
+        files = [item for item in files if item["relative"] != VERIFIED_MANIFEST]
+        _require_verified_inputs(source, files)
         planned = [
             {
                 "path": item["relative"],
@@ -633,6 +641,67 @@ def apply_client_inputs(
         ),
         data=data,
     )
+
+
+def _discard_unverified(path: Path) -> None:
+    try:
+        if path.is_symlink() or path.is_file():
+            path.unlink()
+    except OSError:
+        return
+
+
+def _manifest_path(dest_root: Path) -> Path:
+    return dest_root / VERIFIED_MANIFEST
+
+
+def _read_verified_manifest(dest_root: Path) -> dict[str, str]:
+    path = _manifest_path(dest_root)
+    if not path.is_file():
+        return {}
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return {}
+    files = data.get("files") if isinstance(data, dict) else None
+    if not isinstance(files, dict):
+        return {}
+    verified: dict[str, str] = {}
+    for name, digest in files.items():
+        if isinstance(name, str) and isinstance(digest, str) and name and digest:
+            verified[name] = digest
+    return verified
+
+
+def _write_verified_manifest(dest_root: Path, verified: dict[str, str]) -> None:
+    dest_root.mkdir(parents=True, exist_ok=True)
+    payload = {"files": dict(sorted(verified.items()))}
+    path = _manifest_path(dest_root)
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+    tmp.replace(path)
+
+
+def _require_verified_inputs(source: Path, files: list[dict[str, Any]]) -> None:
+    verified = _read_verified_manifest(source)
+    if not verified:
+        raise ClientS3Error(
+            "Fetched inputs are not verified. Call fetch_client_inputs with "
+            "confirm=true and retry after a successful checksum check."
+        )
+    for item in files:
+        relative = item["relative"]
+        expected = verified.get(relative)
+        if not expected:
+            raise ClientS3Error(
+                f"Refusing to apply unverified input '{relative}'. "
+                "Fetch the file again so its checksum can be verified."
+            )
+        if item["sha256"] != expected:
+            raise ClientS3Error(
+                f"Refusing to apply '{relative}' because the local file no longer "
+                "matches the verified checksum."
+            )
 
 
 def _verify_downloaded_checksum(

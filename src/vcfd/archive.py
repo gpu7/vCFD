@@ -535,6 +535,27 @@ def _write_tailed_log(source: Path, dest: Path) -> int:
     return dest.stat().st_size
 
 
+def _ensure_public_project_meta(path: Path, project_name: str) -> None:
+    existing = _load_json(path) or {}
+    if existing.get("classification") == "private_client" or existing.get("client_id"):
+        raise ValueError(
+            "Refusing to archive into a project marked as private client work."
+        )
+    if (
+        existing.get("classification") == "public_demo"
+        and existing.get("approved_public") is True
+        and path.is_file()
+    ):
+        return
+    payload = dict(existing)
+    payload["name"] = payload.get("name") or project_name
+    payload["project"] = payload.get("project") or project_name
+    payload["classification"] = "public_demo"
+    payload["approved_public"] = True
+    payload.pop("client_id", None)
+    path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+
+
 def _update_case_yaml(path: Path, project_name: str, dest_rel: str, run_date: str) -> None:
     latest = f"results/{dest_rel.split('/')[-1]}"
     status = f"results archived {run_date}"
@@ -753,6 +774,7 @@ def write_bundle(plan: ArchivePlan) -> list[str]:
         plan.run_date,
         plan.run_label,
     )
+    _ensure_public_project_meta(project_dir / "vcfd.json", plan.project_name)
     root_needed, project_needed = gitignore_exception_lines(plan.project_name, plan.folder_name)
     _append_unique_lines(
         plan.repo_root / ".gitignore",
@@ -774,6 +796,7 @@ def _staged_archive_paths(plan: ArchivePlan) -> list[str]:
         "cases/projects/.gitignore",
         f"cases/projects/{plan.project_name}/case.yaml",
         f"cases/projects/{plan.project_name}/README.md",
+        f"cases/projects/{plan.project_name}/vcfd.json",
     ]
 
 
@@ -900,12 +923,18 @@ def execute_git_pr(
     if added.returncode != 0:
         raise RuntimeError(f"git add failed. {added.output.strip()}")
 
+    from vcfd.repo_guard import guard_archive_repo
+
+    guard_archive_repo(plan.repo_root, stage="staged")
+
     committed = run(["git", "commit", "-m", commit_message], plan.repo_root)
     if committed.returncode != 0:
         raise RuntimeError(f"git commit failed. {committed.output.strip()}")
 
     sha_result = run(["git", "rev-parse", "HEAD"], plan.repo_root)
     sha = sha_result.output.strip().splitlines()[-1] if sha_result.output.strip() else ""
+
+    guard_archive_repo(plan.repo_root, stage="push", base_ref="origin/master")
 
     pushed = run(["git", "push", "-u", "origin", plan.branch], plan.repo_root)
     if pushed.returncode != 0:
@@ -1064,7 +1093,7 @@ def archive_case_results(
             return fail(gh_error, data=preview_payload(plan))
         try:
             written, git_data = archive_open_pr_in_worktree(plan, run=runner)
-        except RuntimeError as exc:
+        except (RuntimeError, ValueError) as exc:
             return fail(str(exc), data=preview_payload(plan))
         archived = [f"{plan.dest_rel}/{name}" for name in written]
         data = {
@@ -1089,7 +1118,10 @@ def archive_case_results(
             summary += " Auto-merge was requested."
         return ok(summary, data=data)
 
-    written = write_bundle(plan)
+    try:
+        written = write_bundle(plan)
+    except ValueError as exc:
+        return fail(str(exc), data=preview_payload(plan))
     archived = [f"{plan.dest_rel}/{name}" for name in written]
     data = {
         "dry_run": False,

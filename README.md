@@ -233,7 +233,7 @@ docker pull opencfd/openfoam-default:2506
 
 Results land under `cases/workspace/` (gitignored). Open the `.foam` or `VTK/` export in ParaView. GitHub Actions workflow `Pipe regression` runs `./scripts/regression_pipe.sh` on demand and nightly. The `CI` workflow stays mock pytest.
 
-Public demos and client work are separated. Approved public cases are listed in [`cases/public_demos.json`](cases/public_demos.json). Client working files and the per-client mapping stay outside the repository. Client inputs, results, and deliverables use the mapped private S3 bucket through `upload_client_inputs`, `fetch_client_inputs`, and `archive_client_results`. See [docs/client-data-separation.md](docs/client-data-separation.md).
+Public demos and client work are separated. Approved public cases are listed in [`cases/public_demos.json`](cases/public_demos.json). Client working files and the per-client mapping stay outside the repository. Client inputs, results, and deliverables use the mapped private S3 bucket through `upload_client_inputs`, `fetch_client_inputs`, and `archive_client_results`. After clone, run `./scripts/install-git-hooks.sh` so pre-commit and pre-push refuse client data. See [docs/client-data-separation.md](docs/client-data-separation.md).
 
 ### ParaView via S3 (Mac)
 
