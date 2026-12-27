@@ -2,6 +2,8 @@
 
 Voice Agent Builder calls remote HTTPS MCP. The solver stays on this Mac. `./scripts/dev_http_local.sh` listens on `127.0.0.1:8000`. `./scripts/tunnel.sh` publishes that port with ngrok. It does not start the listener, print `VCFD_AUTH_TOKEN`, or launch EC2.
 
+On this Mac, the preferred launch after the FastMCP server is running is `./scripts/start-ngrok.sh`. That script runs `ngrok http --url=stubble-snowshoe-aloft.ngrok-free.dev 8000` in the foreground. `./scripts/tunnel.sh` remains available for start, status, and stop.
+
 ## Bearer token
 
 Export a long random `VCFD_AUTH_TOKEN` in the shell that runs the listener, and export the same value in the shell that runs the tunnel. Do not commit it and do not write it into the repo.
