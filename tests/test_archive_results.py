@@ -29,6 +29,10 @@ def _setup(
         (repo / ".gitignore").write_text("results/\n*.log\n", encoding="utf-8")
         projects_root.mkdir(parents=True)
         (projects_root / ".gitignore").write_text("# projects\n", encoding="utf-8")
+        (repo / "cases" / "public_demos.json").write_text(
+            '{"templates": ["hagen_poiseuille"], "projects": ["demo-project"]}\n',
+            encoding="utf-8",
+        )
     else:
         repo = tmp_path
         cases_root = tmp_path / "workspace"
@@ -65,7 +69,16 @@ def _write_case(cases_root: Path, name: str = "pipe_demo") -> Path:
         encoding="utf-8",
     )
     (case / "vcfd.json").write_text(
-        json.dumps({"name": name, "project": "demo-project", "solver": "simpleFoam"}) + "\n",
+        json.dumps(
+            {
+                "name": name,
+                "project": "demo-project",
+                "solver": "simpleFoam",
+                "classification": "public_demo",
+                "approved_public": True,
+            }
+        )
+        + "\n",
         encoding="utf-8",
     )
     (case / "validation.json").write_text(
@@ -268,13 +281,24 @@ def _clone_with_bare_remote(tmp_path: Path) -> tuple[Path, Path]:
     (seed / ".gitignore").write_text("results/\n*.log\ncases/workspace/\n", encoding="utf-8")
     (seed / "cases" / "projects" / ".gitignore").write_text("# projects\n", encoding="utf-8")
     (seed / "README.md").write_text("seed\n", encoding="utf-8")
+    (seed / "cases" / "public_demos.json").write_text(
+        '{"templates": ["hagen_poiseuille"], "projects": ["demo-project"]}\n',
+        encoding="utf-8",
+    )
     subprocess.run(["git", "init", "--bare", str(remote)], check=True, capture_output=True)
     _git(seed, "init")
     _git(seed, "config", "user.email", "vcfd@example.test")
     _git(seed, "config", "user.name", "vCFD Test")
     _git(seed, "config", "commit.gpgsign", "false")
     _git(seed, "checkout", "-B", "master")
-    _git(seed, "add", ".gitignore", "cases/projects/.gitignore", "README.md")
+    _git(
+        seed,
+        "add",
+        ".gitignore",
+        "cases/projects/.gitignore",
+        "README.md",
+        "cases/public_demos.json",
+    )
     _git(seed, "commit", "-m", "init")
     _git(seed, "remote", "add", "origin", str(remote))
     _git(seed, "push", "-u", "origin", "master")
@@ -741,6 +765,18 @@ def test_deliverables_true_degrades_with_minimal_inputs(tmp_path: Path) -> None:
     case = cases_root / "bare_case"
     case.mkdir()
     (case / "notes.txt").write_text("minimal\n", encoding="utf-8")
+    (case / "vcfd.json").write_text(
+        json.dumps(
+            {
+                "name": "bare_case",
+                "project": "demo-project",
+                "classification": "public_demo",
+                "approved_public": True,
+            }
+        )
+        + "\n",
+        encoding="utf-8",
+    )
     result = archive_case_results(
         settings,
         case_dir=str(case),

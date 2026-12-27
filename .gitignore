@@ -24,6 +24,7 @@ htmlcov/
 .env
 .env.*
 !.env.example
+config/clients.json
 cases/workspace/
 cases/work/
 jobs/

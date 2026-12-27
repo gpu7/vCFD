@@ -68,9 +68,57 @@ WORKSPACE="$ROOT/cases/workspace"
 REMOTE_PROJECTS="s3://${BUCKET}/projects/"
 REMOTE_WORKSPACE="s3://${BUCKET}/workspace/"
 
+# Shared vcfd-projects sync is for approved public demos only. Client working
+# files live outside the repository and must never be uploaded here.
+workspace_excludes() {
+  local excludes=()
+  if [[ ! -d "$WORKSPACE" ]]; then
+    return
+  fi
+  local public_names=""
+  if command -v uv >/dev/null 2>&1; then
+    public_names="$(cd "$ROOT" && uv run python -m vcfd.publication public-workspace-cases 2>/dev/null || true)"
+  else
+    public_names="$(cd "$ROOT" && python3 -m vcfd.publication public-workspace-cases 2>/dev/null || true)"
+  fi
+  local name
+  for path in "$WORKSPACE"/*; do
+    [[ -d "$path" ]] || continue
+    name="$(basename "$path")"
+    if ! grep -Fxq "$name" <<<"$public_names"; then
+      excludes+=(--exclude "${name}/*" --exclude "${name}")
+    fi
+  done
+  printf '%s\n' "${excludes[@]}"
+}
+
 if [[ "$DIRECTION" == "upload" ]]; then
   run_sync "$PROJECTS" "$REMOTE_PROJECTS"
-  run_sync "$WORKSPACE" "$REMOTE_WORKSPACE"
+  mapfile -t WS_EXCLUDES < <(workspace_excludes)
+  if [[ ${#WS_EXCLUDES[@]} -gt 0 && -n "${WS_EXCLUDES[0]:-}" ]]; then
+    run_sync_with_excludes() {
+      local src="$1"
+      local dst="$2"
+      shift 2
+      local cmd=(aws s3 sync "$src" "$dst" --region "$REGION")
+      cmd+=(--exclude ".env" --exclude ".env.*" --exclude "*/.env" --exclude "*/.env.*")
+      cmd+=(--exclude "*.pem" --exclude "*.key")
+      cmd+=("$@")
+      if [[ -n "$PROFILE" ]]; then
+        cmd+=(--profile "$PROFILE")
+      fi
+      if [[ "$DRY_RUN" -eq 1 ]]; then
+        printf '%q ' "${cmd[@]}"
+        printf '\n'
+        return
+      fi
+      mkdir -p "$src"
+      "${cmd[@]}"
+    }
+    run_sync_with_excludes "$WORKSPACE" "$REMOTE_WORKSPACE" "${WS_EXCLUDES[@]}"
+  else
+    run_sync "$WORKSPACE" "$REMOTE_WORKSPACE"
+  fi
 else
   run_sync "$REMOTE_PROJECTS" "$PROJECTS"
   run_sync "$REMOTE_WORKSPACE" "$WORKSPACE"

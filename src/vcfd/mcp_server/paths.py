@@ -22,8 +22,13 @@ def validate_case_name(name: str) -> str:
 def resolve_case_dir(cases_root: Path, name: str, *, must_exist: bool = False) -> Path:
     validate_case_name(name)
     root = cases_root.resolve()
-    path = (root / name).resolve()
-    if not str(path).startswith(str(root)):
+    unresolved = root / name
+    if unresolved.exists() and unresolved.is_symlink():
+        target = unresolved.resolve()
+        if not target.is_relative_to(root):
+            raise ValueError("Case path is a symlink that escapes its working root.")
+    path = unresolved.resolve()
+    if not path.is_relative_to(root):
         raise ValueError("Path escapes cases root.")
     if must_exist and not path.is_dir():
         raise FileNotFoundError(f"Case '{name}' not found.")

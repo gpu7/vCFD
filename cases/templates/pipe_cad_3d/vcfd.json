@@ -12,5 +12,7 @@
     "length": 10.0,
     "nu": 0.01,
     "bulk_velocity": 1.0
-  }
+  },
+  "classification": "public_demo",
+  "approved_public": true
 }

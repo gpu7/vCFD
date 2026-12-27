@@ -18,6 +18,7 @@ from pathlib import Path
 from typing import Any
 
 from vcfd.campaign.constants import OPENFOAM_SOURCE, PETSC_OPTIONS_DEFAULT
+from vcfd.case_access import resolve_working_case
 from vcfd.config import OpenFOAMMode, Settings
 from vcfd.mcp_server.case_spec import SOLVER_NAME_RE
 from vcfd.mcp_server.foam_runner import _mock_p_field, _mock_u_field
@@ -27,7 +28,7 @@ from vcfd.mcp_server.parallel import (
     validate_num_procs,
     write_decompose_par_dict,
 )
-from vcfd.mcp_server.paths import resolve_case_dir, validate_case_name
+from vcfd.mcp_server.paths import validate_case_name
 
 BACKENDS = ("auto", "local", "gpu")
 AUTO_PROBE_CONNECT_TIMEOUT = 3
@@ -475,7 +476,7 @@ def build_plan(
     num_procs: int,
     use_gpu: bool,
 ) -> RemoteGpuPlan:
-    case_dir = resolve_case_dir(settings.cases_root, case_name, must_exist=True)
+    case_dir = resolve_working_case(settings, case_name, must_exist=True)
     name = validate_solver_token(solver)
     ranks = validate_num_procs(num_procs)
     image = docker_image_for(settings, use_gpu=use_gpu)

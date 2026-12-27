@@ -45,6 +45,10 @@ class Settings(BaseSettings):
     templates_root: Path = Field(default=Path("./cases/templates"))
     projects_root: Path = Field(default=Path("./cases/projects"))
     jobs_root: Path = Field(default=Path("./.vcfd/jobs"))
+    # Client working files stay outside the repository. Dummy example only in git.
+    client_cases_root: Path = Field(default=Path.home() / ".vcfd" / "clients")
+    clients_config: Path = Field(default=Path.home() / ".vcfd" / "clients.json")
+    public_demos_file: Path = Field(default=Path("./cases/public_demos.json"))
     openfoam_mode: OpenFOAMMode = OpenFOAMMode.MOCK
     openfoam_docker_image: str = "opencfd/openfoam-default:2506"
     # cpu is the voice AMI and local Docker. gpu is an x86_64 Nvidia host.

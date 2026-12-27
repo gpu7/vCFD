@@ -186,6 +186,10 @@ def test_illegal_application_is_not_copied(tmp_path: Path):
         "geometry: planar_channel\n",
         encoding="utf-8",
     )
+    (tmp_path / "public_demos.json").write_text(
+        '{"templates": [], "projects": ["bad-app"]}\n',
+        encoding="utf-8",
+    )
     _setup(tmp_path, projects)
     created = srv.create_case(name="bad", project="bad-app")
     assert created["success"] is False

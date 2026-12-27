@@ -8,6 +8,13 @@ import shutil
 from pathlib import Path
 from typing import Any
 
+from vcfd.case_access import public_demos_for, safe_copytree
+from vcfd.classification import (
+    choose_creation_classification,
+    preserve_classification,
+    stamp_meta,
+)
+from vcfd.config import Settings
 from vcfd.mcp_server.case_spec import (
     read_case_spec,
     read_control_dict_application,
@@ -64,7 +71,7 @@ def create_case_from_project(
         raise FileExistsError(f"Case '{name}' already exists.")
     src = _resolve_project_dir(projects_root, project)
     warnings: list[str] = []
-    shutil.copytree(src, dest)
+    safe_copytree(src, dest)
     try:
         application = read_control_dict_application(dest)
     except ValueError:
@@ -132,7 +139,7 @@ def create_case_from_template(
         raise FileNotFoundError(
             f"Template '{template}' not found. Available: {', '.join(available) or '(none)'}"
         )
-    shutil.copytree(src, dest)
+    safe_copytree(src, dest)
     meta = {
         "name": name,
         "template": template,
@@ -154,8 +161,31 @@ def create_case_from_template(
     return dest
 
 
+def apply_creation_classification(
+    case_dir: Path,
+    settings: Settings,
+    *,
+    requested: str | None,
+    client_id: str | None,
+    template: str | None,
+    project: str | None,
+) -> dict[str, Any]:
+    fields = choose_creation_classification(
+        requested=requested,
+        client_id=client_id,
+        template=template,
+        project=project,
+        demos=public_demos_for(settings),
+    )
+    meta = stamp_meta(read_meta(case_dir), fields)
+    write_meta(case_dir, meta)
+    return meta
+
+
 def write_meta(case_dir: Path, meta: dict[str, Any]) -> None:
-    (case_dir / META_NAME).write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
+    existing = read_meta(case_dir) if (case_dir / META_NAME).is_file() else {}
+    payload = preserve_classification(existing, meta) if existing else dict(meta)
+    (case_dir / META_NAME).write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
 
 
 def read_meta(case_dir: Path) -> dict[str, Any]:
@@ -212,6 +242,9 @@ def case_status(case_dir: Path) -> dict[str, Any]:
         "n_time_dirs": len(times),
         "parameters": meta.get("parameters", {}),
         "solver": solver,
+        "classification": meta.get("classification"),
+        "approved_public": meta.get("approved_public"),
+        "client_id": meta.get("client_id"),
     }
 
 

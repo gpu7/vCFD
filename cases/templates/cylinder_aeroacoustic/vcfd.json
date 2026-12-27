@@ -13,5 +13,7 @@
     "mesh_tier": "coarse",
     "cells_expected": 1024
   },
-  "notes": "2D circular cylinder, Re 150, Curle observers. Default endTime 0.2 s is a short demo. The 8 s acoustic window is commented in system/controlDict. FW-H is not in the stock image."
+  "notes": "2D circular cylinder, Re 150, Curle observers. Default endTime 0.2 s is a short demo. The 8 s acoustic window is commented in system/controlDict. FW-H is not in the stock image.",
+  "classification": "public_demo",
+  "approved_public": true
 }
