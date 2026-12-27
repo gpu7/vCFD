@@ -1,0 +1,38 @@
+[
+  {
+    "ParameterKey": "ClientId",
+    "ParameterValue": "example-client"
+  },
+  {
+    "ParameterKey": "BucketName",
+    "ParameterValue": ""
+  },
+  {
+    "ParameterKey": "VpcId",
+    "ParameterValue": "vpc-xxxxxxxx"
+  },
+  {
+    "ParameterKey": "AmiId",
+    "ParameterValue": "ami-xxxxxxxxxxxxxxxxx"
+  },
+  {
+    "ParameterKey": "KeyName",
+    "ParameterValue": "example-client-gpu"
+  },
+  {
+    "ParameterKey": "SshCidr",
+    "ParameterValue": "203.0.113.10/32"
+  },
+  {
+    "ParameterKey": "RootDeviceName",
+    "ParameterValue": "/dev/sda1"
+  },
+  {
+    "ParameterKey": "RootVolumeSizeGb",
+    "ParameterValue": "80"
+  },
+  {
+    "ParameterKey": "MetadataHopLimit",
+    "ParameterValue": "2"
+  }
+]

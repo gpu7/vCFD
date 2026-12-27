@@ -49,6 +49,7 @@ Adapted from the agent-bitcoin agent rules. Payment, Lightning, LND, and mainnet
 | `cases/projects/` | Named public demo cases kept in Git. No VTK, processor dirs, zips, or solved time dirs. See `cases/projects/README.md` |
 | `cases/public_demos.json` | Allow-list of approved public templates and projects |
 | `docs/client-data-separation.md` | Public demo vs private client storage, mapping, and publication guards |
+| `deploy/aws/client/isolation.yaml` | Draft per-client CloudFormation stack. Do not deploy without owner approval. See `docs/client-aws-isolation.md` |
 | `src/vcfd/client_s3.py` | S3-only client inputs, results, and deliverables. CLI: `python -m vcfd.client_s3` |
 | `src/vcfd/repo_guard.py` | Shared client-data checker for hooks, archive, and CI. CLI: `python -m vcfd.repo_guard` |
 | `scripts/install-git-hooks.sh` | Installs pre-commit and pre-push hooks. Refuses to overwrite a foreign hook |
