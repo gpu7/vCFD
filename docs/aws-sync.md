@@ -1,6 +1,6 @@
 # Project sync
 
-Copy `cases/projects` and `cases/workspace` to and from the bucket `vcfd-projects` in `us-east-1`. The remote prefixes are `projects/` and `workspace/`.
+Copy approved public `cases/projects` and stamped public-demo `cases/workspace` runs to and from the bucket `vcfd-projects` in `us-east-1`. The remote prefixes are `projects/` and `workspace/`. Both upload and download are public-only and fail closed if the allow-list cannot be read. The scripts stay compatible with macOS bash 3.2. Client working files stay outside the repository and are not synced to this shared bucket.
 
 `aws s3 sync` only transfers changes. These scripts do not pass `--delete`, so a second run does not remove files on either side. `.env`, key files, and `*.pem` are excluded. The scripts do not read `deploy/aws/out/latest.env`.
 

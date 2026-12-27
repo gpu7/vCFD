@@ -15,5 +15,7 @@
     "n_axial": 50,
     "n_radial": 20,
     "wedge_half_angle_deg": 5.0
-  }
+  },
+  "classification": "public_demo",
+  "approved_public": true
 }

@@ -33,7 +33,7 @@ settings = Settings(
 )
 srv._init(settings)
 name = "$NAME"
-assert srv.create_case(name=name, template="hagen_poiseuille")["success"]
+assert srv.create_case(name=name, template="hagen_poiseuille", classification="public_demo")["success"]
 assert srv.set_pipe_parameters(case_name=name, viscosity=0.1, density=1000.0, bulk_velocity=0.1)["success"]
 assert srv.generate_mesh(case_name=name)["success"]
 assert srv.check_mesh(case_name=name)["success"]

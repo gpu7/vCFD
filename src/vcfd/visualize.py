@@ -538,11 +538,19 @@ def visualize_case(
         else:
             resolved_name = validate_output_name(output_name)
         repo_root = infer_repo_root(settings.projects_root, settings.cases_root)
+        extra_roots: list[Path] = []
+        try:
+            from vcfd.case_access import client_roots_for
+
+            extra_roots = client_roots_for(settings)
+        except Exception:
+            extra_roots = [settings.client_cases_root]
         resolved_case = resolve_archive_case_dir(
             case_dir,
             cases_root=settings.cases_root,
             projects_root=settings.projects_root,
             repo_root=repo_root,
+            extra_roots=extra_roots,
         )
     except (FileNotFoundError, ValueError) as exc:
         return fail(str(exc))

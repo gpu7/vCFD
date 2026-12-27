@@ -67,7 +67,7 @@ def require(step: str, result: dict) -> dict:
     return result
 
 
-require("create_case", srv.create_case(name=name, template="hagen_poiseuille"))
+require("create_case", srv.create_case(name=name, template="hagen_poiseuille", classification="public_demo"))
 require(
     "set_pipe_parameters",
     srv.set_pipe_parameters(

@@ -67,6 +67,7 @@ require(
         template="cylinder_aeroacoustic",
         freestream_velocity=2.0,
         observer_distance_diameters=20.0,
+        classification="public_demo",
     ),
 )
 require("validate_setup", srv.validate_setup(case_name=name))

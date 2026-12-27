@@ -59,7 +59,11 @@ def test_mock_msh_is_valid_v22(tmp_path: Path):
 
 def test_mock_generate_mesh_gmsh_pipeline(tmp_path: Path):
     _setup(tmp_path)
-    assert srv.create_case(name="gmshpipe", template="pipe_cad_3d")["success"]
+    assert srv.create_case(
+        name="gmshpipe",
+        template="pipe_cad_3d",
+        classification="public_demo",
+    )["success"]
     cad = srv.generate_cad_geometry(case_name="gmshpipe")
     assert cad["success"] is True
 
@@ -87,7 +91,11 @@ def test_mock_generate_mesh_gmsh_pipeline(tmp_path: Path):
 
 def test_gmsh_requires_step_file(tmp_path: Path):
     _setup(tmp_path)
-    assert srv.create_case(name="nostep", template="pipe_cad_3d")["success"]
+    assert srv.create_case(
+        name="nostep",
+        template="pipe_cad_3d",
+        classification="public_demo",
+    )["success"]
     meshed = srv.generate_mesh(case_name="nostep", mesher="gmsh")
     assert meshed["success"] is False
     assert "generate_cad_geometry" in meshed["summary"]
@@ -117,7 +125,11 @@ def test_find_case_step_rejects_escape(tmp_path: Path):
 
 def test_non_mock_missing_gmsh_fails(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     _setup(tmp_path, mode=OpenFOAMMode.DOCKER)
-    assert srv.create_case(name="needgmsh", template="hagen_poiseuille")["success"]
+    assert srv.create_case(
+        name="needgmsh",
+        template="hagen_poiseuille",
+        classification="public_demo",
+    )["success"]
     case = tmp_path / "workspace" / "needgmsh"
     _write_step(case)
     monkeypatch.setattr("vcfd.cad.gmsh_mesh.require_gmsh", _raise_missing)
@@ -196,7 +208,11 @@ def _record_exec(monkeypatch: pytest.MonkeyPatch, case: Path) -> list[str]:
 
 def test_docker_gmsh_runs_gmsh_to_foam(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     _setup(tmp_path, mode=OpenFOAMMode.MOCK)
-    assert srv.create_case(name="dockgmsh", template="pipe_cad_3d")["success"]
+    assert srv.create_case(
+        name="dockgmsh",
+        template="pipe_cad_3d",
+        classification="public_demo",
+    )["success"]
     case = tmp_path / "workspace" / "dockgmsh"
     _write_step(case)
 
@@ -226,7 +242,11 @@ def test_docker_gmsh_runs_gmsh_to_foam(tmp_path: Path, monkeypatch: pytest.Monke
 
 def test_native_gmsh_runs_gmsh_to_foam(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     _setup(tmp_path, mode=OpenFOAMMode.MOCK)
-    assert srv.create_case(name="natgmsh", template="pipe_cad_3d")["success"]
+    assert srv.create_case(
+        name="natgmsh",
+        template="pipe_cad_3d",
+        classification="public_demo",
+    )["success"]
     case = tmp_path / "workspace" / "natgmsh"
     _write_step(case)
 
@@ -271,7 +291,11 @@ def test_walls_patch_type_rewrite(tmp_path: Path):
 
 def test_auto_blockmesh_and_snappy_unchanged(tmp_path: Path):
     _setup(tmp_path)
-    assert srv.create_case(name="wedge", template="hagen_poiseuille")["success"]
+    assert srv.create_case(
+        name="wedge",
+        template="hagen_poiseuille",
+        classification="public_demo",
+    )["success"]
     meshed = srv.generate_mesh(case_name="wedge")
     assert meshed["success"] is True
     assert meshed["data"]["snappy"] is False
@@ -281,7 +305,11 @@ def test_auto_blockmesh_and_snappy_unchanged(tmp_path: Path):
     assert mesh_commands(case) == [["blockMesh"]]
     assert resolve_mesher(case) == "blockMesh"
 
-    assert srv.create_case(name="cadkeep", template="pipe_cad_3d")["success"]
+    assert srv.create_case(
+        name="cadkeep",
+        template="pipe_cad_3d",
+        classification="public_demo",
+    )["success"]
     assert srv.generate_cad_geometry(case_name="cadkeep")["success"]
     snappy = srv.generate_mesh(case_name="cadkeep")
     assert snappy["success"] is True
@@ -296,7 +324,11 @@ def test_auto_blockmesh_and_snappy_unchanged(tmp_path: Path):
 
 def test_explicit_blockmesh_skips_snappy(tmp_path: Path):
     _setup(tmp_path)
-    assert srv.create_case(name="forceblock", template="pipe_cad_3d")["success"]
+    assert srv.create_case(
+        name="forceblock",
+        template="pipe_cad_3d",
+        classification="public_demo",
+    )["success"]
     meshed = srv.generate_mesh(case_name="forceblock", mesher="blockMesh")
     assert meshed["success"] is True
     assert meshed["data"]["steps"] == ["blockMesh"]
@@ -306,7 +338,11 @@ def test_explicit_blockmesh_skips_snappy(tmp_path: Path):
 
 def test_unsupported_mesher_fails(tmp_path: Path):
     _setup(tmp_path)
-    assert srv.create_case(name="badmesher", template="hagen_poiseuille")["success"]
+    assert srv.create_case(
+        name="badmesher",
+        template="hagen_poiseuille",
+        classification="public_demo",
+    )["success"]
     result = srv.generate_mesh(case_name="badmesher", mesher="cfMesh")
     assert result["success"] is False
     assert "Unsupported mesher" in result["summary"]
@@ -314,7 +350,11 @@ def test_unsupported_mesher_fails(tmp_path: Path):
 
 def test_generate_gmsh_mesh_stays_inside_case(tmp_path: Path):
     settings = _setup(tmp_path)
-    assert srv.create_case(name="jailedmsh", template="hagen_poiseuille")["success"]
+    assert srv.create_case(
+        name="jailedmsh",
+        template="hagen_poiseuille",
+        classification="public_demo",
+    )["success"]
     case = resolve_case_dir(settings.cases_root, "jailedmsh", must_exist=True)
     _write_step(case)
     meta = generate_gmsh_mesh(case, settings)

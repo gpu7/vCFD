@@ -25,7 +25,7 @@ def _setup(tmp_path: Path, *, mode: OpenFOAMMode = OpenFOAMMode.MOCK) -> Setting
 
 
 def _pipe_case(tmp_path: Path, name: str = "pipe_check") -> tuple[Path, PipeParams]:
-    srv.create_case(name=name, template="hagen_poiseuille")
+    srv.create_case(name=name, template="hagen_poiseuille", classification="public_demo")
     srv.set_pipe_parameters(
         case_name=name,
         radius=0.05,

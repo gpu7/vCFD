@@ -43,7 +43,7 @@ def _setup(tmp_path: Path, *, mode: OpenFOAMMode = OpenFOAMMode.MOCK) -> Setting
 
 def _case(tmp_path: Path, name: str = "pipe_mpi") -> Path:
     _setup(tmp_path)
-    created = srv.create_case(name=name, template="hagen_poiseuille")
+    created = srv.create_case(name=name, template="hagen_poiseuille", classification="public_demo")
     assert created["success"] is True
     return tmp_path / "workspace" / name
 
@@ -164,7 +164,11 @@ def test_start_solver_docker_uses_parallel_shell(
 ) -> None:
     _docker_which(monkeypatch)
     settings = _setup(tmp_path, mode=OpenFOAMMode.DOCKER)
-    created = srv.create_case(name="dock_mpi", template="hagen_poiseuille")
+    created = srv.create_case(
+        name="dock_mpi",
+        template="hagen_poiseuille",
+        classification="public_demo",
+    )
     assert created["success"] is True
     captured: dict[str, object] = {}
 

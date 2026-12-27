@@ -28,7 +28,7 @@ def _setup(tmp_path: Path) -> Settings:
 def test_full_pipe_pipeline_mock(tmp_path: Path):
     _setup(tmp_path)
 
-    r = srv.create_case(name="pipe_demo", template="hagen_poiseuille")
+    r = srv.create_case(name="pipe_demo", template="hagen_poiseuille", classification="public_demo")
     assert r["success"] is True
 
     r = srv.set_pipe_parameters(
@@ -144,7 +144,11 @@ def test_export_open_paraview_on_request(tmp_path: Path, monkeypatch):
         return _Proc(0)
 
     monkeypatch.setattr(srv.subprocess, "run", fake_run)
-    assert srv.create_case(name="pipe_pv", template="hagen_poiseuille")["success"]
+    assert srv.create_case(
+        name="pipe_pv",
+        template="hagen_poiseuille",
+        classification="public_demo",
+    )["success"]
     foam = str(tmp_path / "workspace" / "pipe_pv" / "pipe_pv.foam")
 
     quiet = srv.export_for_paraview(case_name="pipe_pv", upload_s3=False)
@@ -176,7 +180,11 @@ def test_export_open_paraview_from_env(tmp_path: Path, monkeypatch):
         return _Proc(0)
 
     monkeypatch.setattr(srv.subprocess, "run", fake_run)
-    assert srv.create_case(name="pipe_env", template="hagen_poiseuille")["success"]
+    assert srv.create_case(
+        name="pipe_env",
+        template="hagen_poiseuille",
+        classification="public_demo",
+    )["success"]
     foam = str(tmp_path / "workspace" / "pipe_env" / "pipe_env.foam")
 
     opened = srv.export_for_paraview(case_name="pipe_env", upload_s3=False, open_paraview=False)
@@ -201,7 +209,11 @@ def test_export_open_paraview_falls_back_to_versioned_app(tmp_path: Path, monkey
         return _Proc(0)
 
     monkeypatch.setattr(srv.subprocess, "run", fake_run)
-    assert srv.create_case(name="pipe_fb", template="hagen_poiseuille")["success"]
+    assert srv.create_case(
+        name="pipe_fb",
+        template="hagen_poiseuille",
+        classification="public_demo",
+    )["success"]
     foam = str(tmp_path / "workspace" / "pipe_fb" / "pipe_fb.foam")
 
     opened = srv.export_for_paraview(case_name="pipe_fb", upload_s3=False, open_paraview=True)
@@ -227,7 +239,11 @@ def test_export_open_paraview_uses_paraview_app_env(tmp_path: Path, monkeypatch)
         return _Proc(0)
 
     monkeypatch.setattr(srv.subprocess, "run", fake_run)
-    assert srv.create_case(name="pipe_app", template="hagen_poiseuille")["success"]
+    assert srv.create_case(
+        name="pipe_app",
+        template="hagen_poiseuille",
+        classification="public_demo",
+    )["success"]
     foam = str(tmp_path / "workspace" / "pipe_app" / "pipe_app.foam")
 
     opened = srv.export_for_paraview(case_name="pipe_app", upload_s3=False, open_paraview=True)
@@ -248,7 +264,11 @@ def test_export_open_paraview_failure_keeps_export(tmp_path: Path, monkeypatch):
         return _Proc(1, stderr="Unable to find application named ParaView")
 
     monkeypatch.setattr(srv.subprocess, "run", fake_run)
-    assert srv.create_case(name="pipe_miss", template="hagen_poiseuille")["success"]
+    assert srv.create_case(
+        name="pipe_miss",
+        template="hagen_poiseuille",
+        classification="public_demo",
+    )["success"]
     result = srv.export_for_paraview(case_name="pipe_miss", upload_s3=False, open_paraview=True)
     foam = str(tmp_path / "workspace" / "pipe_miss" / "pipe_miss.foam")
     assert result["success"] is True
@@ -279,7 +299,11 @@ def test_export_open_paraview_falls_back_to_vtk_file(tmp_path: Path, monkeypatch
         return _Proc(0)
 
     monkeypatch.setattr(srv.subprocess, "run", fake_run)
-    assert srv.create_case(name="pipe_vtk", template="hagen_poiseuille")["success"]
+    assert srv.create_case(
+        name="pipe_vtk",
+        template="hagen_poiseuille",
+        classification="public_demo",
+    )["success"]
     monkeypatch.setattr(Path, "touch", fake_touch)
     vtk_file = str(tmp_path / "workspace" / "pipe_vtk" / "VTK" / "case.vtk")
 
@@ -316,7 +340,11 @@ def test_export_open_paraview_show_mesh_command(tmp_path: Path, monkeypatch):
 
     monkeypatch.setattr(srv.subprocess, "Popen", fake_popen)
     monkeypatch.setattr(srv.subprocess, "run", fail_run)
-    assert srv.create_case(name="pipe_mesh", template="hagen_poiseuille")["success"]
+    assert srv.create_case(
+        name="pipe_mesh",
+        template="hagen_poiseuille",
+        classification="public_demo",
+    )["success"]
     foam = str(tmp_path / "workspace" / "pipe_mesh" / "pipe_mesh.foam")
     script = str(REPO / "scripts" / "show_mesh.py")
     expected = [_PARAVIEW_GUI, f"--script={script}"]
@@ -349,7 +377,11 @@ def test_export_open_paraview_script_failure_uses_open(tmp_path: Path, monkeypat
 
     monkeypatch.setattr(srv.subprocess, "Popen", fake_popen)
     monkeypatch.setattr(srv.subprocess, "run", fake_run)
-    assert srv.create_case(name="pipe_fall", template="hagen_poiseuille")["success"]
+    assert srv.create_case(
+        name="pipe_fall",
+        template="hagen_poiseuille",
+        classification="public_demo",
+    )["success"]
     foam = str(tmp_path / "workspace" / "pipe_fall" / "pipe_fall.foam")
 
     opened = srv.export_for_paraview(case_name="pipe_fall", upload_s3=False, open_paraview=True)

@@ -13,5 +13,7 @@
     "mesh_tier": "coarse",
     "cells_expected": 568
   },
-  "notes": "Semicircular side-mirror housing on a flat plate, Re 150, Curle on the mirror arc. Default endTime 0.2 s."
+  "notes": "Semicircular side-mirror housing on a flat plate, Re 150, Curle on the mirror arc. Default endTime 0.2 s.",
+  "classification": "public_demo",
+  "approved_public": true
 }

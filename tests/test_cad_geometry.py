@@ -110,7 +110,11 @@ def test_generate_cad_requires_existing_case(tmp_path: Path):
 
 def test_mock_mode_writes_meter_scaled_named_stls(tmp_path: Path):
     _setup(tmp_path)
-    created = srv.create_case(name="pipe3d", template="hagen_poiseuille")
+    created = srv.create_case(
+        name="pipe3d",
+        template="hagen_poiseuille",
+        classification="public_demo",
+    )
     assert created["success"] is True
 
     result = srv.generate_cad_geometry(case_name="pipe3d")
@@ -156,7 +160,11 @@ def test_mock_mode_writes_meter_scaled_named_stls(tmp_path: Path):
 
 def test_mock_custom_size_and_geometry_name(tmp_path: Path):
     _setup(tmp_path)
-    assert srv.create_case(name="shortpipe", template="hagen_poiseuille")["success"]
+    assert srv.create_case(
+        name="shortpipe",
+        template="hagen_poiseuille",
+        classification="public_demo",
+    )["success"]
     result = srv.generate_cad_geometry(
         case_name="shortpipe",
         radius_m=0.05,
@@ -173,7 +181,11 @@ def test_mock_custom_size_and_geometry_name(tmp_path: Path):
 
 def test_mcp_rejects_invalid_parameters(tmp_path: Path):
     _setup(tmp_path)
-    assert srv.create_case(name="badparams", template="hagen_poiseuille")["success"]
+    assert srv.create_case(
+        name="badparams",
+        template="hagen_poiseuille",
+        classification="public_demo",
+    )["success"]
     bad_r = srv.generate_cad_geometry(case_name="badparams", radius_m=0.0)
     assert bad_r["success"] is False
     assert "radius_m" in bad_r["summary"]
@@ -212,7 +224,11 @@ def test_discover_missing_explicit_path(monkeypatch):
 
 def test_non_mock_missing_freecad_fails(tmp_path: Path, monkeypatch):
     settings = _setup(tmp_path, mode=OpenFOAMMode.DOCKER)
-    assert srv.create_case(name="needfc", template="hagen_poiseuille")["success"]
+    assert srv.create_case(
+        name="needfc",
+        template="hagen_poiseuille",
+        classification="public_demo",
+    )["success"]
     monkeypatch.setattr("vcfd.cad.generate.require_freecad_cmd", _raise_missing)
     result = srv.generate_cad_geometry(case_name="needfc")
     assert result["success"] is False
@@ -232,7 +248,11 @@ def test_freecad_invocation_uses_discovered_cmd(tmp_path: Path, monkeypatch):
     settings = _setup(tmp_path, mode=OpenFOAMMode.NATIVE)
     settings.freecad_cmd = "/opt/FreeCADCmd"
     srv._init(settings)
-    assert srv.create_case(name="realcad", template="hagen_poiseuille")["success"]
+    assert srv.create_case(
+        name="realcad",
+        template="hagen_poiseuille",
+        classification="public_demo",
+    )["success"]
     case = tmp_path / "workspace" / "realcad"
     seen: dict[str, object] = {}
 
@@ -307,7 +327,11 @@ def test_freecad_invocation_uses_discovered_cmd(tmp_path: Path, monkeypatch):
 
 def test_write_cad_stays_inside_case(tmp_path: Path):
     settings = _setup(tmp_path)
-    assert srv.create_case(name="jailed", template="hagen_poiseuille")["success"]
+    assert srv.create_case(
+        name="jailed",
+        template="hagen_poiseuille",
+        classification="public_demo",
+    )["success"]
     case = resolve_case_dir(settings.cases_root, "jailed", must_exist=True)
     meta = write_cad(case, settings, radius_m=0.2, length_m=2.0)
     for path in [meta["fcstd_path"], meta["step_path"], *meta["stl_paths"].values()]:

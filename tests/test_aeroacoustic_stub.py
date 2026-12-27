@@ -98,7 +98,11 @@ def test_clamp_job_timeout() -> None:
 
 def test_mock_cylinder_solve_records_timeout(tmp_path: Path) -> None:
     _setup(tmp_path)
-    created = srv.create_case(name="cyl_demo", template="cylinder_aeroacoustic")
+    created = srv.create_case(
+        name="cyl_demo",
+        template="cylinder_aeroacoustic",
+        classification="public_demo",
+    )
     assert created["success"] is True
     described = srv.describe_case(case_name="cyl_demo")
     assert described["success"] is True
@@ -123,7 +127,11 @@ def test_mock_cylinder_solve_records_timeout(tmp_path: Path) -> None:
 
 def test_default_timeout_stays_3600(tmp_path: Path) -> None:
     _setup(tmp_path)
-    srv.create_case(name="cyl_default", template="cylinder_aeroacoustic")
+    srv.create_case(
+        name="cyl_default",
+        template="cylinder_aeroacoustic",
+        classification="public_demo",
+    )
     started = srv.start_solver(case_name="cyl_default")
     assert started["success"] is True
     assert started["data"]["meta"]["timeout_sec"] == 3600
@@ -141,7 +149,11 @@ def test_describe_runtime_stays_on_cpu_image(tmp_path: Path) -> None:
 
 def test_create_case_states_cylinder_sequence(tmp_path: Path) -> None:
     _setup(tmp_path)
-    created = srv.create_case(name="cyl_next", template="cylinder_aeroacoustic")
+    created = srv.create_case(
+        name="cyl_next",
+        template="cylinder_aeroacoustic",
+        classification="public_demo",
+    )
     assert created["success"] is True
     assert "generate_mesh" in created["summary"]
     assert "0.2" in created["summary"]
@@ -171,7 +183,7 @@ def _write_observer(case: Path, name: str, body: str) -> None:
 
 def test_summarize_reads_curle_observers(tmp_path: Path) -> None:
     _setup(tmp_path)
-    srv.create_case(name="cyl_sum", template="cylinder_aeroacoustic")
+    srv.create_case(name="cyl_sum", template="cylinder_aeroacoustic", classification="public_demo")
     early = srv.summarize_results(case_name="cyl_sum")
     assert early["success"] is True
     assert "not in postProcessing yet" in early["summary"]
@@ -209,7 +221,7 @@ def test_summarize_reads_curle_observers(tmp_path: Path) -> None:
 
 def test_compare_points_cylinder_at_summarize(tmp_path: Path) -> None:
     _setup(tmp_path)
-    srv.create_case(name="cyl_cmp", template="cylinder_aeroacoustic")
+    srv.create_case(name="cyl_cmp", template="cylinder_aeroacoustic", classification="public_demo")
     (tmp_path / "workspace" / "cyl_cmp" / "0.2").mkdir()
     compared = srv.compare_to_analytical(case_name="cyl_cmp")
     assert compared["success"] is False
@@ -218,7 +230,7 @@ def test_compare_points_cylinder_at_summarize(tmp_path: Path) -> None:
 
 def test_export_zip_includes_curle_files(tmp_path: Path) -> None:
     _setup(tmp_path)
-    srv.create_case(name="cyl_zip", template="cylinder_aeroacoustic")
+    srv.create_case(name="cyl_zip", template="cylinder_aeroacoustic", classification="public_demo")
     case = tmp_path / "workspace" / "cyl_zip"
     _write_observer(case, "observer0", "# Position (0 5 0.005)\n0.2 1.0e-8\n")
     exported = srv.export_for_paraview(case_name="cyl_zip", upload_s3=False)
@@ -232,7 +244,7 @@ def test_export_zip_includes_curle_files(tmp_path: Path) -> None:
 
 def test_demo_observer_sample_summarizes(tmp_path: Path) -> None:
     _setup(tmp_path)
-    srv.create_case(name="tandem_demo", template="tandem_cylinders")
+    srv.create_case(name="tandem_demo", template="tandem_cylinders", classification="public_demo")
     case = tmp_path / "workspace" / "tandem_demo"
     sample = REPO / "docs" / "demos" / "tandem-adapted" / "example-observer.dat"
     dest = case / "postProcessing" / "curleObservers" / "0" / "observer0.dat"

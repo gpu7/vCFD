@@ -15,5 +15,7 @@
     "mesh_tier": "coarse",
     "cells_expected": 1248
   },
-  "notes": "Two circular cylinders in tandem, center spacing 4 diameters, Re 150, Curle observers on both walls. Default endTime 0.2 s."
+  "notes": "Two circular cylinders in tandem, center spacing 4 diameters, Re 150, Curle observers on both walls. Default endTime 0.2 s.",
+  "classification": "public_demo",
+  "approved_public": true
 }

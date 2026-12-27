@@ -167,6 +167,7 @@ def resolve_archive_case_dir(
     cases_root: Path,
     projects_root: Path,
     repo_root: Path,
+    extra_roots: tuple[Path, ...] | list[Path] | None = None,
 ) -> Path:
     if not isinstance(case_dir, str) or not case_dir.strip():
         raise ValueError("case_dir is required.")
@@ -187,14 +188,22 @@ def resolve_archive_case_dir(
         )
         if "/" not in raw and "\\" not in raw:
             search.append(cases_root / raw)
-    allowed = (cases_root.resolve(), projects_root.resolve(), repo_root.resolve())
+            for root in extra_roots or ():
+                search.append(root / raw)
+    allowed = [cases_root.resolve(), projects_root.resolve(), repo_root.resolve()]
+    for root in extra_roots or ():
+        try:
+            allowed.append(root.resolve())
+        except OSError:
+            continue
+    allowed_t = tuple(allowed)
     last_error = "case_dir is not inside the workspace or repository."
     for item in search:
         try:
             resolved = item.resolve()
         except OSError:
             continue
-        if not any(_is_under(resolved, root) or resolved == root for root in allowed):
+        if not any(_is_under(resolved, root) or resolved == root for root in allowed_t):
             last_error = "Path escapes the workspace/repo jail."
             continue
         if resolved.is_dir():
@@ -593,11 +602,19 @@ def build_plan(
     if len(notes) > MAX_NOTES_CHARS:
         raise ValueError(f"summary_notes must be at most {MAX_NOTES_CHARS} characters.")
     repo_root = infer_repo_root(settings.projects_root, settings.cases_root)
+    extra_roots: list[Path] = []
+    try:
+        from vcfd.case_access import client_roots_for
+
+        extra_roots = client_roots_for(settings)
+    except Exception:
+        extra_roots = [settings.client_cases_root]
     resolved = resolve_archive_case_dir(
         case_dir,
         cases_root=settings.cases_root,
         projects_root=settings.projects_root,
         repo_root=repo_root,
+        extra_roots=extra_roots,
     )
     folder = f"{day}_{label}"
     dest_rel = f"cases/projects/{project}/results/{folder}"
@@ -1026,6 +1043,13 @@ def archive_case_results(
             open_pr=open_pr,
             auto_merge=auto_merge,
             deliverables=deliverables,
+        )
+        from vcfd.publication import guard_archive_publication
+
+        guard_archive_publication(
+            settings,
+            case_dir=plan.case_dir,
+            project_name=plan.project_name,
         )
     except (FileNotFoundError, ValueError) as exc:
         return fail(str(exc))

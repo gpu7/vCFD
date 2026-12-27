@@ -1,0 +1,11 @@
+{
+  "clients": {
+    "example-client": {
+      "s3_bucket": "example-client-vcfd",
+      "gpu_host": "gpu.example-client.invalid",
+      "gpu_user": "ubuntu",
+      "ssh_key": "/home/ubuntu/.ssh/example-client-gpu.pem",
+      "cases_root": "/home/ubuntu/.vcfd/clients/example-client"
+    }
+  }
+}

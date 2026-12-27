@@ -28,6 +28,17 @@ from vcfd.cad.params import (
     DEFAULT_LINEAR_DEFLECTION_MM,
     DEFAULT_RADIUS_M,
 )
+from vcfd.case_access import (
+    classify_working_case,
+    destination_for_new_case,
+    list_working_cases,
+    mapping_for_case,
+    resolve_working_case,
+    s3_bucket_for_case,
+    settings_for_client_run,
+)
+from vcfd.classification import ClassificationError
+from vcfd.clients import ClientConfigError
 from vcfd.config import OpenFOAMMode, Settings, clamp_job_timeout, get_settings
 from vcfd.gpu_run import stage_case, status_for_run, upload_run
 from vcfd.gpu_run import summary_for as gpu_summary
@@ -49,7 +60,6 @@ from vcfd.mcp_server.parallel import (
     validate_num_procs,
     write_decompose_par_dict,
 )
-from vcfd.mcp_server.paths import resolve_case_dir
 from vcfd.mcp_server.pipe3d_compare import compare_circular_pipe_3d
 from vcfd.mcp_server.pipe_params import set_pipe_parameters as apply_pipe_params
 from vcfd.mcp_server.planar_compare import compare_planar_channel
@@ -140,6 +150,10 @@ def _init(settings: Settings | None = None) -> Settings:
     return _settings
 
 
+def _existing_case(case_name: str) -> Path:
+    return resolve_working_case(_s(), case_name, must_exist=True)
+
+
 def _s() -> Settings:
     if _settings is None:
         return _init()
@@ -199,7 +213,7 @@ def list_projects() -> dict[str, Any]:
 @mcp.tool
 def list_cases() -> dict[str, Any]:
     """List CFD cases in the workspace with mesh and time status."""
-    items = case_ops.list_cases(_s().cases_root)
+    items = [case_ops.case_status(path) for path in list_working_cases(_s())]
     if not items:
         return ok("There are no cases yet. Create one with create_case.", data={"cases": []})
     names = ", ".join(c["name"] for c in items)
@@ -212,6 +226,8 @@ def create_case(
     template: str = "hagen_poiseuille",
     description: str = "",
     project: str | None = None,
+    classification: str | None = None,
+    client_id: str | None = None,
 ) -> dict[str, Any]:
     """Create a workspace case from a template or a committed project.
 
@@ -221,18 +237,51 @@ def create_case(
         description: Optional human description.
         project: Name under cases/projects. When set, dictionaries are copied
             as stored and template is not used.
+        classification: Required. public_demo or private_client. New cases
+            fail closed when this is omitted. Client work must pass
+            private_client.
+        client_id: Required for private_client. Looked up in the local
+            clients config outside the repository.
     """
     if project is not None and project.strip():
-        return _create_from_project(name, project.strip(), template, description)
+        return _create_from_project(
+            name,
+            project.strip(),
+            template,
+            description,
+            classification=classification,
+            client_id=client_id,
+        )
     try:
+        fields_root = _creation_root(
+            name,
+            classification=classification,
+            client_id=client_id,
+            template=template,
+            project=None,
+        )
         path = case_ops.create_case_from_template(
-            _s().cases_root,
+            fields_root,
             _s().templates_root,
             name,
             template,
             description=description,
         )
-    except (FileExistsError, FileNotFoundError, ValueError) as exc:
+        case_ops.apply_creation_classification(
+            path,
+            _s(),
+            requested=classification,
+            client_id=client_id,
+            template=template,
+            project=None,
+        )
+    except (
+        FileExistsError,
+        FileNotFoundError,
+        ValueError,
+        ClassificationError,
+        ClientConfigError,
+    ) as exc:
         return fail(str(exc))
     if template == "cylinder_aeroacoustic":
         summary = (
@@ -268,10 +317,44 @@ def create_case(
             f"Created case '{name}' from template '{template}'. "
             "Ready for parameter setup and meshing."
         )
+    meta = case_ops.read_meta(path)
     return ok(
         summary,
-        data={"name": name, "path": str(path), "template": template},
+        data={
+            "name": name,
+            "path": str(path),
+            "template": template,
+            "classification": meta.get("classification"),
+            "approved_public": meta.get("approved_public"),
+        },
     )
+
+
+def _creation_root(
+    name: str,
+    *,
+    classification: str | None,
+    client_id: str | None,
+    template: str | None,
+    project: str | None,
+) -> Path:
+    from vcfd.case_access import public_demos_for
+    from vcfd.classification import choose_creation_classification
+
+    fields = choose_creation_classification(
+        requested=classification,
+        client_id=client_id,
+        template=template,
+        project=project,
+        demos=public_demos_for(_s()),
+    )
+    dest = destination_for_new_case(
+        _s(),
+        name,
+        classification=str(fields["classification"]),
+        client_id=fields.get("client_id") if isinstance(fields.get("client_id"), str) else None,
+    )
+    return dest.parent
 
 
 def _create_from_project(
@@ -279,16 +362,40 @@ def _create_from_project(
     project: str,
     template: str,
     description: str,
+    classification: str | None = None,
+    client_id: str | None = None,
 ) -> dict[str, Any]:
     try:
+        case_ops._resolve_project_dir(_s().projects_root, project)
+        dest_root = _creation_root(
+            name,
+            classification=classification,
+            client_id=client_id,
+            template=None,
+            project=project,
+        )
         path, warnings = case_ops.create_case_from_project(
-            _s().cases_root,
+            dest_root,
             _s().projects_root,
             name,
             project,
             description=description,
         )
-    except (FileExistsError, FileNotFoundError, ValueError) as exc:
+        case_ops.apply_creation_classification(
+            path,
+            _s(),
+            requested=classification,
+            client_id=client_id,
+            template=None,
+            project=project,
+        )
+    except (
+        FileExistsError,
+        FileNotFoundError,
+        ValueError,
+        ClassificationError,
+        ClientConfigError,
+    ) as exc:
         return fail(str(exc))
     meta = case_ops.read_meta(path)
     solver_name = meta.get("solver") or "simpleFoam"
@@ -307,6 +414,8 @@ def _create_from_project(
             "path": str(path),
             "project": project,
             "solver": solver_name,
+            "classification": case_ops.read_meta(path).get("classification"),
+            "approved_public": case_ops.read_meta(path).get("approved_public"),
         },
         warnings=warnings,
     )
@@ -326,6 +435,8 @@ def create_adapted_case(
     mesh_density: str | None = None,
     reynolds_number: float | None = None,
     description: str = "",
+    classification: str | None = None,
+    client_id: str | None = None,
 ) -> dict[str, Any]:
     """Create an aeroacoustic case and apply parameter overrides.
 
@@ -351,19 +462,48 @@ def create_adapted_case(
         if value is not None
     }
     try:
+        dest_root = _creation_root(
+            name,
+            classification=classification,
+            client_id=client_id,
+            template=template,
+            project=None,
+        )
         path, params, warnings = adapt_case(
-            _s().cases_root,
+            dest_root,
             _s().templates_root,
             name,
             template,
             overrides=overrides,
             description=description,
         )
-    except (FileExistsError, FileNotFoundError, ValueError) as exc:
+        case_ops.apply_creation_classification(
+            path,
+            _s(),
+            requested=classification,
+            client_id=client_id,
+            template=template,
+            project=None,
+        )
+    except (
+        FileExistsError,
+        FileNotFoundError,
+        ValueError,
+        ClassificationError,
+        ClientConfigError,
+    ) as exc:
         return fail(str(exc))
+    meta = case_ops.read_meta(path)
     return ok(
         summary_for(params, warnings),
-        data={"name": name, "path": str(path), "template": template, "parameters": params},
+        data={
+            "name": name,
+            "path": str(path),
+            "template": template,
+            "parameters": params,
+            "classification": meta.get("classification"),
+            "approved_public": meta.get("approved_public"),
+        },
         warnings=warnings,
     )
 
@@ -372,7 +512,7 @@ def create_adapted_case(
 def describe_case(case_name: str) -> dict[str, Any]:
     """Describe a case: template, mesh status, parameters, latest time, solver."""
     try:
-        path = resolve_case_dir(_s().cases_root, case_name, must_exist=True)
+        path = _existing_case(case_name)
     except (FileNotFoundError, ValueError) as exc:
         return fail(str(exc))
     status = case_ops.case_status(path)
@@ -404,7 +544,8 @@ def delete_case(case_name: str, confirm: bool = False) -> dict[str, Any]:
             "Call again with confirm=true if you are sure."
         )
     try:
-        case_ops.delete_case(_s().cases_root, case_name)
+        path = _existing_case(case_name)
+        case_ops.delete_case(path.parent, case_name)
     except (FileNotFoundError, ValueError) as exc:
         return fail(str(exc))
     return ok(f"Deleted case '{case_name}'.", data={"name": case_name})
@@ -419,7 +560,7 @@ def clean_case(case_name: str, confirm: bool = False) -> dict[str, Any]:
     if not confirm:
         return fail(f"Refusing to clean '{case_name}' without confirm=true.")
     try:
-        path = resolve_case_dir(_s().cases_root, case_name, must_exist=True)
+        path = _existing_case(case_name)
         removed = case_ops.clean_case(path)
     except (FileNotFoundError, ValueError) as exc:
         return fail(str(exc))
@@ -454,7 +595,7 @@ def generate_cad_geometry(
     placeholder files and sets mock true. The case must already exist.
     """
     try:
-        path = resolve_case_dir(_s().cases_root, case_name, must_exist=True)
+        path = _existing_case(case_name)
         data = write_cad_geometry(
             path,
             _s(),
@@ -518,7 +659,7 @@ def set_pipe_parameters(
     as stored in the project.
     """
     try:
-        path = resolve_case_dir(_s().cases_root, case_name, must_exist=True)
+        path = _existing_case(case_name)
         data = apply_pipe_params(
             path,
             radius=radius,
@@ -646,7 +787,7 @@ def generate_mesh(
     cad/<name>.msh as MSH v2.2, then runs gmshToFoam.
     """
     try:
-        path = resolve_case_dir(_s().cases_root, case_name, must_exist=True)
+        path = _existing_case(case_name)
         resolved = resolve_mesher(path, mesher)
     except (FileNotFoundError, ValueError) as exc:
         return fail(str(exc))
@@ -762,7 +903,7 @@ def check_mesh(case_name: str) -> dict[str, Any]:
     ``data.log_path`` is that file.
     """
     try:
-        path = resolve_case_dir(_s().cases_root, case_name, must_exist=True)
+        path = _existing_case(case_name)
     except (FileNotFoundError, ValueError) as exc:
         return fail(str(exc))
     result = _r().run(path, ["checkMesh"])
@@ -866,7 +1007,8 @@ def stage_gpu_run(
     """
     settings = _s()
     try:
-        path = resolve_case_dir(settings.cases_root, case_name, must_exist=True)
+        path = resolve_working_case(settings, case_name, must_exist=True)
+        bucket = s3_bucket_for_case(settings, path)
         manifest = stage_case(
             path,
             _gpu_record_root(),
@@ -876,17 +1018,23 @@ def stage_gpu_run(
             expected_hours=expected_hours,
             checkpoint=checkpoint,
             gpu_image=settings.openfoam_gpu_image,
-            bucket=settings.s3_bucket,
+            bucket=bucket,
             region=settings.s3_region,
         )
-    except (FileExistsError, FileNotFoundError, ValueError) as exc:
+    except (
+        FileExistsError,
+        FileNotFoundError,
+        ValueError,
+        ClassificationError,
+        ClientConfigError,
+    ) as exc:
         return fail(str(exc))
     warnings = list(manifest["cost"].get("warnings") or [])
-    if settings.s3_bucket:
+    if bucket:
         try:
             upload_run(
                 _gpu_record_root() / manifest["run_id"],
-                bucket=settings.s3_bucket,
+                bucket=bucket,
                 region=settings.s3_region,
             )
         except (RuntimeError, ValueError) as exc:
@@ -944,7 +1092,7 @@ def start_solver(
     an explicit GPU request. This never starts EC2.
     """
     try:
-        path = resolve_case_dir(_s().cases_root, case_name, must_exist=True)
+        path = _existing_case(case_name)
     except (FileNotFoundError, ValueError) as exc:
         return fail(str(exc))
     try:
@@ -979,13 +1127,39 @@ def start_solver(
     except ValueError as exc:
         return fail(str(exc))
     timeout = clamp_job_timeout(timeout_sec, _s().default_job_timeout_sec)
+    run_settings = _s()
     try:
-        backend_used, fallback_reason = resolve_solver_backend(_s(), backend_requested)
-    except ValueError as exc:
+        classified = classify_working_case(_s(), path)
+        if classified.is_private_client:
+            mapping = mapping_for_case(_s(), path)
+            if mapping is None:
+                raise ClientConfigError("Private client mapping is required before a run.")
+            if not mapping.ssh_key.is_file() and _s().openfoam_mode.value != "mock":
+                raise ClientConfigError(
+                    f"Client SSH key '{mapping.ssh_key}' was not found. "
+                    "Client runs do not fall back to the shared GPU host or local CPU."
+                )
+            run_settings = settings_for_client_run(_s(), mapping)
+            if backend_requested == "local":
+                raise ClientConfigError(
+                    "Client runs cannot use local CPU. Use the client's mapped GPU host."
+                )
+            backend_used, fallback_reason = "gpu", None
+            if _s().openfoam_mode.value != "mock":
+                from vcfd.mcp_server.remote_gpu import probe_gpu_reachable
+
+                if not probe_gpu_reachable(run_settings):
+                    raise ClientConfigError(
+                        "Client GPU host is unreachable. Client runs do not fall back "
+                        "to the shared openfoam-gpu host or local CPU."
+                    )
+        else:
+            backend_used, fallback_reason = resolve_solver_backend(_s(), backend_requested)
+    except (ValueError, ClassificationError, ClientConfigError) as exc:
         return fail(str(exc))
     if backend_used == "gpu":
         gpu_confirm = confirm
-        if backend_requested == "auto" and _s().gpu_auto_confirm:
+        if backend_requested == "auto" and run_settings.gpu_auto_confirm:
             gpu_confirm = True
         return _start_remote_gpu_solver(
             case_name=case_name,
@@ -997,6 +1171,7 @@ def start_solver(
             use_gpu=use_gpu,
             setup_warnings=setup_warnings,
             backend_requested=backend_requested,
+            settings=run_settings,
         )
     parallel = ranks > 1
     commands_run: list[str] = [solver_name]
@@ -1078,8 +1253,9 @@ def _start_remote_gpu_solver(
     use_gpu: bool,
     setup_warnings: list[str],
     backend_requested: str = "gpu",
+    settings: Settings | None = None,
 ) -> dict[str, Any]:
-    settings = _s()
+    settings = settings or _s()
     try:
         plan = build_plan(
             settings,
@@ -1179,7 +1355,7 @@ def validate_setup(case_name: str) -> dict[str, Any]:
     sit outside the mesh. This does not run checkMesh.
     """
     try:
-        path = resolve_case_dir(_s().cases_root, case_name, must_exist=True)
+        path = _existing_case(case_name)
     except (FileNotFoundError, ValueError) as exc:
         return fail(str(exc))
     report = check_aero_setup(path)
@@ -1362,7 +1538,7 @@ def summarize_results(case_name: str, brief: bool = True) -> dict[str, Any]:
     ``brief=false`` returns that fuller payload.
     """
     try:
-        path = resolve_case_dir(_s().cases_root, case_name, must_exist=True)
+        path = _existing_case(case_name)
     except (FileNotFoundError, ValueError) as exc:
         return fail(str(exc))
     status = case_ops.case_status(path)
@@ -1455,7 +1631,7 @@ def compare_to_analytical(
     ``validating`` false.
     """
     try:
-        path = resolve_case_dir(_s().cases_root, case_name, must_exist=True)
+        path = _existing_case(case_name)
     except (FileNotFoundError, ValueError) as exc:
         return fail(str(exc))
 
@@ -1836,7 +2012,7 @@ def export_for_paraview(
     launch anything.
     """
     try:
-        path = resolve_case_dir(_s().cases_root, case_name, must_exist=True)
+        path = _existing_case(case_name)
     except (FileNotFoundError, ValueError) as exc:
         return fail(str(exc))
     result = _r().run(path, ["foamToVTK"])
@@ -1870,13 +2046,19 @@ def export_for_paraview(
     s3_info: dict[str, Any] | None = None
     s3_warnings: list[str] = []
     settings = _s()
-    if make_zip and zip_path and upload_s3 and settings.s3_bucket:
+    bucket = None
+    try:
+        bucket = s3_bucket_for_case(settings, path)
+    except (ClassificationError, ClientConfigError, ValueError) as exc:
+        if upload_s3:
+            return fail(str(exc))
+    if make_zip and zip_path and upload_s3 and bucket:
         try:
             from vcfd.mcp_server.s3_export import upload_paraview_zip
 
             s3_info = upload_paraview_zip(
                 zip_path,
-                bucket=settings.s3_bucket,
+                bucket=bucket,
                 prefix=settings.s3_prefix,
                 region=settings.s3_region,
                 case_name=case_name,
@@ -1900,7 +2082,7 @@ def export_for_paraview(
         )
     elif s3_info:
         parts.append(f"Uploaded to {s3_info['s3_uri']}.")
-    elif settings.s3_bucket and upload_s3 and not s3_info:
+    elif bucket and upload_s3 and not s3_info:
         parts.append("S3 upload was requested but did not complete.")
     else:
         parts.append(
@@ -2080,7 +2262,7 @@ def build_run_artifacts(case_name: str) -> dict[str, Any]:
     inputs are recorded as notes; the tool still writes what it can.
     """
     try:
-        path = resolve_case_dir(_s().cases_root, case_name, must_exist=True)
+        path = _existing_case(case_name)
     except (FileNotFoundError, ValueError) as exc:
         return fail(str(exc))
     extra_log, extra_solver = _latest_solver_job_log(case_name)

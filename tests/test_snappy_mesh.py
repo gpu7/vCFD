@@ -65,7 +65,7 @@ def test_pipe_cad_template_is_listed(tmp_path: Path):
     listed = srv.list_templates()
     assert listed["success"] is True
     assert "pipe_cad_3d" in listed["data"]["templates"]
-    created = srv.create_case(name="cadpipe", template="pipe_cad_3d")
+    created = srv.create_case(name="cadpipe", template="pipe_cad_3d", classification="public_demo")
     assert created["success"] is True
     assert "generate_cad_geometry" in created["summary"]
     case = tmp_path / "workspace" / "cadpipe"
@@ -85,7 +85,11 @@ def test_pipe_cad_template_is_listed(tmp_path: Path):
 
 def test_cad_pipe_mock_pipeline(tmp_path: Path):
     _setup(tmp_path)
-    assert srv.create_case(name="cadloop", template="pipe_cad_3d")["success"]
+    assert srv.create_case(
+        name="cadloop",
+        template="pipe_cad_3d",
+        classification="public_demo",
+    )["success"]
     cad = srv.generate_cad_geometry(case_name="cadloop")
     assert cad["success"] is True
     assert cad["data"]["mesh_fit"]["location_in_mesh"] == [5.0, 0.0, 0.0]
@@ -116,7 +120,11 @@ def test_cad_pipe_mock_pipeline(tmp_path: Path):
 
 def test_generate_mesh_requires_stls_when_snappy_dict_present(tmp_path: Path):
     _setup(tmp_path)
-    assert srv.create_case(name="nostl", template="pipe_cad_3d")["success"]
+    assert srv.create_case(
+        name="nostl",
+        template="pipe_cad_3d",
+        classification="public_demo",
+    )["success"]
     meshed = srv.generate_mesh(case_name="nostl")
     assert meshed["success"] is False
     assert "generate_cad_geometry" in meshed["summary"]
@@ -126,7 +134,11 @@ def test_generate_mesh_requires_stls_when_snappy_dict_present(tmp_path: Path):
 
 def test_blockmesh_only_cases_stay_on_blockmesh(tmp_path: Path):
     _setup(tmp_path)
-    assert srv.create_case(name="wedge", template="hagen_poiseuille")["success"]
+    assert srv.create_case(
+        name="wedge",
+        template="hagen_poiseuille",
+        classification="public_demo",
+    )["success"]
     meshed = srv.generate_mesh(case_name="wedge")
     assert meshed["success"] is True
     assert meshed["data"]["snappy"] is False
@@ -138,7 +150,11 @@ def test_blockmesh_only_cases_stay_on_blockmesh(tmp_path: Path):
 
 def test_resized_pipe_updates_background_box(tmp_path: Path):
     _setup(tmp_path)
-    assert srv.create_case(name="shortcad", template="pipe_cad_3d")["success"]
+    assert srv.create_case(
+        name="shortcad",
+        template="pipe_cad_3d",
+        classification="public_demo",
+    )["success"]
     cad = srv.generate_cad_geometry(case_name="shortcad", radius_m=0.25, length_m=2.0)
     assert cad["success"] is True
     fit = cad["data"]["mesh_fit"]
@@ -186,7 +202,11 @@ def _record_exec(monkeypatch: pytest.MonkeyPatch) -> list[str]:
 
 def test_docker_mesh_runs_snappy_sequence(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     _setup(tmp_path, mode=OpenFOAMMode.MOCK)
-    assert srv.create_case(name="dockcad", template="pipe_cad_3d")["success"]
+    assert srv.create_case(
+        name="dockcad",
+        template="pipe_cad_3d",
+        classification="public_demo",
+    )["success"]
     case = tmp_path / "workspace" / "dockcad"
     for patch in ("inlet", "outlet", "walls"):
         _write_stub_stl(case / "constant" / "triSurface" / f"{patch}.stl", patch)
@@ -209,7 +229,11 @@ def test_docker_mesh_runs_snappy_sequence(tmp_path: Path, monkeypatch: pytest.Mo
 
 def test_native_mesh_runs_snappy_sequence(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     _setup(tmp_path, mode=OpenFOAMMode.MOCK)
-    assert srv.create_case(name="natcad", template="pipe_cad_3d")["success"]
+    assert srv.create_case(
+        name="natcad",
+        template="pipe_cad_3d",
+        classification="public_demo",
+    )["success"]
     case = tmp_path / "workspace" / "natcad"
     for patch in ("inlet", "outlet", "walls"):
         _write_stub_stl(case / "constant" / "triSurface" / f"{patch}.stl", patch)
@@ -235,7 +259,11 @@ def test_docker_blockmesh_only_does_not_call_snappy(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ):
     _setup(tmp_path, mode=OpenFOAMMode.MOCK)
-    assert srv.create_case(name="dockwedge", template="hagen_poiseuille")["success"]
+    assert srv.create_case(
+        name="dockwedge",
+        template="hagen_poiseuille",
+        classification="public_demo",
+    )["success"]
     case = tmp_path / "workspace" / "dockwedge"
     settings = _setup(tmp_path, mode=OpenFOAMMode.DOCKER)
     shells = _record_exec(monkeypatch)
@@ -249,7 +277,11 @@ def test_docker_blockmesh_only_does_not_call_snappy(
 
 def test_mesh_fails_fast_and_keeps_tail(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     _setup(tmp_path)
-    assert srv.create_case(name="failcad", template="pipe_cad_3d")["success"]
+    assert srv.create_case(
+        name="failcad",
+        template="pipe_cad_3d",
+        classification="public_demo",
+    )["success"]
     assert srv.generate_cad_geometry(case_name="failcad")["success"]
 
     calls: list[str] = []

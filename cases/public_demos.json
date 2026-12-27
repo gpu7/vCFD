@@ -1,0 +1,19 @@
+{
+  "templates": [
+    "cylinder_aeroacoustic",
+    "hagen_poiseuille",
+    "pipe_cad_3d",
+    "side_mirror",
+    "tandem_cylinders"
+  ],
+  "projects": [
+    "branching-airway-3d",
+    "inhaler-passage-3d",
+    "laminar-pipe-flow-case0",
+    "laminar-pipe-flow-case1",
+    "laminar-pipe-flow-case2",
+    "laminar-pipe-flow-case2-3d",
+    "laminar-pipe-flow-case2-3d-gpu",
+    "pipe_validation_12-16-2026"
+  ]
+}

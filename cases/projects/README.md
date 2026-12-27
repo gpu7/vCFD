@@ -1,14 +1,16 @@
 # Named projects
 
-Three places hold cases:
+Three places in this repository hold public demo cases:
 
 | Path | What it is |
 | --- | --- |
-| `cases/templates/` | Reusable templates. Committed. |
-| `cases/workspace/` | Live run directories. Gitignored. |
-| `cases/projects/<name>/` | A named project or case we want in Git. |
+| `cases/templates/` | Reusable public demo templates. Committed. |
+| `cases/workspace/` | Live public demo run directories. Gitignored. |
+| `cases/projects/<name>/` | A named public project kept in Git. |
 
-Run the solver in `cases/workspace/`. `create_case` with `project` set to a directory name copies that project into the workspace and does not rewrite its dictionaries. Copy into `cases/projects/<name>/` only the files you intend to keep: `README.md`, `case.yaml`, `system/`, `constant/`, `0/`, `0.orig/`, and notes.
+Approved public demos are listed in [`cases/public_demos.json`](public_demos.json). Client working files stay outside the repository. See [docs/client-data-separation.md](../../docs/client-data-separation.md).
+
+Run public demos in `cases/workspace/`. `create_case` with `project` set to a directory name copies that project into the workspace and does not rewrite its dictionaries. Copy into `cases/projects/<name>/` only the files you intend to keep: `README.md`, `case.yaml`, `system/`, `constant/`, `0/`, `0.orig/`, and notes. `archive_case_results` refuses any case or project that is not an approved public demo.
 
 This directory ignores transient output: `VTK/`, `processor*`, `*.zip`, `postProcessing/`, `dynamicCode/`, and solved time directories (`0.1/`, `100/`, `2000/`, and the same names one level deeper). `0/` and `0.orig/` stay eligible to commit. A project folder may start with a digit; the time-directory rules apply inside the case, not to the project name.
 

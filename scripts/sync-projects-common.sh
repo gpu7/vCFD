@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Shared by the project sync scripts. Not the operator entry point.
 # Direction is upload (local → S3) or download (S3 → local).
+# Shared vcfd-projects sync is public-only in both directions and fails closed.
 # Does not remove files on either side. Does not read deploy/aws/out/latest.env.
 set -euo pipefail
 
@@ -40,6 +41,43 @@ if [[ "$DIRECTION" != "upload" && "$DIRECTION" != "download" ]]; then
   exit 1
 fi
 
+python_cmd() {
+  if [[ -x "$ROOT/.venv/bin/python" ]]; then
+    "$ROOT/.venv/bin/python" "$@"
+  elif command -v uv >/dev/null 2>&1; then
+    (cd "$ROOT" && uv run python "$@")
+  else
+    python3 "$@"
+  fi
+}
+
+require_names() {
+  local command="$1"
+  local output
+  if ! output="$(python_cmd -m vcfd.publication "$command")"; then
+    echo "Shared S3 sync failed closed: could not list approved public $command." >&2
+    return 1
+  fi
+  printf '%s\n' "$output"
+}
+
+# bash 3.2 compatible name reader.
+append_names() {
+  local dest="$1"
+  local text="$2"
+  local line
+  while IFS= read -r line || [[ -n "$line" ]]; do
+    [[ -n "$line" ]] || continue
+    if [[ "$dest" == "PUBLIC_PROJECTS" ]]; then
+      PUBLIC_PROJECTS[${#PUBLIC_PROJECTS[@]}]="$line"
+    else
+      PUBLIC_CASES[${#PUBLIC_CASES[@]}]="$line"
+    fi
+  done <<EOF
+$text
+EOF
+}
+
 run_sync() {
   local src="$1"
   local dst="$2"
@@ -65,13 +103,58 @@ run_sync() {
 
 PROJECTS="$ROOT/cases/projects"
 WORKSPACE="$ROOT/cases/workspace"
-REMOTE_PROJECTS="s3://${BUCKET}/projects/"
-REMOTE_WORKSPACE="s3://${BUCKET}/workspace/"
+REMOTE_PROJECTS="s3://${BUCKET}/projects"
+REMOTE_WORKSPACE="s3://${BUCKET}/workspace"
+
+if ! PROJECT_TEXT="$(require_names public-projects)"; then
+  exit 1
+fi
+PUBLIC_PROJECTS=()
+append_names PUBLIC_PROJECTS "$PROJECT_TEXT"
+if [[ ${#PUBLIC_PROJECTS[@]} -eq 0 || -z "${PUBLIC_PROJECTS[0]:-}" ]]; then
+  echo "Shared S3 sync failed closed: no approved public projects." >&2
+  exit 1
+fi
 
 if [[ "$DIRECTION" == "upload" ]]; then
-  run_sync "$PROJECTS" "$REMOTE_PROJECTS"
-  run_sync "$WORKSPACE" "$REMOTE_WORKSPACE"
+  for extra in README.md .gitignore; do
+    if [[ -f "$PROJECTS/$extra" ]]; then
+      run_sync "$PROJECTS/$extra" "$REMOTE_PROJECTS/$extra"
+    fi
+  done
+  for name in "${PUBLIC_PROJECTS[@]}"; do
+    [[ -n "$name" ]] || continue
+    if [[ -d "$PROJECTS/$name" ]]; then
+      run_sync "$PROJECTS/$name" "$REMOTE_PROJECTS/$name/"
+    fi
+  done
+  if ! CASE_TEXT="$(require_names public-workspace-cases)"; then
+    exit 1
+  fi
+  PUBLIC_CASES=()
+  append_names PUBLIC_CASES "$CASE_TEXT"
+  for name in "${PUBLIC_CASES[@]}"; do
+    [[ -n "$name" ]] || continue
+    if [[ -d "$WORKSPACE/$name" ]]; then
+      run_sync "$WORKSPACE/$name" "$REMOTE_WORKSPACE/$name/"
+    fi
+  done
 else
-  run_sync "$REMOTE_PROJECTS" "$PROJECTS"
-  run_sync "$REMOTE_WORKSPACE" "$WORKSPACE"
+  for extra in README.md .gitignore; do
+    run_sync "$REMOTE_PROJECTS/$extra" "$PROJECTS/$extra"
+  done
+  for name in "${PUBLIC_PROJECTS[@]}"; do
+    [[ -n "$name" ]] || continue
+    run_sync "$REMOTE_PROJECTS/$name/" "$PROJECTS/$name"
+  done
+  TMP_WORKSPACE="$(mktemp -d)"
+  cleanup() { rm -rf "$TMP_WORKSPACE"; }
+  trap cleanup EXIT
+  run_sync "$REMOTE_WORKSPACE/" "$TMP_WORKSPACE"
+  if [[ "$DRY_RUN" -eq 1 ]]; then
+    echo "filter-downloaded-workspace --source $TMP_WORKSPACE --dest $WORKSPACE"
+  else
+    python_cmd -m vcfd.publication filter-downloaded-workspace \
+      --source "$TMP_WORKSPACE" --dest "$WORKSPACE" >/dev/null
+  fi
 fi

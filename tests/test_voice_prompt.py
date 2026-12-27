@@ -23,4 +23,6 @@ def test_voice_prompt_has_proven_pipe_phrasing():
     assert "build_run_artifacts" in text
     assert 'preset="deliverables"' in text
     assert "deliverables=true" in text
-    assert len(text.encode()) < 9500
+    assert "private_client" in text
+    assert "approved public demo" in text
+    assert len(text.encode()) < 12000

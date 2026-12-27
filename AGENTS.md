@@ -46,8 +46,10 @@ Adapted from the agent-bitcoin agent rules. Payment, Lightning, LND, and mainnet
 | `deploy/aws/gpu/Dockerfile.openfoam-cuda` | CUDA OpenFOAM image `vcfd-openfoam-cuda:v2506`. Not built in CI. Mac stays on the CPU image |
 | `docs/demos/` | Tandem baseline and adapted-case walk-through. Service sketches in `docs/service-offerings.md` |
 | `cases/workspace/` | Runtime cases (gitignored) |
-| `cases/projects/` | Named cases kept in Git. No VTK, processor dirs, zips, or solved time dirs. See `cases/projects/README.md` |
-| `scripts/sync-projects-to-s3.sh` | Sync `cases/projects` and `cases/workspace` with `s3://vcfd-projects`. See `docs/aws-sync.md` |
+| `cases/projects/` | Named public demo cases kept in Git. No VTK, processor dirs, zips, or solved time dirs. See `cases/projects/README.md` |
+| `cases/public_demos.json` | Allow-list of approved public templates and projects |
+| `docs/client-data-separation.md` | Public demo vs private client storage, mapping, and publication guards |
+| `scripts/sync-projects-to-s3.sh` | Sync approved public `cases/projects` and public workspace runs with `s3://vcfd-projects`. See `docs/aws-sync.md` |
 | `tests/` | pytest against mock OpenFOAM |
 | `deploy/aws/` | EC2 launch, Caddy, status, teardown |
 | `prompts/` | Voice agent system prompt |
