@@ -8,6 +8,7 @@ from pathlib import Path
 import pytest
 
 from vcfd.archive import archive_case_results
+from vcfd.case_access import resolve_working_case
 from vcfd.client_s3 import (
     MemoryObjectStore,
     archive_client_results,
@@ -159,10 +160,19 @@ def test_upload_and_fetch_round_trip(tmp_path: Path, store: MemoryObjectStore) -
         store=store,
     )
     assert fetched["success"] is True, fetched
-    dest = tmp_path / "clients" / "example-client" / "inputs" / "run1" / "geometry.step"
+    dest = tmp_path / "clients" / "example-client" / ".inputs" / "run1" / "geometry.step"
     assert dest.read_text(encoding="utf-8") == "dummy-step\n"
     assert dest.resolve().is_relative_to((tmp_path / "clients").resolve())
     assert not dest.resolve().is_relative_to(REPO.resolve())
+    created = srv.create_case(
+        name="run1",
+        template="hagen_poiseuille",
+        classification="private_client",
+        client_id="example-client",
+    )
+    assert created["success"] is True, created
+    found = resolve_working_case(settings, "run1")
+    assert found == Path(created["data"]["path"]).resolve()
 
 
 def test_archive_client_results_uploads_deliverables(
@@ -453,3 +463,112 @@ def test_cli_preview_upload(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> 
         ]
     )
     assert code == 0
+
+
+def test_fetch_checksum_mismatch_fails(tmp_path: Path, store: MemoryObjectStore) -> None:
+    _write_clients(tmp_path)
+    settings = _settings(tmp_path)
+    source = tmp_path / "incoming"
+    source.mkdir()
+    (source / "geometry.step").write_text("dummy-step\n", encoding="utf-8")
+    uploaded = upload_client_inputs(
+        settings,
+        client_id="example-client",
+        case_name="run1",
+        source_dir=str(source),
+        confirm=True,
+        store=store,
+    )
+    assert uploaded["success"] is True
+    key = ("example-client-vcfd", "inputs/run1/geometry.step")
+    store.objects[key] = b"tampered\n"
+    fetched = fetch_client_inputs(
+        settings,
+        client_id="example-client",
+        case_name="run1",
+        confirm=True,
+        store=store,
+    )
+    assert fetched["success"] is False
+    assert fetched["data"]["failed"]
+    assert "Checksum mismatch" in fetched["data"]["failed"][0]["error"]
+
+
+def test_end_to_end_upload_fetch_create_apply_archive(
+    tmp_path: Path, store: MemoryObjectStore
+) -> None:
+    _write_clients(tmp_path)
+    settings = _settings(tmp_path)
+    source = tmp_path / "incoming"
+    source.mkdir()
+    (source / "geometry.step").write_text("dummy-step\n", encoding="utf-8")
+    (source / "notes.txt").write_text("client notes\n", encoding="utf-8")
+
+    uploaded = srv.upload_client_inputs(
+        client_id="example-client",
+        case_name="pipe_job",
+        source_dir=str(source),
+        confirm=True,
+    )
+    assert uploaded["success"] is True, uploaded
+
+    fetched = srv.fetch_client_inputs(
+        client_id="example-client",
+        case_name="pipe_job",
+        confirm=True,
+    )
+    assert fetched["success"] is True, fetched
+    staging = tmp_path / "clients" / "example-client" / ".inputs" / "pipe_job"
+    assert (staging / "geometry.step").read_text(encoding="utf-8") == "dummy-step\n"
+    assert not (tmp_path / "clients" / "example-client" / "inputs" / "pipe_job").exists()
+
+    created = srv.create_case(
+        name="pipe_job",
+        template="hagen_poiseuille",
+        classification="private_client",
+        client_id="example-client",
+    )
+    assert created["success"] is True, created
+    case = Path(created["data"]["path"])
+    assert case.resolve() == resolve_working_case(settings, "pipe_job")
+    meta = json.loads((case / "vcfd.json").read_text(encoding="utf-8"))
+    assert meta["classification"] == "private_client"
+    assert meta["client_id"] == "example-client"
+    assert not case.resolve().is_relative_to(REPO.resolve())
+
+    preview = srv.apply_client_inputs(
+        client_id="example-client",
+        case_name="pipe_job",
+        confirm=False,
+    )
+    assert preview["success"] is True
+    assert preview["data"]["dry_run"] is True
+    assert not (case / "client_inputs" / "geometry.step").exists()
+
+    applied = srv.apply_client_inputs(
+        client_id="example-client",
+        case_name="pipe_job",
+        confirm=True,
+    )
+    assert applied["success"] is True, applied
+    assert (case / "client_inputs" / "geometry.step").read_text(encoding="utf-8") == "dummy-step\n"
+    assert (case / "client_inputs" / "notes.txt").read_text(encoding="utf-8") == "client notes\n"
+    meta_after = json.loads((case / "vcfd.json").read_text(encoding="utf-8"))
+    assert meta_after["classification"] == "private_client"
+    assert meta_after["client_id"] == "example-client"
+
+    archived = srv.archive_client_results(
+        case_name="pipe_job",
+        client_id="example-client",
+        run_label="handoff",
+        run_date="2026-12-27",
+        confirm=True,
+    )
+    assert archived["success"] is True, archived
+    keys = [key for bucket, key in store.objects if bucket == "example-client-vcfd"]
+    joined = " ".join(keys)
+    assert "results/pipe_job/2026-12-27_handoff/client_inputs/geometry.step" in joined
+    assert "results/pipe_job/2026-12-27_handoff/HANDOFF.md" in joined
+    assert case.is_dir()
+    assert (staging / "geometry.step").is_file()
+    _ = settings

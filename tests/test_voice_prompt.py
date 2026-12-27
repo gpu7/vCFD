@@ -26,4 +26,5 @@ def test_voice_prompt_has_proven_pipe_phrasing():
     assert "private_client" in text
     assert "approved public demo" in text
     assert "archive_client_results" in text
+    assert "apply_client_inputs" in text
     assert len(text.encode()) < 12000

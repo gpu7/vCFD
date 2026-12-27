@@ -64,16 +64,28 @@ Client inputs, results, and deliverables move only through that client's mapped 
 | Tool | Role |
 | --- | --- |
 | `upload_client_inputs` | Copy local input files from a directory outside the repo into `s3://<client-bucket>/inputs/<case>/` |
-| `fetch_client_inputs` | Download those inputs into `<client cases_root>/inputs/<case>/` |
+| `fetch_client_inputs` | Download those inputs into `<client cases_root>/.inputs/<case>/`. If the private case already exists, also copy them into `<case>/client_inputs/` |
+| `apply_client_inputs` | Copy fetched inputs from `.inputs/<case>/` into the private client case under `client_inputs/` |
 | `archive_client_results` | Build compact results, `HANDOFF.md`, `REPORT.pdf`, analysis, renders, and the packaged case archive, then upload them to `s3://<client-bucket>/results/<case>/<date>_<label>/` |
 
-Uploads and fetches preview by default (`confirm=false`). `confirm=true` transfers. Each uploaded object is checked with SHA-256. Secrets and credential files are skipped. Path traversal and unsafe symlinks are refused. Partial failures list the files that succeeded and the files that failed. Local working files are left in place.
+Uploads, fetches, and apply preview by default (`confirm=false`). `confirm=true` transfers or copies. Each uploaded object stores a SHA-256 checksum, and downloads fail if the stored checksum is missing or does not match. Secrets and credential files are skipped. Path traversal and unsafe symlinks are refused. Partial failures list the files that succeeded and the files that failed. Local working files are left in place.
+
+Typical client workflow:
+
+1. `upload_client_inputs`
+2. `fetch_client_inputs`
+3. `create_case` with `classification="private_client"` and `client_id` if the case does not exist yet
+4. `apply_client_inputs` so the fetched files land in `<case>/client_inputs/`
+5. Run the case, then `archive_client_results`
+
+`.inputs/` is reserved and is not treated as a case directory, so fetching inputs does not block `create_case` for the same name.
 
 The same path is available from the command line:
 
 ```bash
 ./scripts/client-s3.sh upload-inputs --client-id example-client --case-name run1 --source-dir "$HOME/.vcfd/clients/example-client/incoming"
 ./scripts/client-s3.sh fetch-inputs --client-id example-client --case-name run1 --confirm
+./scripts/client-s3.sh apply-inputs --client-id example-client --case-name run1 --confirm
 ./scripts/client-s3.sh archive --case-name run1 --client-id example-client --confirm
 ```
 

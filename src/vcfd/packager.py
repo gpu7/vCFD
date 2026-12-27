@@ -34,7 +34,7 @@ INCLUDE_ROOT_FILES = (
     "RESULTS.md",
     "log.checkMesh",
 )
-INCLUDE_ROOT_DIRS = ("constant", "system", "analysis", "renders")
+INCLUDE_ROOT_DIRS = ("constant", "system", "analysis", "renders", "client_inputs")
 OPTIONAL_TIME_DIRS = ("0", "0.orig")
 
 EXCLUDE_DIR_NAMES = frozenset(

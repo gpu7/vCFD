@@ -46,6 +46,8 @@ from vcfd.packager import PackagerError, is_forbidden_name, package_client_case,
 
 INPUTS_PREFIX = "inputs"
 RESULTS_PREFIX = "results"
+LOCAL_INPUTS_DIR = ".inputs"
+CASE_INPUTS_DIR = "client_inputs"
 SECRET_NAMES = frozenset(
     {
         ".env",
@@ -79,6 +81,8 @@ class ObjectStore(Protocol):
     def download_file(self, bucket: str, key: str, dest: Path) -> None: ...
 
     def get_bytes(self, bucket: str, key: str) -> bytes: ...
+
+    def get_metadata(self, bucket: str, key: str) -> dict[str, str]: ...
 
     def list_keys(self, bucket: str, prefix: str) -> list[str]: ...
 
@@ -120,6 +124,12 @@ class MemoryObjectStore:
         if payload is None:
             raise ClientS3Error(f"s3://{bucket}/{key} was not found.")
         return payload
+
+    def get_metadata(self, bucket: str, key: str) -> dict[str, str]:
+        self.buckets_touched.add(bucket)
+        if (bucket, key) not in self.objects:
+            raise ClientS3Error(f"s3://{bucket}/{key} was not found.")
+        return dict(self.metadata.get((bucket, key), {}))
 
     def list_keys(self, bucket: str, prefix: str) -> list[str]:
         self.buckets_touched.add(bucket)
@@ -177,6 +187,16 @@ class BotoObjectStore:
             return self._client.get_object(Bucket=bucket, Key=key)["Body"].read()
         except (BotoCoreError, ClientError) as exc:
             raise ClientS3Error(f"S3 read failed for {key}: {exc}") from exc
+
+    def get_metadata(self, bucket: str, key: str) -> dict[str, str]:
+        from botocore.exceptions import BotoCoreError, ClientError
+
+        try:
+            head = self._client.head_object(Bucket=bucket, Key=key)
+        except (BotoCoreError, ClientError) as exc:
+            raise ClientS3Error(f"S3 metadata read failed for {key}: {exc}") from exc
+        raw = head.get("Metadata") or {}
+        return {str(name).lower(): str(value) for name, value in raw.items()}
 
     def list_keys(self, bucket: str, prefix: str) -> list[str]:
         from botocore.exceptions import BotoCoreError, ClientError
@@ -416,7 +436,7 @@ def fetch_client_inputs(
         mapping = require_mapped_client(settings, client_id)
         name = validate_case_name(case_name)
         prefix = f"{INPUTS_PREFIX}/{name}/"
-        dest_root = mapping.cases_root / "inputs" / name
+        dest_root = mapping.cases_root / LOCAL_INPUTS_DIR / name
         _assert_local_dest(dest_root, mapping, settings)
         _assert_existing_case_matches_client(settings, name, mapping)
         backend = store or object_store_for(settings)
@@ -455,7 +475,9 @@ def fetch_client_inputs(
         try:
             _assert_under(target, dest_root)
             backend.download_file(mapping.s3_bucket, item["key"], target)
-            digest = sha256_file(target)
+            digest = _verify_downloaded_checksum(
+                backend, mapping.s3_bucket, item["key"], target
+            )
             downloaded.append({"path": item["path"], "sha256": digest})
         except (ClientS3Error, OSError, ValueError) as exc:
             failed.append({"path": item["path"], "error": str(exc)})
@@ -474,13 +496,160 @@ def fetch_client_inputs(
             ),
             data=data,
         )
+    applied = None
+    try:
+        case_dir = resolve_working_case(settings, name, must_exist=True)
+    except FileNotFoundError:
+        case_dir = None
+    if case_dir is not None:
+        applied = apply_client_inputs(
+            settings,
+            client_id=mapping.client_id,
+            case_name=name,
+            confirm=True,
+        )
+        data["applied"] = applied.get("data")
+        if not applied.get("success"):
+            return fail(
+                (
+                    f"Fetched {len(downloaded)} input file(s) for '{name}', "
+                    f"but applying them to the case failed: {applied.get('summary')}"
+                ),
+                data=data,
+            )
+    summary = (
+        f"Fetched {len(downloaded)} input file(s) for client '{mapping.client_id}' "
+        f"case '{name}' into {dest_root}."
+    )
+    if applied:
+        summary += f" Applied them into {case_dir / CASE_INPUTS_DIR}."
+    else:
+        summary += (
+            " Create the private client case, then call apply_client_inputs "
+            "to copy these files into the case."
+        )
+    return ok(summary, data=data)
+
+
+def apply_client_inputs(
+    settings: Settings,
+    *,
+    client_id: str,
+    case_name: str,
+    confirm: bool = False,
+) -> dict[str, Any]:
+    """Copy fetched inputs into <case>/client_inputs/. Preview by default."""
+    if not isinstance(confirm, bool):
+        return fail("confirm must be true or false.")
+    try:
+        case_dir, mapping = require_private_client_case(
+            settings, case_name=case_name, client_id=client_id
+        )
+        source = mapping.cases_root / LOCAL_INPUTS_DIR / case_dir.name
+        dest = case_dir / CASE_INPUTS_DIR
+        _assert_local_dest(source, mapping, settings)
+        if not source.is_dir():
+            raise ClientS3Error(
+                f"No fetched inputs for '{case_dir.name}'. "
+                "Call fetch_client_inputs with confirm=true first."
+            )
+        files, skipped = _collect_transfer_files(
+            source, mapping.cases_root, repo_root_for(settings)
+        )
+        planned = [
+            {
+                "path": item["relative"],
+                "source": item["source"],
+                "bytes": item["size"],
+                "sha256": item["sha256"],
+            }
+            for item in files
+        ]
+    except (ClientS3Error, ClientConfigError, ClassificationError, ValueError) as exc:
+        return fail(str(exc))
+    preview = {
+        "dry_run": not confirm,
+        "client_id": mapping.client_id,
+        "case_name": case_dir.name,
+        "source": str(source),
+        "destination": str(dest),
+        "files": planned,
+        "skipped": skipped,
+    }
+    if not confirm:
+        return ok(
+            (
+                f"Preview for applying {len(planned)} input file(s) to client case "
+                f"'{case_dir.name}' under {CASE_INPUTS_DIR}/. "
+                "Call again with confirm=true to copy. Dry-run writes nothing."
+            ),
+            data=preview,
+        )
+    copied: list[dict[str, str]] = []
+    failed: list[dict[str, str]] = []
+    dest.mkdir(parents=True, exist_ok=True)
+    for item in planned:
+        target = dest / item["path"]
+        try:
+            _assert_under(target, dest)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(item["source"], target)
+            digest = sha256_file(target)
+            if digest != item["sha256"]:
+                raise ClientS3Error(
+                    f"Checksum mismatch after copy for {item['path']}: "
+                    f"source {item['sha256']}, copy {digest}."
+                )
+            copied.append({"path": item["path"], "sha256": digest})
+        except (ClientS3Error, OSError, ValueError) as exc:
+            failed.append({"path": item["path"], "error": str(exc)})
+    classified = classify_working_case(settings, case_dir)
+    data = {
+        **preview,
+        "dry_run": False,
+        "copied": copied,
+        "failed": failed,
+        "classification": classified.classification,
+        "client_id": classified.client_id,
+        "local_files_kept": True,
+    }
+    if classified.classification != PRIVATE_CLIENT or classified.client_id != mapping.client_id:
+        return fail(
+            "Applying inputs changed case classification. Refusing to continue.",
+            data=data,
+        )
+    if failed:
+        return fail(
+            (
+                f"Copied {len(copied)} input file(s) into '{case_dir.name}', "
+                f"but {len(failed)} failed. Local working files were left in place."
+            ),
+            data=data,
+        )
     return ok(
         (
-            f"Fetched {len(downloaded)} input file(s) for client '{mapping.client_id}' "
-            f"case '{name}' into {dest_root}."
+            f"Applied {len(copied)} input file(s) to client case '{case_dir.name}' "
+            f"under {CASE_INPUTS_DIR}/. Classification remains private_client."
         ),
         data=data,
     )
+
+
+def _verify_downloaded_checksum(
+    backend: ObjectStore, bucket: str, key: str, path: Path
+) -> str:
+    digest = sha256_file(path)
+    metadata = backend.get_metadata(bucket, key)
+    stored = (metadata.get("vcfd-sha256") or metadata.get("Vcfd-Sha256") or "").strip()
+    if not stored:
+        raise ClientS3Error(
+            f"s3://{bucket}/{key} has no stored SHA-256 checksum. Refusing the download."
+        )
+    if digest != stored:
+        raise ClientS3Error(
+            f"Checksum mismatch for {key}: stored {stored}, downloaded {digest}."
+        )
+    return digest
 
 
 def archive_client_results(
@@ -756,6 +925,15 @@ def _write_client_bundle(
             ),
         )
         written.extend(["HANDOFF.md", "REPORT.pdf"])
+    inputs_dir = case_dir / CASE_INPUTS_DIR
+    if inputs_dir.is_dir():
+        dest_inputs = staging / CASE_INPUTS_DIR
+        if dest_inputs.exists():
+            shutil.rmtree(dest_inputs)
+        shutil.copytree(inputs_dir, dest_inputs, symlinks=False)
+        for path in sorted(dest_inputs.rglob("*")):
+            if path.is_file():
+                written.append(path.relative_to(staging).as_posix())
     packaged = package_client_case(
         case_dir,
         output_dir=staging,
@@ -914,6 +1092,14 @@ def main(argv: list[str] | None = None) -> int:
     fetch.add_argument("--case-name", required=True)
     fetch.add_argument("--confirm", action="store_true")
 
+    apply = sub.add_parser(
+        "apply-inputs",
+        help="Preview or copy fetched inputs into the private client case",
+    )
+    apply.add_argument("--client-id", required=True)
+    apply.add_argument("--case-name", required=True)
+    apply.add_argument("--confirm", action="store_true")
+
     archive = sub.add_parser("archive", help="Preview or archive client results to S3")
     archive.add_argument("--case-name", required=True)
     archive.add_argument("--client-id", required=True)
@@ -947,6 +1133,15 @@ def main(argv: list[str] | None = None) -> int:
         if args.command == "fetch-inputs":
             return _json_result(
                 fetch_client_inputs(
+                    settings,
+                    client_id=args.client_id,
+                    case_name=args.case_name,
+                    confirm=bool(args.confirm),
+                )
+            )
+        if args.command == "apply-inputs":
+            return _json_result(
+                apply_client_inputs(
                     settings,
                     client_id=args.client_id,
                     case_name=args.case_name,

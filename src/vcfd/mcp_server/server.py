@@ -40,6 +40,7 @@ from vcfd.case_access import (
     settings_for_client_run,
 )
 from vcfd.classification import ClassificationError
+from vcfd.client_s3 import apply_client_inputs as write_apply_client_inputs
 from vcfd.client_s3 import archive_client_results as write_archive_client_results
 from vcfd.client_s3 import fetch_client_inputs as write_fetch_client_inputs
 from vcfd.client_s3 import upload_client_inputs as write_upload_client_inputs
@@ -119,8 +120,8 @@ mcp = FastMCP(
         "confirm=true writes a compact results bundle; open_pr=true then opens a PR. "
         "deliverables=true also writes HANDOFF.md and REPORT.pdf. "
         "Client inputs and results use upload_client_inputs, fetch_client_inputs, "
-        "and archive_client_results. Those stay on the client's mapped S3 bucket "
-        "and never call git or gh. "
+        "apply_client_inputs, and archive_client_results. Those stay on the "
+        "client's mapped S3 bucket and never call git or gh. "
         "visualize_case writes a ParaView script under figures/. mode='gui' opens "
         "the interactive window; mode='batch' writes a PNG, and a CSV when "
         "plot_over_line is requested. "
@@ -2427,6 +2428,25 @@ def fetch_client_inputs(
     confirm defaults to false and returns a preview.
     """
     return write_fetch_client_inputs(
+        _s(),
+        client_id=client_id,
+        case_name=case_name,
+        confirm=confirm,
+    )
+
+
+@mcp.tool
+def apply_client_inputs(
+    client_id: str,
+    case_name: str,
+    confirm: bool = False,
+) -> dict[str, Any]:
+    """Copy fetched client inputs into the private case under client_inputs/.
+
+    confirm defaults to false and returns a preview. The case must already
+    exist as private_client work for this client_id.
+    """
+    return write_apply_client_inputs(
         _s(),
         client_id=client_id,
         case_name=case_name,

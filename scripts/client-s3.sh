@@ -6,6 +6,7 @@
 #   ./scripts/client-s3.sh upload-inputs --client-id example-client \
 #     --case-name run1 --source-dir "$HOME/.vcfd/clients/example-client/incoming"
 #   ./scripts/client-s3.sh fetch-inputs --client-id example-client --case-name run1
+#   ./scripts/client-s3.sh apply-inputs --client-id example-client --case-name run1
 #   ./scripts/client-s3.sh archive --case-name run1 --client-id example-client
 set -euo pipefail
 
@@ -14,7 +15,7 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 if [[ "${1:-}" == "-h" || "${1:-}" == "--help" || $# -eq 0 ]]; then
   sed -n '1,12p' "$0" | sed 's/^# \{0,1\}//'
   echo
-  echo "Usage: $0 upload-inputs|fetch-inputs|archive [options]"
+  echo "Usage: $0 upload-inputs|fetch-inputs|apply-inputs|archive [options]"
   exit 2
 fi
 

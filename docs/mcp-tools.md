@@ -25,7 +25,8 @@
 | `paraview_capture` | Render a named ParaView preset. `preset="deliverables"` writes `velocity_slice.png`, `pressure_slice.png`, and `mesh_overview.png` at 1920×1080 under `<case>/renders/` |
 | `archive_case_results` | Compact results bundle under `cases/projects/<project>/results/<date>_<label>/`. Refuses anything that is not an approved public demo, including preview. `confirm` defaults to false (preview only). `confirm=true` writes the bundle; `open_pr=true` then opens a GitHub PR. `auto_merge` optionally requests squash auto-merge. `deliverables=true` also writes `HANDOFF.md` and `REPORT.pdf` |
 | `upload_client_inputs` | Upload client input files to the mapped private bucket. `confirm` defaults to false (preview). Never writes into the repository |
-| `fetch_client_inputs` | Download client inputs into the client's working directory outside the repo. `confirm` defaults to false (preview) |
+| `fetch_client_inputs` | Download client inputs into `<client cases_root>/.inputs/<case>/`. If the private case already exists, also copy them into `<case>/client_inputs/`. Verifies stored SHA-256. `confirm` defaults to false (preview) |
+| `apply_client_inputs` | Copy fetched inputs into the private client case under `client_inputs/`. `confirm` defaults to false (preview) |
 | `archive_client_results` | Archive client results and standard deliverables to the mapped private bucket. Preview by default. Never calls git or gh |
 | `describe_openfoam_runtime` | Image, CPU/GPU runtime, platform |
 | `create_adapted_case` | Write a Curle case from parameter overrides |
