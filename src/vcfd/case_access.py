@@ -201,6 +201,8 @@ def list_working_cases(settings: Settings) -> list[Path]:
         for path in sorted(root.iterdir()):
             if not path.is_dir() or path.name.startswith("."):
                 continue
+            if path.name in RESERVED_CLIENT_DIRS:
+                continue
             if not _looks_like_case(path):
                 for nested in sorted(path.iterdir()):
                     if nested.is_dir() and _looks_like_case(nested):
@@ -217,6 +219,9 @@ def list_working_cases(settings: Settings) -> list[Path]:
     return found
 
 
+RESERVED_CLIENT_DIRS = frozenset({".inputs", "inputs", ".archives"})
+
+
 def _looks_like_case(path: Path) -> bool:
     return (path / "vcfd.json").is_file() or (path / "system").is_dir()
 
@@ -228,8 +233,10 @@ def _nested_client_case(root: Path, name: str, repo_root: Path) -> Path | None:
     for child in root.iterdir():
         if not child.is_dir() or child.name.startswith("."):
             continue
+        if child.name in RESERVED_CLIENT_DIRS:
+            continue
         candidate = child / name
-        if candidate.is_dir():
+        if candidate.is_dir() and _looks_like_case(candidate):
             _assert_client_case_path(candidate, root, repo_root)
             matches.append(candidate)
     if len(matches) > 1:

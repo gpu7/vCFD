@@ -81,6 +81,7 @@ def require_client_mapping(
             f"Client '{name}' cannot use the shared bucket '{bucket}'. "
             "Map the client to its own S3 bucket."
         )
+    _assert_unique_client_bucket(clients, name, bucket)
     if not _HOST_RE.match(host):
         raise ClientConfigError(f"Client '{name}' has an invalid gpu_host.")
     if host in SHARED_GPU_HOST_MARKERS or (shared_gpu_host and host == shared_gpu_host.strip()):
@@ -175,6 +176,46 @@ def _client_cases_root(value: object, default_root: Path, client_id: str) -> Pat
     if not root.is_absolute():
         root = root.resolve()
     return root
+
+
+def mapped_client_buckets(config_path: Path) -> dict[str, str]:
+    """Return client_id → bucket for complete mappings. Missing config is empty."""
+    resolved = config_path.expanduser()
+    if not resolved.is_file():
+        return {}
+    data = load_clients_config(resolved)
+    buckets: dict[str, str] = {}
+    for client_id, raw in data["clients"].items():
+        if not isinstance(raw, dict):
+            continue
+        try:
+            name = validate_client_id(str(client_id))
+        except ClassificationError:
+            continue
+        bucket = raw.get("s3_bucket")
+        if isinstance(bucket, str) and bucket.strip():
+            buckets[name] = bucket.strip()
+    return buckets
+
+
+def client_id_for_bucket(config_path: Path, bucket: str) -> str | None:
+    wanted = bucket.strip()
+    for client_id, mapped in mapped_client_buckets(config_path).items():
+        if mapped == wanted:
+            return client_id
+    return None
+
+
+def _assert_unique_client_bucket(clients: dict[str, Any], client_id: str, bucket: str) -> None:
+    for other_id, raw in clients.items():
+        if str(other_id) == client_id or not isinstance(raw, dict):
+            continue
+        other_bucket = raw.get("s3_bucket")
+        if isinstance(other_bucket, str) and other_bucket.strip() == bucket:
+            raise ClientConfigError(
+                f"Client '{client_id}' cannot share S3 bucket '{bucket}' with "
+                f"client '{other_id}'. Each client needs a private bucket."
+            )
 
 
 def _require_str(raw: dict[str, Any], field: str, client_id: str) -> str:

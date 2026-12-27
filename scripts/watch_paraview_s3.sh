@@ -58,6 +58,17 @@ if [[ -z "$BUCKET" ]]; then
   exit 1
 fi
 
+if command -v uv >/dev/null 2>&1; then
+  uv run --directory "$ROOT" python -m vcfd.client_s3 refuse-public-download \
+    --bucket "$BUCKET" --dest "$DEST_DIR" || exit 1
+elif [[ -x "$ROOT/.venv/bin/python" ]]; then
+  "$ROOT/.venv/bin/python" -m vcfd.client_s3 refuse-public-download \
+    --bucket "$BUCKET" --dest "$DEST_DIR" || exit 1
+else
+  PYTHONPATH="${ROOT}/src${PYTHONPATH:+:${PYTHONPATH}}" python3 -m vcfd.client_s3 \
+    refuse-public-download --bucket "$BUCKET" --dest "$DEST_DIR" || exit 1
+fi
+
 export AWS_PAGER=""
 export AWS_DEFAULT_REGION="$AWS_REGION"
 export AWS_REGION="$AWS_REGION"

@@ -56,6 +56,22 @@ if [[ -z "$BUCKET" && -z "$URI" ]]; then
   BUCKET="vcfd-projects"
 fi
 
+CHECK_BUCKET="$BUCKET"
+if [[ -n "$URI" ]]; then
+  CHECK_BUCKET="${URI#s3://}"
+  CHECK_BUCKET="${CHECK_BUCKET%%/*}"
+fi
+if command -v uv >/dev/null 2>&1; then
+  uv run --directory "$ROOT" python -m vcfd.client_s3 refuse-public-download \
+    --bucket "$CHECK_BUCKET" --dest "$DEST_DIR" || exit 1
+elif [[ -x "$ROOT/.venv/bin/python" ]]; then
+  "$ROOT/.venv/bin/python" -m vcfd.client_s3 refuse-public-download \
+    --bucket "$CHECK_BUCKET" --dest "$DEST_DIR" || exit 1
+else
+  PYTHONPATH="${ROOT}/src${PYTHONPATH:+:${PYTHONPATH}}" python3 -m vcfd.client_s3 \
+    refuse-public-download --bucket "$CHECK_BUCKET" --dest "$DEST_DIR" || exit 1
+fi
+
 mkdir -p "$DEST_DIR"
 
 if [[ -n "$URI" ]]; then
