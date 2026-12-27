@@ -51,7 +51,7 @@ Case-study pages under `web/cases/` are written by hand from [`web/cases/_templa
 uv run python -m vcfd.publication check-web
 ```
 
-Later git hooks and CI can call the same check. A page folder must match an approved public project.
+The same publication rules run in the shared checker used by git hooks, `archive_case_results`, and CI. A page folder must match an approved public project.
 
 ## Shared S3 paths
 
@@ -68,7 +68,7 @@ Client inputs, results, and deliverables move only through that client's mapped 
 | `apply_client_inputs` | Copy fetched inputs from `.inputs/<case>/` into the private client case under `client_inputs/` |
 | `archive_client_results` | Build compact results, `HANDOFF.md`, `REPORT.pdf`, analysis, renders, and the packaged case archive, then upload them to `s3://<client-bucket>/results/<case>/<date>_<label>/` |
 
-Uploads, fetches, and apply preview by default (`confirm=false`). `confirm=true` transfers or copies. Each uploaded object stores a SHA-256 checksum, and downloads fail if the stored checksum is missing or does not match. Secrets and credential files are skipped. Path traversal and unsafe symlinks are refused. Partial failures list the files that succeeded and the files that failed. Local working files are left in place.
+Uploads, fetches, and apply preview by default (`confirm=false`). `confirm=true` transfers or copies. Each uploaded object stores a SHA-256 checksum, and downloads fail if the stored checksum is missing or does not match. A download that fails verification is deleted from `.inputs/<case>/` and is not recorded as verified. `apply_client_inputs` copies only files whose checksums were verified at fetch time. Secrets and credential files are skipped. Path traversal and unsafe symlinks are refused. Partial failures list the files that succeeded and the files that failed. Verified local working files are left in place.
 
 Typical client workflow:
 
@@ -91,6 +91,29 @@ The same path is available from the command line:
 
 `archive_case_results` remains the public-demo path into `cases/projects/` and GitHub.
 
+## Git hooks and CI
+
+One checker, `python -m vcfd.repo_guard`, blocks client data, private or unmarked cases, client archives, client configuration, and unapproved projects or web case pages. Existing public case studies, templates, source code, tests, and documentation stay committable. Error messages name the path and the reason. They do not print file contents.
+
+Enable the hooks once per checkout:
+
+```bash
+./scripts/install-git-hooks.sh
+```
+
+The installer writes `.git/hooks/pre-commit` and `.git/hooks/pre-push`. If either hook already exists and was not written by this installer, it refuses to overwrite that file. Pre-commit inspects the staged index, not the working tree. Pre-push inspects every commit being pushed, so a client file added in one commit and deleted in a later commit is still caught. New branches, deletions, renames, and filenames with spaces are handled.
+
+`archive_case_results` runs the same checker in its temporary worktree after staging and again after the commit, before `git push`. That check does not depend on hooks being installed. A failure stops the archive before anything is pushed.
+
+CI runs `python -m vcfd.repo_guard check-ci` on pull requests and pushes to `master` as a backstop.
+
+You can also run the checker by hand:
+
+```bash
+uv run python -m vcfd.repo_guard check-staged
+uv run python -m vcfd.repo_guard check-tree
+```
+
 ## Manual setup after merge
 
 1. Copy `config/clients.example.json` to `~/.vcfd/clients.json`.
@@ -100,3 +123,4 @@ The same path is available from the command line:
 5. Point `VCFD_CLIENTS_CONFIG` and `VCFD_CLIENT_CASES_ROOT` at those paths if you do not use the defaults.
 6. Keep using the shared `openfoam-gpu` host and `vcfd-projects` bucket only for approved public demos.
 7. If you still have unmarked public workspace runs from before this change, preview and then confirm `migrate-public-workspace`.
+8. Run `./scripts/install-git-hooks.sh` in the local checkout so pre-commit and pre-push refuse client data.

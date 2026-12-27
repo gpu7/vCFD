@@ -561,6 +561,7 @@ def test_mock_git_gh_sequence_without_auto_merge(tmp_path: Path) -> None:
     assert "cases/projects/.gitignore" in staged
     assert "cases/projects/demo-project/case.yaml" in staged
     assert "cases/projects/demo-project/README.md" in staged
+    assert "cases/projects/demo-project/vcfd.json" in staged
     assert commands[2][0:2] == ["git", "commit"]
     assert commands[3] == ["git", "rev-parse", "HEAD"]
     assert commands[4] == [

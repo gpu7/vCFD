@@ -50,6 +50,8 @@ Adapted from the agent-bitcoin agent rules. Payment, Lightning, LND, and mainnet
 | `cases/public_demos.json` | Allow-list of approved public templates and projects |
 | `docs/client-data-separation.md` | Public demo vs private client storage, mapping, and publication guards |
 | `src/vcfd/client_s3.py` | S3-only client inputs, results, and deliverables. CLI: `python -m vcfd.client_s3` |
+| `src/vcfd/repo_guard.py` | Shared client-data checker for hooks, archive, and CI. CLI: `python -m vcfd.repo_guard` |
+| `scripts/install-git-hooks.sh` | Installs pre-commit and pre-push hooks. Refuses to overwrite a foreign hook |
 | `scripts/sync-projects-to-s3.sh` | Sync approved public `cases/projects` and public workspace runs with `s3://vcfd-projects`. See `docs/aws-sync.md` |
 | `tests/` | pytest against mock OpenFOAM |
 | `deploy/aws/` | EC2 launch, Caddy, status, teardown |
@@ -186,6 +188,7 @@ Sandbox profile `vcfd` is opt-in (`grok --sandbox vcfd`). Project config cannot 
 uv sync
 uv run pytest -q
 uv run ruff check src tests
+uv run python -m vcfd.repo_guard check-tree
 ```
 
 Docker end-to-end (optional, needs Docker Desktop and the OpenFOAM image):
@@ -222,6 +225,7 @@ This replaces the agent-bitcoin regtest / mainnet split. Mock is the lab. A publ
 ### Security
 
 - Never commit: `.env`, `deploy/aws/out/`, `*.pem`, `*.key`, AWS keys, `VCFD_AUTH_TOKEN`, S3 credentials, SSH private keys, xAI API keys.
+- Never commit client data, `config/clients.json`, private or unmarked cases, client archives, or unapproved projects or web pages. Enable hooks with `./scripts/install-git-hooks.sh`. The shared checker is `python -m vcfd.repo_guard`.
 - `.env.example` documents names only. Leave secrets empty.
 - `delete_case` and `clean_case` require `confirm=true`.
 - Report vulnerabilities per `SECURITY.md` (private GitHub report or maintainer email). Do not open a public issue with exploit detail.
@@ -261,6 +265,7 @@ docker pull opencfd/openfoam-default:2506
 
 - Branch from current `master`. Do not push `master` directly.
 - Do not force-push. Do not commit `.env` or `deploy/aws/out/`.
+- Do not commit client data or results. Install git hooks with `./scripts/install-git-hooks.sh`.
 - PR description: what, why, and whether mock tests ran.
 - Wait for the CI job `test` (workflow `CI`) before merge.
 - Squash or merge commit is fine. Delete the head branch after merge.

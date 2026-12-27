@@ -43,7 +43,7 @@ Every case page, including later projects such as `branching-airway-3d`, keeps t
 
 ## Add a case study
 
-Pages are written by hand. Only approved public demos from [`cases/public_demos.json`](../cases/public_demos.json) may appear here. Client projects never get a page in this repository. After adding or editing a page, run `uv run python -m vcfd.publication check-web`.
+Pages are written by hand. Only approved public demos from [`cases/public_demos.json`](../cases/public_demos.json) may appear here. Client projects never get a page in this repository. After adding or editing a page, run `uv run python -m vcfd.publication check-web` and `uv run python -m vcfd.repo_guard check-tree`. Git hooks and CI run the same publication check.
 
 1. Copy `web/cases/_template/` to `web/cases/<project-name>/`. The folder name must be an approved public project.
 2. Edit `index.html`. Keep the sections you need; delete unused optional blocks. Optional blocks are labeled in the template: Overview, Problem Setup, Static Figures, Animation, Validation Table, GPU Performance & Cost, Workflow & Reproducibility. Keep **Client Deliverables Demonstrated** and the disclaimer, and fill them from that project's archived files.

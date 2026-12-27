@@ -16,6 +16,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
 
       - name: Install uv
         uses: astral-sh/setup-uv@v7
@@ -29,6 +31,12 @@ jobs:
         run: |
           uv sync --group dev
           uv run pytest -q
+
+      - name: Client-data publication check
+        env:
+          VCFD_GUARD_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          VCFD_GUARD_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: uv run python -m vcfd.repo_guard check-ci
 
       - name: Ruff check
         run: uv run ruff check src tests
