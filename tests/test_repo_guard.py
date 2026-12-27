@@ -14,11 +14,13 @@ from vcfd.archive import archive_case_results
 from vcfd.config import OpenFOAMMode, Settings
 from vcfd.mcp_server import server as srv
 from vcfd.repo_guard import (
+    _posix,
     check_push_refs,
     check_range,
     check_staged,
     check_treeish,
     parse_name_status_z,
+    path_block_reason,
 )
 
 REPO = Path(__file__).resolve().parents[1]
@@ -157,6 +159,62 @@ def test_unmarked_project_is_blocked(tmp_path: Path) -> None:
     _git(repo, "add", "cases/projects/demo-project/vcfd.json")
     errors = check_staged(repo)
     assert any("unmarked" in item for item in errors)
+
+
+def test_posix_keeps_leading_dots_on_hidden_paths() -> None:
+    assert _posix(".inputs/run1/geometry.step") == ".inputs/run1/geometry.step"
+    assert _posix("./.inputs/run1/geometry.step") == ".inputs/run1/geometry.step"
+    assert _posix(".vcfd/jobs/job.json") == ".vcfd/jobs/job.json"
+    assert _posix("./.vcfd/jobs/job.json") == ".vcfd/jobs/job.json"
+    assert _posix(".gitignore") == ".gitignore"
+    assert _posix(".github/workflows/ci.yml") == ".github/workflows/ci.yml"
+    assert path_block_reason(".inputs/run1/geometry.step")
+    assert path_block_reason(".vcfd/jobs/job.json")
+    assert path_block_reason("./.inputs/run1/geometry.step")
+    assert path_block_reason("./.vcfd/secret.txt")
+
+
+def test_force_added_dot_inputs_and_vcfd_are_blocked(tmp_path: Path) -> None:
+    repo = _init_repo(tmp_path)
+    inputs = repo / ".inputs" / "run1" / "geometry.step"
+    inputs.parent.mkdir(parents=True)
+    inputs.write_text("client-step\n", encoding="utf-8")
+    hidden = repo / ".vcfd" / "jobs" / "job.json"
+    hidden.parent.mkdir(parents=True)
+    hidden.write_text('{"job_id": "hidden"}\n', encoding="utf-8")
+    nested_inputs = repo / "cases" / "projects" / "demo-project" / ".inputs" / "notes.txt"
+    nested_inputs.parent.mkdir()
+    nested_inputs.write_text("nested\n", encoding="utf-8")
+    _git(
+        repo,
+        "add",
+        "-f",
+        ".inputs/run1/geometry.step",
+        ".vcfd/jobs/job.json",
+        "cases/projects/demo-project/.inputs/notes.txt",
+    )
+    staged = check_staged(repo)
+    joined = "\n".join(staged)
+    assert ".inputs/run1/geometry.step" in joined
+    assert ".vcfd/jobs/job.json" in joined
+    assert "cases/projects/demo-project/.inputs/notes.txt" in joined
+    assert "client-step" not in joined
+    assert "hidden" not in joined
+
+    _git(repo, "commit", "-m", "force-add hidden client folders")
+    head = _git(repo, "rev-parse", "HEAD").stdout.strip()
+    base = _git(repo, "rev-parse", "HEAD~1").stdout.strip()
+    tree_errors = check_treeish(repo, head)
+    range_errors = check_range(repo, base, head)
+    push_errors = check_push_refs(
+        repo,
+        [f"refs/heads/master {head} refs/heads/master {base}"],
+    )
+    for errors in (tree_errors, range_errors, push_errors):
+        text = "\n".join(errors)
+        assert ".inputs/run1/geometry.step" in text
+        assert ".vcfd/jobs/job.json" in text
+        assert "client-step" not in text
 
 
 def test_client_archive_and_inputs_are_blocked(tmp_path: Path) -> None:

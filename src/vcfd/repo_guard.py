@@ -148,7 +148,11 @@ def read_tree_blob(repo: Path, treeish: str, path: str) -> bytes | None:
 
 
 def _posix(path: str) -> str:
-    return path.replace("\\", "/").lstrip("./")
+    """Normalize a git path without stripping leading dots from names."""
+    posix = path.replace("\\", "/")
+    while posix.startswith("./"):
+        posix = posix[2:]
+    return posix.lstrip("/")
 
 
 def _parts(path: str) -> tuple[str, ...]:
