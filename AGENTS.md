@@ -49,6 +49,7 @@ Adapted from the agent-bitcoin agent rules. Payment, Lightning, LND, and mainnet
 | `cases/projects/` | Named public demo cases kept in Git. No VTK, processor dirs, zips, or solved time dirs. See `cases/projects/README.md` |
 | `cases/public_demos.json` | Allow-list of approved public templates and projects |
 | `docs/client-data-separation.md` | Public demo vs private client storage, mapping, and publication guards |
+| `src/vcfd/client_s3.py` | S3-only client inputs, results, and deliverables. CLI: `python -m vcfd.client_s3` |
 | `scripts/sync-projects-to-s3.sh` | Sync approved public `cases/projects` and public workspace runs with `s3://vcfd-projects`. See `docs/aws-sync.md` |
 | `tests/` | pytest against mock OpenFOAM |
 | `deploy/aws/` | EC2 launch, Caddy, status, teardown |

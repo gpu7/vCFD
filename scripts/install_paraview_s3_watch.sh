@@ -63,6 +63,16 @@ case "$cmd" in
     if [[ -z "$BUCKET_LINE" ]]; then
       BUCKET_LINE="vcfd-projects"
     fi
+    if command -v uv >/dev/null 2>&1; then
+      uv run --directory "$ROOT" python -m vcfd.client_s3 refuse-public-download \
+        --bucket "$BUCKET_LINE" --dest "$ROOT/results" || exit 1
+    elif [[ -x "$ROOT/.venv/bin/python" ]]; then
+      "$ROOT/.venv/bin/python" -m vcfd.client_s3 refuse-public-download \
+        --bucket "$BUCKET_LINE" --dest "$ROOT/results" || exit 1
+    else
+      PYTHONPATH="${ROOT}/src${PYTHONPATH:+:${PYTHONPATH}}" python3 -m vcfd.client_s3 \
+        refuse-public-download --bucket "$BUCKET_LINE" --dest "$ROOT/results" || exit 1
+    fi
 
     cat >"$PLIST" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>

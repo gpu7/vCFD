@@ -55,13 +55,36 @@ Later git hooks and CI can call the same check. A page folder must match an appr
 
 ## Shared S3 paths
 
-Until a later S3-only client archive path lands, client cases must not upload to the shared bucket. `export_for_paraview` and `stage_gpu_run` use the client's mapped bucket. Shared sync in both directions is public-only: only approved public projects and stamped public workspace runs move through `vcfd-projects`. If the allow-list cannot be read, the sync fails closed.
+Shared sync in both directions is public-only: only approved public projects and stamped public workspace runs move through `vcfd-projects`. If the allow-list cannot be read, the sync fails closed. `export_for_paraview` and `stage_gpu_run` use the client's mapped bucket for client cases. Public ParaView download helpers refuse a mapped client bucket and will not unpack those objects into the repository.
+
+## Client S3 path
+
+Client inputs, results, and deliverables move only through that client's mapped private bucket. The tools never call git or gh, never write client files into the repository, and never use `vcfd-projects` or another client's bucket. Unknown clients, unmarked cases, mismatched `client_id` values, missing mappings, and shared buckets fail before any transfer.
+
+| Tool | Role |
+| --- | --- |
+| `upload_client_inputs` | Copy local input files from a directory outside the repo into `s3://<client-bucket>/inputs/<case>/` |
+| `fetch_client_inputs` | Download those inputs into `<client cases_root>/inputs/<case>/` |
+| `archive_client_results` | Build compact results, `HANDOFF.md`, `REPORT.pdf`, analysis, renders, and the packaged case archive, then upload them to `s3://<client-bucket>/results/<case>/<date>_<label>/` |
+
+Uploads and fetches preview by default (`confirm=false`). `confirm=true` transfers. Each uploaded object is checked with SHA-256. Secrets and credential files are skipped. Path traversal and unsafe symlinks are refused. Partial failures list the files that succeeded and the files that failed. Local working files are left in place.
+
+The same path is available from the command line:
+
+```bash
+./scripts/client-s3.sh upload-inputs --client-id example-client --case-name run1 --source-dir "$HOME/.vcfd/clients/example-client/incoming"
+./scripts/client-s3.sh fetch-inputs --client-id example-client --case-name run1 --confirm
+./scripts/client-s3.sh archive --case-name run1 --client-id example-client --confirm
+```
+
+`archive_case_results` remains the public-demo path into `cases/projects/` and GitHub.
 
 ## Manual setup after merge
 
 1. Copy `config/clients.example.json` to `~/.vcfd/clients.json`.
-2. Replace the dummy client id, bucket, GPU host, and SSH key with the real per-client values. Keep that file outside the repo.
-3. Create `~/.vcfd/clients/<client_id>/` or set `cases_root` in the mapping to another directory outside the repo.
-4. Point `VCFD_CLIENTS_CONFIG` and `VCFD_CLIENT_CASES_ROOT` at those paths if you do not use the defaults.
-5. Keep using the shared `openfoam-gpu` host and `vcfd-projects` bucket only for approved public demos.
-6. If you still have unmarked public workspace runs from before this change, preview and then confirm `migrate-public-workspace`.
+2. Replace the dummy client id, bucket, GPU host, and SSH key with the real per-client values. Keep that file outside the repo. Each client needs its own bucket.
+3. Create the private S3 buckets in AWS yourself. This repository does not create or change buckets.
+4. Create `~/.vcfd/clients/<client_id>/` or set `cases_root` in the mapping to another directory outside the repo.
+5. Point `VCFD_CLIENTS_CONFIG` and `VCFD_CLIENT_CASES_ROOT` at those paths if you do not use the defaults.
+6. Keep using the shared `openfoam-gpu` host and `vcfd-projects` bucket only for approved public demos.
+7. If you still have unmarked public workspace runs from before this change, preview and then confirm `migrate-public-workspace`.

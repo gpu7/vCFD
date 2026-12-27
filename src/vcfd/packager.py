@@ -138,6 +138,31 @@ def _looks_like_repo_root(path: Path) -> bool:
     return (path / "src" / "vcfd").is_dir() and (path / "pyproject.toml").is_file()
 
 
+def _infer_repo_root(start: Path) -> Path | None:
+    for candidate in (start, *start.parents):
+        if (candidate / ".git").exists():
+            return candidate
+        if (candidate / ".gitignore").is_file() and (candidate / "cases").is_dir():
+            return candidate
+    return None
+
+
+def _refuse_client_archive_inside_repo(case_dir: Path, dest_root: Path) -> None:
+    """Client cases live outside git. Their archives must not land in the repo."""
+    repo = _infer_repo_root(case_dir) or _infer_repo_root(Path.cwd().resolve())
+    if repo is None:
+        return
+    repo = repo.resolve()
+    case_outside = case_dir != repo and not case_dir.is_relative_to(repo)
+    dest_inside = dest_root == repo or dest_root.is_relative_to(repo)
+    if case_outside and dest_inside:
+        raise PackagerError(
+            "Refusing to write a client case archive into the repository. "
+            "Keep the archive in the client working directory or upload it with "
+            "the client S3 path."
+        )
+
+
 def resolve_case_dir(case_dir: str | Path) -> Path:
     raw = Path(case_dir).expanduser()
     if "\x00" in str(raw):
@@ -337,6 +362,7 @@ def package_client_case(
         raise PackagerError(f"Case '{resolved.name}' is missing 0/ or 0.orig/.")
 
     dest_root = Path(output_dir).expanduser().resolve() if output_dir else resolved.parent
+    _refuse_client_archive_inside_repo(resolved, dest_root)
     dest_root.mkdir(parents=True, exist_ok=True)
     stem = archive_name or f"{resolved.name}-client"
     archive_path = dest_root / f"{stem}{archive_suffix(chosen_format)}"

@@ -33,11 +33,16 @@ from vcfd.case_access import (
     destination_for_new_case,
     list_working_cases,
     mapping_for_case,
+    mapping_for_client,
+    repo_root_for,
     resolve_working_case,
     s3_bucket_for_case,
     settings_for_client_run,
 )
 from vcfd.classification import ClassificationError
+from vcfd.client_s3 import archive_client_results as write_archive_client_results
+from vcfd.client_s3 import fetch_client_inputs as write_fetch_client_inputs
+from vcfd.client_s3 import upload_client_inputs as write_upload_client_inputs
 from vcfd.clients import ClientConfigError
 from vcfd.config import OpenFOAMMode, Settings, clamp_job_timeout, get_settings
 from vcfd.gpu_run import stage_case, status_for_run, upload_run
@@ -113,6 +118,9 @@ mcp = FastMCP(
         "archive_case_results defaults to confirm=false and returns a preview. "
         "confirm=true writes a compact results bundle; open_pr=true then opens a PR. "
         "deliverables=true also writes HANDOFF.md and REPORT.pdf. "
+        "Client inputs and results use upload_client_inputs, fetch_client_inputs, "
+        "and archive_client_results. Those stay on the client's mapped S3 bucket "
+        "and never call git or gh. "
         "visualize_case writes a ParaView script under figures/. mode='gui' opens "
         "the interactive window; mode='batch' writes a PNG, and a CSV when "
         "plot_over_line is requested. "
@@ -984,6 +992,42 @@ def describe_openfoam_runtime() -> dict[str, Any]:
     )
 
 
+def _gpu_status_bucket(settings: Settings, run_id: str) -> str | None:
+    """Use the staged bucket. Client runs never fall back to vcfd-projects."""
+    from vcfd.clients import SHARED_BUCKETS, client_id_for_bucket
+    from vcfd.mcp_server.paths import validate_case_name
+
+    record = _gpu_record_root() / validate_case_name(run_id) / "manifest.json"
+    if not record.is_file():
+        return settings.s3_bucket
+    try:
+        manifest = json.loads(record.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return settings.s3_bucket
+    if not isinstance(manifest, dict):
+        return settings.s3_bucket
+    bucket = manifest.get("s3_bucket")
+    if not isinstance(bucket, str) or not bucket.strip():
+        return settings.s3_bucket
+    name = bucket.strip()
+    mapped = client_id_for_bucket(settings.clients_config, name)
+    if mapped:
+        mapping = mapping_for_client(settings, mapped)
+        if mapping.s3_bucket != name:
+            raise ClientConfigError(
+                f"GPU run '{run_id}' bucket does not match client '{mapped}'."
+            )
+        return name
+    if settings.s3_bucket and name == settings.s3_bucket:
+        return name
+    if name in SHARED_BUCKETS:
+        return name
+    raise ClientConfigError(
+        f"GPU run '{run_id}' names bucket '{name}', which is not the shared "
+        "public bucket or a mapped client bucket."
+    )
+
+
 def _gpu_record_root() -> Path:
     root = _s().jobs_root.parent / "gpu-runs"
     root.mkdir(parents=True, exist_ok=True)
@@ -1047,13 +1091,14 @@ def get_gpu_run_status(run_id: str) -> dict[str, Any]:
     """Read a staged or worker status. Does not start an instance."""
     settings = _s()
     try:
+        bucket = _gpu_status_bucket(settings, run_id)
         status, warnings = status_for_run(
             _gpu_record_root(),
             run_id,
-            bucket=settings.s3_bucket,
+            bucket=bucket,
             region=settings.s3_region,
         )
-    except (FileNotFoundError, ValueError) as exc:
+    except (FileNotFoundError, ValueError, ClientConfigError) as exc:
         return fail(str(exc))
     state = status.get("status") or "unknown"
     message = status.get("message") or ""
@@ -2015,12 +2060,32 @@ def export_for_paraview(
         path = _existing_case(case_name)
     except (FileNotFoundError, ValueError) as exc:
         return fail(str(exc))
+    settings = _s()
+    classified = classify_working_case(settings, path)
+    repo = repo_root_for(settings)
+    client_export = classified.is_private_client and bool(classified.client_id)
+    if client_export:
+        if path.resolve() == repo or path.resolve().is_relative_to(repo):
+            return fail(
+                "Private client cases must stay outside the repository. "
+                "Refusing to export client files into git working files."
+            )
+        try:
+            mapping_for_case(settings, path)
+        except (ClassificationError, ClientConfigError, ValueError) as exc:
+            return fail(str(exc))
     result = _r().run(path, ["foamToVTK"])
     vtk_dir = path / "VTK"
     zip_path = None
     n_curle = 0
     if make_zip:
         zip_path = path.parent / f"{case_name}_paraview.zip"
+        if client_export:
+            zip_resolved = zip_path.resolve()
+            if zip_resolved == repo or zip_resolved.is_relative_to(repo):
+                return fail(
+                    "Refusing to write a client ParaView zip into the repository."
+                )
         with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as zf:
             # Include OpenFOAM case essentials, VTK, and Curle observer files.
             patterns = (
@@ -2045,7 +2110,6 @@ def export_for_paraview(
 
     s3_info: dict[str, Any] | None = None
     s3_warnings: list[str] = []
-    settings = _s()
     bucket = None
     try:
         bucket = s3_bucket_for_case(settings, path)
@@ -2329,6 +2393,73 @@ def archive_case_results(
         auto_merge=auto_merge,
         confirm=confirm,
         deliverables=deliverables,
+    )
+
+
+@mcp.tool
+def upload_client_inputs(
+    client_id: str,
+    case_name: str,
+    source_dir: str,
+    confirm: bool = False,
+) -> dict[str, Any]:
+    """Upload client input files to that client's mapped private S3 bucket.
+
+    confirm defaults to false and returns a preview. Files stay out of git.
+    """
+    return write_upload_client_inputs(
+        _s(),
+        client_id=client_id,
+        case_name=case_name,
+        source_dir=source_dir,
+        confirm=confirm,
+    )
+
+
+@mcp.tool
+def fetch_client_inputs(
+    client_id: str,
+    case_name: str,
+    confirm: bool = False,
+) -> dict[str, Any]:
+    """Download client inputs from the mapped bucket into the client working directory.
+
+    confirm defaults to false and returns a preview.
+    """
+    return write_fetch_client_inputs(
+        _s(),
+        client_id=client_id,
+        case_name=case_name,
+        confirm=confirm,
+    )
+
+
+@mcp.tool
+def archive_client_results(
+    case_name: str,
+    client_id: str,
+    run_label: str = "client_run",
+    run_date: str | None = None,
+    summary_notes: str = "",
+    deliverables: bool = True,
+    include_latest_time: bool = False,
+    confirm: bool = False,
+) -> dict[str, Any]:
+    """Archive client results and deliverables to the client's mapped S3 bucket.
+
+    confirm defaults to false and returns a preview. Never writes into
+    cases/projects, never calls git or gh, and leaves local working files.
+    """
+    return write_archive_client_results(
+        _s(),
+        case_name=case_name,
+        client_id=client_id,
+        run_label=run_label,
+        run_date=run_date,
+        summary_notes=summary_notes,
+        deliverables=deliverables,
+        include_latest_time=include_latest_time,
+        confirm=confirm,
     )
 
 

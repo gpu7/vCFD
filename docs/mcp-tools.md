@@ -24,6 +24,9 @@
 | `visualize_case` | Write a ParaView view script under `<case>/figures/`. `mode="gui"` launches the interactive window; `mode="batch"` runs `pvbatch` and writes a PNG, plus a CSV when `plot_over_line` is requested. `preset="deliverables"` writes the three-PNG publication bundle under `renders/` |
 | `paraview_capture` | Render a named ParaView preset. `preset="deliverables"` writes `velocity_slice.png`, `pressure_slice.png`, and `mesh_overview.png` at 1920×1080 under `<case>/renders/` |
 | `archive_case_results` | Compact results bundle under `cases/projects/<project>/results/<date>_<label>/`. Refuses anything that is not an approved public demo, including preview. `confirm` defaults to false (preview only). `confirm=true` writes the bundle; `open_pr=true` then opens a GitHub PR. `auto_merge` optionally requests squash auto-merge. `deliverables=true` also writes `HANDOFF.md` and `REPORT.pdf` |
+| `upload_client_inputs` | Upload client input files to the mapped private bucket. `confirm` defaults to false (preview). Never writes into the repository |
+| `fetch_client_inputs` | Download client inputs into the client's working directory outside the repo. `confirm` defaults to false (preview) |
+| `archive_client_results` | Archive client results and standard deliverables to the mapped private bucket. Preview by default. Never calls git or gh |
 | `describe_openfoam_runtime` | Image, CPU/GPU runtime, platform |
 | `create_adapted_case` | Write a Curle case from parameter overrides |
 | `validate_setup` | Dictionary and Curle check before `start_solver` |

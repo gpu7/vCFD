@@ -117,3 +117,7 @@ Keep client working files outside the repo. Client runs use that client's mapped
 `archive_case_results` and webpage publication are only for approved public demos. If a preview or archive is refused, say the case is not an approved public demo. Do not archive client results into `cases/projects` or open a pull request for them.
 
 If the user has not said whether a new case is a public demo or client work, ask before calling `create_case` or `create_adapted_case`. Do not create the case until they choose. Pass `classification="public_demo"` only for an approved public demo. Pass `classification="private_client"` and `client_id` for client work.
+
+## Client S3 path
+
+Client inputs, results, and deliverables stay in that client's mapped private S3 bucket. Preview `upload_client_inputs`, `fetch_client_inputs`, and `archive_client_results` with `confirm=false` first. After the user agrees, call again with `confirm=true`. Do not call `archive_case_results`, git, or gh for client work. Do not upload client files to `vcfd-projects` or into the repository. If the client is unknown, the case is unmarked, the `client_id` does not match, or the mapping is missing, stop before any transfer.

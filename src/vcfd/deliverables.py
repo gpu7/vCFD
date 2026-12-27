@@ -41,6 +41,7 @@ def write_client_deliverables(
     run_date: str,
     summary_notes: str = "",
     included_files: list[str] | None = None,
+    package_command: str | None = None,
 ) -> dict[str, str]:
     """Write HANDOFF.md and REPORT.pdf into ``dest_dir``. Returns their names."""
     dest_dir.mkdir(parents=True, exist_ok=True)
@@ -53,6 +54,7 @@ def write_client_deliverables(
         run_date=run_date,
         summary_notes=summary_notes,
         included_files=included_files or [],
+        package_command=package_command,
     )
     handoff_path = dest_dir / HANDOFF_NAME
     report_path = dest_dir / REPORT_NAME
@@ -71,6 +73,7 @@ def collect_handoff_context(
     run_date: str,
     summary_notes: str,
     included_files: list[str],
+    package_command: str | None = None,
 ) -> dict[str, Any]:
     """Gather metrics from archived files, falling back to the source case."""
     notes: list[str] = []
@@ -117,6 +120,8 @@ def collect_handoff_context(
         "results_excerpt": results_excerpt,
         "notes": notes,
         "disclaimer": NON_PE_DISCLAIMER,
+        "package_command": package_command
+        or f"./scripts/package_client_case.sh cases/workspace/{case_name}",
     }
 
 
@@ -164,7 +169,8 @@ def render_handoff_md(context: dict[str, Any]) -> str:
         "Package a client OpenFOAM case and mesh archive with:",
         "",
         "```bash",
-        f"./scripts/package_client_case.sh cases/workspace/{context['case_name']}",
+        context.get("package_command")
+        or f"./scripts/package_client_case.sh cases/workspace/{context['case_name']}",
         "```",
         "",
         "Default format is `.tar.zst` when `zstd` is installed, otherwise `.tar.gz`.",
