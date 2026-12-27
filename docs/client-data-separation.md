@@ -118,7 +118,7 @@ uv run python -m vcfd.repo_guard check-tree
 
 1. Copy `config/clients.example.json` to `~/.vcfd/clients.json`.
 2. Replace the dummy client id, bucket, GPU host, and SSH key with the real per-client values. Keep that file outside the repo. Each client needs its own bucket.
-3. Create the private S3 buckets in AWS yourself. This repository does not create or change buckets.
+3. Create the private S3 buckets in AWS yourself until the owner approves a deploy. A draft per-client CloudFormation template is in [`deploy/aws/client/isolation.yaml`](../deploy/aws/client/isolation.yaml). It is not deployed from this repository. See [client-aws-isolation.md](client-aws-isolation.md).
 4. Create `~/.vcfd/clients/<client_id>/` or set `cases_root` in the mapping to another directory outside the repo.
 5. Point `VCFD_CLIENTS_CONFIG` and `VCFD_CLIENT_CASES_ROOT` at those paths if you do not use the defaults.
 6. Keep using the shared `openfoam-gpu` host and `vcfd-projects` bucket only for approved public demos.

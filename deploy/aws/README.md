@@ -98,6 +98,10 @@ Cylinder tool order: [docs/aeroacoustics.md](../../docs/aeroacoustics.md). The v
 
 Inspection notes and the keep-versus-replace recommendation: [docs/ami-vcfd-mcp-08102026.md](../../docs/ami-vcfd-mcp-08102026.md).
 
+## Per-client isolation (draft)
+
+Each future client is meant to have a separate bucket, KMS key, IAM role, SSH security group, and `g4dn.xlarge` launch template. The draft is [`client/isolation.yaml`](client/isolation.yaml). Validate it offline with `uv run python scripts/validate_client_isolation.py`. Do not deploy it or launch instances until the first client signs and the owner approves. See [docs/client-aws-isolation.md](../../docs/client-aws-isolation.md).
+
 ## Aeroacoustics and a GPU worker
 
 The voice AMI remains the MCP control plane on the CPU image `opencfd/openfoam-default:2506`. That image has no CUDA. Curle observers need no new package and no image tag change. FW-H is not in that image. Do not set `VCFD_OPENFOAM_RUNTIME=gpu` on this AMI, and do not add `--gpus` to the compose service.
