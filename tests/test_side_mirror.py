@@ -52,7 +52,7 @@ def test_blockmesh_dict_is_closed() -> None:
 
 def test_create_mesh_and_solve_mock(tmp_path: Path) -> None:
     _setup(tmp_path)
-    created = srv.create_case(name="mirror1", template="side_mirror")
+    created = srv.create_case(name="mirror1", template="side_mirror", classification="public_demo")
     assert created["success"] is True
     assert "generate_mesh" in created["summary"]
     assert "start_solver" in created["summary"]

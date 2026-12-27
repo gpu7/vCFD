@@ -71,8 +71,7 @@ def test_project_copy_compares_without_pipe_parameters(tmp_path: Path):
     created = srv.create_case(
         name="pipe3d",
         project="laminar-pipe-flow-case2-3d",
-        description="3D circular pipe",
-    )
+        description="3D circular pipe", classification="public_demo")
     assert created["success"] is True
     case = tmp_path / "workspace" / "pipe3d"
     meta = json.loads((case / "vcfd.json").read_text(encoding="utf-8"))
@@ -142,7 +141,11 @@ def test_project_copy_compares_without_pipe_parameters(tmp_path: Path):
 
 def test_compare_brief_keeps_errors_and_stores_points(tmp_path: Path):
     _setup(tmp_path)
-    assert srv.create_case(name="pipe3d", project="laminar-pipe-flow-case2-3d")["success"]
+    assert srv.create_case(
+        name="pipe3d",
+        project="laminar-pipe-flow-case2-3d",
+        classification="public_demo",
+    )["success"]
     case = tmp_path / "workspace" / "pipe3d"
     _write_shuffled_hagen_field(case / "1000")
     compared = srv.compare_to_analytical(case_name="pipe3d")
@@ -174,7 +177,11 @@ def test_compare_brief_keeps_errors_and_stores_points(tmp_path: Path):
 
 def test_circular_pipe_3d_response_omits_thousands_of_points(tmp_path: Path):
     _setup(tmp_path)
-    assert srv.create_case(name="pipe3d", project="laminar-pipe-flow-case2-3d")["success"]
+    assert srv.create_case(
+        name="pipe3d",
+        project="laminar-pipe-flow-case2-3d",
+        classification="public_demo",
+    )["success"]
     case = tmp_path / "workspace" / "pipe3d"
     n_window = 4000
     _write_dense_hagen_field(case / "1000", n_window=n_window)
@@ -230,7 +237,11 @@ def test_circular_pipe_3d_response_omits_thousands_of_points(tmp_path: Path):
 
 def test_yaml_window_and_missing_fields(tmp_path: Path):
     _setup(tmp_path)
-    assert srv.create_case(name="pipe3d", project="laminar-pipe-flow-case2-3d")["success"]
+    assert srv.create_case(
+        name="pipe3d",
+        project="laminar-pipe-flow-case2-3d",
+        classification="public_demo",
+    )["success"]
     case = tmp_path / "workspace" / "pipe3d"
     _write_shuffled_hagen_field(case / "1000")
     yaml_path = case / "case.yaml"
@@ -265,7 +276,11 @@ def test_yaml_window_and_missing_fields(tmp_path: Path):
 
 def test_set_pipe_parameters_refuses_ogrid(tmp_path: Path):
     _setup(tmp_path)
-    assert srv.create_case(name="pipe3d", project="laminar-pipe-flow-case2-3d")["success"]
+    assert srv.create_case(
+        name="pipe3d",
+        project="laminar-pipe-flow-case2-3d",
+        classification="public_demo",
+    )["success"]
     block = tmp_path / "workspace" / "pipe3d" / "system" / "blockMeshDict"
     original = block.read_bytes()
     refused = srv.set_pipe_parameters(case_name="pipe3d", radius=0.02)

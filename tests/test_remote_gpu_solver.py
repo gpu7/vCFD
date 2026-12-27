@@ -56,7 +56,7 @@ def _setup(
 
 def _case(tmp_path: Path, name: str = "gpu_pipe", **kwargs: object) -> Path:
     _setup(tmp_path, **kwargs)  # type: ignore[arg-type]
-    created = srv.create_case(name=name, template="hagen_poiseuille")
+    created = srv.create_case(name=name, template="hagen_poiseuille", classification="public_demo")
     assert created["success"] is True
     return tmp_path / "workspace" / name
 
@@ -199,7 +199,11 @@ def test_mocked_remote_command_sequence_serial_and_parallel(tmp_path: Path) -> N
         gpu_host="gpu.example.test",
         gpu_ssh_key=str(key),
     )
-    created = srv.create_case(name="remote_seq", template="hagen_poiseuille")
+    created = srv.create_case(
+        name="remote_seq",
+        template="hagen_poiseuille",
+        classification="public_demo",
+    )
     assert created["success"] is True
     case = settings.cases_root / "remote_seq"
     (case / "system" / "controlDict.gpu").write_text(
@@ -302,7 +306,11 @@ def test_ssh_preflight_failure_returns_clear_error(
         gpu_host="gpu.example.test",
         gpu_ssh_key=str(key),
     )
-    created = srv.create_case(name="ssh_fail", template="hagen_poiseuille")
+    created = srv.create_case(
+        name="ssh_fail",
+        template="hagen_poiseuille",
+        classification="public_demo",
+    )
     assert created["success"] is True
 
     def boom(*_args: object, **_kwargs: object) -> None:
@@ -378,7 +386,11 @@ def test_mock_gpu_start_solver_and_job_status(tmp_path: Path) -> None:
 
 def test_gpu_plan_rejects_shell_chars_in_remote_dir(tmp_path: Path) -> None:
     settings = _setup(tmp_path, gpu_host="gpu.example.test")
-    created = srv.create_case(name="jail_pipe", template="hagen_poiseuille")
+    created = srv.create_case(
+        name="jail_pipe",
+        template="hagen_poiseuille",
+        classification="public_demo",
+    )
     assert created["success"] is True
     settings.gpu_remote_dir = "/tmp/remote; rm -rf /"
     with pytest.raises(ValueError, match="VCFD_GPU_REMOTE_DIR"):

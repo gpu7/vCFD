@@ -128,7 +128,7 @@ else
       exit 1
     fi
     ADAPT_ROOT="$(mktemp -d)"
-    "${py[@]}" "$ROOT/scripts/adapt_case.py" "$CASE_NAME" --config "$ADAPT_CONFIG" --cases-root "$ADAPT_ROOT"
+    "${py[@]}" "$ROOT/scripts/adapt_case.py" "$CASE_NAME" --config "$ADAPT_CONFIG" --cases-root "$ADAPT_ROOT" --classification public_demo
     CASE_DIR="$ADAPT_ROOT/$CASE_NAME"
   fi
   if [[ -z "$CASE_DIR" && -n "$CASE_NAME" ]]; then

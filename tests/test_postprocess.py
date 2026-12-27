@@ -214,7 +214,11 @@ def test_mass_balance_from_postprocessing(tmp_path: Path) -> None:
 
 def test_check_mesh_writes_log_and_returns_path(tmp_path: Path) -> None:
     _setup(tmp_path)
-    created = srv.create_case(name="pipe_demo", template="hagen_poiseuille")
+    created = srv.create_case(
+        name="pipe_demo",
+        template="hagen_poiseuille",
+        classification="public_demo",
+    )
     assert created["success"] is True
     meshed = srv.generate_mesh(case_name="pipe_demo")
     assert meshed["success"] is True
@@ -289,7 +293,11 @@ def test_mcp_build_run_artifacts_and_path_jail(tmp_path: Path) -> None:
 
 def test_mcp_build_run_artifacts_uses_job_log(tmp_path: Path) -> None:
     _setup(tmp_path)
-    assert srv.create_case(name="pipe_demo", template="hagen_poiseuille")["success"]
+    assert srv.create_case(
+        name="pipe_demo",
+        template="hagen_poiseuille",
+        classification="public_demo",
+    )["success"]
     assert srv.generate_mesh(case_name="pipe_demo")["success"]
     started = srv.start_solver(case_name="pipe_demo")
     assert started["success"] is True

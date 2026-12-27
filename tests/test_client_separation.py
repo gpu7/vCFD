@@ -75,9 +75,21 @@ def test_existing_public_projects_are_approved() -> None:
         assert meta["approved_public"] is True
 
 
-def test_create_public_demo_from_approved_template(tmp_path: Path) -> None:
+def test_create_without_classification_fails_closed(tmp_path: Path) -> None:
     _settings(tmp_path)
     created = srv.create_case(name="full_test", template="hagen_poiseuille")
+    assert created["success"] is False
+    assert "Classify the case at creation" in created["summary"]
+    assert not (tmp_path / "workspace" / "full_test").exists()
+
+
+def test_create_public_demo_from_approved_template(tmp_path: Path) -> None:
+    _settings(tmp_path)
+    created = srv.create_case(
+        name="full_test",
+        template="hagen_poiseuille",
+        classification="public_demo",
+    )
     assert created["success"] is True
     assert created["data"]["classification"] == PUBLIC_DEMO
     meta = json.loads((tmp_path / "workspace" / "full_test" / "vcfd.json").read_text())
@@ -88,7 +100,11 @@ def test_create_public_demo_from_approved_template(tmp_path: Path) -> None:
 
 def test_create_from_approved_project_stays_public(tmp_path: Path) -> None:
     _settings(tmp_path)
-    created = srv.create_case(name="channel0", project="laminar-pipe-flow-case0")
+    created = srv.create_case(
+        name="channel0",
+        project="laminar-pipe-flow-case0",
+        classification="public_demo",
+    )
     assert created["success"] is True
     assert created["data"]["classification"] == PUBLIC_DEMO
     assert (tmp_path / "workspace" / "channel0" / "system" / "controlDict").is_file()
@@ -251,7 +267,7 @@ def test_private_case_cannot_be_archived_or_promoted(tmp_path: Path) -> None:
     assert promoted["success"] is False
 
 
-def test_legacy_public_workspace_run_still_classifies_public(tmp_path: Path) -> None:
+def test_unmarked_workspace_run_with_public_template_is_private(tmp_path: Path) -> None:
     settings = _settings(tmp_path)
     case = settings.cases_root / "old_full_test"
     case.mkdir(parents=True)
@@ -266,7 +282,93 @@ def test_legacy_public_workspace_run_still_classifies_public(tmp_path: Path) -> 
         projects_root=settings.projects_root,
         client_roots=[settings.client_cases_root],
     )
+    assert classified.classification == PRIVATE_CLIENT
+    assert not classified.publishable
+
+
+def test_explicit_migration_stamps_legacy_public_workspace_run(tmp_path: Path) -> None:
+    from vcfd.publication import migrate_public_workspace
+
+    settings = _settings(tmp_path)
+    case = settings.cases_root / "old_full_test"
+    case.mkdir(parents=True)
+    (case / "system").mkdir()
+    (case / "vcfd.json").write_text(
+        json.dumps({"name": "old_full_test", "template": "hagen_poiseuille"}) + "\n",
+        encoding="utf-8",
+    )
+    preview = migrate_public_workspace(settings, confirm=False)
+    assert preview["candidates"] == ["old_full_test"]
+    assert preview["stamped"] == []
+    applied = migrate_public_workspace(settings, confirm=True)
+    assert applied["stamped"] == ["old_full_test"]
+    classified = classify_case(
+        case,
+        demos=DEMOS,
+        projects_root=settings.projects_root,
+        client_roots=[settings.client_cases_root],
+    )
     assert classified.publishable
+
+
+def test_private_marker_wins_on_approved_project(tmp_path: Path) -> None:
+    project = tmp_path / "projects" / "laminar-pipe-flow-case2"
+    project.mkdir(parents=True)
+    (project / "vcfd.json").write_text(
+        json.dumps(
+            {
+                "name": "laminar-pipe-flow-case2",
+                "classification": "private_client",
+                "client_id": "example-client",
+            }
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    classified = classify_case(
+        project,
+        demos=DEMOS,
+        projects_root=tmp_path / "projects",
+    )
+    assert classified.classification == PRIVATE_CLIENT
+    assert not classified.publishable
+
+
+def test_template_copy_does_not_inherit_public_stamp(tmp_path: Path) -> None:
+    from vcfd.mcp_server.cases import create_case_from_template
+
+    dest = create_case_from_template(
+        tmp_path / "workspace",
+        REPO / "cases" / "templates",
+        "copied",
+        "hagen_poiseuille",
+    )
+    meta = json.loads((dest / "vcfd.json").read_text(encoding="utf-8"))
+    assert "classification" not in meta
+    classified = classify_case(dest, demos=DEMOS, projects_root=REPO / "cases" / "projects")
+    assert classified.classification == PRIVATE_CLIENT
+
+
+def test_adapt_case_script_requires_classification(tmp_path: Path) -> None:
+    import subprocess
+    import sys
+
+    result = subprocess.run(
+        [
+            sys.executable,
+            str(REPO / "scripts" / "adapt_case.py"),
+            "tandem_cli",
+            "tandem_cylinders",
+            "--cases-root",
+            str(tmp_path / "workspace"),
+        ],
+        cwd=REPO,
+        text=True,
+        capture_output=True,
+        check=False,
+    )
+    assert result.returncode != 0
+    assert "classification" in (result.stderr + result.stdout).lower()
 
 
 def test_client_solver_does_not_fall_back_to_local_cpu(tmp_path: Path) -> None:
@@ -289,7 +391,11 @@ def test_client_solver_does_not_fall_back_to_local_cpu(tmp_path: Path) -> None:
 
 def test_public_auto_backend_still_falls_back_when_unconfigured(tmp_path: Path) -> None:
     _settings(tmp_path, gpu_host=None, gpu_ssh_key=None)
-    created = srv.create_case(name="public_solve", template="hagen_poiseuille")
+    created = srv.create_case(
+        name="public_solve",
+        template="hagen_poiseuille",
+        classification="public_demo",
+    )
     assert created["success"] is True
     started = srv.start_solver(case_name="public_solve")
     assert started["success"] is True

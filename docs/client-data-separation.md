@@ -7,11 +7,19 @@ This repository is public. Every case study on the website and in GitHub is a pu
 Every case is classified at creation as `public_demo` or `private_client`.
 
 - Approved public templates and projects are listed in [`cases/public_demos.json`](../cases/public_demos.json). Existing committed case studies were migrated onto that list.
-- `create_case` from an approved public template or project defaults to `public_demo` so the current public demos keep working.
-- New public work still needs that approved source. Passing `classification="public_demo"` for anything else fails.
+- Every new case needs an explicit `classification`. Omitting it fails closed.
+- New public work still needs an approved public template or project. Passing `classification="public_demo"` for anything else fails.
 - Client work must pass `classification="private_client"` and a `client_id` that exists in the local clients config.
-- Unmarked cases are private. A legacy workspace run copied from an approved public template or project still counts as a public demo so existing public runs continue to work.
+- Unmarked cases are private. Existing public workspace runs are migrated explicitly:
+
+```bash
+uv run python -m vcfd.publication migrate-public-workspace
+uv run python -m vcfd.publication migrate-public-workspace --confirm
+```
+
+- Private or conflicting markers always win, including on an allow-listed project directory.
 - A client case cannot be converted into a public demo through a normal workflow.
+- `scripts/adapt_case.py` requires `--classification`.
 
 ## Where files live
 
@@ -46,7 +54,7 @@ Later git hooks and CI can call the same check. A page folder must match an appr
 
 ## Shared S3 paths
 
-Until a later S3-only client archive path lands, client cases must not upload to the shared bucket. `export_for_paraview` and `stage_gpu_run` use the client's mapped bucket. `scripts/sync-projects-to-s3.sh` uploads only approved public workspace cases to `vcfd-projects`.
+Until a later S3-only client archive path lands, client cases must not upload to the shared bucket. `export_for_paraview` and `stage_gpu_run` use the client's mapped bucket. Shared sync in both directions is public-only: only approved public projects and stamped public workspace runs move through `vcfd-projects`. If the allow-list cannot be read, the sync fails closed.
 
 ## Manual setup after merge
 
@@ -55,3 +63,4 @@ Until a later S3-only client archive path lands, client cases must not upload to
 3. Create `~/.vcfd/clients/<client_id>/` or set `cases_root` in the mapping to another directory outside the repo.
 4. Point `VCFD_CLIENTS_CONFIG` and `VCFD_CLIENT_CASES_ROOT` at those paths if you do not use the defaults.
 5. Keep using the shared `openfoam-gpu` host and `vcfd-projects` bucket only for approved public demos.
+6. If you still have unmarked public workspace runs from before this change, preview and then confirm `migrate-public-workspace`.

@@ -1,9 +1,8 @@
 """Case classification: public demo versus private client work.
 
-Every case is classified at creation. Unmarked cases are private unless they
-are an approved public project, or a legacy workspace run copied from an
-approved public template or project. Client cases cannot be promoted to
-public through a normal workflow.
+Every new case needs an explicit classification at creation. Unmarked cases
+are private. Private or conflicting markers always win. Client cases cannot
+be promoted to public through a normal workflow.
 """
 
 from __future__ import annotations
@@ -215,39 +214,31 @@ def classify_case(
     marked = meta.get("classification")
     client_id = meta.get("client_id") if isinstance(meta.get("client_id"), str) else None
 
+    # Private or conflicting markers always win, including on allow-listed projects.
+    if marked == PRIVATE_CLIENT:
+        return CaseClass(PRIVATE_CLIENT, False, client_id, "marked")
+    if marked not in (None, "", PUBLIC_DEMO):
+        return CaseClass(PRIVATE_CLIENT, False, client_id, "invalid_mark")
+
     if _under_any(resolved, client_roots or []):
         if marked == PUBLIC_DEMO:
             raise ClassificationError(
                 "A case stored in client working files cannot be classified as a public demo."
             )
-        if marked == PRIVATE_CLIENT:
-            return CaseClass(PRIVATE_CLIENT, False, client_id, "marked")
         return CaseClass(PRIVATE_CLIENT, False, client_id, "client_root")
 
-    if projects_root is not None and _is_project_dir(resolved, projects_root):
-        project_name = resolved.name
-        if is_approved_public_project(project_name, demos):
-            return CaseClass(PUBLIC_DEMO, True, None, "approved_project")
-        if marked == PUBLIC_DEMO:
-            return CaseClass(PUBLIC_DEMO, False, None, "unapproved_project")
-        return CaseClass(PRIVATE_CLIENT, False, client_id, "unmarked_project")
-
-    if marked == PRIVATE_CLIENT:
-        return CaseClass(PRIVATE_CLIENT, False, client_id, "marked")
     if marked == PUBLIC_DEMO:
-        approved = bool(meta.get("approved_public")) and _legacy_public_source(meta, demos)
-        if meta.get("project") and not is_approved_public_project(str(meta.get("project")), demos):
-            approved = False
-        if meta.get("template") and not meta.get("project"):
+        approved = bool(meta.get("approved_public"))
+        if projects_root is not None and _is_project_dir(resolved, projects_root):
+            approved = approved and is_approved_public_project(resolved.name, demos)
+        elif meta.get("project"):
+            approved = approved and is_approved_public_project(str(meta.get("project")), demos)
+        elif meta.get("template"):
             approved = approved and is_approved_public_template(str(meta.get("template")), demos)
-        if not meta.get("project") and not meta.get("template"):
-            approved = bool(meta.get("approved_public")) and resolved.name in demos.projects
+        else:
+            approved = approved and resolved.name in demos.projects
         return CaseClass(PUBLIC_DEMO, approved, None, "marked")
-    if marked not in (None, ""):
-        return CaseClass(PRIVATE_CLIENT, False, client_id, "invalid_mark")
 
-    if _legacy_public_source(meta, demos):
-        return CaseClass(PUBLIC_DEMO, True, None, "legacy_public_source")
     return CaseClass(PRIVATE_CLIENT, False, client_id, "unmarked")
 
 
@@ -291,37 +282,36 @@ def choose_creation_classification(
 ) -> dict[str, Any]:
     """Decide classification at case creation. Fail closed."""
     requested = validate_classification(requested)
+    if requested is None:
+        raise ClassificationError(
+            "Classify the case at creation. Pass classification='public_demo' for an "
+            "approved public template or project, or classification='private_client' "
+            "with client_id for client work. Unmarked cases are private."
+        )
     source_public = False
     if project:
         source_public = is_approved_public_project(project, demos)
     elif template:
         source_public = is_approved_public_template(template, demos)
 
-    if requested == PRIVATE_CLIENT or (requested is None and client_id):
+    if requested == PRIVATE_CLIENT:
         return classification_fields(
             classification=PRIVATE_CLIENT,
             approved_public=False,
             client_id=client_id,
         )
-    if requested == PUBLIC_DEMO:
-        if client_id:
-            raise ClassificationError("Public demo cases cannot carry a client_id.")
-        if not source_public:
-            raise ClassificationError(
-                "New public cases need an explicit approved public template or project. "
-                "Client work cannot be designated public."
-            )
-        return classification_fields(classification=PUBLIC_DEMO, approved_public=True)
-    if source_public and not client_id:
-        return classification_fields(classification=PUBLIC_DEMO, approved_public=True)
-    raise ClassificationError(
-        "Classify the case at creation. Pass classification='public_demo' for an "
-        "approved public template or project, or classification='private_client' "
-        "with client_id for client work. Unmarked cases are private."
-    )
+    if client_id:
+        raise ClassificationError("Public demo cases cannot carry a client_id.")
+    if not source_public:
+        raise ClassificationError(
+            "New public cases need an explicit approved public template or project. "
+            "Client work cannot be designated public."
+        )
+    return classification_fields(classification=PUBLIC_DEMO, approved_public=True)
 
 
-def _legacy_public_source(meta: dict[str, Any], demos: PublicDemos) -> bool:
+def approved_public_source(meta: dict[str, Any], demos: PublicDemos) -> bool:
+    """True when metadata names an approved public template or project."""
     project = meta.get("project")
     template = meta.get("template")
     if isinstance(project, str) and project.strip():
@@ -329,6 +319,13 @@ def _legacy_public_source(meta: dict[str, Any], demos: PublicDemos) -> bool:
     if isinstance(template, str) and template.strip():
         return is_approved_public_template(template.strip(), demos)
     return False
+
+
+def strip_classification_fields(meta: dict[str, Any]) -> dict[str, Any]:
+    cleaned = dict(meta)
+    for key in CLASSIFICATION_KEYS:
+        cleaned.pop(key, None)
+    return cleaned
 
 
 def _is_project_dir(case_dir: Path, projects_root: Path) -> bool:

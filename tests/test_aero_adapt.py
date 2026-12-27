@@ -153,15 +153,18 @@ def test_mcp_adapt_validate_and_stock_solver(tmp_path: Path) -> None:
         name="tandem30",
         template="tandem_cylinders",
         freestream_velocity=30,
-        observer_distance_diameters=20,
-    )
+        observer_distance_diameters=20, classification="public_demo")
     assert created["success"] is True
     assert "30" in created["summary"]
     assert "150" in created["summary"]
     checked = srv.validate_setup(case_name="tandem30")
     assert checked["success"] is True
 
-    srv.create_case(name="cyl_stock", template="cylinder_aeroacoustic")
+    srv.create_case(
+        name="cyl_stock",
+        template="cylinder_aeroacoustic",
+        classification="public_demo",
+    )
     srv.generate_mesh(case_name="cyl_stock", background=False)
     started = srv.start_solver(case_name="cyl_stock")
     assert started["success"] is True

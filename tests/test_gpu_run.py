@@ -327,7 +327,11 @@ def test_mcp_stage_and_status(tmp_path: Path) -> None:
     )
     settings.ensure_dirs()
     srv._init(settings)
-    created = srv.create_case(name="tandem30", template="tandem_cylinders")
+    created = srv.create_case(
+        name="tandem30",
+        template="tandem_cylinders",
+        classification="public_demo",
+    )
     assert created["success"] is True
     staged = srv.stage_gpu_run(case_name="tandem30", project="demo", client="acme")
     assert staged["success"] is True

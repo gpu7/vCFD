@@ -3,7 +3,7 @@
 
 Example:
   uv run python scripts/adapt_case.py tandem30 tandem_cylinders \\
-    --config cases/adapt/tandem_30ms.json
+    --classification public_demo --config cases/adapt/tandem_30ms.json
 """
 
 from __future__ import annotations
@@ -14,6 +14,10 @@ import sys
 from pathlib import Path
 
 from vcfd.aero.adapt import adapt_case, load_override_file, summary_for
+from vcfd.classification import ClassificationError
+from vcfd.clients import ClientConfigError
+from vcfd.config import get_settings
+from vcfd.mcp_server.cases import apply_creation_classification
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -34,6 +38,13 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--reynolds-number", type=float)
     parser.add_argument("--cases-root", type=Path, default=ROOT / "cases" / "workspace")
     parser.add_argument("--templates-root", type=Path, default=ROOT / "cases" / "templates")
+    parser.add_argument(
+        "--classification",
+        required=True,
+        choices=("public_demo", "private_client"),
+        help="Required. public_demo or private_client. Unmarked cases are private.",
+    )
+    parser.add_argument("--client-id", help="Required when classification is private_client")
     args = parser.parse_args(argv)
 
     overrides: dict = {}
@@ -58,14 +69,35 @@ def main(argv: list[str] | None = None) -> int:
     if not template:
         parser.error("Pass a template name or a JSON config with \"template\".")
     try:
-        _path, params, warnings = adapt_case(
+        path, params, warnings = adapt_case(
             args.cases_root,
             args.templates_root,
             args.name,
             template,
             overrides=overrides,
         )
-    except (FileExistsError, FileNotFoundError, ValueError) as exc:
+        settings = get_settings()
+        settings = settings.model_copy(
+            update={
+                "cases_root": args.cases_root,
+                "templates_root": args.templates_root,
+            }
+        )
+        apply_creation_classification(
+            path,
+            settings,
+            requested=args.classification,
+            client_id=args.client_id,
+            template=template,
+            project=None,
+        )
+    except (
+        FileExistsError,
+        FileNotFoundError,
+        ValueError,
+        ClassificationError,
+        ClientConfigError,
+    ) as exc:
         print(str(exc), file=sys.stderr)
         return 1
     print(summary_for(params, warnings))

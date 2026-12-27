@@ -59,7 +59,7 @@ def _setup(
 
 def _case(tmp_path: Path, name: str, **kwargs: object) -> Path:
     _setup(tmp_path, **kwargs)  # type: ignore[arg-type]
-    created = srv.create_case(name=name, template="hagen_poiseuille")
+    created = srv.create_case(name=name, template="hagen_poiseuille", classification="public_demo")
     assert created["success"] is True
     return tmp_path / "workspace" / name
 
@@ -218,7 +218,11 @@ def test_auto_reachable_probe_runs_on_openfoam_gpu(
         gpu_host="gpu.example.test",
         gpu_ssh_key=str(key),
     )
-    created = srv.create_case(name="auto_live_gpu", template="hagen_poiseuille")
+    created = srv.create_case(
+        name="auto_live_gpu",
+        template="hagen_poiseuille",
+        classification="public_demo",
+    )
     assert created["success"] is True
     probed = {"count": 0}
 
@@ -262,7 +266,11 @@ def test_auto_unreachable_probe_falls_back_to_local_cpu(
         gpu_host="gpu.example.test",
         gpu_ssh_key=str(key),
     )
-    created = srv.create_case(name="auto_fallback", template="hagen_poiseuille")
+    created = srv.create_case(
+        name="auto_fallback",
+        template="hagen_poiseuille",
+        classification="public_demo",
+    )
     assert created["success"] is True
     monkeypatch.setattr(
         "vcfd.mcp_server.remote_gpu.probe_gpu_reachable",
@@ -294,7 +302,11 @@ def test_explicit_gpu_unreachable_does_not_fall_back(
         gpu_host="gpu.example.test",
         gpu_ssh_key=str(key),
     )
-    created = srv.create_case(name="gpu_strict", template="hagen_poiseuille")
+    created = srv.create_case(
+        name="gpu_strict",
+        template="hagen_poiseuille",
+        classification="public_demo",
+    )
     assert created["success"] is True
 
     def boom(*_args: object, **_kwargs: object) -> None:

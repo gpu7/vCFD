@@ -13,6 +13,7 @@ from vcfd.classification import (
     choose_creation_classification,
     preserve_classification,
     stamp_meta,
+    strip_classification_fields,
 )
 from vcfd.config import Settings
 from vcfd.mcp_server.case_spec import (
@@ -72,6 +73,7 @@ def create_case_from_project(
     src = _resolve_project_dir(projects_root, project)
     warnings: list[str] = []
     safe_copytree(src, dest)
+    _strip_copied_classification(dest)
     try:
         application = read_control_dict_application(dest)
     except ValueError:
@@ -140,6 +142,7 @@ def create_case_from_template(
             f"Template '{template}' not found. Available: {', '.join(available) or '(none)'}"
         )
     safe_copytree(src, dest)
+    _strip_copied_classification(dest)
     meta = {
         "name": name,
         "template": template,
@@ -180,6 +183,21 @@ def apply_creation_classification(
     meta = stamp_meta(read_meta(case_dir), fields)
     write_meta(case_dir, meta)
     return meta
+
+
+def _strip_copied_classification(case_dir: Path) -> None:
+    path = case_dir / META_NAME
+    if not path.is_file():
+        return
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return
+    if not isinstance(data, dict):
+        return
+    cleaned = strip_classification_fields(data)
+    if cleaned != data:
+        path.write_text(json.dumps(cleaned, indent=2) + "\n", encoding="utf-8")
 
 
 def write_meta(case_dir: Path, meta: dict[str, Any]) -> None:

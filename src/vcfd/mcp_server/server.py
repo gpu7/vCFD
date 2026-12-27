@@ -237,9 +237,9 @@ def create_case(
         description: Optional human description.
         project: Name under cases/projects. When set, dictionaries are copied
             as stored and template is not used.
-        classification: public_demo or private_client. Approved public
-            templates and projects default to public_demo. Client work must
-            pass private_client.
+        classification: Required. public_demo or private_client. New cases
+            fail closed when this is omitted. Client work must pass
+            private_client.
         client_id: Required for private_client. Looked up in the local
             clients config outside the repository.
     """

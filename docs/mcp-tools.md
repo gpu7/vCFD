@@ -5,7 +5,7 @@
 | `list_templates` | Available case templates |
 | `list_projects` | Committed projects under `cases/projects/` |
 | `list_cases` | Workspace cases + status |
-| `create_case` | Create from a template, or copy a committed project with `project`. Public demos default from the approved allow-list. Client work needs `classification="private_client"` and `client_id` |
+| `create_case` | Create from a template, or copy a committed project with `project`. `classification` is required: `public_demo` or `private_client`. Client work also needs `client_id` |
 | `describe_case` | Overview of one case |
 | `delete_case` | Delete (confirm) |
 | `clean_case` | Remove times/VTK (confirm) |

@@ -96,7 +96,11 @@ def test_list_projects(tmp_path: Path):
 
 def test_create_case_from_project_keeps_dictionaries(tmp_path: Path):
     _setup(tmp_path)
-    created = srv.create_case(name="run0", project="laminar-pipe-flow-case0")
+    created = srv.create_case(
+        name="run0",
+        project="laminar-pipe-flow-case0",
+        classification="public_demo",
+    )
     assert created["success"] is True
     assert "icoFoam" in created["summary"]
     assert created["warnings"] == []
@@ -121,9 +125,17 @@ def test_create_case_from_project_keeps_dictionaries(tmp_path: Path):
     assert "Project: laminar-pipe-flow-case0" in described["summary"]
     assert "icoFoam" in described["summary"]
 
-    again = srv.create_case(name="run0", project="laminar-pipe-flow-case0")
+    again = srv.create_case(
+        name="run0",
+        project="laminar-pipe-flow-case0",
+        classification="public_demo",
+    )
     assert again["success"] is False
-    missing = srv.create_case(name="missing", project="no-such-project")
+    missing = srv.create_case(
+        name="missing",
+        project="no-such-project",
+        classification="public_demo",
+    )
     assert missing["success"] is False
     assert "not found" in missing["summary"].lower()
 
@@ -133,8 +145,7 @@ def test_project_ignores_template_and_refuses_pipe_rewrite(tmp_path: Path):
     created = srv.create_case(
         name="mix",
         template="cylinder_aeroacoustic",
-        project="laminar-pipe-flow-case2",
-    )
+        project="laminar-pipe-flow-case2", classification="public_demo")
     assert created["success"] is True
     assert created["data"]["solver"] == "simpleFoam"
     assert any("not used" in warning for warning in created["warnings"])
@@ -149,8 +160,16 @@ def test_project_ignores_template_and_refuses_pipe_rewrite(tmp_path: Path):
 
 def test_solver_comes_from_control_dict(tmp_path: Path):
     _setup(tmp_path)
-    assert srv.create_case(name="run0", project="laminar-pipe-flow-case0")["success"]
-    assert srv.create_case(name="run2", project="laminar-pipe-flow-case2")["success"]
+    assert srv.create_case(
+        name="run0",
+        project="laminar-pipe-flow-case0",
+        classification="public_demo",
+    )["success"]
+    assert srv.create_case(
+        name="run2",
+        project="laminar-pipe-flow-case2",
+        classification="public_demo",
+    )["success"]
 
     ico = srv.start_solver(case_name="run0")
     assert ico["success"] is True
@@ -191,7 +210,7 @@ def test_illegal_application_is_not_copied(tmp_path: Path):
         encoding="utf-8",
     )
     _setup(tmp_path, projects)
-    created = srv.create_case(name="bad", project="bad-app")
+    created = srv.create_case(name="bad", project="bad-app", classification="public_demo")
     assert created["success"] is False
     assert "not an allowed solver" in created["summary"]
     assert not (tmp_path / "workspace" / "bad").exists()
@@ -274,7 +293,11 @@ def test_planar_yaml_window_and_unreadable_field(tmp_path: Path):
 
 def test_case2_mock_pipeline(tmp_path: Path):
     _setup(tmp_path)
-    assert srv.create_case(name="run2", project="laminar-pipe-flow-case2")["success"]
+    assert srv.create_case(
+        name="run2",
+        project="laminar-pipe-flow-case2",
+        classification="public_demo",
+    )["success"]
     meshed = srv.generate_mesh(case_name="run2")
     assert meshed["success"] is True
     block = tmp_path / "workspace" / "run2" / "system" / "blockMeshDict"
