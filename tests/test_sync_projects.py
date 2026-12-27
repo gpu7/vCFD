@@ -89,6 +89,8 @@ def test_help_and_no_voice_env():
     assert "--delete" not in text
     assert "sg-04e9e86b18199e18f" not in text
     assert "sg-052d8e33c3c5145a9" not in text
+    assert "mapfile " not in text
+    assert "readarray" not in text
 
 
 def test_sync_fails_closed_without_allow_list(tmp_path: Path):

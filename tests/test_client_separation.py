@@ -349,6 +349,108 @@ def test_template_copy_does_not_inherit_public_stamp(tmp_path: Path) -> None:
     assert classified.classification == PRIVATE_CLIENT
 
 
+def test_migration_never_promotes_case_with_client_id(tmp_path: Path) -> None:
+    from vcfd.publication import migrate_public_workspace
+
+    settings = _settings(tmp_path)
+    case = settings.cases_root / "clientish"
+    case.mkdir(parents=True)
+    (case / "system").mkdir()
+    (case / "vcfd.json").write_text(
+        json.dumps(
+            {
+                "name": "clientish",
+                "template": "hagen_poiseuille",
+                "client_id": "example-client",
+            }
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    preview = migrate_public_workspace(settings, confirm=False)
+    assert "clientish" not in preview["candidates"]
+    applied = migrate_public_workspace(settings, confirm=True)
+    assert "clientish" not in applied["stamped"]
+    meta = json.loads((case / "vcfd.json").read_text(encoding="utf-8"))
+    assert meta.get("client_id") == "example-client"
+    assert meta.get("classification") != PUBLIC_DEMO
+
+
+def test_adapt_case_private_writes_outside_repo(tmp_path: Path) -> None:
+    import os
+    import subprocess
+    import sys
+
+    _write_clients(tmp_path)
+    env = os.environ.copy()
+    env["VCFD_CLIENTS_CONFIG"] = str(tmp_path / "clients.json")
+    env["VCFD_CLIENT_CASES_ROOT"] = str(tmp_path / "clients")
+    env["VCFD_CASES_ROOT"] = str(tmp_path / "workspace")
+    result = subprocess.run(
+        [
+            sys.executable,
+            str(REPO / "scripts" / "adapt_case.py"),
+            "client_adapt",
+            "tandem_cylinders",
+            "--classification",
+            "private_client",
+            "--client-id",
+            "example-client",
+            "--cases-root",
+            str(tmp_path / "workspace"),
+        ],
+        cwd=REPO,
+        env=env,
+        text=True,
+        capture_output=True,
+        check=False,
+    )
+    assert result.returncode == 0, result.stderr
+    dest = tmp_path / "clients" / "example-client" / "client_adapt"
+    assert dest.is_dir()
+    assert not (tmp_path / "workspace" / "client_adapt").exists()
+    assert not dest.resolve().is_relative_to(REPO.resolve())
+    meta = json.loads((dest / "vcfd.json").read_text(encoding="utf-8"))
+    assert meta["classification"] == PRIVATE_CLIENT
+    assert meta["client_id"] == "example-client"
+
+
+def test_adapt_case_invalid_client_writes_nothing(tmp_path: Path) -> None:
+    import os
+    import subprocess
+    import sys
+
+    _write_clients(tmp_path)
+    env = os.environ.copy()
+    env["VCFD_CLIENTS_CONFIG"] = str(tmp_path / "clients.json")
+    env["VCFD_CLIENT_CASES_ROOT"] = str(tmp_path / "clients")
+    env["VCFD_CASES_ROOT"] = str(tmp_path / "workspace")
+    (tmp_path / "workspace").mkdir()
+    result = subprocess.run(
+        [
+            sys.executable,
+            str(REPO / "scripts" / "adapt_case.py"),
+            "bad_adapt",
+            "tandem_cylinders",
+            "--classification",
+            "private_client",
+            "--client-id",
+            "unknown-client",
+            "--cases-root",
+            str(tmp_path / "workspace"),
+        ],
+        cwd=REPO,
+        env=env,
+        text=True,
+        capture_output=True,
+        check=False,
+    )
+    assert result.returncode != 0
+    assert "Unknown client" in result.stderr
+    assert not (tmp_path / "workspace" / "bad_adapt").exists()
+    assert not (tmp_path / "clients" / "example-client" / "bad_adapt").exists()
+
+
 def test_adapt_case_script_requires_classification(tmp_path: Path) -> None:
     import subprocess
     import sys

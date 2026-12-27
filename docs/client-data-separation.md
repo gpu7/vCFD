@@ -19,7 +19,8 @@ uv run python -m vcfd.publication migrate-public-workspace --confirm
 
 - Private or conflicting markers always win, including on an allow-listed project directory.
 - A client case cannot be converted into a public demo through a normal workflow.
-- `scripts/adapt_case.py` requires `--classification`.
+- `scripts/adapt_case.py` requires `--classification`. Client adaptations are written to the client's mapped cases root outside the repo. Invalid client configuration fails before any files are written.
+- Migration never promotes a case that has a `client_id` or other client indicators.
 
 ## Where files live
 

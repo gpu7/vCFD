@@ -125,6 +125,17 @@ def public_project_names(settings: Settings) -> list[str]:
     return names
 
 
+def _has_client_indicator(meta: dict) -> bool:
+    client_id = meta.get("client_id")
+    if isinstance(client_id, str) and client_id.strip():
+        return True
+    if meta.get("classification") == "private_client":
+        return True
+    if meta.get("approved_public") is False and client_id:
+        return True
+    return False
+
+
 def migrate_public_workspace(settings: Settings, *, confirm: bool = False) -> dict[str, object]:
     """Stamp unmarked public workspace runs that came from an approved source."""
     demos = public_demos_for(settings)
@@ -137,6 +148,8 @@ def migrate_public_workspace(settings: Settings, *, confirm: bool = False) -> di
                 continue
             meta = read_raw_meta(path)
             if meta.get("classification"):
+                continue
+            if _has_client_indicator(meta):
                 continue
             if not approved_public_source(meta, demos):
                 continue

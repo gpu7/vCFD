@@ -14,7 +14,8 @@ import sys
 from pathlib import Path
 
 from vcfd.aero.adapt import adapt_case, load_override_file, summary_for
-from vcfd.classification import ClassificationError
+from vcfd.case_access import destination_for_new_case, public_demos_for
+from vcfd.classification import ClassificationError, choose_creation_classification
 from vcfd.clients import ClientConfigError
 from vcfd.config import get_settings
 from vcfd.mcp_server.cases import apply_creation_classification
@@ -24,7 +25,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Adapt an aeroacoustic OpenFOAM template.")
-    parser.add_argument("name", help="Case directory name under cases/workspace")
+    parser.add_argument("name", help="Case directory name")
     parser.add_argument("template", nargs="?", help="Base template name")
     parser.add_argument("--config", type=Path, help="JSON object of parameter overrides")
     parser.add_argument("--freestream-velocity", type=float)
@@ -69,19 +70,32 @@ def main(argv: list[str] | None = None) -> int:
     if not template:
         parser.error("Pass a template name or a JSON config with \"template\".")
     try:
-        path, params, warnings = adapt_case(
-            args.cases_root,
-            args.templates_root,
-            args.name,
-            template,
-            overrides=overrides,
-        )
         settings = get_settings()
         settings = settings.model_copy(
             update={
                 "cases_root": args.cases_root,
                 "templates_root": args.templates_root,
             }
+        )
+        fields = choose_creation_classification(
+            requested=args.classification,
+            client_id=args.client_id,
+            template=template,
+            project=None,
+            demos=public_demos_for(settings),
+        )
+        dest = destination_for_new_case(
+            settings,
+            args.name,
+            classification=str(fields["classification"]),
+            client_id=fields.get("client_id") if isinstance(fields.get("client_id"), str) else None,
+        )
+        path, params, warnings = adapt_case(
+            dest.parent,
+            args.templates_root,
+            args.name,
+            template,
+            overrides=overrides,
         )
         apply_creation_classification(
             path,
