@@ -32,6 +32,7 @@ DISCLAIMER = (
 CASE_PAGES = (
     WEB / "cases" / "laminar-pipe-flow-case2" / "index.html",
     WEB / "cases" / "laminar-pipe-flow-case2-3d" / "index.html",
+    WEB / "cases" / "inhaler-passage-3d-pimple" / "index.html",
 )
 TEMPLATE_PAGE = WEB / "cases" / "_template" / "index.html"
 
@@ -48,6 +49,8 @@ REQUIRED = [
     WEB / "cases" / "laminar-pipe-flow-case2-3d" / "media" / "axial_ux.png",
     WEB / "cases" / "laminar-pipe-flow-case2-3d" / "media" / "outlet_ux.png",
     WEB / "cases" / "laminar-pipe-flow-case2-3d" / "media" / "timing.svg",
+    WEB / "cases" / "inhaler-passage-3d-pimple" / "index.html",
+    WEB / "cases" / "inhaler-passage-3d-pimple" / "media" / "pressure_history.png",
     SCRIPT,
 ]
 
@@ -113,6 +116,7 @@ def test_preview_script_is_executable_and_parses() -> None:
         TEMPLATE_PAGE,
         WEB / "cases" / "laminar-pipe-flow-case2" / "index.html",
         WEB / "cases" / "laminar-pipe-flow-case2-3d" / "index.html",
+        WEB / "cases" / "inhaler-passage-3d-pimple" / "index.html",
     ],
 )
 def test_local_relative_links_resolve(html_path: Path) -> None:
@@ -229,6 +233,47 @@ def test_case2_3d_deliverable_csv_links_match_archive() -> None:
     ):
         assert name in text
         assert list(project.rglob(name)) == []
+
+
+def test_pimple_page_uses_archived_pressure_files() -> None:
+    text = (WEB / "cases" / "inhaler-passage-3d-pimple" / "index.html").read_text(
+        encoding="utf-8"
+    )
+    archive = (
+        ROOT
+        / "cases"
+        / "projects"
+        / "inhaler-passage-3d-pimple"
+        / "results"
+        / "2026-12-28_gpu_pimple_0p4s"
+    )
+    assert "Case Study #3b" in text
+    assert "Idealized, illustrative geometry — not a specific commercial device." in text
+    assert (archive / "log.checkMesh").is_file()
+    assert "log.checkMesh" in text
+    assert "117,756" in text
+    for name in ("inletLeftP", "inletRightP", "outletP"):
+        dat = archive / "postProcessing" / name / "0" / "surfaceFieldValue.dat"
+        assert dat.is_file()
+        assert name in text
+    steady = (
+        ROOT
+        / "cases"
+        / "projects"
+        / "inhaler-passage-3d"
+        / "results"
+        / "2026-12-23_gpu_campaign"
+        / "c3_pressure_history_to_iter2000.csv"
+    )
+    assert steady.is_file()
+    assert "c3_pressure_history_to_iter2000.csv" in text
+    gallery = (WEB / "index.html").read_text(encoding="utf-8")
+    assert "cases/inhaler-passage-3d-pimple/" in gallery
+    readme = (
+        ROOT / "cases" / "projects" / "inhaler-passage-3d-pimple" / "README.md"
+    ).read_text(encoding="utf-8")
+    assert "Case Study #3b" in readme
+    assert "No solved results are committed" not in readme
 
 
 def test_meta_strip_stays_stacked() -> None:
