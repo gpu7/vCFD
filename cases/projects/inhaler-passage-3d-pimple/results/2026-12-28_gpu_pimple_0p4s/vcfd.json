@@ -1,0 +1,12 @@
+{
+  "name": "inhaler_pimple",
+  "project": "inhaler-passage-3d-pimple",
+  "description": "Laminar transient pimpleFoam of idealized inhaler passage, endTime 0.4 s",
+  "solver": "pimpleFoam",
+  "parameters": {},
+  "physics": {
+    "geometry": "idealized_inhaler_swirl_passage_3d"
+  },
+  "classification": "public_demo",
+  "approved_public": true
+}
