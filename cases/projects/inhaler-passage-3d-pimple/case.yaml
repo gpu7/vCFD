@@ -1,5 +1,5 @@
 name: inhaler-passage-3d-pimple
-status: laminar transient pimpleFoam test variant; dictionaries ready, no solved results committed
+status: results archived 2026-12-28
 geometry: idealized_inhaler_swirl_passage_3d
 geometry_label: "idealized, illustrative geometry — not a specific commercial device"
 mesh_route: in-house CadQuery STEP/STL + snappyHexMesh
@@ -22,3 +22,4 @@ solver:
   turbulence: laminar
   endTime: 0.4
   deltaT: 1e-5
+latest_results: results/2026-12-28_voice_run
