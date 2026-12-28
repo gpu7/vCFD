@@ -18,6 +18,9 @@ web/
   cases/laminar-pipe-flow-case2-3d/
     index.html               Pilot page
     media/                   Figures copied from the GPU campaign archive
+  cases/inhaler-passage-3d-pimple/
+    index.html               Case Study #3b transient pimpleFoam page
+    media/                   Pressure-history PNG from the archived postProcessing files
 ```
 
 Numbers on a case page must come from that project's `README.md`, `case.yaml`, and archived `RESULTS.md` files under `cases/projects/<name>/`. Do not invent metrics.
@@ -66,5 +69,6 @@ In Brave, open:
 - http://127.0.0.1:8080/
 - http://127.0.0.1:8080/cases/laminar-pipe-flow-case2/
 - http://127.0.0.1:8080/cases/laminar-pipe-flow-case2-3d/
+- http://127.0.0.1:8080/cases/inhaler-passage-3d-pimple/
 
 Stop the server with Ctrl+C. The pages use only local CSS and figures, so they work offline once the files are on disk.

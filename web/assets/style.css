@@ -28,6 +28,7 @@ body {
 
 a {
   color: var(--link);
+  overflow-wrap: anywhere;
 }
 
 a:hover {

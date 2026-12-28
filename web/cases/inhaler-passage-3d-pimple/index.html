@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Case Study #3b — inhaler-passage-3d-pimple — vCFD</title>
+    <link rel="stylesheet" href="../../assets/style.css" />
+  </head>
+  <body>
+    <nav class="site-nav">
+      <div class="inner">
+        <a class="brand" href="../../index.html">vCFD case studies</a>
+        <a href="../../index.html">Back to index</a>
+        <a href="#setup">Setup</a>
+        <a href="#figures">Figures</a>
+        <a href="#results">Results</a>
+        <a href="#gpu">GPU</a>
+        <a href="#workflow">Workflow</a>
+        <a href="#deliverables">Deliverables</a>
+      </div>
+    </nav>
+
+    <main class="page">
+      <h1>Case Study #3b — inhaler-passage-3d-pimple</h1>
+      <p class="lede">
+        Transient laminar <code>pimpleFoam</code> of the idealized 3D swirl
+        inhaler from Case Study #3. GPU run to 0.4 s on 28 December 2026.
+        <strong>Idealized, illustrative geometry — not a specific commercial device.</strong>
+      </p>
+
+      <div class="meta-strip">
+        <div><strong>Geometry:</strong> idealized swirl chamber, D = 16 mm, nozzle D = 6 mm, two tangential inlets</div>
+        <div><strong>Reynolds number / flow regime:</strong> nozzle Re ≈ 450, laminar (reduced inlet speed)</div>
+        <div><strong>Solver:</strong> pimpleFoam</div>
+        <div><strong>Mesh:</strong> 117,756 cells, background blockMesh + snappyHexMesh, no layers</div>
+        <div><strong>GPU host:</strong> Nvidia Tesla T4 on EC2 openfoam-gpu</div>
+      </div>
+
+      <h2 id="setup">Problem Description &amp; Setup</h2>
+      <p>
+        Two tangential inlets feed a swirl chamber. The flow leaves through a
+        central nozzle. The CAD was built in-house with CadQuery and exported
+        as STEP and STL. This project uses the same geometry, patch STLs,
+        background <code>blockMesh</code>, and <code>snappyHexMesh</code>
+        setup as Case Study #3
+        (<code>inhaler-passage-3d</code>). The solver is OpenFOAM v2506
+        <code>pimpleFoam</code> with adaptive time-stepping.
+        <code>endTime</code> 0.4 s is about 6–7 chamber residence times at
+        the reduced laminar inlet speed.
+      </p>
+      <p class="note">
+        Idealized, illustrative geometry — not a specific commercial device.
+        Real inhaler flow is typically turbulent; this case uses a reduced
+        laminar flow rate.
+      </p>
+
+      <h3>Geometry and mesh</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Item</th>
+              <th>Value</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Chamber diameter / height</td>
+              <td>16 mm / 10 mm</td>
+            </tr>
+            <tr>
+              <td>Nozzle diameter / length</td>
+              <td>6 mm / 18 mm</td>
+            </tr>
+            <tr>
+              <td>Tangential inlets</td>
+              <td>two, 4 mm × 4 mm, 14 mm long</td>
+            </tr>
+            <tr>
+              <td>Inlet offset</td>
+              <td>6 mm from the chamber axis</td>
+            </tr>
+            <tr>
+              <td>Background mesh</td>
+              <td>64 × 30 × 44</td>
+            </tr>
+            <tr>
+              <td>Surface level</td>
+              <td>(2 2)</td>
+            </tr>
+            <tr>
+              <td>Cells</td>
+              <td>117,756</td>
+            </tr>
+            <tr>
+              <td>Layers</td>
+              <td>none</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        Archived <code>log.checkMesh</code> from 28 December 2026, OpenFOAM
+        2506, case <code>/work/inhaler_pimple</code>: 153,135 points,
+        388,364 faces, 117,756 cells. Max non-orthogonality 33.883007
+        (average 9.8795658). Max skewness 2.2769941. Max aspect ratio
+        4.3822198. The log ends with <code>Mesh OK.</code>
+      </p>
+
+      <h3>Boundary conditions and solver</h3>
+      <p>
+        Air <code>nu = 1.5e-5</code> m²/s. Density 1.2 kg/m³ is used only to
+        report pascals. Both inlets are 1.0 m/s. Continuity gives a nozzle
+        speed near 1.13 m/s, so nozzle Re ≈ 450. Pressure is kinematic.
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Patch</th>
+              <th>U</th>
+              <th>p</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>inletLeft</td>
+              <td>fixedValue (1 0 0)</td>
+              <td>zeroGradient</td>
+            </tr>
+            <tr>
+              <td>inletRight</td>
+              <td>fixedValue (−1 0 0)</td>
+              <td>zeroGradient</td>
+            </tr>
+            <tr>
+              <td>outlet</td>
+              <td>zeroGradient</td>
+              <td>fixedValue 0</td>
+            </tr>
+            <tr>
+              <td>walls</td>
+              <td>noSlip</td>
+              <td>zeroGradient</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        <code>controlDict</code>: <code>application pimpleFoam</code>,
+        <code>endTime 0.4</code>, <code>deltaT 1e-5</code>,
+        <code>adjustTimeStep yes</code>, <code>maxCo 1.0</code>,
+        <code>maxDeltaT 1e-3</code>, <code>writeInterval 0.02</code>.
+        Function objects <code>inletLeftP</code>, <code>inletRightP</code>,
+        and <code>outletP</code> write patch area-average <code>p</code>
+        every 0.02 s. <code>fvSchemes</code> uses Euler time and
+        <code>Gauss linearUpwind grad(U)</code>.
+        <code>fvSolution</code> uses PIMPLE with
+        <code>nOuterCorrectors 2</code>, <code>nCorrectors 2</code>, and
+        <code>nNonOrthogonalCorrectors 1</code>. The GPU run installed
+        <code>controlDict.gpu</code> and <code>fvSolution.gpu</code>
+        (petsc4Foam CUDA).
+      </p>
+
+      <h3>Why this case uses transient pimpleFoam</h3>
+      <p>
+        Case Study #3 ran steady laminar <code>simpleFoam</code> on the same
+        117,756-cell mesh. That solve reached the 2,000-iteration cap and
+        did not converge. Residuals plateaued near p 0.22–0.30 and U
+        0.02–0.06, against the 1e-4 target. Pressure drop kept oscillating:
+        iterations 1500–2000 mean 7.75 Pa, range 7.29–8.26 Pa, 7.90 Pa at
+        iteration 2000. Chamber vorticity at iteration 2000 had median
+        649 s⁻¹ and 95th percentile 4,520 s⁻¹.
+      </p>
+      <p>
+        The two tangential inlets drive a swirling chamber flow. A steady
+        SIMPLE iteration treats that field as if it should settle to one
+        residual-converged state. The Case Study #3 record shows the
+        opposite: residuals flattened and the pressure drop kept moving.
+        Case Study #3b therefore integrates the same laminar setup in time
+        with <code>pimpleFoam</code> and records the inlet and outlet
+        pressure history through 0.4 s.
+      </p>
+
+      <h2 id="figures">Static Figures</h2>
+      <p>
+        The chart below is drawn from the archived
+        <code>postProcessing</code> files of the 28 December 2026 GPU
+        <code>pimpleFoam</code> run. Area-average kinematic pressure is
+        converted to pascals with ρ = 1.2 kg/m³, matching
+        <code>constant/transportProperties</code> and the Case Study #3
+        pressure-drop record. The first archived sample is at 0.02 s.
+      </p>
+      <figure>
+        <img
+          src="media/pressure_history.png"
+          alt="Transient inletLeftP, inletRightP, and outletP from 0.02 to 0.40 s, with the steady simpleFoam mean and range overlaid"
+        />
+        <figcaption>
+          Case Study #3b pressure history, 0.02–0.40 s. Orange:
+          <code>inletLeftP</code>. Green dashed: <code>inletRightP</code>.
+          Grey: <code>outletP</code> (fixed at 0). Dashed blue line and
+          band: Case Study #3 steady <code>simpleFoam</code> pressure drop
+          over iterations 1500–2000, mean 7.75 Pa, range 7.29–8.26 Pa.
+        </figcaption>
+      </figure>
+      <p class="note">
+        ParaView PNG renders were not archived for this
+        <code>pimpleFoam</code> run. Solved time directories and VTK stay
+        out of Git. The Case Study #3 geometry, velocity, and vorticity
+        PNGs are labeled as the unconverged serial CPU
+        <code>simpleFoam</code> solve, so they are not copied onto this
+        page. Those figures remain in the Case Study #3 archive on GitHub.
+      </p>
+
+      <h2 id="results">Transient Results &amp; Steady Comparison</h2>
+      <p>
+        Numbers below are computed from the archived
+        <code>surfaceFieldValue.dat</code> files under
+        <code>results/2026-12-28_gpu_pimple_0p4s/postProcessing/</code>.
+        Outlet area-average <code>p</code> is 0 at every written time, so
+        inlet kinematic pressure is the pressure drop. The write-up
+        <code>RESULTS.md</code> reports the same 0.10–0.40 s kinematic
+        window as 6.17–7.05 m²/s², mean 6.57 m²/s².
+      </p>
+
+      <h3>Pressure history, 0.10–0.40 s</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Quantity</th>
+              <th>Value</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Samples</td>
+              <td>16 writes, 0.10 s to 0.40 s</td>
+            </tr>
+            <tr>
+              <td>inletLeft kinematic p</td>
+              <td>6.16842021 to 7.04713119 m²/s², mean 6.56819056 m²/s²</td>
+            </tr>
+            <tr>
+              <td>inletRight kinematic p</td>
+              <td>6.16842527 to 7.04717394 m²/s², mean 6.57145385 m²/s²</td>
+            </tr>
+            <tr>
+              <td>Mean of the two inlets</td>
+              <td>6.16842274 to 7.04715257 m²/s², mean 6.56982220 m²/s²</td>
+            </tr>
+            <tr>
+              <td>Pressure drop at ρ = 1.2 kg/m³</td>
+              <td>7.402 to 8.457 Pa, mean 7.884 Pa</td>
+            </tr>
+            <tr>
+              <td>outletP</td>
+              <td>0 at every archived time</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        Over the full archived window 0.02–0.40 s (20 samples), the mean of
+        the two inlet pressures is 6.54283302 m²/s², which is 7.851 Pa at
+        ρ = 1.2 kg/m³. The minimum is at 0.10 s (6.16842274 m²/s²) and the
+        maximum is at 0.16 s (7.04715257 m²/s²).
+      </p>
+      <p>
+        Left and right inlets stay close through most of the run. A mild
+        left-right difference appears by 0.36–0.40 s:
+        at 0.36 s, 6.22346948 vs 6.22609597 m²/s²;
+        at 0.38 s, 6.55802365 vs 6.58744882 m²/s²;
+        at 0.40 s, 6.34192562 vs 6.36176877 m²/s².
+      </p>
+
+      <h3>Comparison with Case Study #3 simpleFoam</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Record</th>
+              <th>Window</th>
+              <th>Mean Δp</th>
+              <th>Range</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Case Study #3, steady <code>simpleFoam</code></td>
+              <td>iterations 1500–2000</td>
+              <td>7.75 Pa</td>
+              <td>7.29–8.26 Pa</td>
+            </tr>
+            <tr>
+              <td>Case Study #3b, transient <code>pimpleFoam</code></td>
+              <td>0.10–0.40 s, ρ = 1.2 kg/m³</td>
+              <td>7.884 Pa</td>
+              <td>7.402–8.457 Pa</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        The transient mean sits about 0.13 Pa above the steady 1500–2000
+        mean. Both records oscillate by about 1 Pa. The
+        <code>pimpleFoam</code> history continues to rise and fall through
+        0.40 s rather than settling to a single inlet pressure. That is
+        the same unsteady swirling behavior that kept the steady
+        <code>simpleFoam</code> residuals and pressure drop from
+        converging. The transient run therefore supports treating this
+        chamber flow as time-dependent, with a mean pressure drop near
+        7.8–7.9 Pa at ρ = 1.2 kg/m³.
+      </p>
+      <p>
+        Case Study #3 <code>RESULTS.md</code> is the source for the steady
+        values: mean 7.755 Pa (reported as 7.75 Pa), min/max 7.295 /
+        8.264 Pa (reported as 7.29–8.26 Pa), and 7.899 Pa at iteration
+        2000 (reported as 7.90 Pa). The Case Study #3b
+        <code>RESULTS.md</code> converts the same kinematic window with
+        ρ = 1.225 kg/m³ and reports about 8.05 Pa, range 7.56–8.63 Pa.
+        This page uses ρ = 1.2 kg/m³ so the pascal values match
+        <code>transportProperties</code> and the Case Study #3 comparison.
+      </p>
+
+      <h3>Archived inlet pressures</h3>
+      <p>
+        Kinematic patch averages from the archived
+        <code>surfaceFieldValue.dat</code> files. The last column converts
+        the mean of the two inlets to pascals at ρ = 1.2 kg/m³. On a narrow
+        screen this table scrolls sideways.
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>t (s)</th>
+              <th>Left p</th>
+              <th>Right p</th>
+              <th>Outlet p</th>
+              <th>Δp (Pa)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>0.02</td><td>6.24114450</td><td>6.24116244</td><td>0</td><td>7.489</td></tr>
+            <tr><td>0.04</td><td>6.50258372</td><td>6.50258985</td><td>0</td><td>7.803</td></tr>
+            <tr><td>0.06</td><td>6.48921471</td><td>6.48922666</td><td>0</td><td>7.787</td></tr>
+            <tr><td>0.08</td><td>6.50654235</td><td>6.50654589</td><td>0</td><td>7.808</td></tr>
+            <tr><td>0.10</td><td>6.16842021</td><td>6.16842527</td><td>0</td><td>7.402</td></tr>
+            <tr><td>0.12</td><td>6.84333803</td><td>6.84332161</td><td>0</td><td>8.212</td></tr>
+            <tr><td>0.14</td><td>6.23625243</td><td>6.23625803</td><td>0</td><td>7.484</td></tr>
+            <tr><td>0.16</td><td>7.04713119</td><td>7.04717394</td><td>0</td><td>8.457</td></tr>
+            <tr><td>0.18</td><td>6.70080084</td><td>6.70068710</td><td>0</td><td>8.041</td></tr>
+            <tr><td>0.20</td><td>6.51675428</td><td>6.51690686</td><td>0</td><td>7.820</td></tr>
+            <tr><td>0.22</td><td>6.81275452</td><td>6.81272000</td><td>0</td><td>8.175</td></tr>
+            <tr><td>0.24</td><td>6.70791560</td><td>6.70771984</td><td>0</td><td>8.049</td></tr>
+            <tr><td>0.26</td><td>6.48483968</td><td>6.48474795</td><td>0</td><td>7.782</td></tr>
+            <tr><td>0.28</td><td>6.72101708</td><td>6.72120552</td><td>0</td><td>8.065</td></tr>
+            <tr><td>0.30</td><td>6.76946364</td><td>6.76929631</td><td>0</td><td>8.123</td></tr>
+            <tr><td>0.32</td><td>6.40631612</td><td>6.40563681</td><td>0</td><td>7.687</td></tr>
+            <tr><td>0.34</td><td>6.55262654</td><td>6.55384884</td><td>0</td><td>7.864</td></tr>
+            <tr><td>0.36</td><td>6.22346948</td><td>6.22609597</td><td>0</td><td>7.470</td></tr>
+            <tr><td>0.38</td><td>6.55802365</td><td>6.58744882</td><td>0</td><td>7.887</td></tr>
+            <tr><td>0.40</td><td>6.34192562</td><td>6.36176877</td><td>0</td><td>7.622</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="gpu">GPU Run</h2>
+      <p>
+        Archived write-up for
+        <code>results/2026-12-28_gpu_pimple_0p4s</code>: laminar transient
+        <code>pimpleFoam</code> on AWS EC2 <code>openfoam-gpu</code>
+        (<code>g4dn.xlarge</code>, Tesla T4, <code>petscFoam</code> CUDA),
+        <code>endTime = 0.4</code> s, adaptive time-stepping
+        (<code>maxCo = 1.0</code>, <code>deltaT ~ 4.17e-5</code> s), about
+        2 hr 7 min total wall time, 20 time directories from 0.02 s to
+        0.4 s. Source case <code>inhaler_pimple</code>. Archived at
+        2026-12-28T19:04:29Z.
+      </p>
+      <p>
+        <code>log.pimpleFoam</code> was not captured locally. The Mac
+        1-hour <code>JobManager</code> timeout terminated the local SSH
+        wrapper while the remote Docker container finished on
+        <code>openfoam-gpu</code> and results were synced back with
+        <code>rsync</code>. Residual histories and continuity errors from
+        the solver log are therefore not in this archive.
+      </p>
+
+      <h2 id="workflow">Voice Workflow &amp; Reproducibility</h2>
+      <p>
+        A Grok voice agent calls vCFD MCP tools. For this project the
+        recorded path is:
+      </p>
+      <ol>
+        <li>
+          <code>create_case</code> with <code>project</code>
+          <code>inhaler-passage-3d-pimple</code> and
+          <code>classification="public_demo"</code>.
+        </li>
+        <li><code>generate_mesh</code> (<code>snappyHexMesh</code>).</li>
+        <li><code>check_mesh</code>.</li>
+        <li>
+          <code>start_solver</code> with <code>backend="auto"</code>
+          (GPU when <code>openfoam-gpu</code> is reachable).
+        </li>
+        <li><code>get_job_status</code> until finished.</li>
+        <li><code>summarize_results</code>.</li>
+      </ol>
+      <p>
+        Do not call <code>set_pipe_parameters</code> or
+        <code>compare_to_analytical</code>. This is not a Hagen–Poiseuille
+        validation case. Compact results are archived under the project on
+        GitHub. Solved time directories, VTK, and the solver log stay out
+        of Git.
+      </p>
+      <ul>
+        <li>
+          Project:
+          <a href="https://github.com/gpu7/vCFD/tree/master/cases/projects/inhaler-passage-3d-pimple">cases/projects/inhaler-passage-3d-pimple</a>
+        </li>
+        <li>
+          Transient archive:
+          <a href="https://github.com/gpu7/vCFD/tree/master/cases/projects/inhaler-passage-3d-pimple/results/2026-12-28_gpu_pimple_0p4s">results/2026-12-28_gpu_pimple_0p4s</a>
+        </li>
+        <li>
+          Case Study #3 steady archive:
+          <a href="https://github.com/gpu7/vCFD/tree/master/cases/projects/inhaler-passage-3d/results/2026-12-23_gpu_campaign">inhaler-passage-3d/results/2026-12-23_gpu_campaign</a>
+        </li>
+      </ul>
+
+      <h2 id="deliverables">Client Deliverables Demonstrated</h2>
+      <p class="note">
+        vCFD provides CFD simulation and modeling services and does not
+        provide licensed professional engineering (PE) design or stamping.
+      </p>
+      <p>
+        The six items below are the vCFD Standard Deliverables Package,
+        shown from the archived records of this case.
+      </p>
+      <ol>
+        <li>
+          <strong>CFD Simulation Report (PDF).</strong>
+          This page is the report-style narrative: setup, boundary
+          conditions, transient pressure findings, the Case Study #3
+          comparison, and the disclaimer above. Clients receive that
+          narrative as a PDF.
+        </li>
+        <li>
+          <strong>Quantitative Summary &amp; Profile Data (CSV).</strong>
+          This archive does not include a CSV. The quantitative pressure
+          histories are the OpenFOAM
+          <code>surfaceFieldValue.dat</code> files:
+          <a href="https://github.com/gpu7/vCFD/blob/master/cases/projects/inhaler-passage-3d-pimple/results/2026-12-28_gpu_pimple_0p4s/postProcessing/inletLeftP/0/surfaceFieldValue.dat">inletLeftP/0/surfaceFieldValue.dat</a>,
+          <a href="https://github.com/gpu7/vCFD/blob/master/cases/projects/inhaler-passage-3d-pimple/results/2026-12-28_gpu_pimple_0p4s/postProcessing/inletRightP/0/surfaceFieldValue.dat">inletRightP/0/surfaceFieldValue.dat</a>,
+          and
+          <a href="https://github.com/gpu7/vCFD/blob/master/cases/projects/inhaler-passage-3d-pimple/results/2026-12-28_gpu_pimple_0p4s/postProcessing/outletP/0/surfaceFieldValue.dat">outletP/0/surfaceFieldValue.dat</a>.
+          The Case Study #3 steady pressure-drop table is
+          <a href="https://github.com/gpu7/vCFD/blob/master/cases/projects/inhaler-passage-3d/results/2026-12-23_gpu_campaign/c3_pressure_history_to_iter2000.csv">c3_pressure_history_to_iter2000.csv</a>.
+          This project does not archive <code>timing.csv</code>,
+          <code>outlet_profile.csv</code>,
+          <code>profile_x9.95_cells.csv</code>, or
+          <code>residuals.csv</code>.
+        </li>
+        <li>
+          <strong>Publication-Ready ParaView Visuals (PNG).</strong>
+          The figure above is an offline pressure-history chart drawn
+          from the archived <code>postProcessing</code> files. ParaView
+          PNG renders were not archived for the 28 December 2026
+          <code>pimpleFoam</code> run.
+        </li>
+        <li>
+          <strong>Mesh &amp; Convergence Proof.</strong>
+          Archived
+          <a href="https://github.com/gpu7/vCFD/blob/master/cases/projects/inhaler-passage-3d-pimple/results/2026-12-28_gpu_pimple_0p4s/log.checkMesh">log.checkMesh</a>
+          reports 117,756 cells, max non-orthogonality 33.883007, max
+          skewness 2.2769941, max aspect ratio 4.3822198, and
+          <code>Mesh OK.</code>
+          <code>log.pimpleFoam</code> was not archived, so residual
+          convergence and the continuity error from the solver log are
+          not available. The archived pressure histories show that inlet
+          pressure is still oscillating at 0.40 s.
+        </li>
+        <li>
+          <strong>Reproducible OpenFOAM Case &amp; Mesh Archive.</strong>
+          Project and results:
+          <a href="https://github.com/gpu7/vCFD/tree/master/cases/projects/inhaler-passage-3d-pimple">cases/projects/inhaler-passage-3d-pimple</a>.
+          Paying clients receive the full compressed
+          <code>.tar.zst</code> / <code>.tar.gz</code> OpenFOAM case and
+          mesh archive upon full payment. Reusable automation and AI
+          workflow scripts remain vCFD IP.
+        </li>
+        <li>
+          <strong>Handoff &amp; Walkthrough.</strong>
+          Written handoff notes are included on Tier 1. A 30–60 minute
+          review call is included on Tier 2.
+        </li>
+      </ol>
+    </main>
+
+    <footer class="site-footer">
+      <div class="inner">
+        <a href="../../index.html">Back to index</a>
+      </div>
+    </footer>
+  </body>
+</html>

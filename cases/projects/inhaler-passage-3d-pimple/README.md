@@ -1,6 +1,6 @@
 # inhaler-passage-3d-pimple
 
-Laminar transient `pimpleFoam` test variant of [`inhaler-passage-3d`](../inhaler-passage-3d/README.md). **Idealized, illustrative geometry — not a specific commercial device.**
+**Case Study #3b.** Laminar transient `pimpleFoam` variant of Case Study #3, [`inhaler-passage-3d`](../inhaler-passage-3d/README.md). **Idealized, illustrative geometry — not a specific commercial device.**
 
 Same CadQuery STEP/STL geometry, patch STLs, background `blockMesh`, and `snappyHexMesh` setup as the steady case. The solver is OpenFOAM v2506 `pimpleFoam` with adaptive time-stepping. `endTime` 0.4 s is about 6–7 chamber residence times at the reduced laminar inlet speed.
 
@@ -47,7 +47,7 @@ Do not call `set_pipe_parameters` or `compare_to_analytical`. This is not a Hage
 
 ## Status
 
-Dictionaries are ready for a voice-workflow test run. No solved results are committed.
+GPU `pimpleFoam` run archived 28 December 2026: [`results/2026-12-28_gpu_pimple_0p4s/`](results/2026-12-28_gpu_pimple_0p4s/RESULTS.md). Workspace case `inhaler_pimple` on EC2 `openfoam-gpu` (`g4dn.xlarge`, Tesla T4). `checkMesh` passed on 117,756 cells (Mesh OK). The solve reached `endTime` 0.4 s and wrote 20 time directories from 0.02 s to 0.4 s. Archived `postProcessing` records area-average kinematic pressure on `inletLeft`, `inletRight`, and `outlet`. `log.pimpleFoam` was not archived. Case-study page: `web/cases/inhaler-passage-3d-pimple/`.
 
 ## Results
 
