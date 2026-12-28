@@ -45,6 +45,14 @@ PR_URL_RE = re.compile(r"https://github\.com/[^\s]+/pull/\d+")
 CommandRunner = Callable[[Sequence[str], Path], "CommandResult"]
 
 
+class ArchiveGitError(RuntimeError):
+    """Git/GitHub archive failure, including whether the branch was pushed."""
+
+    def __init__(self, message: str, *, pushed: bool = False) -> None:
+        super().__init__(message)
+        self.pushed = pushed
+
+
 @dataclass
 class CommandResult:
     returncode: int
@@ -679,7 +687,10 @@ def _deliverable_paths(plan: ArchivePlan) -> dict[str, Any]:
     }
 
 
-def preview_payload(plan: ArchivePlan) -> dict[str, Any]:
+def preview_payload(
+    plan: ArchivePlan, branch_status: dict[str, Any] | None = None
+) -> dict[str, Any]:
+    status = branch_status or {}
     return {
         "dry_run": True,
         "destination": plan.dest_rel,
@@ -698,6 +709,10 @@ def preview_payload(plan: ArchivePlan) -> dict[str, Any]:
         "gitignore_exceptions": plan.gitignore_lines,
         "projects_gitignore_exceptions": plan.projects_gitignore_lines,
         "branch": plan.branch,
+        "branch_exists_local": bool(status.get("local")),
+        "branch_exists_origin": bool(status.get("origin")),
+        "existing_pr_url": status.get("pr_url"),
+        "existing_pr_state": status.get("pr_state"),
         "pr_plan": {
             "open_pr": plan.open_pr,
             "auto_merge": plan.auto_merge,
@@ -857,6 +872,162 @@ def _git_ref_exists(run: CommandRunner, repo_root: Path, ref: str) -> bool:
     return result.returncode == 0
 
 
+def _repo_has_git(repo_root: Path) -> bool:
+    return (repo_root / ".git").exists()
+
+
+def _local_branch_exists(run: CommandRunner, repo_root: Path, branch: str) -> bool:
+    result = run(
+        ["git", "show-ref", "--verify", "--quiet", f"refs/heads/{branch}"],
+        repo_root,
+    )
+    return result.returncode == 0
+
+
+def _origin_tracking_branch_exists(run: CommandRunner, repo_root: Path, branch: str) -> bool:
+    result = run(
+        ["git", "show-ref", "--verify", "--quiet", f"refs/remotes/origin/{branch}"],
+        repo_root,
+    )
+    return result.returncode == 0
+
+
+def _origin_branch_exists(run: CommandRunner, repo_root: Path, branch: str) -> bool:
+    """Read-only origin check. ls-remote does not update local refs."""
+    listed = run(["git", "ls-remote", "--heads", "origin", f"refs/heads/{branch}"], repo_root)
+    if listed.returncode == 0:
+        return bool(listed.output.strip())
+    return _origin_tracking_branch_exists(run, repo_root, branch)
+
+
+def _lookup_branch_pr(
+    run: CommandRunner, repo_root: Path, branch: str
+) -> tuple[str | None, str | None]:
+    listed = run(
+        [
+            "gh",
+            "pr",
+            "list",
+            "--head",
+            branch,
+            "--state",
+            "all",
+            "--limit",
+            "5",
+            "--json",
+            "url,state,number",
+        ],
+        repo_root,
+    )
+    if listed.returncode != 0 or not listed.output.strip():
+        return None, None
+    try:
+        rows = json.loads(listed.output)
+    except json.JSONDecodeError:
+        url = _parse_pr_url(listed.output)
+        return url, None
+    if not isinstance(rows, list):
+        return None, None
+    open_row = None
+    first_row = None
+    for row in rows:
+        if not isinstance(row, dict):
+            continue
+        if first_row is None:
+            first_row = row
+        if str(row.get("state", "")).upper() == "OPEN":
+            open_row = row
+            break
+    chosen = open_row or first_row
+    if not chosen:
+        return None, None
+    url = chosen.get("url")
+    state = chosen.get("state")
+    return (str(url) if url else None, str(state) if state else None)
+
+
+def inspect_archive_branch(
+    run: CommandRunner,
+    repo_root: Path,
+    branch: str,
+    *,
+    lookup_pr: bool = True,
+) -> dict[str, Any]:
+    """Read-only branch and pull-request status for an archive destination."""
+    status: dict[str, Any] = {
+        "local": False,
+        "origin": False,
+        "pr_url": None,
+        "pr_state": None,
+    }
+    if not _repo_has_git(repo_root):
+        return status
+    status["local"] = _local_branch_exists(run, repo_root, branch)
+    status["origin"] = _origin_branch_exists(run, repo_root, branch)
+    if lookup_pr and (status["local"] or status["origin"]):
+        url, state = _lookup_branch_pr(run, repo_root, branch)
+        status["pr_url"] = url
+        status["pr_state"] = state
+    return status
+
+
+def _branch_location_phrase(status: dict[str, Any]) -> str:
+    local = bool(status.get("local"))
+    origin = bool(status.get("origin"))
+    if local and origin:
+        return "locally and on origin"
+    if local:
+        return "locally"
+    if origin:
+        return "on origin"
+    return ""
+
+
+def existing_branch_preview_warning(plan: ArchivePlan, status: dict[str, Any]) -> str | None:
+    if not status.get("local") and not status.get("origin"):
+        return None
+    where = _branch_location_phrase(status)
+    location = f" {where}" if where else ""
+    message = (
+        f"The git branch {plan.branch} already exists{location}. "
+        f"Choose a fresh run_label before confirming."
+    )
+    pr_url = status.get("pr_url")
+    pr_state = str(status.get("pr_state") or "").upper()
+    if pr_url and pr_state == "OPEN":
+        message += f" Pull request {pr_url} is already open for that branch."
+    elif pr_url:
+        message += f" Pull request {pr_url} already exists for that branch."
+    return message
+
+
+def existing_branch_confirm_error(plan: ArchivePlan, status: dict[str, Any]) -> str:
+    where = _branch_location_phrase(status)
+    location = f" {where}" if where else ""
+    message = (
+        f"The git branch {plan.branch} already exists{location}, "
+        "so a new archive worktree was not created. Nothing was changed."
+    )
+    pr_url = status.get("pr_url")
+    pr_state = str(status.get("pr_state") or "").upper()
+    if pr_url and pr_state == "OPEN":
+        message += f" Pull request {pr_url} is already open for that branch."
+    elif pr_url:
+        message += f" Pull request {pr_url} already exists for that branch."
+    else:
+        message += " No open pull request was found for that branch."
+    message += " Use a new run_label to archive again."
+    return message
+
+
+def confirm_failure_payload(
+    plan: ArchivePlan, branch_status: dict[str, Any] | None = None
+) -> dict[str, Any]:
+    payload = preview_payload(plan, branch_status)
+    payload["dry_run"] = False
+    return payload
+
+
 def resolve_archive_base_ref(run: CommandRunner, repo_root: Path) -> str:
     """Pick a clean worktree start: origin/master, else master, else HEAD."""
     run(["git", "fetch", "origin", "master"], repo_root)
@@ -877,9 +1048,37 @@ def worktree_archive_plan(plan: ArchivePlan, worktree_root: Path) -> ArchivePlan
     )
 
 
+def _worktree_is_registered(run: CommandRunner, repo_root: Path, worktree_dir: Path) -> bool:
+    listed = run(["git", "worktree", "list", "--porcelain"], repo_root)
+    if listed.returncode != 0:
+        return False
+    try:
+        target = worktree_dir.resolve()
+    except OSError:
+        target = worktree_dir
+    for line in listed.output.splitlines():
+        if not line.startswith("worktree "):
+            continue
+        registered = Path(line[len("worktree ") :])
+        try:
+            if registered.resolve() == target:
+                return True
+        except OSError:
+            if registered == worktree_dir:
+                return True
+    return False
+
+
 def _cleanup_archive_worktree(run: CommandRunner, repo_root: Path, worktree_dir: Path) -> None:
-    run(["git", "worktree", "remove", "--force", str(worktree_dir)], repo_root)
+    if worktree_dir.exists() or _worktree_is_registered(run, repo_root, worktree_dir):
+        run(["git", "worktree", "remove", "--force", str(worktree_dir)], repo_root)
     run(["git", "worktree", "prune"], repo_root)
+    if worktree_dir.exists():
+        shutil.rmtree(worktree_dir, ignore_errors=True)
+
+
+def _delete_created_archive_branch(run: CommandRunner, repo_root: Path, branch: str) -> None:
+    run(["git", "branch", "-D", branch], repo_root)
 
 
 def _pr_messages(plan: ArchivePlan) -> tuple[str, str, str]:
@@ -916,12 +1115,12 @@ def execute_git_pr(
 
     gh_error = _gh_ready(run, plan.repo_root)
     if gh_error:
-        raise RuntimeError(gh_error)
+        raise ArchiveGitError(gh_error)
 
     stage = ["git", "add", "--", *_staged_archive_paths(plan)]
     added = run(stage, plan.repo_root)
     if added.returncode != 0:
-        raise RuntimeError(f"git add failed. {added.output.strip()}")
+        raise ArchiveGitError(f"git add failed. {added.output.strip()}")
 
     from vcfd.repo_guard import guard_archive_repo
 
@@ -929,7 +1128,7 @@ def execute_git_pr(
 
     committed = run(["git", "commit", "-m", commit_message], plan.repo_root)
     if committed.returncode != 0:
-        raise RuntimeError(f"git commit failed. {committed.output.strip()}")
+        raise ArchiveGitError(f"git commit failed. {committed.output.strip()}")
 
     sha_result = run(["git", "rev-parse", "HEAD"], plan.repo_root)
     sha = sha_result.output.strip().splitlines()[-1] if sha_result.output.strip() else ""
@@ -938,7 +1137,7 @@ def execute_git_pr(
 
     pushed = run(["git", "push", "-u", "origin", plan.branch], plan.repo_root)
     if pushed.returncode != 0:
-        raise RuntimeError(f"git push failed. {pushed.output.strip()}")
+        raise ArchiveGitError(f"git push failed. {pushed.output.strip()}")
 
     created = run(
         [
@@ -957,11 +1156,12 @@ def execute_git_pr(
         plan.repo_root,
     )
     if created.returncode != 0:
-        raise RuntimeError(f"gh pr create failed. {created.output.strip()}")
+        raise ArchiveGitError(f"gh pr create failed. {created.output.strip()}", pushed=True)
     pr_url = _parse_pr_url(created.output)
     if not pr_url:
-        raise RuntimeError(
-            f"gh pr create did not return a pull request URL. {created.output.strip()}"
+        raise ArchiveGitError(
+            f"gh pr create did not return a pull request URL. {created.output.strip()}",
+            pushed=True,
         )
 
     merge_output = ""
@@ -969,7 +1169,10 @@ def execute_git_pr(
         merged = run(["gh", "pr", "merge", pr_url, "--squash", "--auto"], plan.repo_root)
         merge_output = merged.output
         if merged.returncode != 0:
-            raise RuntimeError(f"gh pr merge --auto failed. {merged.output.strip()}")
+            raise ArchiveGitError(
+                f"gh pr merge --auto failed. {merged.output.strip()}",
+                pushed=True,
+            )
         recorded = git_pr_commands(plan, commit_message, title, body)
         recorded[-1] = ["gh", "pr", "merge", pr_url, "--squash", "--auto"]
 
@@ -995,21 +1198,35 @@ def archive_open_pr_in_worktree(
         raise RuntimeError(gh_error)
 
     title, body, commit_message = _pr_messages(plan)
+    created_branch = False
+    pushed = False
     with tempfile.TemporaryDirectory(prefix="vcfd-archive-wt-") as tmp_name:
         worktree_dir = Path(tmp_name) / "checkout"
         try:
+            branch_status = inspect_archive_branch(run, plan.repo_root, plan.branch)
+            if branch_status["local"] or branch_status["origin"]:
+                raise RuntimeError(existing_branch_confirm_error(plan, branch_status))
             base_ref = resolve_archive_base_ref(run, plan.repo_root)
             added = run(
                 ["git", "worktree", "add", "-b", plan.branch, str(worktree_dir), base_ref],
                 plan.repo_root,
             )
             if added.returncode != 0:
+                raced = inspect_archive_branch(run, plan.repo_root, plan.branch)
+                if raced["local"] or raced["origin"] or "already exists" in added.output.lower():
+                    raise RuntimeError(existing_branch_confirm_error(plan, raced))
                 raise RuntimeError(
                     f"Could not create archive worktree for {plan.branch}. {added.output.strip()}"
                 )
+            created_branch = True
             wt_plan = worktree_archive_plan(plan, worktree_dir)
             written = write_bundle(wt_plan)
-            git_data = execute_git_pr(wt_plan, run=run, mock=False)
+            try:
+                git_data = execute_git_pr(wt_plan, run=run, mock=False)
+            except ArchiveGitError as exc:
+                pushed = exc.pushed
+                raise
+            pushed = True
             recorded = [
                 ["git", "worktree", "add", "-b", plan.branch, str(worktree_dir), base_ref],
                 ["git", "add", "--", *_staged_archive_paths(plan)],
@@ -1036,6 +1253,8 @@ def archive_open_pr_in_worktree(
             return written, git_data
         finally:
             _cleanup_archive_worktree(run, plan.repo_root, worktree_dir)
+            if created_branch and not pushed:
+                _delete_created_archive_branch(run, plan.repo_root, plan.branch)
 
 
 def archive_case_results(
@@ -1084,17 +1303,25 @@ def archive_case_results(
         return fail(str(exc))
 
     if not confirm:
-        return ok(preview_summary(plan), data=preview_payload(plan))
+        branch_status = inspect_archive_branch(runner, plan.repo_root, plan.branch)
+        warning = existing_branch_preview_warning(plan, branch_status) if plan.open_pr else None
+        summary = preview_summary(plan)
+        warnings: list[str] = []
+        if warning:
+            summary = f"{summary} {warning}"
+            warnings.append(warning)
+        return ok(summary, data=preview_payload(plan, branch_status), warnings=warnings)
 
     mock = settings.openfoam_mode == OpenFOAMMode.MOCK
     if open_pr and not mock:
         gh_error = _gh_ready(runner, plan.repo_root)
         if gh_error:
-            return fail(gh_error, data=preview_payload(plan))
+            return fail(gh_error, data=confirm_failure_payload(plan))
         try:
             written, git_data = archive_open_pr_in_worktree(plan, run=runner)
         except (RuntimeError, ValueError) as exc:
-            return fail(str(exc), data=preview_payload(plan))
+            branch_status = inspect_archive_branch(runner, plan.repo_root, plan.branch)
+            return fail(str(exc), data=confirm_failure_payload(plan, branch_status))
         archived = [f"{plan.dest_rel}/{name}" for name in written]
         data = {
             "dry_run": False,

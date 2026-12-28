@@ -337,6 +337,10 @@ def _settings_for_clone(tmp_path: Path, clone: Path) -> tuple[Settings, Path]:
     return settings, cases_root
 
 
+_STUB_PR_URL = "https://github.com/gpu7/vCFD/pull/99"
+_STUB_CREATED_HEADS: set[str] = set()
+
+
 def _stub_gh_runner(argv, cwd):  # noqa: ANN001
     args = list(argv)
     if args[:1] == ["gh"]:
@@ -345,7 +349,15 @@ def _stub_gh_runner(argv, cwd):  # noqa: ANN001
         if args[:3] == ["gh", "auth", "status"]:
             return CommandResult(0, "Logged in to github.com\n", args)
         if args[:3] == ["gh", "pr", "create"]:
-            return CommandResult(0, "https://github.com/gpu7/vCFD/pull/99\n", args)
+            if "--head" in args:
+                _STUB_CREATED_HEADS.add(args[args.index("--head") + 1])
+            return CommandResult(0, f"{_STUB_PR_URL}\n", args)
+        if args[:3] == ["gh", "pr", "list"]:
+            head = args[args.index("--head") + 1] if "--head" in args else ""
+            if head in _STUB_CREATED_HEADS:
+                payload = [{"url": _STUB_PR_URL, "state": "OPEN", "number": 99}]
+                return CommandResult(0, json.dumps(payload) + "\n", args)
+            return CommandResult(0, "[]\n", args)
         if args[:3] == ["gh", "pr", "merge"]:
             return CommandResult(0, "auto-merge enabled\n", args)
         return CommandResult(1, f"unexpected gh command: {args}", args)
@@ -798,3 +810,221 @@ def test_deliverables_true_degrades_with_minimal_inputs(tmp_path: Path) -> None:
     assert "package_client_case.sh" in handoff
     assert result["data"]["report_pdf"].endswith("REPORT.pdf")
     assert result["data"]["handoff_md"].endswith("HANDOFF.md")
+
+
+def _worktree_count(repo: Path) -> int:
+    lines = [line for line in _git_out(repo, "worktree", "list").splitlines() if line.strip()]
+    return len(lines)
+
+
+def _local_branches(repo: Path) -> set[str]:
+    output = _git_out(repo, "branch", "--format", "%(refname:short)")
+    return {line.strip() for line in output.splitlines() if line.strip()}
+
+
+def _fs_snapshot(repo: Path) -> dict[str, str]:
+    snapshot: dict[str, str] = {}
+    for path in sorted(repo.rglob("*")):
+        if not path.is_file():
+            continue
+        rel = path.relative_to(repo)
+        if rel.parts and rel.parts[0] == ".git":
+            continue
+        snapshot[str(rel)] = path.read_text(encoding="utf-8", errors="replace")
+    return snapshot
+
+
+def test_dry_run_is_read_only_on_git_repo(tmp_path: Path) -> None:
+    _STUB_CREATED_HEADS.clear()
+    _remote, clone = _clone_with_bare_remote(tmp_path)
+    settings, cases_root = _settings_for_clone(tmp_path, clone)
+    case = _write_case(cases_root)
+    before_branches = _local_branches(clone)
+    before_worktrees = _worktree_count(clone)
+    before_files = _fs_snapshot(clone)
+    before_status = _git_out(clone, "status", "--porcelain")
+    calls: list[list[str]] = []
+
+    def recording_run(argv, cwd):  # noqa: ANN001
+        calls.append(list(argv))
+        return _stub_gh_runner(argv, cwd)
+
+    preview = archive_case_results(
+        settings,
+        case_dir=str(case),
+        project_name="demo-project",
+        run_label="voice_run",
+        run_date="2026-12-24",
+        open_pr=True,
+        confirm=False,
+        run=recording_run,
+    )
+    assert preview["success"] is True
+    assert preview["data"]["dry_run"] is True
+    assert preview["data"]["branch_exists_local"] is False
+    assert preview["data"]["branch_exists_origin"] is False
+    assert "Dry-run writes nothing" in preview["summary"]
+    mutating = [
+        cmd
+        for cmd in calls
+        if cmd[:2] in (["git", "worktree"], ["git", "commit"], ["git", "push"], ["git", "branch"])
+        or cmd[:3] == ["gh", "pr", "create"]
+        or cmd[:2] == ["git", "fetch"]
+        or cmd[:2] == ["git", "checkout"]
+    ]
+    assert mutating == []
+    assert _local_branches(clone) == before_branches
+    assert _worktree_count(clone) == before_worktrees
+    assert _fs_snapshot(clone) == before_files
+    assert _git_out(clone, "status", "--porcelain") == before_status
+    assert not (clone / "cases" / "projects" / "demo-project").exists()
+
+
+def test_preview_then_confirm_same_run_label_succeeds(tmp_path: Path) -> None:
+    _STUB_CREATED_HEADS.clear()
+    remote, clone = _clone_with_bare_remote(tmp_path)
+    settings, cases_root = _settings_for_clone(tmp_path, clone)
+    case = _write_case(cases_root)
+    preview = archive_case_results(
+        settings,
+        case_dir=str(case),
+        project_name="demo-project",
+        run_label="voice_run",
+        run_date="2026-12-24",
+        open_pr=True,
+        confirm=False,
+        run=_stub_gh_runner,
+    )
+    assert preview["success"] is True
+    assert "already exists" not in preview["summary"]
+    result = archive_case_results(
+        settings,
+        case_dir=str(case),
+        project_name="demo-project",
+        run_label="voice_run",
+        run_date="2026-12-24",
+        open_pr=True,
+        confirm=True,
+        run=_stub_gh_runner,
+    )
+    _assert_worktree_archive_success(clone=clone, remote=remote, result=result)
+
+
+def test_preview_warns_when_archive_branch_already_exists(tmp_path: Path) -> None:
+    _STUB_CREATED_HEADS.clear()
+    _remote, clone = _clone_with_bare_remote(tmp_path)
+    settings, cases_root = _settings_for_clone(tmp_path, clone)
+    case = _write_case(cases_root)
+    branch = "results/demo-project/2026-12-24_voice_run"
+    _git(clone, "branch", branch)
+    before_files = _fs_snapshot(clone)
+    preview = archive_case_results(
+        settings,
+        case_dir=str(case),
+        project_name="demo-project",
+        run_label="voice_run",
+        run_date="2026-12-24",
+        open_pr=True,
+        confirm=False,
+        run=_stub_gh_runner,
+    )
+    assert preview["success"] is True
+    assert preview["data"]["dry_run"] is True
+    assert preview["data"]["branch_exists_local"] is True
+    assert preview["warnings"]
+    assert branch in preview["summary"]
+    assert "fresh run_label" in preview["summary"]
+    assert "Dry-run writes nothing" in preview["summary"]
+    assert _fs_snapshot(clone) == before_files
+    assert _worktree_count(clone) == 1
+    assert branch in _local_branches(clone)
+
+
+def test_confirm_reports_existing_branch_and_open_pr(tmp_path: Path) -> None:
+    _STUB_CREATED_HEADS.clear()
+    remote, clone = _clone_with_bare_remote(tmp_path)
+    settings, cases_root = _settings_for_clone(tmp_path, clone)
+    case = _write_case(cases_root)
+    first = archive_case_results(
+        settings,
+        case_dir=str(case),
+        project_name="demo-project",
+        run_label="voice_run",
+        run_date="2026-12-24",
+        open_pr=True,
+        confirm=True,
+        run=_stub_gh_runner,
+    )
+    _assert_worktree_archive_success(clone=clone, remote=remote, result=first)
+    retry = archive_case_results(
+        settings,
+        case_dir=str(case),
+        project_name="demo-project",
+        run_label="voice_run",
+        run_date="2026-12-24",
+        open_pr=True,
+        confirm=True,
+        run=_stub_gh_runner,
+    )
+    assert retry["success"] is False
+    assert retry["data"]["dry_run"] is False
+    assert "already exists" in retry["summary"]
+    assert "worktree was not created" in retry["summary"]
+    assert "dry-run" not in retry["summary"].lower()
+    assert _STUB_PR_URL in retry["summary"]
+    assert "already open" in retry["summary"]
+    assert "new run_label" in retry["summary"]
+    assert retry["data"]["existing_pr_url"] == _STUB_PR_URL
+    assert _worktree_count(clone) == 1
+    assert _git_out(clone, "rev-parse", "--abbrev-ref", "HEAD").strip() == "master"
+
+
+def test_failed_archive_cleans_worktree_and_unpushed_branch(tmp_path: Path) -> None:
+    _STUB_CREATED_HEADS.clear()
+    remote, clone = _clone_with_bare_remote(tmp_path)
+    settings, cases_root = _settings_for_clone(tmp_path, clone)
+    case = _write_case(cases_root)
+    branch = "results/demo-project/2026-12-24_voice_run"
+
+    def fail_commit(argv, cwd):  # noqa: ANN001
+        args = list(argv)
+        if args[:2] == ["git", "commit"]:
+            return CommandResult(1, "commit boom", args)
+        return _stub_gh_runner(argv, cwd)
+
+    failed = archive_case_results(
+        settings,
+        case_dir=str(case),
+        project_name="demo-project",
+        run_label="voice_run",
+        run_date="2026-12-24",
+        open_pr=True,
+        confirm=True,
+        run=fail_commit,
+    )
+    assert failed["success"] is False
+    assert "git commit failed" in failed["summary"]
+    assert failed["data"]["dry_run"] is False
+    assert _worktree_count(clone) == 1
+    assert branch not in _local_branches(clone)
+    pushed = subprocess.run(
+        ["git", "--git-dir", str(remote), "rev-parse", "--verify", branch],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert pushed.returncode != 0
+    assert _git_out(clone, "status", "--porcelain").strip() == ""
+    assert not (clone / "cases" / "projects" / "demo-project" / "results").exists()
+
+    retry = archive_case_results(
+        settings,
+        case_dir=str(case),
+        project_name="demo-project",
+        run_label="voice_run",
+        run_date="2026-12-24",
+        open_pr=True,
+        confirm=True,
+        run=_stub_gh_runner,
+    )
+    _assert_worktree_archive_success(clone=clone, remote=remote, result=retry)
