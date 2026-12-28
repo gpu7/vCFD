@@ -9,6 +9,7 @@
   "projects": [
     "branching-airway-3d",
     "inhaler-passage-3d",
+    "inhaler-passage-3d-pimple",
     "laminar-pipe-flow-case0",
     "laminar-pipe-flow-case1",
     "laminar-pipe-flow-case2",

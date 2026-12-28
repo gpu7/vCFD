@@ -1,0 +1,78 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| Idealized, illustrative geometry — not a specific commercial device.       |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      controlDict;
+}
+
+application     pimpleFoam;
+
+// GPU copy. start_solver backend=gpu installs this over controlDict.
+libs            (petscFoam);
+
+startFrom       startTime;
+startTime       0;
+stopAt          endTime;
+endTime         0.4;
+deltaT          1e-5;
+
+adjustTimeStep  yes;
+maxCo           1.0;
+maxDeltaT       1e-3;
+
+writeControl    adjustableRunTime;
+writeInterval   0.02;
+purgeWrite      0;
+writeFormat     ascii;
+writePrecision  8;
+writeCompression off;
+timeFormat      general;
+timePrecision   6;
+runTimeModifiable true;
+
+functions
+{
+    inletLeftP
+    {
+        type            surfaceFieldValue;
+        libs            (fieldFunctionObjects);
+        writeControl    adjustableRunTime;
+        writeInterval   0.02;
+        log             true;
+        writeFields     false;
+        regionType      patch;
+        name            inletLeft;
+        operation       areaAverage;
+        fields          (p);
+    }
+    inletRightP
+    {
+        type            surfaceFieldValue;
+        libs            (fieldFunctionObjects);
+        writeControl    adjustableRunTime;
+        writeInterval   0.02;
+        log             true;
+        writeFields     false;
+        regionType      patch;
+        name            inletRight;
+        operation       areaAverage;
+        fields          (p);
+    }
+    outletP
+    {
+        type            surfaceFieldValue;
+        libs            (fieldFunctionObjects);
+        writeControl    adjustableRunTime;
+        writeInterval   0.02;
+        log             true;
+        writeFields     false;
+        regionType      patch;
+        name            outlet;
+        operation       areaAverage;
+        fields          (p);
+    }
+}

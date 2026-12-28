@@ -185,6 +185,24 @@ def test_require_snappy_surfaces_accepts_nonempty_trisurface(tmp_path: Path):
     assert require_snappy_surfaces(case) == ["body.stl"]
 
 
+def _write_binary_stl(path: Path, n_tri: int = 1) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    header = b"vCFD binary stl".ljust(80, b"\0")
+    payload = header + n_tri.to_bytes(4, "little") + (b"\0" * (50 * n_tri))
+    path.write_bytes(payload)
+
+
+def test_require_snappy_surfaces_accepts_binary_stl(tmp_path: Path):
+    case = tmp_path / "binary"
+    (case / "system").mkdir(parents=True)
+    (case / "system" / "snappyHexMeshDict").write_text(
+        "geometry { walls.stl { type triSurfaceMesh; name walls; } }\n",
+        encoding="utf-8",
+    )
+    _write_binary_stl(case / "constant" / "triSurface" / "walls.stl", n_tri=2)
+    assert require_snappy_surfaces(case) == ["walls.stl"]
+
+
 def _record_exec(monkeypatch: pytest.MonkeyPatch) -> list[str]:
     shells: list[str] = []
 
