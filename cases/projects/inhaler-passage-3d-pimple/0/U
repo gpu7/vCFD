@@ -1,0 +1,40 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| Idealized, illustrative geometry — not a specific commercial device.       |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       volVectorField;
+    object      U;
+}
+// Reduced laminar inlet speed 1 m/s on both tangential inlets.
+
+dimensions      [0 1 -1 0 0 0 0];
+
+internalField   uniform (0 0 0);
+
+boundaryField
+{
+    inletLeft
+    {
+        type            fixedValue;
+        value           uniform (1 0 0);
+    }
+
+    inletRight
+    {
+        type            fixedValue;
+        value           uniform (-1 0 0);
+    }
+
+    outlet
+    {
+        type            zeroGradient;
+    }
+
+    walls
+    {
+        type            noSlip;
+    }
+}

@@ -51,11 +51,22 @@ def referenced_stl_names(case_dir: Path) -> list[str]:
     return names
 
 
+def _binary_stl_has_triangles(data: bytes) -> bool:
+    """True when *data* is a binary STL with a matching triangle count."""
+    if len(data) < 84:
+        return False
+    n_tri = int.from_bytes(data[80:84], "little")
+    return n_tri > 0 and len(data) == 84 + 50 * n_tri
+
+
 def _stl_is_nonempty(path: Path) -> bool:
     if not path.is_file() or path.stat().st_size <= 0:
         return False
-    text = path.read_text(encoding="utf-8", errors="replace")
-    return "facet" in text or "solid" in text.lower()
+    data = path.read_bytes()
+    text = data.decode("utf-8", errors="replace")
+    if "facet" in text or "solid" in text.lower():
+        return True
+    return _binary_stl_has_triangles(data)
 
 
 def require_snappy_surfaces(case_dir: Path) -> list[str]:

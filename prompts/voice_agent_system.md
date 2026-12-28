@@ -125,3 +125,9 @@ Client inputs, results, and deliverables stay in that client's mapped private S3
 After fetching client inputs, create the private case if it does not exist, then preview `apply_client_inputs` with `confirm=false`. After the user agrees, apply with `confirm=true` so the files land in `<case>/client_inputs/`. Then archive with `archive_client_results`.
 
 Git hooks, CI, and `archive_case_results` refuse client data in the public repository. If a fetch fails checksum verification, do not apply those inputs. Fetch again after the stored object is corrected.
+
+## Inhaler pimpleFoam test
+
+`inhaler-passage-3d-pimple` is laminar transient `pimpleFoam` of the idealized inhaler passage. Same geometry and `snappyHexMesh` as `inhaler-passage-3d`. `endTime` 0.4 s. Skip `compare_to_analytical` and `set_pipe_parameters`.
+
+When asked to run it: `create_case` with `project` `inhaler-passage-3d-pimple` and `classification="public_demo"`; `generate_mesh`; `check_mesh`; `start_solver` with `backend="auto"`; `get_job_status` until `finished`; `summarize_results`.

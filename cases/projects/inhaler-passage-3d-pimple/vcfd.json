@@ -1,0 +1,7 @@
+{
+  "name": "inhaler-passage-3d-pimple",
+  "project": "inhaler-passage-3d-pimple",
+  "classification": "public_demo",
+  "approved_public": true,
+  "solver": "pimpleFoam"
+}

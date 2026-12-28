@@ -93,6 +93,56 @@ PETSC_CUDA_SOLVERS = """solvers
 }
 """
 
+PIMPLE_PETSC_CUDA_SOLVERS = """solvers
+{
+    p
+    {
+        solver          petsc;
+        preconditioner  petsc;
+        tolerance       1e-6;
+        relTol          0.01;
+        petsc
+        {
+            options
+            {
+                ksp_type        cg;
+                pc_type         gamg;
+                mat_type        aijcusparse;
+            }
+        }
+    }
+
+    pFinal
+    {
+        $p;
+        relTol          0;
+    }
+
+    U
+    {
+        solver          petsc;
+        preconditioner  petsc;
+        tolerance       1e-8;
+        relTol          0.1;
+        petsc
+        {
+            options
+            {
+                ksp_type        bicg;
+                pc_type         jacobi;
+                mat_type        aijcusparse;
+            }
+        }
+    }
+
+    UFinal
+    {
+        $U;
+        relTol          0;
+    }
+}
+"""
+
 CommandFn = Callable[[Sequence[str], int | None], "CommandResult"]
 
 
@@ -404,13 +454,13 @@ def _jailed_system_file(case_dir: Path, name: str) -> Path:
     return path
 
 
-def _replace_solvers_block(text: str) -> str:
+def _replace_solvers_block(text: str, solvers_block: str = PETSC_CUDA_SOLVERS) -> str:
     start = text.find("solvers")
     if start < 0:
-        return PETSC_CUDA_SOLVERS + "\n" + text
+        return solvers_block + "\n" + text
     brace = text.find("{", start)
     if brace < 0:
-        return PETSC_CUDA_SOLVERS + "\n" + text
+        return solvers_block + "\n" + text
     depth = 0
     for index in range(brace, len(text)):
         char = text[index]
@@ -419,8 +469,15 @@ def _replace_solvers_block(text: str) -> str:
         elif char == "}":
             depth -= 1
             if depth == 0:
-                return text[:start] + PETSC_CUDA_SOLVERS.rstrip() + text[index + 1 :]
+                return text[:start] + solvers_block.rstrip() + text[index + 1 :]
     raise ValueError("fvSolution solvers block is truncated.")
+
+
+def _cuda_solvers_for(solution_text: str) -> str:
+    """PETSc CUDA solvers. pimpleFoam also needs pFinal and UFinal."""
+    if re.search(r"^PIMPLE\b", solution_text, re.MULTILINE):
+        return PIMPLE_PETSC_CUDA_SOLVERS
+    return PETSC_CUDA_SOLVERS
 
 
 def apply_gpu_dictionaries(case_dir: Path) -> list[str]:
@@ -460,7 +517,10 @@ def apply_gpu_dictionaries(case_dir: Path) -> list[str]:
         control.write_text(control_text, encoding="utf-8")
     solution_text = solution.read_text(encoding="utf-8")
     if "petsc" not in solution_text.lower() or "aijcusparse" not in solution_text:
-        solution.write_text(_replace_solvers_block(solution_text), encoding="utf-8")
+        solution.write_text(
+            _replace_solvers_block(solution_text, _cuda_solvers_for(solution_text)),
+            encoding="utf-8",
+        )
         warnings.append(
             "Installed petsc4Foam CUDA fvSolution because controlDict.gpu and "
             "fvSolution.gpu were not both present."
