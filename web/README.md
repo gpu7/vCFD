@@ -59,10 +59,10 @@ Pages are written by hand. Only approved public demos from [`cases/public_demos.
 From the repository root:
 
 ```bash
-./scripts/preview_web.sh
+./scripts/start-preview-web.sh
 ```
 
-The script serves `web/` on `127.0.0.1` and prints the URLs. Default port is 8080. Override with `PORT=8090 ./scripts/preview_web.sh`.
+The script serves `web/` on `127.0.0.1` and prints the URLs. Default port is 8080. Override with `PORT=8090 ./scripts/start-preview-web.sh`.
 
 In Brave, open:
 
