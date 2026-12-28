@@ -12,7 +12,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 WEB = ROOT / "web"
-SCRIPT = ROOT / "scripts" / "preview_web.sh"
+SCRIPT = ROOT / "scripts" / "start-preview-web.sh"
 GITHUB_REPO_PREFIXES = (
     "https://github.com/gpu7/vCFD/blob/master/",
     "https://github.com/gpu7/vCFD/tree/master/",
