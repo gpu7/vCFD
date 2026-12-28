@@ -48,3 +48,7 @@ Do not call `set_pipe_parameters` or `compare_to_analytical`. This is not a Hage
 ## Status
 
 Dictionaries are ready for a voice-workflow test run. No solved results are committed.
+
+## Results
+
+- `2026-12-28` `gpu_pimple_0p4s`: [`results/2026-12-28_gpu_pimple_0p4s/RESULTS.md`](results/2026-12-28_gpu_pimple_0p4s/RESULTS.md)
