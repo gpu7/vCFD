@@ -103,3 +103,5 @@ Run completed and validated 2026-12-17 (voice run; compare_to_analytical validat
 - `2026-12-25` `pipe3d_roundtrip3_gpu_v2`: [`results/2026-12-25_pipe3d_roundtrip3_gpu_v2/RESULTS.md`](results/2026-12-25_pipe3d_roundtrip3_gpu_v2/RESULTS.md)
 
 - `2026-12-30` `r1_tight`: [`results/2026-12-30_r1_tight/RESULTS.md`](results/2026-12-30_r1_tight/RESULTS.md)
+
+- `2026-12-30` `r2_corrected`: [`results/2026-12-30_r2_corrected/RESULTS.md`](results/2026-12-30_r2_corrected/RESULTS.md)

@@ -1,0 +1,12 @@
+{
+  "name": "pipe3d-r2-corrected",
+  "project": "laminar-pipe-flow-case2-3d-r2-corrected",
+  "description": "Run 2: 50k mesh, corrected Laplacian and surface-normal gradient schemes, 2 non-orthogonal correctors, tight convergence.",
+  "solver": "simpleFoam",
+  "parameters": {},
+  "physics": {
+    "geometry": "circular_pipe_3d"
+  },
+  "classification": "public_demo",
+  "approved_public": true
+}
