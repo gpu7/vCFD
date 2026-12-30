@@ -1,0 +1,12 @@
+{
+  "name": "pipe3d-r5-fine",
+  "project": "laminar-pipe-flow-case2-3d-r5-fine",
+  "description": "Case Study #1 Run 5: fine 18/18/180 mesh, 291,600 cells, Run 4 settings",
+  "solver": "simpleFoam",
+  "parameters": {},
+  "physics": {
+    "geometry": "circular_pipe_3d"
+  },
+  "classification": "public_demo",
+  "approved_public": true
+}

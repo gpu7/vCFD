@@ -1,0 +1,141 @@
+{
+  "schema": "vcfd.validation_summary.v1",
+  "case": "pipe3d-r5-fine",
+  "time": "598",
+  "geometry": "circular_pipe_3d",
+  "reference": "developed_gradient",
+  "success": true,
+  "validating": true,
+  "openfoam_mode": "docker",
+  "analytical_inputs": {
+    "diameter_m": 1.0,
+    "radius_m": 0.5,
+    "length_m": 10.0,
+    "nu": 0.01,
+    "rho": 1.0,
+    "u_bulk": 1.0,
+    "re": 100.0
+  },
+  "u_max": {
+    "sampled": 1.9945763,
+    "analytical": 2.0,
+    "rel_error": 0.00271184999999996,
+    "sample_x_min": 7.0,
+    "sample_x_max": 9.0,
+    "source": "axis_sample",
+    "x": 9.0
+  },
+  "dpdx": {
+    "sampled_pa_per_m": -0.3229280535,
+    "analytical_pa_per_m": -0.32,
+    "rel_error": 0.009150167187499912,
+    "planes_m": [
+      7.0,
+      9.0
+    ],
+    "x_first": 7.0,
+    "x_last": 9.0,
+    "pressure_source": "postProcessing"
+  },
+  "pressure_drop": {
+    "sampled_pa": 3.229280535,
+    "analytical_pa": 3.2,
+    "rel_error": 0.009150167187499947
+  },
+  "mass_balance": {
+    "inlet_phi": -0.784401685,
+    "outlet_phi": 0.784401685,
+    "rel_error": 0.0
+  },
+  "profile_errors": {
+    "max_abs_error": 0.014336948952861972,
+    "mean_abs_error": 0.002442727454038568,
+    "max_rel_error": 0.007168474476430986,
+    "rel_error_normalization": "centerline_velocity"
+  },
+  "n_points": 58320,
+  "radial_profile": [
+    {
+      "r": 0.035827633719115536,
+      "u": 1.9837956305555555,
+      "u_analytical": 1.9897310452967112,
+      "n_cells": 432,
+      "r_min": 0.0,
+      "r_max": 0.05
+    },
+    {
+      "r": 0.08214546343646931,
+      "u": 1.9400417590277779,
+      "u_analytical": 1.9460169826944616,
+      "n_cells": 1152,
+      "r_min": 0.05,
+      "r_max": 0.1
+    },
+    {
+      "r": 0.12627700530251282,
+      "u": 1.867470491161616,
+      "u_analytical": 1.8724329434546332,
+      "n_cells": 1584,
+      "r_min": 0.1,
+      "r_max": 0.15000000000000002
+    },
+    {
+      "r": 0.17522720598640257,
+      "u": 1.7496378304093567,
+      "u_analytical": 1.7543634102575907,
+      "n_cells": 2736,
+      "r_min": 0.15000000000000002,
+      "r_max": 0.2
+    },
+    {
+      "r": 0.22655002968995233,
+      "u": 1.5856090195652173,
+      "u_analytical": 1.5894006723798537,
+      "n_cells": 3312,
+      "r_min": 0.2,
+      "r_max": 0.25
+    },
+    {
+      "r": 0.2784771614529127,
+      "u": 1.3751553331439395,
+      "u_analytical": 1.3796037643930272,
+      "n_cells": 6336,
+      "r_min": 0.25,
+      "r_max": 0.30000000000000004
+    },
+    {
+      "r": 0.3272944995372479,
+      "u": 1.137961111196581,
+      "u_analytical": 1.1430264845812996,
+      "n_cells": 9360,
+      "r_min": 0.30000000000000004,
+      "r_max": 0.35000000000000003
+    },
+    {
+      "r": 0.37636832249040464,
+      "u": 0.8638604286397569,
+      "u_analytical": 0.8667750866060702,
+      "n_cells": 11520,
+      "r_min": 0.35000000000000003,
+      "r_max": 0.4
+    },
+    {
+      "r": 0.4250694106761347,
+      "u": 0.5528243997733411,
+      "u_analytical": 0.5545279688595484,
+      "n_cells": 10368,
+      "r_min": 0.4,
+      "r_max": 0.45
+    },
+    {
+      "r": 0.47378577144124573,
+      "u": 0.2003838219046875,
+      "u_analytical": 0.2042163422385892,
+      "n_cells": 11520,
+      "r_min": 0.45,
+      "r_max": 0.5
+    }
+  ],
+  "radial_profile_bins": 10,
+  "summary": "Hagen\u2013Poiseuille developed-gradient comparison for 'pipe3d-r5-fine' at time 598: axis or window Umax 1.99458 m/s versus centerline 2 m/s (0.27%). Developed dp/dx -0.3229 Pa/m sampled, -0.32 Pa/m analytical (0.915% relative) from postProcessing at x = 7 m and 9 m. Axis Umax 1.99458 m/s (max Ux on the axis sample in x = 7\u20139 m at x = 9 m). Density 1 kg/m\u00b3. Inlet flux -0.784402, outlet flux 0.784402, relative mass-balance error 0."
+}

@@ -109,3 +109,5 @@ Run completed and validated 2026-12-17 (voice run; compare_to_analytical validat
 - `2026-12-30` `r3_coarse`: [`results/2026-12-30_r3_coarse/RESULTS.md`](results/2026-12-30_r3_coarse/RESULTS.md)
 
 - `2026-12-30` `r4_medium`: [`results/2026-12-30_r4_medium/RESULTS.md`](results/2026-12-30_r4_medium/RESULTS.md)
+
+- `2026-12-30` `r5_fine`: [`results/2026-12-30_r5_fine/RESULTS.md`](results/2026-12-30_r5_fine/RESULTS.md)
