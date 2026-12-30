@@ -239,13 +239,30 @@ def test_case2_3d_deliverable_csv_links_match_archive() -> None:
     assert timing.is_file()
     assert "timing.csv" in text
     project = ROOT / "cases" / "projects" / "laminar-pipe-flow-case2-3d"
-    for name in (
-        "outlet_profile.csv",
-        "profile_x9.95_cells.csv",
-        "residuals.csv",
-    ):
-        assert name in text
+    collapsed = " ".join(text.split())
+    assert (
+        "The earlier archives of this project (23 and 25 December 2026) do not include "
+        "<code>outlet_profile.csv</code>, <code>profile_x9.95_cells.csv</code>, or "
+        "<code>residuals.csv</code>. Newer runs can archive a per-run "
+        "<code>analysis/residuals.csv</code> in their results folders."
+    ) in collapsed
+    for name in ("outlet_profile.csv", "profile_x9.95_cells.csv"):
         assert list(project.rglob(name)) == []
+    for path in project.rglob("residuals.csv"):
+        parts = path.relative_to(project).parts
+        assert len(parts) == 4 and parts[0] == "results", path
+        assert parts[2:] == ("analysis", "residuals.csv"), path
+    results = project / "results"
+    for run in ("2026-12-23_gpu_campaign", "2026-12-25_pipe3d_roundtrip3_gpu_v2"):
+        assert (results / run).is_dir()
+    for archive in results.iterdir():
+        if archive.is_dir() and archive.name.startswith(("2026-12-23_", "2026-12-25_")):
+            for name in (
+                "outlet_profile.csv",
+                "profile_x9.95_cells.csv",
+                "residuals.csv",
+            ):
+                assert list(archive.rglob(name)) == [], archive
 
 
 def test_pimple_page_uses_archived_pressure_files() -> None:
