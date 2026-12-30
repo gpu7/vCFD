@@ -2460,6 +2460,8 @@ def archive_case_results(
     allow-listed files. open_pr=true then creates branch
     results/<project>/<date>_<label> in an isolated git worktree and a GitHub
     PR against master, without switching the caller's checkout.
+    Confirm reuses the same results branch and returns an existing pull
+    request instead of failing because that branch already exists.
     auto_merge=true requests squash auto-merge after the PR is opened.
     deliverables=true also writes HANDOFF.md and REPORT.pdf into the
     archived results directory. Heavy time directories, VTK, processor
