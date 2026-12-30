@@ -89,3 +89,6 @@ cases/projects/inhaler-passage-3d-pimple/results/*
 # Compact results for laminar-pipe-flow-case2-3d 2026-12-30_r4_medium.
 !cases/projects/laminar-pipe-flow-case2-3d/results/2026-12-30_r4_medium/
 !cases/projects/laminar-pipe-flow-case2-3d/results/2026-12-30_r4_medium/**
+# Compact results for laminar-pipe-flow-case2-3d 2026-12-30_r5_fine.
+!cases/projects/laminar-pipe-flow-case2-3d/results/2026-12-30_r5_fine/
+!cases/projects/laminar-pipe-flow-case2-3d/results/2026-12-30_r5_fine/**
