@@ -359,6 +359,24 @@ def test_compare_and_artifacts_report_inlet_outlet_phi(tmp_path: Path) -> None:
     assert math.isclose(brief["data"]["outlet_phi"], 7.82172325e-01)
     assert brief["data"]["mass_balance_rel_error"] == 0.0
     assert "mass-balance" in brief["summary"]
+    compact = json.loads((case / "validation_summary.json").read_text(encoding="utf-8"))
+    assert compact["case"] == "pipe3d-r1-tight"
+    assert compact["reference"] == "developed_gradient"
+    assert compact["geometry"] == "circular_pipe_3d"
+    assert compact["u_max"]["sample_x_min"] == 7.0
+    assert compact["u_max"]["sample_x_max"] == 9.0
+    assert compact["dpdx"]["planes_m"] == [7.0, 9.0]
+    assert math.isclose(compact["mass_balance"]["inlet_phi"], -7.82172325e-01)
+    assert math.isclose(compact["mass_balance"]["outlet_phi"], 7.82172325e-01)
+    assert compact["mass_balance"]["rel_error"] == 0.0
+    assert (case / "validation_summary.json").stat().st_size < 20_000
+    (case / "validation_summary.json").unlink()
+    backfill = srv.compare_to_analytical(
+        case_name="pipe3d-r1-tight",
+        reference="developed_gradient",
+    )
+    assert backfill["success"] is True
+    assert (case / "validation_summary.json").is_file()
     build_run_artifacts(case)
     payload = json.loads((case / "analysis" / "mesh_convergence.json").read_text())
     mass = payload["mass_balance"]

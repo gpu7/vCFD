@@ -214,6 +214,29 @@ def test_circular_pipe_3d_response_omits_thousands_of_points(tmp_path: Path):
     assert stored["data"]["validation_path"] in data["points_note"]
     assert stored["summary"] == compared["summary"]
     assert (case / "validation.json").stat().st_size > len(payload)
+    summary_path = case / "validation_summary.json"
+    assert summary_path.is_file()
+    assert summary_path.stat().st_size < 20_000
+    compact = json.loads(summary_path.read_text(encoding="utf-8"))
+    assert compact["case"] == "pipe3d"
+    assert compact["time"] == "1000"
+    assert compact["geometry"] == "circular_pipe_3d"
+    assert compact["reference"] == "window"
+    assert compact["n_points"] == n_window
+    assert compact["analytical_inputs"]["diameter_m"] == 1.0
+    assert compact["analytical_inputs"]["radius_m"] == 0.5
+    assert compact["analytical_inputs"]["length_m"] == 10
+    assert compact["analytical_inputs"]["nu"] == 0.01
+    assert compact["analytical_inputs"]["u_bulk"] == 1.0
+    assert compact["analytical_inputs"]["re"] == 100.0
+    assert compact["u_max"]["analytical"] == 2.0
+    assert compact["u_max"]["sample_x_min"] == 8.0
+    assert compact["u_max"]["sample_x_max"] == 9.0
+    assert compact["profile_errors"]["rel_error_normalization"] == "centerline_velocity"
+    assert compact["profile_errors"]["max_rel_error"] < 1e-9
+    assert 1 <= len(compact["radial_profile"]) <= 50
+    assert "points" not in compact
+    assert stored["data"]["points"]
     for key in (
         "geometry",
         "re",

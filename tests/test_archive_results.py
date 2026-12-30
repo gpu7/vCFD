@@ -108,6 +108,71 @@ def _write_case(cases_root: Path, name: str = "pipe_demo") -> Path:
     analysis = case / "analysis"
     analysis.mkdir()
     (analysis / "metrics.json").write_text('{"ok": true}\n', encoding="utf-8")
+    (analysis / "residuals.csv").write_text("iteration,Ux_initial\n1,1e-5\n", encoding="utf-8")
+    (analysis / "continuity.csv").write_text(
+        "iteration,local,global,cumulative\n1,1e-6,1e-7,1e-7\n", encoding="utf-8"
+    )
+    (analysis / "profile.csv").write_text("x,u\n0,2\n", encoding="utf-8")
+    (analysis / "mesh_convergence.json").write_text('{"iterations": 2}\n', encoding="utf-8")
+    (analysis / "residuals.svg").write_text("<svg></svg>\n", encoding="utf-8")
+    (analysis / "profile.svg").write_text("<svg></svg>\n", encoding="utf-8")
+    (case / "validation_summary.json").write_text(
+        json.dumps(
+            {
+                "schema": "vcfd.validation_summary.v1",
+                "case": name,
+                "time": "500",
+                "geometry": "circular_pipe_3d",
+                "reference": "developed_gradient",
+                "success": True,
+                "validating": True,
+                "openfoam_mode": "docker",
+                "summary": "Compact Hagen-Poiseuille comparison.",
+                "analytical_inputs": {
+                    "diameter_m": 1.0,
+                    "radius_m": 0.5,
+                    "length_m": 10.0,
+                    "nu": 0.01,
+                    "rho": 1.0,
+                    "u_bulk": 1.0,
+                    "re": 100.0,
+                },
+                "u_max": {
+                    "sampled": 1.98,
+                    "analytical": 2.0,
+                    "rel_error": 0.01,
+                    "sample_x_min": 7.0,
+                    "sample_x_max": 9.0,
+                },
+                "dpdx": {
+                    "sampled_pa_per_m": -0.33,
+                    "analytical_pa_per_m": -0.32,
+                    "rel_error": 0.03,
+                    "planes_m": [7.0, 9.0],
+                },
+                "pressure_drop": {
+                    "sampled_pa": 3.3,
+                    "analytical_pa": 3.2,
+                    "rel_error": 0.03,
+                },
+                "mass_balance": {
+                    "inlet_phi": -0.78,
+                    "outlet_phi": 0.78,
+                    "rel_error": 0.0,
+                },
+                "profile_errors": {
+                    "max_abs_error": 0.02,
+                    "mean_abs_error": 0.01,
+                    "max_rel_error": 0.01,
+                    "rel_error_normalization": "centerline_velocity",
+                },
+                "n_points": 4000,
+                "radial_profile": [{"r": 0.1, "u": 1.9, "n_cells": 10}],
+            }
+        )
+        + "\n",
+        encoding="utf-8",
+    )
     post = case / "postProcessing" / "surfaces"
     post.mkdir(parents=True)
     (post / "line.csv").write_text("x,u\n0,1\n", encoding="utf-8")
@@ -159,6 +224,13 @@ def test_dry_run_preview_writes_nothing(tmp_path: Path) -> None:
     assert "job.json" in copied
     assert "vcfd.json" in copied
     assert "validation.json" in copied
+    assert "validation_summary.json" in copied
+    assert "analysis/residuals.csv" in copied
+    assert "analysis/continuity.csv" in copied
+    assert "analysis/profile.csv" in copied
+    assert "analysis/mesh_convergence.json" in copied
+    assert "analysis/residuals.svg" in copied
+    assert "analysis/profile.svg" in copied
     assert "log.simpleFoam" in copied
     assert "profile.csv" in copied
     assert "figures/ux.png" in copied
@@ -230,6 +302,11 @@ def test_local_bundle_confirm_without_pr(tmp_path: Path) -> None:
     assert (dest / "job.json").is_file()
     assert (dest / "vcfd.json").is_file()
     assert (dest / "validation.json").is_file()
+    assert (dest / "validation_summary.json").is_file()
+    assert (dest / "analysis" / "residuals.csv").is_file()
+    assert (dest / "analysis" / "mesh_convergence.json").is_file()
+    assert "validation_summary.json" in results_text
+    assert "axis/window Umax" in results_text
     assert (dest / "profile.csv").is_file()
     assert (dest / "figures" / "ux.png").is_file()
     assert (dest / "log.simpleFoam").is_file()
@@ -1028,3 +1105,50 @@ def test_failed_archive_cleans_worktree_and_unpushed_branch(tmp_path: Path) -> N
         run=_stub_gh_runner,
     )
     _assert_worktree_archive_success(clone=clone, remote=remote, result=retry)
+
+
+def test_preview_skips_oversized_validation_json_and_keeps_summary(tmp_path: Path) -> None:
+    _settings, cases_root, projects_root = _setup(tmp_path)
+    case = _write_case(cases_root)
+    (case / "validation.json").write_bytes(b"x" * (MAX_FILE_BYTES + 10))
+    preview = srv.archive_case_results(
+        case_dir=str(case),
+        project_name="demo-project",
+        run_label="r1_tight",
+        run_date="2026-12-30",
+        confirm=False,
+    )
+    assert preview["success"] is True
+    copied = {item["path"] for item in preview["data"]["files_to_copy"]}
+    assert "validation_summary.json" in copied
+    assert "validation.json" not in copied
+    assert "analysis/residuals.csv" in copied
+    assert "analysis/continuity.csv" in copied
+    assert "analysis/profile.csv" in copied
+    assert "analysis/mesh_convergence.json" in copied
+    assert "analysis/residuals.svg" in copied
+    assert "analysis/profile.svg" in copied
+    skipped = {item["path"]: item["reason"] for item in preview["data"]["skipped"]}
+    assert "validation.json" in skipped
+    assert "per-file cap" in skipped["validation.json"]
+    assert "compact validation_summary.json was archived instead" in skipped["validation.json"]
+    assert "validation_summary.json was archived instead" in preview["summary"]
+    result = srv.archive_case_results(
+        case_dir=str(case),
+        project_name="demo-project",
+        run_label="r1_tight",
+        run_date="2026-12-30",
+        open_pr=False,
+        confirm=True,
+    )
+    assert result["success"] is True
+    dest = projects_root / "demo-project" / "results" / "2026-12-30_r1_tight"
+    assert (dest / "validation_summary.json").is_file()
+    assert not (dest / "validation.json").exists()
+    assert (dest / "analysis" / "residuals.csv").is_file()
+    results_text = (dest / "RESULTS.md").read_text(encoding="utf-8")
+    assert "validation_summary.json" in results_text
+    assert "compact validation_summary.json was archived instead" in results_text
+    assert "axis/window Umax" in results_text
+    assert "dp/dx" in results_text
+    assert "validation_summary.json was archived instead" in result["summary"]

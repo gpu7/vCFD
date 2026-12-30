@@ -32,9 +32,24 @@ MAX_BUNDLE_BYTES = 10 * 1024 * 1024
 MAX_NOTES_CHARS = 2000
 LOG_TAIL_BYTES = MAX_FILE_BYTES
 
-ROOT_JSON_NAMES = frozenset({"job.json", "vcfd.json", "validation.json"})
+ROOT_JSON_NAMES = frozenset(
+    {"job.json", "vcfd.json", "validation.json", "validation_summary.json"}
+)
 ANALYSIS_SUFFIXES = frozenset({".csv", ".json", ".md", ".txt", ".png", ".svg", ".dat", ".pdf"})
 ANALYSIS_DIRS = ("postProcessing", "figures", "analysis", "renders")
+BUILD_RUN_ARTIFACT_NAMES = frozenset(
+    {
+        "residuals.csv",
+        "continuity.csv",
+        "profile.csv",
+        "mesh_convergence.json",
+        "residuals.svg",
+        "profile.svg",
+    }
+)
+VALIDATION_JSON_CAP_NOTE = (
+    "compact validation_summary.json was archived instead"
+)
 BLOCKED_DIR_NAMES = frozenset({"vtk", "polymesh", "dynamiccode"})
 BLOCKED_SUFFIXES = frozenset(
     {".vtk", ".vtu", ".vtp", ".stl", ".msh", ".zip", ".tar", ".tgz", ".gz", ".bz2", ".xz"}
@@ -283,7 +298,12 @@ def collect_bundle_files(case_dir: Path) -> tuple[list[PlannedFile], list[Skippe
             action = "tail"
             out_size = min(size, LOG_TAIL_BYTES)
         elif size > MAX_FILE_BYTES:
-            skip(path, f"file exceeds the {MAX_FILE_BYTES} byte per-file cap", size)
+            reason = f"file exceeds the {MAX_FILE_BYTES} byte per-file cap"
+            if path.name == "validation.json":
+                summary = case_dir / "validation_summary.json"
+                if summary.is_file() and summary.stat().st_size <= MAX_FILE_BYTES:
+                    reason = f"{reason}; {VALIDATION_JSON_CAP_NOTE}"
+            skip(path, reason, size)
             return
         seen.add(dest_relative)
         planned.append(
@@ -335,7 +355,11 @@ def collect_bundle_files(case_dir: Path) -> tuple[list[PlannedFile], list[Skippe
                 continue
             if _is_log_name(path.name):
                 consider(path, str(rel), allow_log=True)
-            elif _analysis_allowed(path) or path.name in ROOT_JSON_NAMES:
+            elif (
+                _analysis_allowed(path)
+                or path.name in ROOT_JSON_NAMES
+                or (dirname == "analysis" and path.name in BUILD_RUN_ARTIFACT_NAMES)
+            ):
                 consider(path, str(rel), allow_log=False)
             else:
                 blocked = _blocked_file(path)
@@ -474,24 +498,96 @@ def _metric_lines(case_dir: Path) -> list[str]:
             f"- vcfd.json: case `{vcfd.get('name', case_dir.name)}`, "
             f"project `{vcfd.get('project', '')}`, solver `{vcfd.get('solver', '')}`"
         )
-    validation = _load_json(case_dir / "validation.json")
-    if validation:
-        data = validation.get("data") if isinstance(validation.get("data"), dict) else validation
-        summary = validation.get("summary")
-        if isinstance(summary, str) and summary.strip():
-            lines.append(f"- validation summary: {summary.strip()}")
-        for key in (
-            "validating",
-            "openfoam_mode",
-            "u_max_rel_error",
-            "delta_p_rel_error",
-            "delta_p_sampled_pa",
-            "delta_p_analytical_pa",
-        ):
-            if key in data:
-                lines.append(f"- {key}: `{data[key]}`")
+    compact = _load_json(case_dir / "validation_summary.json")
+    if compact:
+        lines.extend(_summary_metric_lines(compact))
+    else:
+        validation = _load_json(case_dir / "validation.json")
+        if validation:
+            data = (
+                validation.get("data") if isinstance(validation.get("data"), dict) else validation
+            )
+            summary = validation.get("summary")
+            if isinstance(summary, str) and summary.strip():
+                lines.append(f"- validation summary: {summary.strip()}")
+            for key in (
+                "validating",
+                "openfoam_mode",
+                "u_max_rel_error",
+                "delta_p_rel_error",
+                "delta_p_sampled_pa",
+                "delta_p_analytical_pa",
+            ):
+                if key in data:
+                    lines.append(f"- {key}: `{data[key]}`")
     if not lines:
-        lines.append("- No job.json, vcfd.json, or validation.json metrics were present.")
+        lines.append(
+            "- No job.json, vcfd.json, validation.json, or validation_summary.json "
+            "metrics were present."
+        )
+    return lines
+
+
+def _summary_metric_lines(compact: dict[str, Any]) -> list[str]:
+    lines = ["- validation_summary.json: compact comparison record"]
+    spoken = compact.get("summary")
+    if isinstance(spoken, str) and spoken.strip():
+        lines.append(f"- validation summary: {spoken.strip()}")
+    for key in ("validating", "openfoam_mode", "reference", "geometry", "time", "n_points"):
+        if compact.get(key) is not None:
+            lines.append(f"- {key}: `{compact[key]}`")
+    u_max = compact.get("u_max") if isinstance(compact.get("u_max"), dict) else {}
+    if u_max.get("sampled") is not None:
+        lines.append(
+            f"- axis/window Umax: sampled `{u_max.get('sampled')}`, "
+            f"analytical `{u_max.get('analytical')}`, "
+            f"rel error `{u_max.get('rel_error')}`, "
+            f"x window `{u_max.get('sample_x_min')}`–`{u_max.get('sample_x_max')}`"
+        )
+    dpdx = compact.get("dpdx") if isinstance(compact.get("dpdx"), dict) else {}
+    if dpdx.get("sampled_pa_per_m") is not None:
+        lines.append(
+            f"- dp/dx: sampled `{dpdx.get('sampled_pa_per_m')}` Pa/m, "
+            f"analytical `{dpdx.get('analytical_pa_per_m')}` Pa/m, "
+            f"rel error `{dpdx.get('rel_error')}`, "
+            f"planes `{dpdx.get('planes_m')}`"
+        )
+    drop = compact.get("pressure_drop") if isinstance(compact.get("pressure_drop"), dict) else {}
+    if drop.get("sampled_pa") is not None:
+        lines.append(
+            f"- pressure drop: sampled `{drop.get('sampled_pa')}` Pa, "
+            f"analytical `{drop.get('analytical_pa')}` Pa, "
+            f"rel error `{drop.get('rel_error')}`"
+        )
+    mass = compact.get("mass_balance") if isinstance(compact.get("mass_balance"), dict) else {}
+    if mass.get("inlet_phi") is not None or mass.get("outlet_phi") is not None:
+        lines.append(
+            f"- mass balance: inlet `{mass.get('inlet_phi')}`, "
+            f"outlet `{mass.get('outlet_phi')}`, "
+            f"rel error `{mass.get('rel_error')}`"
+        )
+    profile = (
+        compact.get("profile_errors") if isinstance(compact.get("profile_errors"), dict) else {}
+    )
+    if profile.get("max_rel_error") is not None:
+        lines.append(
+            f"- profile errors: max abs `{profile.get('max_abs_error')}`, "
+            f"mean abs `{profile.get('mean_abs_error')}`, "
+            f"max rel `{profile.get('max_rel_error')}` "
+            f"({profile.get('rel_error_normalization')})"
+        )
+    inputs = (
+        compact.get("analytical_inputs")
+        if isinstance(compact.get("analytical_inputs"), dict)
+        else {}
+    )
+    if inputs:
+        lines.append(
+            f"- analytical inputs: D `{inputs.get('diameter_m')}` m, "
+            f"R `{inputs.get('radius_m')}` m, L `{inputs.get('length_m')}` m, "
+            f"nu `{inputs.get('nu')}`, rho `{inputs.get('rho')}`, "
+            f"U_bulk `{inputs.get('u_bulk')}`, Re `{inputs.get('re')}`"
+        )
     return lines
 
 
@@ -728,10 +824,25 @@ def preview_payload(
     }
 
 
+def _validation_skip_note(plan: ArchivePlan) -> str | None:
+    skipped_full = any(
+        item.path == "validation.json" and VALIDATION_JSON_CAP_NOTE in item.reason
+        for item in plan.skipped
+    )
+    has_summary = any(item.dest_relative == "validation_summary.json" for item in plan.files)
+    if skipped_full and has_summary:
+        return (
+            "validation.json exceeds the per-file cap and was skipped; "
+            "the compact validation_summary.json was archived instead."
+        )
+    return None
+
+
 def preview_summary(plan: ArchivePlan) -> str:
     n_files = len(plan.files)
     n_skip = len(plan.skipped)
     action = "open a pull request" if plan.open_pr else "write the local bundle only"
+    note = _validation_skip_note(plan)
     return (
         f"Preview for archiving '{plan.case_name}' into {plan.dest_rel}. "
         f"{n_files} file(s) would be copied ({plan.total_bytes} bytes), "
@@ -742,6 +853,7 @@ def preview_summary(plan: ArchivePlan) -> str:
             if plan.deliverables
             else ""
         )
+        + (f" {note}" if note else "")
         + " Dry-run writes nothing."
     )
 
@@ -1341,6 +1453,9 @@ def archive_case_results(
         )
         if plan.deliverables:
             summary += " Wrote HANDOFF.md and REPORT.pdf."
+        note = _validation_skip_note(plan)
+        if note:
+            summary += f" {note}"
         if auto_merge:
             summary += " Auto-merge was requested."
         return ok(summary, data=data)
@@ -1368,6 +1483,9 @@ def archive_case_results(
         )
         if plan.deliverables:
             summary += " Wrote HANDOFF.md and REPORT.pdf."
+        note = _validation_skip_note(plan)
+        if note:
+            summary += f" {note}"
         return ok(summary, data=data)
 
     try:
@@ -1381,6 +1499,9 @@ def archive_case_results(
     )
     if plan.deliverables:
         summary += " Wrote HANDOFF.md and REPORT.pdf."
+    note = _validation_skip_note(plan)
+    if note:
+        summary += f" {note}"
     if mock:
         summary += " Mock mode recorded the git and gh commands and did not push."
     if auto_merge:

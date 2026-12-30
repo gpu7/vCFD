@@ -95,6 +95,7 @@ from vcfd.paraview_render import paraview_capture as write_paraview_capture
 from vcfd.paraview_render import validate_preset
 from vcfd.postprocess import build_run_artifacts as write_run_artifacts
 from vcfd.postprocess import mass_balance_for_case
+from vcfd.validation_summary import write_validation_summary
 from vcfd.visualize import visualize_case as write_visualize_case
 
 mcp = FastMCP(
@@ -1687,7 +1688,10 @@ def compare_to_analytical(
     directory (summary, success, data, and warnings). A later call replaces
     that file. ``data.validation_path`` is the path that was written.
     For ``circular_pipe_3d`` that file keeps every per-cell ``points``
-    entry.
+    entry. The same call also writes a compact ``validation_summary.json``
+    (under 20 KB) with the comparison scalars, analytical inputs, mass
+    balance, and a radial profile of at most 50 bins. Re-running this tool
+    on an already-solved case rewrites both files and does not re-solve.
 
     ``brief`` defaults to true. The spoken summary stays, and ``data`` keeps
     only the time, geometry, validating flag, centerline error, and
@@ -1925,6 +1929,13 @@ def _store_validation(case_dir: Path, result: dict[str, Any]) -> dict[str, Any]:
             warnings = []
             result["warnings"] = warnings
         warnings.append(f"Could not write {dest.name}: {exc}")
+    summary_path = write_validation_summary(case_dir, result)
+    if summary_path is None:
+        warnings = result.get("warnings")
+        if not isinstance(warnings, list):
+            warnings = []
+            result["warnings"] = warnings
+        warnings.append("Could not write validation_summary.json.")
     return _client_validation_result(result)
 
 
