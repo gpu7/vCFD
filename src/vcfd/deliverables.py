@@ -80,12 +80,15 @@ def collect_handoff_context(
     mesh_json = _first_file(dest_dir, case_dir, "analysis/mesh_convergence.json")
     check_mesh_log = _first_file(dest_dir, case_dir, "log.checkMesh")
     validation_path = _first_file(dest_dir, case_dir, "validation.json")
+    summary_path = _first_file(dest_dir, case_dir, "validation_summary.json")
     results_md = _first_file(dest_dir, case_dir, "RESULTS.md")
     vcfd_json = _first_file(dest_dir, case_dir, "vcfd.json")
     job_json = _first_file(dest_dir, case_dir, "job.json")
 
     mesh_payload = _load_json(mesh_json) if mesh_json else None
     validation = _load_json(validation_path) if validation_path else None
+    if validation is None and summary_path is not None:
+        validation = _metrics_from_summary(_load_json(summary_path))
     vcfd = _load_json(vcfd_json) if vcfd_json else None
     job = _load_json(job_json) if job_json else None
 
@@ -100,8 +103,13 @@ def collect_handoff_context(
         notes.append("analysis/mesh_convergence.json was not present.")
     if check_mesh_log is None:
         notes.append("log.checkMesh was not present.")
-    if validation_path is None:
+    if validation_path is None and summary_path is None:
         notes.append("validation.json was not present.")
+    elif validation_path is None:
+        notes.append(
+            "validation.json was not present; quantitative metrics came from "
+            "validation_summary.json."
+        )
     if results_md is None:
         notes.append("RESULTS.md was not present when the handoff was written.")
 
@@ -485,6 +493,24 @@ def _convergence_metrics(mesh_payload: dict[str, Any] | None, notes: list[str]) 
     }
 
 
+def _metrics_from_summary(summary: dict[str, Any] | None) -> dict[str, Any] | None:
+    if not summary:
+        return None
+    u_max = summary.get("u_max") if isinstance(summary.get("u_max"), dict) else {}
+    drop = summary.get("pressure_drop") if isinstance(summary.get("pressure_drop"), dict) else {}
+    return {
+        "summary": summary.get("summary"),
+        "data": {
+            "validating": summary.get("validating"),
+            "u_max_rel_error": u_max.get("rel_error"),
+            "delta_p_rel_error": drop.get("rel_error"),
+            "delta_p_sampled_pa": drop.get("sampled_pa"),
+            "delta_p_analytical_pa": drop.get("analytical_pa"),
+        },
+        "source": "validation_summary.json",
+    }
+
+
 def _quantitative_metrics(validation: dict[str, Any] | None, notes: list[str]) -> dict[str, Any]:
     empty = {
         "summary": None,
@@ -507,7 +533,7 @@ def _quantitative_metrics(validation: dict[str, Any] | None, notes: list[str]) -
         "delta_p_rel_error": data.get("delta_p_rel_error"),
         "delta_p_sampled_pa": data.get("delta_p_sampled_pa"),
         "delta_p_analytical_pa": data.get("delta_p_analytical_pa"),
-        "source": "validation.json",
+        "source": validation.get("source") or "validation.json",
     }
 
 
