@@ -1,0 +1,12 @@
+{
+  "name": "pipe3d-r3-coarse",
+  "project": "laminar-pipe-flow-case2-3d-r3-coarse",
+  "description": "Case Study #1 Run 3: coarse 8/8/80 mesh, 25,600 cells, Run 2 corrected schemes, tight convergence",
+  "solver": "simpleFoam",
+  "parameters": {},
+  "physics": {
+    "geometry": "circular_pipe_3d"
+  },
+  "classification": "public_demo",
+  "approved_public": true
+}

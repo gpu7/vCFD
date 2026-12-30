@@ -1,0 +1,56 @@
+{
+  "check_mesh": {
+    "present": true,
+    "passed": true,
+    "cells": 25600,
+    "failed_checks": 0,
+    "mesh_ok": true,
+    "max_non_orthogonality": null,
+    "log_path": "log.checkMesh"
+  },
+  "solver_log": "log.simpleFoam",
+  "iterations": 202,
+  "converged": true,
+  "final_residuals": {
+    "Ux": 9.3463629e-10,
+    "Uy": 9.2185608e-09,
+    "Uz": 9.2211115e-09,
+    "p": 5.9286924e-09
+  },
+  "residual_control": {
+    "p": 1e-07,
+    "U": 1e-08,
+    "nuTilda": 1e-08,
+    "k": 1e-08,
+    "omega": 1e-08
+  },
+  "residuals_meet_control": true,
+  "continuity": {
+    "iteration": 202,
+    "local": 1.4381255e-10,
+    "global": -1.4693857e-12,
+    "cumulative": 1.4078781e-11
+  },
+  "mass_balance": {
+    "source": "postProcessing",
+    "inlet_phi": -0.780361288,
+    "outlet_phi": 0.780361288,
+    "imbalance": 0.0,
+    "relative": 0.0,
+    "samples": {
+      "inletPhi": {
+        "patch": "inlet",
+        "phi": -0.780361288,
+        "path": "postProcessing/inletPhi/0/surfaceFieldValue.dat"
+      },
+      "outletPhi": {
+        "patch": "outlet",
+        "phi": 0.780361288,
+        "path": "postProcessing/outletPhi/0/surfaceFieldValue.dat"
+      }
+    },
+    "note": null
+  },
+  "profile_source": "validation.json",
+  "notes": []
+}
