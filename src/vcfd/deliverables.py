@@ -666,12 +666,6 @@ def _cells_from_log(text: str) -> int | None:
 
 
 def _non_ortho_from_log(text: str) -> float | None:
-    marker = "Max non-orthogonality ="
-    for raw in text.splitlines():
-        if marker in raw:
-            token = raw.split("=", 1)[1].strip().split()[0]
-            try:
-                return float(token)
-            except ValueError:
-                return None
-    return None
+    from vcfd.mcp_server.cases import max_non_orthogonality_from_log
+
+    return max_non_orthogonality_from_log(text)

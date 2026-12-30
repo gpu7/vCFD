@@ -17,6 +17,7 @@ from vcfd.campaign.fields import parse_phi_log
 from vcfd.campaign.figures import write_residual_svg
 from vcfd.campaign.logs import parse_check_mesh, parse_solver_log
 from vcfd.mcp_server.cases import parse_check_mesh as parse_check_mesh_summary
+from vcfd.mcp_server.sets_xy import axial_velocity, parse_sets_xy
 
 ANALYSIS_DIR = "analysis"
 MESH_LOG_NAMES = frozenset(
@@ -97,7 +98,15 @@ def build_run_artifacts(
 
     profile_rows, profile_source = _load_profile(case_dir, notes)
     profile_csv = analysis / "profile.csv"
-    _write_profile_csv(profile_csv, profile_rows)
+    if profile_rows:
+        _write_profile_csv(profile_csv, profile_rows)
+    else:
+        _remove_if_present(profile_csv)
+        notes.append(
+            "Profile data was not available from validation.json, "
+            "validation_summary.json, postProcessing radial samples, or "
+            "figures/*_profile.csv, so analysis/profile.csv was not written."
+        )
 
     residuals_svg = analysis / "residuals.svg"
     if solver_text:
@@ -107,9 +116,12 @@ def build_run_artifacts(
         notes.append("No solver log was found, so residuals.svg is a placeholder.")
 
     profile_svg: Path | None = None
+    profile_svg_path = analysis / "profile.svg"
     if profile_rows:
-        profile_svg = analysis / "profile.svg"
+        profile_svg = profile_svg_path
         profile_svg.write_text(_svg_profile(profile_rows), encoding="utf-8")
+    else:
+        _remove_if_present(profile_svg_path)
 
     mesh = _mesh_summary(case_dir, notes)
     solver_summary = parse_solver_log(solver_text) if solver_text else {}
@@ -138,7 +150,7 @@ def build_run_artifacts(
     written = {
         "residuals_csv": str(residuals_csv),
         "continuity_csv": str(continuity_csv),
-        "profile_csv": str(profile_csv),
+        "profile_csv": str(profile_csv) if profile_rows else None,
         "mesh_convergence_json": str(mesh_json),
         "residuals_svg": str(residuals_svg),
         "profile_svg": str(profile_svg) if profile_svg else None,
@@ -525,6 +537,14 @@ def _load_profile(case_dir: Path, notes: list[str]) -> tuple[list[dict[str, Any]
         rows = _profile_from_validation(validation)
         if rows:
             return rows, "validation.json"
+    summary = case_dir / "validation_summary.json"
+    if summary.is_file():
+        rows = _profile_from_validation_summary(summary)
+        if rows:
+            return rows, "validation_summary.json"
+    rows, source = _profile_from_radial_samples(case_dir)
+    if rows:
+        return rows, source
     figures = case_dir / "figures"
     if figures.is_dir():
         csvs = sorted(figures.glob("*_profile.csv"))
@@ -532,7 +552,10 @@ def _load_profile(case_dir: Path, notes: list[str]) -> tuple[list[dict[str, Any]
             rows = _profile_from_csv(csvs[0])
             if rows:
                 return rows, str(csvs[0].relative_to(case_dir))
-    notes.append("No profile data was found in validation.json or figures/*_profile.csv.")
+    notes.append(
+        "No profile data was found in validation.json, validation_summary.json, "
+        "postProcessing radial samples, or figures/*_profile.csv."
+    )
     return [], None
 
 
@@ -563,19 +586,110 @@ def _profile_from_validation(path: Path) -> list[dict[str, Any]]:
             return rows
     bins = data.get("radial_bins")
     if isinstance(bins, list):
-        for item in bins:
-            if not isinstance(item, dict):
-                continue
-            x = _first_number(item, ("r_mean", "r", "y"))
-            u = _first_number(item, ("u_mean", "u_numerical", "u"))
-            if x is None or u is None:
-                continue
-            row = {"x": x, "u": u}
-            analytic = _first_number(item, ("u_analytical",))
-            if analytic is not None:
-                row["u_analytical"] = analytic
-            rows.append(row)
+        rows = _profile_from_bin_list(bins)
+        if rows:
+            return rows
+    profile = data.get("radial_profile")
+    if isinstance(profile, list):
+        return _profile_from_bin_list(profile)
     return rows
+
+
+def _profile_from_validation_summary(path: Path) -> list[dict[str, Any]]:
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return []
+    if not isinstance(payload, dict):
+        return []
+    profile = payload.get("radial_profile")
+    if isinstance(profile, list):
+        rows = _profile_from_bin_list(profile)
+        if rows:
+            return rows
+    return _profile_from_validation(path)
+
+
+def _profile_from_bin_list(items: list[Any]) -> list[dict[str, Any]]:
+    rows: list[dict[str, Any]] = []
+    for item in items:
+        if not isinstance(item, dict):
+            continue
+        x = _first_number(item, ("r_mean", "r", "y"))
+        u = _first_number(item, ("u_mean", "u_numerical", "u"))
+        if x is None or u is None:
+            continue
+        row = {"x": x, "u": u}
+        analytic = _first_number(item, ("u_analytical",))
+        if analytic is not None:
+            row["u_analytical"] = analytic
+        rows.append(row)
+    return rows
+
+
+def _profile_from_radial_samples(case_dir: Path) -> tuple[list[dict[str, Any]], str | None]:
+    """Latest-time radial sets samples. Uses Ux, never the pressure column."""
+    root = case_dir / "postProcessing"
+    if not root.is_dir():
+        return [], None
+    files = [
+        path
+        for path in root.rglob("*")
+        if path.is_file()
+        and path.suffix.lower() == ".xy"
+        and path.name.lower().startswith("radial")
+        and "u" in path.name.lower()
+    ]
+    if not files:
+        return [], None
+    chosen = _preferred_radial_sample(_latest_time_files(files))
+    if chosen is None:
+        return [], None
+    rows: list[dict[str, Any]] = []
+    for item in parse_sets_xy(chosen):
+        coord = item.get("coord")
+        speed = axial_velocity(item)
+        if not isinstance(coord, (int, float)) or speed is None:
+            continue
+        rows.append({"x": abs(float(coord)), "u": float(speed)})
+    if not rows:
+        return [], None
+    return rows, str(chosen.relative_to(case_dir))
+
+
+def _latest_time_files(files: list[Path]) -> list[Path]:
+    timed: list[tuple[float, Path]] = []
+    untimed: list[Path] = []
+    for path in files:
+        try:
+            timed.append((float(path.parent.name), path))
+        except ValueError:
+            untimed.append(path)
+    if not timed:
+        return untimed or files
+    latest = max(item[0] for item in timed)
+    return [path for time_value, path in timed if time_value == latest]
+
+
+def _preferred_radial_sample(files: list[Path]) -> Path | None:
+    if not files:
+        return None
+    ranked = sorted(
+        files,
+        key=lambda path: (
+            0 if "radial9" in path.name.lower() else 1,
+            0 if "radial8" in path.name.lower() else 1,
+            path.name.lower(),
+        ),
+    )
+    return ranked[0]
+
+
+def _remove_if_present(path: Path) -> None:
+    try:
+        path.unlink()
+    except FileNotFoundError:
+        return
 
 
 def _profile_from_csv(path: Path) -> list[dict[str, Any]]:

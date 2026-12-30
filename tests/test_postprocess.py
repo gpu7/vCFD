@@ -8,6 +8,7 @@ from pathlib import Path
 from vcfd.archive import collect_bundle_files
 from vcfd.config import OpenFOAMMode, Settings
 from vcfd.mcp_server import server as srv
+from vcfd.mcp_server.cases import parse_check_mesh
 from vcfd.postprocess import (
     build_run_artifacts,
     parse_continuity_history,
@@ -49,6 +50,21 @@ Mesh stats
     faces: 2200
 Max non-orthogonality = 12.5 OK.
 Mesh OK.
+"""
+
+# OpenFOAM v2506 wording from the archived r4_medium log.checkMesh.
+CHECK_MESH_LOG_V2506 = """\
+Mesh stats
+    cells:            86400
+    Mesh non-orthogonality Max: 33.721468 average: 6.8173461
+    Non-orthogonality check OK.
+Mesh OK.
+"""
+
+RADIAL9_P_U = """\
+0.0 \t0.36159963 \t1.9822453 \t-4.7181103e-12 \t2.1146963e-13
+0.1 \t0.36000000 \t1.9000000 \t0 \t0
+0.5 \t0.35000000 \t0.0000000 \t0 \t0
 """
 
 
@@ -132,6 +148,7 @@ def test_build_run_artifacts_writes_all_files(tmp_path: Path) -> None:
     payload = json.loads((analysis / "mesh_convergence.json").read_text(encoding="utf-8"))
     assert payload["check_mesh"]["passed"] is True
     assert payload["check_mesh"]["cells"] == 1000
+    assert payload["check_mesh"]["max_non_orthogonality"] == 12.5
     assert payload["converged"] is True
     assert payload["iterations"] == 2
     assert payload["residual_control"]["U"] == 1e-4
@@ -151,7 +168,7 @@ def test_build_run_artifacts_is_safe_when_inputs_are_missing(tmp_path: Path) -> 
     analysis = case / "analysis"
     assert (analysis / "residuals.csv").is_file()
     assert (analysis / "continuity.csv").is_file()
-    assert (analysis / "profile.csv").is_file()
+    assert not (analysis / "profile.csv").exists()
     assert (analysis / "mesh_convergence.json").is_file()
     assert (analysis / "residuals.svg").is_file()
     assert not (analysis / "profile.svg").exists()
@@ -160,6 +177,9 @@ def test_build_run_artifacts_is_safe_when_inputs_are_missing(tmp_path: Path) -> 
     assert payload["mass_balance"]["inlet_phi"] is None
     assert payload["iterations"] is None
     assert result["notes"]
+    assert result["profile_rows"] == 0
+    assert result["written"]["profile_csv"] is None
+    assert any("profile.csv was not written" in note for note in result["notes"])
     second = build_run_artifacts(case)
     assert second["written"]["residuals_csv"] == result["written"]["residuals_csv"]
 
@@ -289,6 +309,8 @@ def test_mcp_build_run_artifacts_and_path_jail(tmp_path: Path) -> None:
     assert result["data"]["iterations"] == 2
     assert result["data"]["mass_balance"]["relative"] < 0.01
     assert "analysis" in result["summary"]
+    assert "profile.csv was not written" in result["summary"]
+    assert not (case / "analysis" / "profile.csv").exists()
 
 
 def test_mcp_build_run_artifacts_uses_job_log(tmp_path: Path) -> None:
@@ -315,3 +337,86 @@ def test_mcp_build_run_artifacts_uses_job_log(tmp_path: Path) -> None:
     assert (case / "log.simpleFoam").is_file()
     residuals = (case / "analysis" / "residuals.csv").read_text(encoding="utf-8")
     assert "Ux_initial" in residuals
+
+
+def test_parse_check_mesh_reads_v2506_non_orthogonality() -> None:
+    parsed = parse_check_mesh(CHECK_MESH_LOG_V2506)
+    assert parsed["cells"] == 86400
+    assert parsed["max_non_orthogonality"] == 33.721468
+    assert parsed["mesh_ok"] is True
+    legacy = parse_check_mesh(CHECK_MESH_LOG)
+    assert legacy["max_non_orthogonality"] == 12.5
+
+
+def test_build_run_artifacts_reads_v2506_checkmesh_log(tmp_path: Path) -> None:
+    case = tmp_path / "r4"
+    case.mkdir()
+    (case / "log.checkMesh").write_text(CHECK_MESH_LOG_V2506, encoding="utf-8")
+    build_run_artifacts(case)
+    payload = json.loads((case / "analysis" / "mesh_convergence.json").read_text(encoding="utf-8"))
+    assert payload["check_mesh"]["max_non_orthogonality"] == 33.721468
+    assert payload["check_mesh"]["cells"] == 86400
+
+
+def test_profile_from_validation_summary_when_validation_json_is_absent(tmp_path: Path) -> None:
+    case = tmp_path / "r4_summary"
+    case.mkdir()
+    (case / "validation_summary.json").write_text(
+        json.dumps(
+            {
+                "schema": "vcfd.validation_summary.v1",
+                "n_points": 17280,
+                "radial_profile": [
+                    {"r": 0.02946, "u": 1.98758, "u_analytical": 1.99306, "n_cells": 96},
+                    {"r": 0.07338, "u": 1.95088, "u_analytical": 1.95692, "n_cells": 288},
+                ],
+            }
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    result = build_run_artifacts(case)
+    profile = (case / "analysis" / "profile.csv").read_text(encoding="utf-8")
+    assert "1.98758" in profile
+    assert result["profile_rows"] == 2
+    payload = json.loads((case / "analysis" / "mesh_convergence.json").read_text(encoding="utf-8"))
+    assert payload["profile_source"] == "validation_summary.json"
+
+
+def test_profile_from_latest_radial_sample_uses_ux_not_pressure(tmp_path: Path) -> None:
+    case = tmp_path / "radial"
+    older = case / "postProcessing" / "axisAndRadii" / "100"
+    latest = case / "postProcessing" / "axisAndRadii" / "336"
+    older.mkdir(parents=True)
+    latest.mkdir(parents=True)
+    (older / "radial9_p_U.xy").write_text(
+        "0.0 0.9 0.1 0 0\n0.5 0.8 0.0 0 0\n", encoding="utf-8"
+    )
+    (latest / "radial7_p_U.xy").write_text(RADIAL9_P_U, encoding="utf-8")
+    (latest / "radial9_p_U.xy").write_text(RADIAL9_P_U, encoding="utf-8")
+    result = build_run_artifacts(case)
+    profile = (case / "analysis" / "profile.csv").read_text(encoding="utf-8")
+    assert "1.9822453" in profile
+    assert "0.36159963" not in profile
+    assert result["profile_rows"] == 3
+    payload = json.loads((case / "analysis" / "mesh_convergence.json").read_text(encoding="utf-8"))
+    assert payload["profile_source"] == "postProcessing/axisAndRadii/336/radial9_p_U.xy"
+
+
+def test_large_validation_json_still_yields_profile_rows(tmp_path: Path) -> None:
+    case = tmp_path / "large"
+    case.mkdir()
+    points = [
+        {"r": 0.01 * index, "u_numerical": 2.0 - 0.01 * index, "u_analytical": 2.0}
+        for index in range(40)
+    ]
+    payload = {"data": {"points": points, "radial_bins": [{"r_mean": 0.1, "u_mean": 1.5}]}}
+    # Pad so the file is larger than the archive 2 MB cap, matching r2/r4.
+    payload["data"]["pad"] = "x" * (2 * 1024 * 1024)
+    (case / "validation.json").write_text(json.dumps(payload) + "\n", encoding="utf-8")
+    assert (case / "validation.json").stat().st_size > 2 * 1024 * 1024
+    result = build_run_artifacts(case)
+    assert result["profile_rows"] == 40
+    profile = (case / "analysis" / "profile.csv").read_text(encoding="utf-8")
+    assert profile.splitlines()[0] == "x,u,u_analytical"
+    assert len(profile.splitlines()) == 41

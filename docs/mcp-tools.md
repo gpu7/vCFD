@@ -188,7 +188,7 @@ The short cylinder demo (`create_case` → `generate_mesh` → `check_mesh` → 
 
 ## `check_mesh`
 
-Runs `checkMesh` and returns cell count, max non-orthogonality, and whether the log contains `Mesh OK`. The full stdout/stderr is written to `<case>/log.checkMesh` on every call, including a failed check. `data.log_path` is that file. `archive_case_results` already copies `log.*`, so the mesh log is included in a compact results bundle.
+Runs `checkMesh` and returns cell count, max non-orthogonality, and whether the log contains `Mesh OK`. Max non-orthogonality is parsed from both `Max non-orthogonality = …` and OpenFOAM v2506 `Mesh non-orthogonality Max: …`. The full stdout/stderr is written to `<case>/log.checkMesh` on every call, including a failed check. `data.log_path` is that file. `archive_case_results` already copies `log.*`, so the mesh log is included in a compact results bundle.
 
 ## `build_run_artifacts`
 
@@ -196,8 +196,8 @@ Runs `checkMesh` and returns cell count, max non-orthogonality, and whether the 
 
 - `residuals.csv` — first-solve initial and final residuals per iteration, parsed from `log.simpleFoam`, `log.pimpleFoam`, `log.icoFoam`, or another solver log in the case. If the case has no solver log, the latest solve-job log is copied to `log.<solver>` first.
 - `continuity.csv` — local, global, and cumulative continuity errors per iteration.
-- `profile.csv` — from `validation.json` `points` or `radial_bins`, otherwise from `figures/*_profile.csv`. The file is still written when no profile exists.
-- `mesh_convergence.json` — `checkMesh` status, iteration count, final residuals versus `system/fvSolution` `residualControl`, last continuity errors, and inlet/outlet mass balance from `postProcessing/` `surfaceFieldValue` output or solver-log `surfaceFieldValue` lines. The latest `inletPhi`/`outletPhi` sample is used when those files exist, including the older `inMassFlow`/`outMassFlow` names.
+- `profile.csv` — from `validation.json` `points` or `radial_bins`, otherwise `validation_summary.json` `radial_profile`, otherwise the latest-time `postProcessing/**/radial*_p_U.xy` sample (`radial9` preferred; OpenFOAM `sets` columns are `x p Ux Uy Uz`, so `Ux` is used and `p` is never treated as velocity), otherwise `figures/*_profile.csv`. If none of those have profile rows, the tool says so and does not write a header-only `profile.csv`.
+- `mesh_convergence.json` — `checkMesh` status, iteration count, final residuals versus `system/fvSolution` `residualControl`, last continuity errors, and inlet/outlet mass balance from `postProcessing/` `surfaceFieldValue` output or solver-log `surfaceFieldValue` lines. Max non-orthogonality is read from `Max non-orthogonality = …` and from OpenFOAM v2506 `Mesh non-orthogonality Max: …`. The latest `inletPhi`/`outletPhi` sample is used when those files exist, including the older `inMassFlow`/`outMassFlow` names.
 - `residuals.svg`, and `profile.svg` when profile data exists.
 
 Missing optional inputs are recorded as notes. The tool does not fail just because `log.checkMesh`, `validation.json`, or mass-flux output is absent. Case templates and committed project dictionaries record inlet and outlet `phi` with OpenFOAM v2506 `surfaceFieldValue` function objects.

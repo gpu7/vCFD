@@ -1345,6 +1345,11 @@ def _worktree_is_registered(run: CommandRunner, repo_root: Path, worktree_dir: P
 
 
 def _cleanup_archive_worktree(run: CommandRunner, repo_root: Path, worktree_dir: Path) -> None:
+    # A stale hook may have created a worktree .venv. Drop it before git removes
+    # the checkout so a large leftover environment cannot linger in /tmp.
+    venv_dir = worktree_dir / ".venv"
+    if venv_dir.exists():
+        shutil.rmtree(venv_dir, ignore_errors=True)
     if worktree_dir.exists() or _worktree_is_registered(run, repo_root, worktree_dir):
         run(["git", "worktree", "remove", "--force", str(worktree_dir)], repo_root)
     run(["git", "worktree", "prune"], repo_root)
