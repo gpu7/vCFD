@@ -46,7 +46,7 @@ Re: 100
 Re_basis: U_in * D / nu with D = 1.0 m
 boundary_conditions:
   inlet:
-    U: codedFixedValue parabolic u=2*(1-(r/0.5)^2)
+    U: uniformFixedValue expression parabolic u=2*(1-(r/0.5)^2)
     p: zeroGradient
   outlet:
     U: zeroGradient

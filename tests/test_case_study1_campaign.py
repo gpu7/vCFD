@@ -159,11 +159,53 @@ def test_variant_dictionaries_match_campaign_plan() -> None:
             assert "default         orthogonal;" in schemes
         assert "div(phi,U)      bounded Gauss linear;" in schemes
         if spec["parabolic"]:
-            assert "codedFixedValue" in velocity
-            assert "2.0 * (1.0 - sqr(rr))" in velocity
+            assert "codedFixedValue" not in velocity
+            assert "uniformFixedValue" in velocity
+            assert "type            expression;" in velocity
+            assert "pos().y()" in velocity
+            assert "pos().z()" in velocity
+            assert "/0.5" in velocity
+            assert "2.0*" in velocity
+            assert "dynamicCode" not in velocity
         else:
             assert "uniform (1 0 0)" in velocity
             assert "codedFixedValue" not in velocity
+
+
+def _parabolic_axial_speed(radius: float, pipe_radius: float = 0.5, umax: float = 2.0) -> float:
+    rr = min(radius / pipe_radius, 1.0)
+    return umax * (1.0 - rr * rr)
+
+
+def test_r6_parabolic_inlet_matches_developed_profile() -> None:
+    root = PROJECTS / "laminar-pipe-flow-case2-3d-r6-parabolic"
+    velocity = (root / "0" / "U").read_text(encoding="utf-8")
+    block = (root / "system" / "blockMeshDict").read_text(encoding="utf-8")
+    spec = (root / "case.yaml").read_text(encoding="utf-8")
+    assert "R = 0.5 m" in block
+    assert "arc 4 5 (0 0 0.5)" in block
+    assert "(0  0.25    0.25)" in block
+    assert "radius_m: 0.5" in spec
+    assert "u_max_m_s: 2.0" in spec
+    assert "codedFixedValue" not in velocity
+    assert "uniformFixedValue" in velocity
+    # Axis along +x: only the x component is nonzero, radius from y and z.
+    assert "pos().y()" in velocity
+    assert "pos().z()" in velocity
+    assert "pos().x()" not in velocity
+    assert math.isclose(_parabolic_axial_speed(0.0), 2.0)
+    assert math.isclose(_parabolic_axial_speed(0.5), 0.0)
+    assert math.isclose(_parabolic_axial_speed(0.25), 1.5)
+    # Continuous mean of u(r) = 2 (1 - (r/R)^2) over the disk is 1 m/s.
+    samples = 2000
+    pipe_radius = 0.5
+    dr = pipe_radius / samples
+    total = 0.0
+    for i in range(samples):
+        radius = (i + 0.5) * dr
+        total += _parabolic_axial_speed(radius) * radius * dr
+    mean = 2.0 * total / (pipe_radius * pipe_radius)
+    assert math.isclose(mean, 1.0, rel_tol=0.0, abs_tol=1e-6)
 
 
 def test_list_projects_includes_variants(tmp_path: Path) -> None:
