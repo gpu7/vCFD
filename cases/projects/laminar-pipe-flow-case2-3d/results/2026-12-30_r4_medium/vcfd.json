@@ -1,0 +1,12 @@
+{
+  "name": "pipe3d-r4-medium",
+  "project": "laminar-pipe-flow-case2-3d-r4-medium",
+  "description": "Case Study #1 Run 4: 3D laminar pipe, medium 12/12/120 mesh (86,400 cells), Run 3 settings",
+  "solver": "simpleFoam",
+  "parameters": {},
+  "physics": {
+    "geometry": "circular_pipe_3d"
+  },
+  "classification": "public_demo",
+  "approved_public": true
+}
