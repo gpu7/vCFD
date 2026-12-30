@@ -32,6 +32,8 @@ DISCLAIMER = (
 CASE_PAGES = (
     WEB / "cases" / "laminar-pipe-flow-case2" / "index.html",
     WEB / "cases" / "laminar-pipe-flow-case2-3d" / "index.html",
+    WEB / "cases" / "branching-airway-3d" / "index.html",
+    WEB / "cases" / "inhaler-passage-3d" / "index.html",
     WEB / "cases" / "inhaler-passage-3d-pimple" / "index.html",
 )
 TEMPLATE_PAGE = WEB / "cases" / "_template" / "index.html"
@@ -49,6 +51,15 @@ REQUIRED = [
     WEB / "cases" / "laminar-pipe-flow-case2-3d" / "media" / "axial_ux.png",
     WEB / "cases" / "laminar-pipe-flow-case2-3d" / "media" / "outlet_ux.png",
     WEB / "cases" / "laminar-pipe-flow-case2-3d" / "media" / "timing.svg",
+    WEB / "cases" / "branching-airway-3d" / "index.html",
+    WEB / "cases" / "branching-airway-3d" / "media" / "airway_geometry.png",
+    WEB / "cases" / "branching-airway-3d" / "media" / "airway_velocity_slice.png",
+    WEB / "cases" / "branching-airway-3d" / "media" / "airway_carina_vorticity.png",
+    WEB / "cases" / "inhaler-passage-3d" / "index.html",
+    WEB / "cases" / "inhaler-passage-3d" / "media" / "inhaler_geometry.png",
+    WEB / "cases" / "inhaler-passage-3d" / "media" / "inhaler_velocity_slice.png",
+    WEB / "cases" / "inhaler-passage-3d" / "media" / "inhaler_swirl.png",
+    WEB / "cases" / "inhaler-passage-3d" / "media" / "c3_residual_and_pressure_history.png",
     WEB / "cases" / "inhaler-passage-3d-pimple" / "index.html",
     WEB / "cases" / "inhaler-passage-3d-pimple" / "media" / "pressure_history.png",
     SCRIPT,
@@ -116,6 +127,8 @@ def test_preview_script_is_executable_and_parses() -> None:
         TEMPLATE_PAGE,
         WEB / "cases" / "laminar-pipe-flow-case2" / "index.html",
         WEB / "cases" / "laminar-pipe-flow-case2-3d" / "index.html",
+        WEB / "cases" / "branching-airway-3d" / "index.html",
+        WEB / "cases" / "inhaler-passage-3d" / "index.html",
         WEB / "cases" / "inhaler-passage-3d-pimple" / "index.html",
     ],
 )
@@ -274,6 +287,104 @@ def test_pimple_page_uses_archived_pressure_files() -> None:
     ).read_text(encoding="utf-8")
     assert "Case Study #3b" in readme
     assert "No solved results are committed" not in readme
+
+
+def test_airway_page_uses_archived_campaign_files() -> None:
+    text = (WEB / "cases" / "branching-airway-3d" / "index.html").read_text(
+        encoding="utf-8"
+    )
+    archive = (
+        ROOT
+        / "cases"
+        / "projects"
+        / "branching-airway-3d"
+        / "results"
+        / "2026-12-23_gpu_campaign"
+    )
+    assert "Case Study #2" in text
+    assert "Idealized, illustrative geometry — not patient-specific clinical data." in text
+    assert "mesh-dependent" in text
+    assert "1.2 kg/m³" in text
+    assert (archive / "RESULTS.md").is_file()
+    assert (archive / "timing.csv").is_file()
+    assert "timing.csv" in text
+    for name in (
+        "airway_geometry.png",
+        "airway_velocity_slice.png",
+        "airway_carina_vorticity.png",
+    ):
+        assert (archive / name).is_file()
+        assert name in text
+        assert (WEB / "cases" / "branching-airway-3d" / "media" / name).is_file()
+    gallery = (WEB / "index.html").read_text(encoding="utf-8")
+    assert "cases/branching-airway-3d/" in gallery
+    assert "Case Study #2" in gallery
+    readme = (ROOT / "cases" / "projects" / "branching-airway-3d" / "README.md").read_text(
+        encoding="utf-8"
+    )
+    assert "Case Study #2" in readme
+
+
+def test_inhaler_steady_page_uses_archived_campaign_files() -> None:
+    text = (WEB / "cases" / "inhaler-passage-3d" / "index.html").read_text(
+        encoding="utf-8"
+    )
+    archive = (
+        ROOT
+        / "cases"
+        / "projects"
+        / "inhaler-passage-3d"
+        / "results"
+        / "2026-12-23_gpu_campaign"
+    )
+    assert "Case Study #3" in text
+    assert "Idealized, illustrative geometry — not a specific commercial device." in text
+    assert "did not converge" in text
+    assert "1.2 kg/m³" in text
+    assert "../inhaler-passage-3d-pimple/" in text
+    assert (archive / "RESULTS.md").is_file()
+    assert (archive / "run.json").is_file()
+    for name in (
+        "c3_residuals_to_iter1314.csv",
+        "c3_pressure_history_to_iter2000.csv",
+        "inhaler_geometry.png",
+        "inhaler_velocity_slice.png",
+        "inhaler_swirl.png",
+        "c3_residual_and_pressure_history.png",
+    ):
+        assert (archive / name).is_file()
+        assert name in text
+    for name in (
+        "inhaler_geometry.png",
+        "inhaler_velocity_slice.png",
+        "inhaler_swirl.png",
+        "c3_residual_and_pressure_history.png",
+    ):
+        assert (WEB / "cases" / "inhaler-passage-3d" / "media" / name).is_file()
+    gallery = (WEB / "index.html").read_text(encoding="utf-8")
+    assert "cases/inhaler-passage-3d/" in gallery
+    assert "Case Study #3" in gallery
+    pimple = (WEB / "cases" / "inhaler-passage-3d-pimple" / "index.html").read_text(
+        encoding="utf-8"
+    )
+    assert "../inhaler-passage-3d/" in pimple
+    readme = (ROOT / "cases" / "projects" / "inhaler-passage-3d" / "README.md").read_text(
+        encoding="utf-8"
+    )
+    assert "Case Study #3" in readme
+    assert "did not converge" in readme or "without converging" in readme
+
+
+def test_preview_script_lists_case_study_urls() -> None:
+    text = SCRIPT.read_text(encoding="utf-8")
+    for path in (
+        "/cases/laminar-pipe-flow-case2/",
+        "/cases/laminar-pipe-flow-case2-3d/",
+        "/cases/branching-airway-3d/",
+        "/cases/inhaler-passage-3d/",
+        "/cases/inhaler-passage-3d-pimple/",
+    ):
+        assert path in text
 
 
 def test_meta_strip_stays_stacked() -> None:

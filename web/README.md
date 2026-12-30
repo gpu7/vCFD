@@ -16,7 +16,13 @@ web/
     index.html               2D planar channel case study
     media/                   Outlet profile and residual SVG charts
   cases/laminar-pipe-flow-case2-3d/
-    index.html               Pilot page
+    index.html               Case Study #1 3D pipe page
+    media/                   Figures copied from the GPU campaign archive
+  cases/branching-airway-3d/
+    index.html               Case Study #2 idealized Y-bifurcation page
+    media/                   Figures copied from the GPU campaign archive
+  cases/inhaler-passage-3d/
+    index.html               Case Study #3 steady simpleFoam inhaler page
     media/                   Figures copied from the GPU campaign archive
   cases/inhaler-passage-3d-pimple/
     index.html               Case Study #3b transient pimpleFoam page
@@ -69,6 +75,8 @@ In Brave, open:
 - http://127.0.0.1:8080/
 - http://127.0.0.1:8080/cases/laminar-pipe-flow-case2/
 - http://127.0.0.1:8080/cases/laminar-pipe-flow-case2-3d/
+- http://127.0.0.1:8080/cases/branching-airway-3d/
+- http://127.0.0.1:8080/cases/inhaler-passage-3d/
 - http://127.0.0.1:8080/cases/inhaler-passage-3d-pimple/
 
 Stop the server with Ctrl+C. The pages use only local CSS and figures, so they work offline once the files are on disk.
