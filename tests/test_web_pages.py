@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import json
+import re
 import stat
 import subprocess
 from html.parser import HTMLParser
@@ -51,6 +53,14 @@ REQUIRED = [
     WEB / "cases" / "laminar-pipe-flow-case2-3d" / "media" / "axial_ux.png",
     WEB / "cases" / "laminar-pipe-flow-case2-3d" / "media" / "outlet_ux.png",
     WEB / "cases" / "laminar-pipe-flow-case2-3d" / "media" / "timing.svg",
+    WEB / "cases" / "laminar-pipe-flow-case2-3d" / "media" / "r2_residuals.svg",
+    WEB / "cases" / "laminar-pipe-flow-case2-3d" / "media" / "r3_residuals.svg",
+    WEB / "cases" / "laminar-pipe-flow-case2-3d" / "media" / "r3_profile.svg",
+    WEB / "cases" / "laminar-pipe-flow-case2-3d" / "media" / "r4_residuals.svg",
+    WEB / "cases" / "laminar-pipe-flow-case2-3d" / "media" / "r5_residuals.svg",
+    WEB / "cases" / "laminar-pipe-flow-case2-3d" / "media" / "r5_profile.svg",
+    WEB / "cases" / "laminar-pipe-flow-case2-3d" / "media" / "r6_residuals.svg",
+    WEB / "cases" / "laminar-pipe-flow-case2-3d" / "media" / "r6_profile.svg",
     WEB / "cases" / "branching-airway-3d" / "index.html",
     WEB / "cases" / "branching-airway-3d" / "media" / "airway_geometry.png",
     WEB / "cases" / "branching-airway-3d" / "media" / "airway_velocity_slice.png",
@@ -263,6 +273,114 @@ def test_case2_3d_deliverable_csv_links_match_archive() -> None:
                 "residuals.csv",
             ):
                 assert list(archive.rglob(name)) == [], archive
+
+
+CASE2_3D_CAMPAIGN_RUNS = (
+    "2026-12-30_r1_tight",
+    "2026-12-30_r2_corrected",
+    "2026-12-30_r3_coarse",
+    "2026-12-30_r4_medium",
+    "2026-12-30_r5_fine",
+    "2026-12-30_r6_parabolic",
+)
+CASE2_3D_PAGE = WEB / "cases" / "laminar-pipe-flow-case2-3d" / "index.html"
+CASE2_3D_RESULTS = (
+    ROOT / "cases" / "projects" / "laminar-pipe-flow-case2-3d" / "results"
+)
+
+
+def _campaign_rel_errors(run: str) -> tuple[float, float, float]:
+    archive = CASE2_3D_RESULTS / run
+    summary = archive / "validation_summary.json"
+    if summary.is_file():
+        data = json.loads(summary.read_text(encoding="utf-8"))
+        umax = abs(float(data["u_max"]["rel_error"])) * 100.0
+        dpdx = abs(float(data["dpdx"]["rel_error"])) * 100.0
+        return umax, dpdx, (umax + dpdx) / 2.0
+    text = (archive / "RESULTS.md").read_text(encoding="utf-8")
+    umax_match = re.search(r"u_max_rel_error: `([^`]+)`", text)
+    dpdx_match = re.search(r"delta_p_rel_error: `([^`]+)`", text)
+    assert umax_match is not None and dpdx_match is not None, run
+    umax = abs(float(umax_match.group(1))) * 100.0
+    dpdx = abs(float(dpdx_match.group(1))) * 100.0
+    return umax, dpdx, (umax + dpdx) / 2.0
+
+
+class _RunCardParser(HTMLParser):
+    def __init__(self) -> None:
+        super().__init__()
+        self.cards: list[dict[str, str]] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if tag != "article":
+            return
+        attr_map = {key: value for key, value in attrs if value}
+        if attr_map.get("class") == "run-card":
+            self.cards.append(attr_map)
+
+
+def test_case2_3d_campaign_cards_ranked_by_accuracy() -> None:
+    text = CASE2_3D_PAGE.read_text(encoding="utf-8")
+    collapsed = " ".join(text.split())
+    assert 'id="campaign"' in text
+    assert "Case Study #1 improvement campaign" in text
+    assert "mean of the absolute axis-Umax percent error" in collapsed
+    assert "absolute developed-dp/dx percent error" in collapsed
+    assert "Original December 2026 baseline results" in text
+    campaign_at = text.index('id="campaign"')
+    meta_at = text.index('<div class="meta-strip">')
+    setup_at = text.index('id="setup"')
+    baseline_at = text.index('id="baseline"')
+    assert meta_at < campaign_at < baseline_at < setup_at
+
+    parser = _RunCardParser()
+    parser.feed(text)
+    assert len(parser.cards) == 6
+    ranks = [int(card["data-rank"]) for card in parser.cards]
+    assert ranks == [1, 2, 3, 4, 5, 6]
+    assert "#1 most accurate" in text
+    assert "#6 least accurate" in text
+
+    scored = []
+    for run in CASE2_3D_CAMPAIGN_RUNS:
+        umax, dpdx, mean = _campaign_rel_errors(run)
+        scored.append((mean, run, umax, dpdx))
+        folder = (
+            "https://github.com/gpu7/vCFD/tree/master/cases/projects/"
+            f"laminar-pipe-flow-case2-3d/results/{run}"
+        )
+        assert folder in text
+        archive = CASE2_3D_RESULTS / run
+        assert archive.is_dir()
+        run_id = "r" + run.split("_r", 1)[1].split("_", 1)[0]
+        for figure in ("residuals.svg", "profile.svg"):
+            source = archive / "analysis" / figure
+            if source.is_file():
+                copied = (
+                    WEB
+                    / "cases"
+                    / "laminar-pipe-flow-case2-3d"
+                    / "media"
+                    / f"{run_id}_{figure}"
+                )
+                assert copied.is_file()
+                assert copied.read_bytes() == source.read_bytes()
+                assert f"media/{run_id}_{figure}" in text
+
+    expected = [run for _, run, _, _ in sorted(scored, key=lambda item: item[0])]
+    page_runs = []
+    for card in parser.cards:
+        label = card["data-run"]
+        match = [run for run in CASE2_3D_CAMPAIGN_RUNS if run.endswith(label)]
+        assert len(match) == 1, label
+        page_runs.append(match[0])
+        mean = float(card["data-mean-error"])
+        expected_mean = next(item[0] for item in scored if item[1] == match[0])
+        assert mean == pytest.approx(expected_mean, rel=0, abs=1e-9)
+    assert page_runs == expected
+    means = [float(card["data-mean-error"]) for card in parser.cards]
+    assert means == sorted(means)
+    assert means[0] < means[-1]
 
 
 def test_pimple_page_uses_archived_pressure_files() -> None:

@@ -178,6 +178,62 @@ figcaption,
   margin: 0.75rem 0;
 }
 
+.run-card {
+  border: 1px solid var(--line);
+  border-left: 4px solid #0b4f8a;
+  padding: 1rem 1.1rem 1.2rem;
+  margin: 1.75rem 0;
+  background: #fff;
+  max-width: 100%;
+}
+
+.run-card h3 {
+  margin-top: 0;
+}
+
+.run-rank {
+  display: block;
+  margin: 0 0 0.25rem;
+  color: var(--muted);
+  font-size: 0.92rem;
+  font-weight: 650;
+}
+
+.run-metrics {
+  margin: 0.75rem 0 1rem;
+  padding: 0;
+}
+
+.run-metrics > div {
+  display: grid;
+  grid-template-columns: minmax(0, 12.5rem) minmax(0, 1fr);
+  gap: 0.2rem 0.75rem;
+  padding: 0.3rem 0;
+  border-bottom: 1px solid #eee;
+}
+
+.run-metrics dt {
+  font-weight: 600;
+}
+
+.run-metrics dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.baseline-banner {
+  margin: 2.25rem 0 0.5rem;
+  padding: 0.75rem 0.9rem;
+  background: var(--strip);
+  border: 1px solid var(--line);
+}
+
+.baseline-banner h2 {
+  margin: 0 0 0.4rem;
+  padding-top: 0;
+  border-top: none;
+}
+
 .site-footer {
   border-top: 1px solid var(--line);
   padding: 1rem 1.25rem 1.5rem;
@@ -212,5 +268,9 @@ pre code {
   th,
   td {
     padding: 0.35rem 0.4rem;
+  }
+
+  .run-metrics > div {
+    grid-template-columns: 1fr;
   }
 }
