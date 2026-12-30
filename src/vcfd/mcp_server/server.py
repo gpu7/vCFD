@@ -94,6 +94,7 @@ from vcfd.mcp_server.snappy import (
 from vcfd.paraview_render import paraview_capture as write_paraview_capture
 from vcfd.paraview_render import validate_preset
 from vcfd.postprocess import build_run_artifacts as write_run_artifacts
+from vcfd.postprocess import mass_balance_for_case
 from vcfd.visualize import visualize_case as write_visualize_case
 
 mcp = FastMCP(
@@ -1501,6 +1502,10 @@ _BRIEF_COMPARE_KEYS = (
     "dpdx_sampled_pa_per_m",
     "dpdx_analytical_pa_per_m",
     "u_max_axis",
+    "u_max_axis_x",
+    "inlet_phi",
+    "outlet_phi",
+    "mass_balance_rel_error",
 )
 
 
@@ -1664,9 +1669,16 @@ def compare_to_analytical(
     For ``circular_pipe_3d``, ``reference="developed_gradient"`` compares
     the developed pressure gradient from the x = 7 m and x = 9 m plane
     averages (cell-band averages if postProcessing is missing) with
-    ``32 μ U_bulk / D²``, and reports axis Umax from the axis sample when
-    that file is present. Leave ``reference`` unset to keep the default
+    ``32 μ U_bulk / D²``, and reports axis Umax as the maximum axial
+    velocity on the axis sample inside that x = 7–9 m window when the
+    sample file is present. Leave ``reference`` unset to keep the default
     window comparison.
+
+    When ``postProcessing`` flux files exist, the result also reports
+    inlet flux, outlet flux, and the relative mass-balance error from
+    the latest sample. Known function-object names include
+    ``inletPhi`` / ``outletPhi``, ``inMassFlow`` / ``outMassFlow``, and
+    ``outletLeftPhi``.
 
     Any other geometry fails with an unsupported-geometry message. A wedge
     case with no pipe parameters still asks for ``set_pipe_parameters``.
@@ -1695,6 +1707,8 @@ def compare_to_analytical(
         return fail(str(exc))
 
     def publish(case_dir: Path, result: dict[str, Any]) -> dict[str, Any]:
+        if result.get("success"):
+            result = _attach_mass_balance(case_dir, result)
         client = _store_validation(case_dir, result)
         if brief and client.get("success"):
             return _brief_compare_result(client)
@@ -1860,6 +1874,34 @@ def compare_to_analytical(
         "openfoam_mode": _s().openfoam_mode.value,
     }
     return publish(path, ok(summary, data=data, warnings=warnings))
+
+
+def _attach_mass_balance(case_dir: Path, result: dict[str, Any]) -> dict[str, Any]:
+    """Add latest inlet/outlet flux and relative mass-balance error."""
+    mass = mass_balance_for_case(case_dir)
+    data = result.get("data")
+    if not isinstance(data, dict):
+        data = {}
+        result["data"] = data
+    data["mass_balance"] = mass
+    data["inlet_phi"] = mass.get("inlet_phi")
+    data["outlet_phi"] = mass.get("outlet_phi")
+    data["mass_balance_rel_error"] = mass.get("relative")
+    relative = mass.get("relative")
+    inlet = mass.get("inlet_phi")
+    outlet = mass.get("outlet_phi")
+    summary = result.get("summary")
+    if (
+        isinstance(summary, str)
+        and isinstance(relative, float)
+        and isinstance(inlet, (int, float))
+        and isinstance(outlet, (int, float))
+    ):
+        result["summary"] = (
+            f"{summary} Inlet flux {inlet:.6g}, outlet flux {outlet:.6g}, "
+            f"relative mass-balance error {relative:.3g}."
+        )
+    return result
 
 
 def _store_validation(case_dir: Path, result: dict[str, Any]) -> dict[str, Any]:

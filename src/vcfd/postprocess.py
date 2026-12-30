@@ -353,6 +353,15 @@ def _control_for_field(field: str, control: dict[str, float]) -> float | None:
     return None
 
 
+def mass_balance_for_case(
+    case_dir: Path,
+    solver_text: str = "",
+    notes: list[str] | None = None,
+) -> dict[str, Any]:
+    """Inlet flux, outlet flux, and relative mass-balance error for a case."""
+    return _mass_balance(Path(case_dir), solver_text, notes if notes is not None else [])
+
+
 def _mass_balance(case_dir: Path, solver_text: str, notes: list[str]) -> dict[str, Any]:
     from_files = _phi_from_postprocessing(case_dir)
     from_log = parse_phi_sums(solver_text) if solver_text else {}
@@ -393,26 +402,76 @@ def _mass_balance(case_dir: Path, solver_text: str, notes: list[str]) -> dict[st
     return result
 
 
+_FLUX_OBJECT_NAMES = frozenset(
+    {
+        "inletphi",
+        "outletphi",
+        "inmassflow",
+        "outmassflow",
+        "inletmassflow",
+        "outletmassflow",
+        "outletleftphi",
+        "outletrightphi",
+    }
+)
+
+
 def _phi_from_postprocessing(case_dir: Path) -> dict[str, dict[str, Any]]:
     root = case_dir / "postProcessing"
     if not root.is_dir():
         return {}
-    found: dict[str, dict[str, Any]] = {}
-    for path in sorted(root.rglob("*")):
+    latest: dict[str, tuple[float, Path, str]] = {}
+    for path in root.rglob("*"):
         if not path.is_file():
             continue
         if path.suffix.lower() not in {".dat", ".csv"} and "surfaceFieldValue" not in path.name:
             continue
+        name = path.parent.parent.name if path.parent.parent != root else path.parent.name
         text = path.read_text(encoding="utf-8", errors="replace")
-        if "phi" not in text.lower() and "sum" not in text.lower():
+        known_flux = name.lower() in _FLUX_OBJECT_NAMES or any(
+            token in name.lower() for token in ("inlet", "outlet", "massflow")
+        )
+        if not known_flux and "phi" not in text.lower() and "sum" not in text.lower():
             continue
         value = _last_dat_value(text)
         if value is None:
             continue
-        name = path.parent.parent.name if path.parent.parent != root else path.parent.name
+        time_value = _dat_time_key(path, text)
+        previous = latest.get(name)
+        if previous is None or time_value >= previous[0]:
+            latest[name] = (time_value, path, text)
+    found: dict[str, dict[str, Any]] = {}
+    for name, (_time_value, path, text) in latest.items():
+        value = _last_dat_value(text)
+        if value is None:
+            continue
         patch = _patch_from_dat(text) or name
         found[name] = {"patch": patch, "phi": value, "path": str(path.relative_to(case_dir))}
     return found
+
+
+def _dat_time_key(path: Path, text: str) -> float:
+    """Latest sample time: numeric time folder, otherwise the last data row."""
+    try:
+        folder_time = float(path.parent.name)
+    except ValueError:
+        folder_time = None
+    last_row_time: float | None = None
+    for raw in text.splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#"):
+            continue
+        numbers = _NUMBER.findall(line)
+        if not numbers:
+            continue
+        parsed = _as_float(numbers[0])
+        if parsed is not None:
+            last_row_time = parsed
+    if last_row_time is not None:
+        return last_row_time
+    if folder_time is not None:
+        return folder_time
+    return 0.0
 
 
 def _last_dat_value(text: str) -> float | None:

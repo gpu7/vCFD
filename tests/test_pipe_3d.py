@@ -167,6 +167,10 @@ def test_compare_brief_keeps_errors_and_stores_points(tmp_path: Path):
         "dpdx_sampled_pa_per_m",
         "dpdx_analytical_pa_per_m",
         "u_max_axis",
+        "u_max_axis_x",
+        "inlet_phi",
+        "outlet_phi",
+        "mass_balance_rel_error",
     }
     assert set(compared["data"]) <= allowed
     assert compared["data"]["time"] == "1000"
