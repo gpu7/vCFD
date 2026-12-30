@@ -506,6 +506,51 @@ def _cell_geometry(
     )
 
 
+def plane_pressure_band(
+    case_dir: Path,
+    *,
+    x_target: float,
+    time_name: str | None = None,
+) -> dict[str, Any]:
+    """Volume-weighted pressure on the axial station nearest ``x_target``."""
+    tdir = _resolve_time_dir(case_dir, time_name)
+    p_path = tdir / "p"
+    if not p_path.is_file():
+        raise FileNotFoundError(
+            f"Pressure field p is missing in time directory '{tdir.name}'."
+        )
+    centres, volumes, source = _cell_geometry(case_dir, tdir)
+    n_cells = len(centres)
+    if n_cells < 1:
+        raise ValueError(f"No cell centres found for time directory '{tdir.name}'.")
+    try:
+        p_raw = parse_scalar_internal_field(p_path)
+    except ValueError as exc:
+        raise ValueError(
+            f"Pressure field p in time directory '{tdir.name}' is unreadable: {exc}"
+        ) from exc
+    p_field = _require_cell_count(p_raw, n_cells, field="p", time_name=tdir.name)
+    weighted = volumes is not None and len(volumes) == n_cells
+    groups = _group_by_x(list(range(n_cells)), centres)
+    if not groups:
+        raise ValueError("No axial stations were found for the pressure band.")
+
+    def station_x(group: list[int]) -> float:
+        return sum(centres[index][0] for index in group) / len(group)
+
+    nearest = min(groups, key=lambda group: abs(station_x(group) - x_target))
+    x_station = station_x(nearest)
+    return {
+        "time": tdir.name,
+        "x_target": x_target,
+        "x_station": x_station,
+        "p": _station_pressure(nearest, p_field, volumes, weighted=weighted),
+        "n_cells": len(nearest),
+        "cell_centres_source": source,
+        "pressure_average_weighted": weighted,
+    }
+
+
 def _pipe_radius(y: float, z: float, radius: float) -> float:
     radial = math.hypot(y, z)
     if radial > radius + 1e-6:

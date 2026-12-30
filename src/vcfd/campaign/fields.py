@@ -205,9 +205,10 @@ def parse_phi_log(text: str) -> dict[str, float | None]:
             found[match.group(1)] = float(match.group(2))
         except ValueError:
             continue
-    inlet = found.get("inletPhi")
-    left = found.get("outletLeftPhi")
-    right = found.get("outletRightPhi")
+    inlet = _first_phi(found, ("inletPhi", "inMassFlow", "inletMassFlow"))
+    left = _first_phi(found, ("outletLeftPhi",))
+    right = _first_phi(found, ("outletRightPhi",))
+    outlet = _first_phi(found, ("outletPhi", "outMassFlow", "outletMassFlow"))
     split_left = split_right = mass = None
     if left is not None and right is not None and abs(left) + abs(right) > 0:
         total = abs(left) + abs(right)
@@ -215,6 +216,9 @@ def parse_phi_log(text: str) -> dict[str, float | None]:
         split_right = abs(right) / total
         if inlet is not None and abs(inlet) > 0:
             mass = abs(abs(inlet) - total) / abs(inlet)
+    elif inlet is not None and outlet is not None and abs(inlet) > 0:
+        mass = abs(abs(inlet) - abs(outlet)) / abs(inlet)
+        left = outlet
     return {
         "flow_split_left": split_left,
         "flow_split_right": split_right,
@@ -222,7 +226,19 @@ def parse_phi_log(text: str) -> dict[str, float | None]:
         "phi_inlet": inlet,
         "phi_outlet_left": left,
         "phi_outlet_right": right,
+        "phi_outlet": outlet if outlet is not None else left,
     }
+
+
+def _first_phi(found: dict[str, float], names: tuple[str, ...]) -> float | None:
+    lowered = {key.lower(): value for key, value in found.items()}
+    for name in names:
+        if name in found:
+            return found[name]
+        value = lowered.get(name.lower())
+        if value is not None:
+            return value
+    return None
 
 
 def _yaml_scalar(text: str, key: str) -> float | None:

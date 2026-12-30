@@ -19,7 +19,7 @@
 | `get_logs` | Log tail |
 | `stop_job` | Stop running job |
 | `summarize_results` | Spoken results summary. `brief` defaults to true (latest time, last residual, Curle min/max) |
-| `compare_to_analytical` | Wedge pipe, 3D circular pipe, or planar Poiseuille comparison. Writes `validation.json` in the case. `brief` defaults to true. Fails if `U` or `p` cannot be read |
+| `compare_to_analytical` | Wedge pipe, 3D circular pipe, or planar Poiseuille comparison. Writes `validation.json` in the case. `brief` defaults to true. Optional `reference="developed_gradient"` for `circular_pipe_3d`. Fails if `U` or `p` cannot be read |
 | `export_for_paraview` | foamToVTK + zip, including Curle files. `open_paraview=true` opens `<case>/<case>.foam` as a wireframe in a solid color |
 | `visualize_case` | Write a ParaView view script under `<case>/figures/`. `mode="gui"` launches the interactive window; `mode="batch"` runs `pvbatch` and writes a PNG, plus a CSV when `plot_over_line` is requested. `preset="deliverables"` writes the three-PNG publication bundle under `renders/` |
 | `paraview_capture` | Render a named ParaView preset. `preset="deliverables"` writes `velocity_slice.png`, `pressure_slice.png`, and `mesh_overview.png` at 1920×1080 under `<case>/renders/` |
@@ -181,6 +181,8 @@ Samples are cell-center `Ux` bands inside an x window, with x the fastest blockM
 
 A `circular_pipe_3d` case is the full pipe, not the wedge. `u(r) = 2 U_mean (1 - (r/R)²)` and the centerline is `2 U_mean`. The same 80% to 90% window is the default. Each cell in the window is compared at its own radius `sqrt(y² + z²)`. Cell centres come from `constant/polyMesh` or from a `C` field when that file is present. The pressure comparison uses the gradient between the first and last cross-section stations in the window, scaled to the full length, because the inlet drop includes entry losses. Kinematic `dp/dx = -8 nu U / R²`. Cross-section pressure means are volume-weighted when cell volumes are available; otherwise they are unweighted and the result says so. The client response leaves out the per-cell `points` list. `points_omitted` is that count, and the full list stays in `validation.json`. `set_pipe_parameters` is refused so the O-grid is not rewritten as a wedge.
 
+`compare_to_analytical(case_name, reference="developed_gradient")` is the Case Study #1 improvement-campaign check. Leave `reference` unset for the default window comparison. The developed-gradient option reads area-averaged `p` from `postProcessing/pPlane7` and `postProcessing/pPlane9` when those files exist. If they are missing, it falls back to volume-weighted cell-band averages on the axial stations nearest x = 7 m and x = 9 m. It reports `dpdx_sampled_pa_per_m` against `dpdx_analytical_pa_per_m = -32 μ U_bulk / D²` (kinematic `-8 nu U / R²`). Axis Umax comes from the `axisAndRadii` sample on the true axis when that file exists; otherwise the window maximum is used and the result says so. `data.reference` is `developed_gradient` or `window`.
+
 The short cylinder demo (`create_case` → `generate_mesh` → `check_mesh` → `start_solver` → `summarize_results` → `export_for_paraview`) is in [aeroacoustics.md](aeroacoustics.md). The tandem baseline plus the 30 m/s adaptation is in [demos/tandem-adapted/README.md](demos/tandem-adapted/README.md). `create_adapted_case` and `stage_gpu_run` are the adaptation and GPU staging steps. Staging does not launch an instance.
 
 ## `check_mesh`
@@ -201,7 +203,7 @@ Missing optional inputs are recorded as notes. The tool does not fail just becau
 
 ## `archive_case_results`
 
-Copies a compact, size-capped results bundle from a solved workspace case into `cases/projects/<project_name>/results/<run_date>_<run_label>/`. `case_dir` is path-jailed to the workspace or repository. `project_name` must match `^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$`. `run_label` defaults to `voice_run`. `run_date` defaults to today (`YYYY-MM-DD`).
+Copies a compact, size-capped results bundle from a solved workspace case into `cases/projects/<project_name>/results/<run_date>_<run_label>/`. `case_dir` is path-jailed to the workspace or repository. `project_name` must match `^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$`. `run_label` defaults to `voice_run`. `run_date` defaults to today (`YYYY-MM-DD`). A Case Study #1 follow-up run created from `laminar-pipe-flow-case2-3d-r<N>-<label>` can be archived into the parent Case Study #1 folder by passing `project_name="laminar-pipe-flow-case2-3d"` and `run_label="r<N>_<label>"`. The workspace case stays an approved public demo because its source project is on the allow-list; the destination project must also be approved.
 
 `confirm` defaults to false. That call is a dry-run preview: destination folder, files to copy with byte sizes, skipped or excluded paths and why, the `.gitignore` exception lines, and the branch/PR plan. Nothing is written and git is not touched. If the planned branch `results/<project_name>/<run_date>_<run_label>` already exists locally or on `origin`, the preview still writes nothing and warns that a fresh `run_label` is needed before confirm.
 

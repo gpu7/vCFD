@@ -90,6 +90,10 @@ Live solves ran on EC2 `openfoam-gpu` (`g4dn.xlarge`, Tesla T4, `vcfd-openfoam-c
 
 The guarded CPU vs CPU+GPU campaign uses this project as Case Study #1. The committed `controlDict` and `fvSolution` stay the CPU defaults (GAMG / PBiCG, `endTime` 1000, 50,000-cell O-grid). `controlDict.gpu` and `fvSolution.gpu` are the petsc4Foam CUDA copies with `endTime` 2000 so a GPU run can converge. The harness copies the case into `cases/workspace/`, scales the same O-grid through about 100k, 300k, and 1M cells, and does not edit the committed CPU dictionaries. See [docs/campaign-benchmark.md](../../../docs/campaign-benchmark.md). The smoke project `laminar-pipe-flow-case2-3d-gpu` still stops at iteration 20 and is not a benchmark.
 
+## Improvement campaign follow-ups
+
+December 2026 professor review follow-ups are separate approved public-demo projects. They do not change this project's dictionaries: [`laminar-pipe-flow-case2-3d-r1-tight`](../laminar-pipe-flow-case2-3d-r1-tight/README.md), [`r2-corrected`](../laminar-pipe-flow-case2-3d-r2-corrected/README.md), [`r3-coarse`](../laminar-pipe-flow-case2-3d-r3-coarse/README.md), [`r4-medium`](../laminar-pipe-flow-case2-3d-r4-medium/README.md), [`r5-fine`](../laminar-pipe-flow-case2-3d-r5-fine/README.md), [`r6-parabolic`](../laminar-pipe-flow-case2-3d-r6-parabolic/README.md).
+
 ## Status
 
 Run completed and validated 2026-12-17 (voice run; compare_to_analytical validating). GPU campaign 2026-12-23 recorded 50k, 100k, and 300k CPU and GPU timings. See Results. Solved time directories, VTK, and solver logs stay in `cases/workspace/` and are not part of this project. Records: [`results/2026-12-17_voice_run/`](results/2026-12-17_voice_run/RESULTS.md), [`results/2026-12-23_gpu_campaign/`](results/2026-12-23_gpu_campaign/RESULTS.md).

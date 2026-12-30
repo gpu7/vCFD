@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 from vcfd.analytics.poiseuille import (
@@ -12,8 +13,13 @@ from vcfd.analytics.poiseuille import (
     compare_velocity_profile,
 )
 from vcfd.mcp_server.case_spec import CaseSpec
-from vcfd.mcp_server.field_sample import sample_pipe_3d
+from vcfd.mcp_server.field_sample import plane_pressure_band, sample_pipe_3d
 from vcfd.mcp_server.responses import fail, ok
+
+_NUMBER = re.compile(r"[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][-+]?\d+)?")
+_PLANE7_NAMES = ("pPlane7", "plane7")
+_PLANE9_NAMES = ("pPlane9", "plane9")
+DEVELOPED_PLANES_M = (7.0, 9.0)
 
 
 def compare_circular_pipe_3d(
@@ -26,16 +32,26 @@ def compare_circular_pipe_3d(
     sample_x_max: float | None,
     validating: bool,
     openfoam_mode: str,
+    reference: str | None = None,
 ) -> dict:
     """Compare a 3D circular pipe. Unreadable fields return success false."""
+    mode = (reference or "").strip() or None
+    if mode not in {None, "developed_gradient"}:
+        return fail(
+            "Unknown compare_to_analytical reference. "
+            "Leave it unset, or pass reference='developed_gradient'."
+        )
     try:
         params, nu, density_defaulted = _params_from_spec(spec)
-        window = _sample_window(
-            spec,
-            params.length,
-            sample_x_min=sample_x_min,
-            sample_x_max=sample_x_max,
-        )
+        if mode == "developed_gradient":
+            window = DEVELOPED_PLANES_M
+        else:
+            window = _sample_window(
+                spec,
+                params.length,
+                sample_x_min=sample_x_min,
+                sample_x_max=sample_x_max,
+            )
     except ValueError as exc:
         return fail(str(exc))
 
@@ -61,6 +77,23 @@ def compare_circular_pipe_3d(
             f"Could not read solved fields for '{case_name}' at time {latest}: {exc}"
         )
 
+    developed: dict | None = None
+    if mode == "developed_gradient":
+        try:
+            developed = _developed_gradient_sample(
+                case_dir,
+                latest=latest,
+                params=params,
+                sample=sample,
+            )
+        except (OSError, ValueError) as exc:
+            return fail(
+                f"Could not read developed-gradient samples for '{case_name}' "
+                f"at time {latest}: {exc}"
+            )
+        drop = compare_pressure_drop(params, developed["delta_p_kinematic_over_length"])
+        sample = {**sample, **developed["sample_overrides"]}
+
     u_max_num = sample["u_max"]
     u_cl = centerline_velocity(params)
     u_max_err = abs(u_max_num - u_cl) / max(abs(u_cl), 1e-12)
@@ -82,6 +115,24 @@ def compare_circular_pipe_3d(
         f"Sampled x from {window[0]:.4g} to {window[1]:.4g} m. "
         f"Density {params.density:.6g} kg/m³."
     )
+    if developed is not None:
+        axis_txt = (
+            f" Axis Umax {developed['u_max_axis']:.6g} m/s."
+            if developed.get("u_max_axis") is not None
+            else " Axis sample was not available."
+        )
+        summary = (
+            f"Hagen–Poiseuille developed-gradient comparison for '{case_name}' "
+            f"at time {sample['time']}: "
+            f"axis or window Umax {u_max_num:.6g} m/s versus centerline "
+            f"{u_cl:.6g} m/s ({100 * u_max_err:.2f}%). "
+            f"Developed dp/dx {developed['dpdx_sampled_pa_per_m']:.4g} Pa/m sampled, "
+            f"{developed['dpdx_analytical_pa_per_m']:.4g} Pa/m analytical "
+            f"({100.0 * developed['dpdx_rel_error']:.3g}% relative) from "
+            f"{developed['pressure_source']} at x = {developed['x_first']:.4g} m "
+            f"and {developed['x_last']:.4g} m."
+            f"{axis_txt} Density {params.density:.6g} kg/m³."
+        )
     warnings: list[str] = []
     if not validating:
         summary = "Mock OpenFOAM result is non-validating. " + summary
@@ -126,7 +177,30 @@ def compare_circular_pipe_3d(
         "time": sample["time"],
         "validating": validating,
         "openfoam_mode": openfoam_mode,
+        "reference": mode or "window",
     }
+    if developed is not None:
+        data.update(
+            {
+                "dpdx_sampled_pa_per_m": developed["dpdx_sampled_pa_per_m"],
+                "dpdx_analytical_pa_per_m": developed["dpdx_analytical_pa_per_m"],
+                "dpdx_rel_error": developed["dpdx_rel_error"],
+                "pressure_source": developed["pressure_source"],
+                "u_max_axis": developed.get("u_max_axis"),
+                "u_max_source": developed["u_max_source"],
+                "p_plane_first": developed["p_first"],
+                "p_plane_last": developed["p_last"],
+            }
+        )
+        if developed.get("u_max_axis") is None:
+            warnings.append(
+                "Axis sample postProcessing was missing, so Umax is the window maximum."
+            )
+        if developed["pressure_source"] != "postProcessing":
+            warnings.append(
+                "Plane-average postProcessing was missing, so developed dp/dx "
+                "uses cell-band pressure averages."
+            )
     return ok(summary, data=data, warnings=warnings)
 
 
@@ -174,3 +248,146 @@ def _sample_window(
     if window[1] <= window[0]:
         raise ValueError("Sample window max must be greater than min.")
     return window
+
+
+def _developed_gradient_sample(
+    case_dir: Path,
+    *,
+    latest: str,
+    params: PipeParams,
+    sample: dict,
+) -> dict:
+    """dp/dx from x=7 and x=9 plane averages, with cell-band fallback."""
+    p_first, x_first, source_first = _plane_pressure(
+        case_dir, latest=latest, names=_PLANE7_NAMES, x_target=DEVELOPED_PLANES_M[0]
+    )
+    p_last, x_last, source_last = _plane_pressure(
+        case_dir, latest=latest, names=_PLANE9_NAMES, x_target=DEVELOPED_PLANES_M[1]
+    )
+    window_dx = x_last - x_first
+    if window_dx <= 0:
+        raise ValueError("Developed-gradient planes have no positive axial span.")
+    source = (
+        "postProcessing"
+        if source_first == "postProcessing" and source_last == "postProcessing"
+        else "cell_band"
+    )
+    dpdx_kin = (p_last - p_first) / window_dx
+    dpdx_pa = params.density * dpdx_kin
+    diameter = 2.0 * params.radius
+    analytical_mag = 32.0 * params.viscosity * params.bulk_velocity / (diameter**2)
+    analytical_pa = -analytical_mag
+    rel = abs(dpdx_pa - analytical_pa) / max(abs(analytical_pa), 1e-12)
+    axis_umax = _axis_umax(case_dir, latest=latest)
+    u_max = axis_umax if axis_umax is not None else sample["u_max"]
+    return {
+        "p_first": p_first,
+        "p_last": p_last,
+        "x_first": x_first,
+        "x_last": x_last,
+        "pressure_source": source,
+        "dpdx_sampled_pa_per_m": dpdx_pa,
+        "dpdx_analytical_pa_per_m": analytical_pa,
+        "dpdx_rel_error": rel,
+        "delta_p_kinematic_over_length": (p_first - p_last) * params.length / window_dx,
+        "u_max_axis": axis_umax,
+        "u_max_source": "axis_sample" if axis_umax is not None else "window",
+        "sample_overrides": {
+            "p_first": p_first,
+            "p_last": p_last,
+            "x_first": x_first,
+            "x_last": x_last,
+            "window_dx": window_dx,
+            "u_max": u_max,
+        },
+    }
+
+
+def _plane_pressure(
+    case_dir: Path,
+    *,
+    latest: str,
+    names: tuple[str, ...],
+    x_target: float,
+) -> tuple[float, float, str]:
+    posted = _postprocessing_plane_average(case_dir, names=names, latest=latest)
+    if posted is not None:
+        return posted, x_target, "postProcessing"
+    band = plane_pressure_band(case_dir, x_target=x_target, time_name=latest)
+    return float(band["p"]), float(band["x_station"]), "cell_band"
+
+
+def _postprocessing_plane_average(
+    case_dir: Path,
+    *,
+    names: tuple[str, ...],
+    latest: str,
+) -> float | None:
+    root = case_dir / "postProcessing"
+    if not root.is_dir():
+        return None
+    for name in names:
+        folder = root / name
+        if not folder.is_dir():
+            continue
+        candidates = sorted(folder.rglob("surfaceFieldValue.dat"))
+        preferred = [path for path in candidates if path.parent.name == latest]
+        for path in preferred or candidates:
+            value = _last_dat_scalar(path.read_text(encoding="utf-8", errors="replace"))
+            if value is not None:
+                return value
+    return None
+
+
+def _axis_umax(case_dir: Path, *, latest: str) -> float | None:
+    root = case_dir / "postProcessing"
+    if not root.is_dir():
+        return None
+    files = [
+        path
+        for path in root.rglob("*")
+        if path.is_file() and "axis" in path.name.lower() and "u" in path.name.lower()
+    ]
+    preferred = [path for path in files if path.parent.name == latest]
+    best: float | None = None
+    for path in preferred or files:
+        value = _axis_file_umax(path.read_text(encoding="utf-8", errors="replace"))
+        if value is None:
+            continue
+        best = value if best is None else max(best, value)
+    return best
+
+
+def _axis_file_umax(text: str) -> float | None:
+    speeds: list[float] = []
+    for raw in text.splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#"):
+            continue
+        numbers = [float(token) for token in _NUMBER.findall(line)]
+        if len(numbers) < 2:
+            continue
+        # Raw axis=x samples write x then field values. Prefer Ux when present.
+        if len(numbers) >= 4:
+            speeds.append(numbers[1])
+        else:
+            speeds.append(numbers[-1])
+    if not speeds:
+        return None
+    return max(speeds)
+
+
+def _last_dat_scalar(text: str) -> float | None:
+    last: float | None = None
+    for raw in text.splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#"):
+            continue
+        numbers = _NUMBER.findall(line)
+        if len(numbers) < 2:
+            continue
+        try:
+            last = float(numbers[-1])
+        except ValueError:
+            continue
+    return last

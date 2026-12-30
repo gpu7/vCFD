@@ -364,9 +364,13 @@ def _mass_balance(case_dir: Path, solver_text: str, notes: list[str]) -> dict[st
         inlet = float(campaign["phi_inlet"])
         source = source or "log"
     if outlet is None:
+        single = campaign.get("phi_outlet")
         left = campaign.get("phi_outlet_left")
         right = campaign.get("phi_outlet_right")
-        if left is not None or right is not None:
+        if single is not None:
+            outlet = float(single)
+            source = source or "log"
+        elif left is not None or right is not None:
             outlet = float(left or 0.0) + float(right or 0.0)
             source = source or "log"
     result: dict[str, Any] = {
