@@ -148,3 +148,7 @@ When asked to run it: `create_case` with `project` `inhaler-passage-3d-pimple` a
 - Never launch or start EC2. Never change dictionaries, meshes or schemes by voice.
 - compare_to_analytical exact call: compare_to_analytical(case_name, reference="developed_gradient").
 - archive_case_results exact call: archive_case_results(case_dir, project_name="laminar-pipe-flow-case2-3d", run_label="r<N>_<label>", confirm=false), then confirm=true.
+
+## Archive confirm retries
+
+If `archive_case_results` confirm is retried, call it again with the same `project_name` and `run_label`. Do not invent a new `run_label` just because a results branch already exists. Speak the tool summary: the commit SHA, whether the branch was pushed, and the pull request URL or the exact error.

@@ -65,6 +65,9 @@ class Settings(BaseSettings):
     port: int = 8000
     max_concurrent_jobs: int = 2
     default_job_timeout_sec: int = 3600
+    # Per git/gh command during archive_case_results confirm. Slow pushes can
+    # take tens of seconds; the default leaves room for a few minutes.
+    archive_git_timeout_sec: int = 300
     # S3 ParaView export (optional). When set, export_for_paraview uploads the zip.
     s3_bucket: str | None = None
     s3_prefix: str = "paraview"
