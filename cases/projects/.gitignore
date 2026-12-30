@@ -31,3 +31,6 @@ dynamicCode/
 # Compact results for laminar-pipe-flow-case2-3d 2026-12-30_r1_tight.
 !laminar-pipe-flow-case2-3d/results/2026-12-30_r1_tight/
 !laminar-pipe-flow-case2-3d/results/2026-12-30_r1_tight/**
+# Compact results for laminar-pipe-flow-case2-3d 2026-12-30_r2_corrected.
+!laminar-pipe-flow-case2-3d/results/2026-12-30_r2_corrected/
+!laminar-pipe-flow-case2-3d/results/2026-12-30_r2_corrected/**
