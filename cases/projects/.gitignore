@@ -28,3 +28,6 @@ dynamicCode/
 # Compact results for inhaler-passage-3d-pimple 2026-12-28_gpu_pimple_0p4s.
 !inhaler-passage-3d-pimple/results/2026-12-28_gpu_pimple_0p4s/
 !inhaler-passage-3d-pimple/results/2026-12-28_gpu_pimple_0p4s/**
+# Compact results for laminar-pipe-flow-case2-3d 2026-12-30_r1_tight.
+!laminar-pipe-flow-case2-3d/results/2026-12-30_r1_tight/
+!laminar-pipe-flow-case2-3d/results/2026-12-30_r1_tight/**
