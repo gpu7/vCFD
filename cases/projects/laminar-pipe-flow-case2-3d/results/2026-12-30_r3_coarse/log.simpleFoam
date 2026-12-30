@@ -1,0 +1,2624 @@
+
+==========
+== CUDA ==
+==========
+
+CUDA Version 12.4.1
+
+Container image Copyright (c) 2016-2023, NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+
+This container image and its contents are governed by the NVIDIA Deep Learning Container License.
+By pulling and using the container, you accept the terms and conditions of this license:
+https://developer.nvidia.com/ngc/nvidia-deep-learning-container-license
+
+A copy of this license is made available in this container at /NGC-DL-CONTAINER-LICENSE for your convenience.
+
+/*---------------------------------------------------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  2506                                  |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+Build  : _615aae61d7-20250627 OPENFOAM=2506 version=v2506
+Arch   : "LSB;label=32;scalar=64"
+Exec   : simpleFoam
+Date   : Dec 30 2026
+Time   : 18:10:52
+Host   : 82bbe5d4e4c4
+PID    : 1
+I/O    : uncollated
+Case   : /case
+nProcs : 1
+trapFpe: Floating point exception trapping enabled (FOAM_SIGFPE).
+fileModificationChecking : Monitoring run-time modified files using timeStampMaster (fileModificationSkew 5, maxFileModificationPolls 20)
+allowSystemOperations : Allowing user-supplied system call operations
+
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+Create time
+
+Create mesh for time = 0
+
+
+SIMPLE: convergence criteria
+    field p	 tolerance 1e-07
+    field U	 tolerance 1e-08
+    field nuTilda	 tolerance 1e-08
+    field k	 tolerance 1e-08
+    field omega	 tolerance 1e-08
+
+Reading field p
+
+Reading field U
+
+Reading/calculating face flux field phi
+
+Selecting incompressible transport model Newtonian
+Selecting turbulence model type laminar
+Selecting laminar stress model Stokes
+No MRF models present
+
+No finite volume options present
+
+Starting time loop
+
+surfaceFieldValue inletPhi:
+    operation     = sum
+
+
+surfaceFieldValue outletPhi:
+    operation     = sum
+
+
+surfaceFieldValue pPlane7:
+    operation     = areaAverage
+    sampled surface: sampledCuttingPlane: pPlane7 : plane:(1 0 0) (7 0 0) offsets:(0)
+
+
+surfaceFieldValue pPlane9:
+    operation     = areaAverage
+    sampled surface: sampledCuttingPlane: pPlane9 : plane:(1 0 0) (9 0 0) offsets:(0)
+
+
+Sampled set:
+    axis -> raw
+    radial7 -> raw
+    radial8 -> raw
+    radial9 -> raw
+
+wallShearStress wallShear:
+    processing (1) wall patches:
+        walls
+
+Time = 1
+
+ExecutionTime = 0.3 s  ClockTime = 0 s
+
+Initializing PETSc... success
+ExecutionTime = 0.46 s  ClockTime = 0 s
+
+PETSc-bicg:  Solving for Ux, Initial residual = 1, Final residual = 3.628941e-11, No Iterations 25
+PETSc-bicg:  Solving for Uy, Initial residual = 0.99979017, Final residual = 4.3289547e-11, No Iterations 24
+PETSc-bicg:  Solving for Uz, Initial residual = 0.99980355, Final residual = 4.4365598e-11, No Iterations 24
+PETSc-cg:  Solving for p, Initial residual = 1, Final residual = 3.4899691e-10, No Iterations 28
+PETSc-cg:  Solving for p, Initial residual = 0.00030142779, Final residual = 3.7688425e-10, No Iterations 16
+PETSc-cg:  Solving for p, Initial residual = 5.0186857e-05, Final residual = 3.9948737e-10, No Iterations 14
+time step continuity errors : sum local = 6.7287888e-09, global = 2.7388191e-12, cumulative = 2.7388191e-12
+ExecutionTime = 0.97 s  ClockTime = 1 s
+
+Time = 2
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.636629, Final residual = 4.2331304e-11, No Iterations 30
+PETSc-bicg:  Solving for Uy, Initial residual = 0.49052467, Final residual = 8.557133e-11, No Iterations 33
+PETSc-bicg:  Solving for Uz, Initial residual = 0.49052467, Final residual = 8.5571343e-11, No Iterations 33
+PETSc-cg:  Solving for p, Initial residual = 0.014667333, Final residual = 4.3864703e-10, No Iterations 25
+PETSc-cg:  Solving for p, Initial residual = 0.00026097678, Final residual = 6.5738017e-10, No Iterations 16
+PETSc-cg:  Solving for p, Initial residual = 4.9049228e-05, Final residual = 9.0252154e-10, No Iterations 13
+time step continuity errors : sum local = 8.7455465e-09, global = -8.9911511e-12, cumulative = -6.2523319e-12
+ExecutionTime = 1.12 s  ClockTime = 1 s
+
+Time = 3
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.59479677, Final residual = 1.0923486e-11, No Iterations 30
+PETSc-bicg:  Solving for Uy, Initial residual = 0.18499942, Final residual = 4.5512469e-11, No Iterations 31
+PETSc-bicg:  Solving for Uz, Initial residual = 0.18499942, Final residual = 4.5512472e-11, No Iterations 31
+PETSc-cg:  Solving for p, Initial residual = 0.011830665, Final residual = 5.2751548e-10, No Iterations 24
+PETSc-cg:  Solving for p, Initial residual = 0.0045345896, Final residual = 8.6048459e-10, No Iterations 19
+PETSc-cg:  Solving for p, Initial residual = 0.00076165882, Final residual = 4.9945168e-10, No Iterations 17
+time step continuity errors : sum local = 3.8629195e-10, global = 4.5221628e-13, cumulative = -5.8001157e-12
+ExecutionTime = 1.24 s  ClockTime = 1 s
+
+Time = 4
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.31658311, Final residual = 8.496444e-11, No Iterations 26
+PETSc-bicg:  Solving for Uy, Initial residual = 0.10456033, Final residual = 7.5053391e-11, No Iterations 29
+PETSc-bicg:  Solving for Uz, Initial residual = 0.10456033, Final residual = 7.5053379e-11, No Iterations 29
+PETSc-cg:  Solving for p, Initial residual = 0.018620719, Final residual = 4.2948473e-10, No Iterations 25
+PETSc-cg:  Solving for p, Initial residual = 0.00032622567, Final residual = 6.477588e-10, No Iterations 16
+PETSc-cg:  Solving for p, Initial residual = 4.9609382e-05, Final residual = 6.2652726e-10, No Iterations 14
+time step continuity errors : sum local = 4.4801078e-09, global = 8.4006202e-12, cumulative = 2.6005045e-12
+ExecutionTime = 1.35 s  ClockTime = 1 s
+
+Time = 5
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.068816316, Final residual = 5.1337166e-11, No Iterations 25
+PETSc-bicg:  Solving for Uy, Initial residual = 0.20732913, Final residual = 3.1357562e-11, No Iterations 32
+PETSc-bicg:  Solving for Uz, Initial residual = 0.20732914, Final residual = 3.1357598e-11, No Iterations 32
+PETSc-cg:  Solving for p, Initial residual = 0.1062232, Final residual = 6.4560118e-10, No Iterations 26
+PETSc-cg:  Solving for p, Initial residual = 0.00020419637, Final residual = 7.0807768e-10, No Iterations 14
+PETSc-cg:  Solving for p, Initial residual = 2.8168457e-05, Final residual = 5.8013594e-10, No Iterations 12
+time step continuity errors : sum local = 4.2315744e-09, global = -2.6561675e-11, cumulative = -2.396117e-11
+ExecutionTime = 1.46 s  ClockTime = 1 s
+
+Time = 6
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.2219226, Final residual = 9.5613621e-11, No Iterations 26
+PETSc-bicg:  Solving for Uy, Initial residual = 0.22162477, Final residual = 6.6773022e-11, No Iterations 30
+PETSc-bicg:  Solving for Uz, Initial residual = 0.22162477, Final residual = 6.6773039e-11, No Iterations 30
+PETSc-cg:  Solving for p, Initial residual = 0.032472274, Final residual = 4.0784564e-10, No Iterations 24
+PETSc-cg:  Solving for p, Initial residual = 0.00064548348, Final residual = 6.100098e-10, No Iterations 17
+PETSc-cg:  Solving for p, Initial residual = 0.00010726122, Final residual = 8.0150651e-10, No Iterations 14
+time step continuity errors : sum local = 2.5945556e-09, global = 6.6397516e-12, cumulative = -1.7321419e-11
+ExecutionTime = 1.57 s  ClockTime = 1 s
+
+Time = 7
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.25927129, Final residual = 5.0410489e-11, No Iterations 27
+PETSc-bicg:  Solving for Uy, Initial residual = 0.18069316, Final residual = 7.0517056e-11, No Iterations 30
+PETSc-bicg:  Solving for Uz, Initial residual = 0.18069316, Final residual = 7.0517054e-11, No Iterations 30
+PETSc-cg:  Solving for p, Initial residual = 0.024114835, Final residual = 7.1105544e-10, No Iterations 24
+PETSc-cg:  Solving for p, Initial residual = 0.0012336994, Final residual = 4.229739e-10, No Iterations 18
+PETSc-cg:  Solving for p, Initial residual = 0.00018658836, Final residual = 7.2430193e-10, No Iterations 15
+time step continuity errors : sum local = 1.0622392e-09, global = -2.6025032e-12, cumulative = -1.9923922e-11
+ExecutionTime = 1.69 s  ClockTime = 2 s
+
+Time = 8
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.13663113, Final residual = 4.9975195e-11, No Iterations 27
+PETSc-bicg:  Solving for Uy, Initial residual = 0.16635395, Final residual = 4.0048895e-11, No Iterations 31
+PETSc-bicg:  Solving for Uz, Initial residual = 0.16635395, Final residual = 4.0049152e-11, No Iterations 31
+PETSc-cg:  Solving for p, Initial residual = 0.038128067, Final residual = 7.5536936e-10, No Iterations 25
+PETSc-cg:  Solving for p, Initial residual = 0.00035326371, Final residual = 3.9269813e-10, No Iterations 16
+PETSc-cg:  Solving for p, Initial residual = 4.9562164e-05, Final residual = 9.9771208e-10, No Iterations 12
+time step continuity errors : sum local = 3.7299184e-09, global = 1.979867e-11, cumulative = -1.2525157e-13
+ExecutionTime = 1.8 s  ClockTime = 2 s
+
+Time = 9
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.032677225, Final residual = 3.6302811e-11, No Iterations 25
+PETSc-bicg:  Solving for Uy, Initial residual = 0.11737545, Final residual = 6.6465814e-11, No Iterations 29
+PETSc-bicg:  Solving for Uz, Initial residual = 0.11737545, Final residual = 6.6465812e-11, No Iterations 29
+PETSc-cg:  Solving for p, Initial residual = 0.10276752, Final residual = 5.2536631e-10, No Iterations 26
+PETSc-cg:  Solving for p, Initial residual = 0.00042448169, Final residual = 7.7299979e-10, No Iterations 16
+PETSc-cg:  Solving for p, Initial residual = 6.9608513e-05, Final residual = 5.5748124e-10, No Iterations 14
+time step continuity errors : sum local = 1.8201273e-09, global = -4.2175314e-12, cumulative = -4.3427829e-12
+ExecutionTime = 1.91 s  ClockTime = 2 s
+
+Time = 10
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.11301334, Final residual = 5.7050735e-11, No Iterations 25
+PETSc-bicg:  Solving for Uy, Initial residual = 0.073205336, Final residual = 7.7799302e-11, No Iterations 29
+PETSc-bicg:  Solving for Uz, Initial residual = 0.073205336, Final residual = 7.7799314e-11, No Iterations 29
+PETSc-cg:  Solving for p, Initial residual = 0.030996982, Final residual = 5.6672688e-10, No Iterations 23
+PETSc-cg:  Solving for p, Initial residual = 0.0011419616, Final residual = 9.2733423e-10, No Iterations 17
+PETSc-cg:  Solving for p, Initial residual = 0.0001808533, Final residual = 6.0422209e-10, No Iterations 15
+time step continuity errors : sum local = 7.5111388e-10, global = 1.08015e-12, cumulative = -3.262633e-12
+ExecutionTime = 2.02 s  ClockTime = 2 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.99926934 -0.1331265 -0.17971043) in cell 5123 at location (0.0625 0.25936611 0.30976708)
+    max(U) = (1.2216056 0.10417874 0.10417874) in cell 127 at location (0.1875 -0.21875 -0.21875)
+    min(p) = 0 in cell 5056 at location (10 0.21875 0.21875)
+    max(p) = 28.471874 in cell 15367 at location (0.0625 -0.30813252 -0.37751533)
+
+surfaceFieldValue inletPhi write:
+    total faces   = 320
+    total area    = 0.78036129
+
+    sum(inlet) of phi = -0.78036129
+
+surfaceFieldValue outletPhi write:
+    total faces   = 320
+    total area    = 0.78036129
+
+    sum(outlet) of phi = 0.78036129
+
+Time = 11
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.10090803, Final residual = 7.3502914e-11, No Iterations 26
+PETSc-bicg:  Solving for Uy, Initial residual = 0.078164939, Final residual = 3.0139115e-11, No Iterations 30
+PETSc-bicg:  Solving for Uz, Initial residual = 0.07816494, Final residual = 3.0139123e-11, No Iterations 30
+PETSc-cg:  Solving for p, Initial residual = 0.025229434, Final residual = 7.7885695e-10, No Iterations 24
+PETSc-cg:  Solving for p, Initial residual = 0.0014387988, Final residual = 8.1678089e-10, No Iterations 17
+PETSc-cg:  Solving for p, Initial residual = 0.00020532349, Final residual = 6.7862257e-10, No Iterations 15
+time step continuity errors : sum local = 5.3468363e-10, global = 2.1507686e-12, cumulative = -1.1118644e-12
+ExecutionTime = 2.13 s  ClockTime = 2 s
+
+Time = 12
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.039614071, Final residual = 6.2179388e-11, No Iterations 26
+PETSc-bicg:  Solving for Uy, Initial residual = 0.10487602, Final residual = 4.7620257e-11, No Iterations 29
+PETSc-bicg:  Solving for Uz, Initial residual = 0.10487602, Final residual = 4.7620265e-11, No Iterations 29
+PETSc-cg:  Solving for p, Initial residual = 0.03723156, Final residual = 5.7279572e-10, No Iterations 25
+PETSc-cg:  Solving for p, Initial residual = 0.00061371644, Final residual = 7.1395336e-10, No Iterations 15
+PETSc-cg:  Solving for p, Initial residual = 8.9405991e-05, Final residual = 4.2062174e-10, No Iterations 13
+time step continuity errors : sum local = 6.3780506e-10, global = -2.2340839e-12, cumulative = -3.3459483e-12
+ExecutionTime = 2.24 s  ClockTime = 2 s
+
+Time = 13
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.023818585, Final residual = 3.873249e-11, No Iterations 26
+PETSc-bicg:  Solving for Uy, Initial residual = 0.10368836, Final residual = 3.8449138e-11, No Iterations 29
+PETSc-bicg:  Solving for Uz, Initial residual = 0.10368836, Final residual = 3.8449146e-11, No Iterations 29
+PETSc-cg:  Solving for p, Initial residual = 0.43434999, Final residual = 4.756006e-10, No Iterations 27
+PETSc-cg:  Solving for p, Initial residual = 0.00088219388, Final residual = 6.516454e-10, No Iterations 17
+PETSc-cg:  Solving for p, Initial residual = 0.00014164593, Final residual = 4.6155888e-10, No Iterations 15
+time step continuity errors : sum local = 4.9818554e-10, global = -2.5956366e-13, cumulative = -3.605512e-12
+ExecutionTime = 2.35 s  ClockTime = 2 s
+
+Time = 14
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.049339303, Final residual = 7.086551e-11, No Iterations 23
+PETSc-bicg:  Solving for Uy, Initial residual = 0.086964729, Final residual = 8.5246335e-11, No Iterations 28
+PETSc-bicg:  Solving for Uz, Initial residual = 0.086964729, Final residual = 8.5246264e-11, No Iterations 28
+PETSc-cg:  Solving for p, Initial residual = 0.062900632, Final residual = 4.9370691e-10, No Iterations 24
+PETSc-cg:  Solving for p, Initial residual = 0.007487932, Final residual = 9.4806874e-10, No Iterations 19
+PETSc-cg:  Solving for p, Initial residual = 0.0011259021, Final residual = 6.3175554e-10, No Iterations 17
+time step continuity errors : sum local = 7.4488447e-11, global = -2.474503e-13, cumulative = -3.8529623e-12
+ExecutionTime = 2.47 s  ClockTime = 2 s
+
+Time = 15
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.03893566, Final residual = 8.1131286e-11, No Iterations 25
+PETSc-bicg:  Solving for Uy, Initial residual = 0.073377356, Final residual = 6.7702383e-11, No Iterations 29
+PETSc-bicg:  Solving for Uz, Initial residual = 0.073377356, Final residual = 6.770243e-11, No Iterations 29
+PETSc-cg:  Solving for p, Initial residual = 0.062264289, Final residual = 6.701619e-10, No Iterations 25
+PETSc-cg:  Solving for p, Initial residual = 0.00099681827, Final residual = 4.9343054e-10, No Iterations 17
+PETSc-cg:  Solving for p, Initial residual = 0.0001414881, Final residual = 4.1615015e-10, No Iterations 15
+time step continuity errors : sum local = 3.0859381e-10, global = -3.6554569e-13, cumulative = -4.218508e-12
+ExecutionTime = 2.58 s  ClockTime = 2 s
+
+Time = 16
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.01140555, Final residual = 4.1809043e-11, No Iterations 24
+PETSc-bicg:  Solving for Uy, Initial residual = 0.059722865, Final residual = 8.5002715e-11, No Iterations 28
+PETSc-bicg:  Solving for Uz, Initial residual = 0.059722865, Final residual = 8.500271e-11, No Iterations 28
+PETSc-cg:  Solving for p, Initial residual = 0.17942046, Final residual = 7.6167685e-10, No Iterations 26
+PETSc-cg:  Solving for p, Initial residual = 0.00069569891, Final residual = 8.6146264e-10, No Iterations 15
+PETSc-cg:  Solving for p, Initial residual = 0.00010306908, Final residual = 4.7669376e-10, No Iterations 13
+time step continuity errors : sum local = 4.4322442e-10, global = -7.9972243e-13, cumulative = -5.0182304e-12
+ExecutionTime = 2.69 s  ClockTime = 3 s
+
+Time = 17
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.014170604, Final residual = 9.5987125e-11, No Iterations 23
+PETSc-bicg:  Solving for Uy, Initial residual = 0.045267708, Final residual = 4.3596697e-11, No Iterations 28
+PETSc-bicg:  Solving for Uz, Initial residual = 0.045267708, Final residual = 4.3596727e-11, No Iterations 28
+PETSc-cg:  Solving for p, Initial residual = 0.042573005, Final residual = 6.0750564e-10, No Iterations 24
+PETSc-cg:  Solving for p, Initial residual = 0.00095845223, Final residual = 6.5670156e-10, No Iterations 17
+PETSc-cg:  Solving for p, Initial residual = 0.00014972391, Final residual = 4.9089983e-10, No Iterations 15
+time step continuity errors : sum local = 3.1552144e-10, global = 2.902289e-13, cumulative = -4.7280015e-12
+ExecutionTime = 2.8 s  ClockTime = 3 s
+
+Time = 18
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.021316339, Final residual = 4.6934803e-11, No Iterations 23
+PETSc-bicg:  Solving for Uy, Initial residual = 0.039016979, Final residual = 4.1269283e-11, No Iterations 28
+PETSc-bicg:  Solving for Uz, Initial residual = 0.039016979, Final residual = 4.1269284e-11, No Iterations 28
+PETSc-cg:  Solving for p, Initial residual = 0.029520353, Final residual = 8.241093e-10, No Iterations 23
+PETSc-cg:  Solving for p, Initial residual = 0.0026356466, Final residual = 7.1384019e-10, No Iterations 18
+PETSc-cg:  Solving for p, Initial residual = 0.00038927317, Final residual = 4.8720719e-10, No Iterations 16
+time step continuity errors : sum local = 9.906583e-11, global = 8.9065431e-14, cumulative = -4.6389361e-12
+ExecutionTime = 2.91 s  ClockTime = 3 s
+
+Time = 19
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.014002996, Final residual = 6.4782843e-11, No Iterations 24
+PETSc-bicg:  Solving for Uy, Initial residual = 0.039831974, Final residual = 3.9779698e-11, No Iterations 28
+PETSc-bicg:  Solving for Uz, Initial residual = 0.039831974, Final residual = 3.9779715e-11, No Iterations 28
+PETSc-cg:  Solving for p, Initial residual = 0.027883783, Final residual = 7.0381903e-10, No Iterations 24
+PETSc-cg:  Solving for p, Initial residual = 0.0027605438, Final residual = 6.1528034e-10, No Iterations 18
+PETSc-cg:  Solving for p, Initial residual = 0.00039550164, Final residual = 4.758108e-10, No Iterations 16
+time step continuity errors : sum local = 7.8349396e-11, global = -9.1589925e-14, cumulative = -4.730526e-12
+ExecutionTime = 3.02 s  ClockTime = 3 s
+
+Time = 20
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.0055420141, Final residual = 9.3689974e-11, No Iterations 22
+PETSc-bicg:  Solving for Uy, Initial residual = 0.039121378, Final residual = 3.2357295e-11, No Iterations 28
+PETSc-bicg:  Solving for Uz, Initial residual = 0.039121378, Final residual = 3.2357288e-11, No Iterations 28
+PETSc-cg:  Solving for p, Initial residual = 0.040378283, Final residual = 9.1384197e-10, No Iterations 24
+PETSc-cg:  Solving for p, Initial residual = 0.002108466, Final residual = 5.7327946e-10, No Iterations 16
+PETSc-cg:  Solving for p, Initial residual = 0.00030965854, Final residual = 5.273225e-10, No Iterations 14
+time step continuity errors : sum local = 1.0020771e-10, global = 4.3232694e-13, cumulative = -4.2981991e-12
+ExecutionTime = 3.13 s  ClockTime = 3 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.96513687 -0.12658801 -0.167777) in cell 5124 at location (0.0625 0.27157525 0.32672851)
+    max(U) = (1.2736768 0.080523953 0.058588677) in cell 183 at location (0.3125 -0.21875 -0.15625)
+    min(p) = 0 in cell 5056 at location (10 0.21875 0.21875)
+    max(p) = 2.9286867 in cell 10247 at location (0.0625 0.37751533 -0.30813252)
+
+surfaceFieldValue inletPhi write:
+    sum(inlet) of phi = -0.78036129
+
+surfaceFieldValue outletPhi write:
+    sum(outlet) of phi = 0.78036129
+
+Time = 21
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.0082247332, Final residual = 6.4095224e-11, No Iterations 22
+PETSc-bicg:  Solving for Uy, Initial residual = 0.034537787, Final residual = 2.4692621e-11, No Iterations 28
+PETSc-bicg:  Solving for Uz, Initial residual = 0.034537787, Final residual = 2.4692606e-11, No Iterations 28
+PETSc-cg:  Solving for p, Initial residual = 0.071502112, Final residual = 6.5389618e-10, No Iterations 24
+PETSc-cg:  Solving for p, Initial residual = 0.0093049054, Final residual = 4.4698223e-10, No Iterations 20
+PETSc-cg:  Solving for p, Initial residual = 0.0013974077, Final residual = 5.7781173e-10, No Iterations 17
+time step continuity errors : sum local = 2.2814525e-11, global = -1.1504823e-14, cumulative = -4.3097039e-12
+ExecutionTime = 3.24 s  ClockTime = 3 s
+
+Time = 22
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.0091577128, Final residual = 4.9219164e-11, No Iterations 23
+PETSc-bicg:  Solving for Uy, Initial residual = 0.028643905, Final residual = 5.0339664e-11, No Iterations 27
+PETSc-bicg:  Solving for Uz, Initial residual = 0.028643905, Final residual = 5.0339677e-11, No Iterations 27
+PETSc-cg:  Solving for p, Initial residual = 0.078003956, Final residual = 7.3534931e-10, No Iterations 24
+PETSc-cg:  Solving for p, Initial residual = 0.0014013769, Final residual = 8.5669517e-10, No Iterations 17
+PETSc-cg:  Solving for p, Initial residual = 0.0002040258, Final residual = 6.2982876e-10, No Iterations 15
+time step continuity errors : sum local = 1.4278905e-10, global = 2.164296e-13, cumulative = -4.0932743e-12
+ExecutionTime = 3.36 s  ClockTime = 3 s
+
+Time = 23
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.0057445341, Final residual = 8.9236702e-11, No Iterations 21
+PETSc-bicg:  Solving for Uy, Initial residual = 0.023510868, Final residual = 7.2054345e-11, No Iterations 27
+PETSc-bicg:  Solving for Uz, Initial residual = 0.023510868, Final residual = 7.2054372e-11, No Iterations 27
+PETSc-cg:  Solving for p, Initial residual = 0.044379927, Final residual = 8.6564396e-10, No Iterations 24
+PETSc-cg:  Solving for p, Initial residual = 0.00083766905, Final residual = 5.1593098e-10, No Iterations 17
+PETSc-cg:  Solving for p, Initial residual = 0.00011908094, Final residual = 3.9621093e-10, No Iterations 15
+time step continuity errors : sum local = 1.2886722e-10, global = 3.23209e-13, cumulative = -3.7700653e-12
+ExecutionTime = 3.47 s  ClockTime = 3 s
+
+Time = 24
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.0033372943, Final residual = 7.0726893e-11, No Iterations 21
+PETSc-bicg:  Solving for Uy, Initial residual = 0.019274575, Final residual = 1.640967e-11, No Iterations 28
+PETSc-bicg:  Solving for Uz, Initial residual = 0.019274575, Final residual = 1.640968e-11, No Iterations 28
+PETSc-cg:  Solving for p, Initial residual = 0.027376961, Final residual = 4.4280965e-10, No Iterations 24
+PETSc-cg:  Solving for p, Initial residual = 0.00077043493, Final residual = 7.749866e-10, No Iterations 16
+PETSc-cg:  Solving for p, Initial residual = 0.00011134338, Final residual = 6.1106205e-10, No Iterations 13
+time step continuity errors : sum local = 1.8875451e-10, global = -3.7518856e-13, cumulative = -4.1452538e-12
+ExecutionTime = 3.57 s  ClockTime = 3 s
+
+Time = 25
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.0038277412, Final residual = 4.5949871e-11, No Iterations 22
+PETSc-bicg:  Solving for Uy, Initial residual = 0.016524688, Final residual = 5.9724872e-11, No Iterations 26
+PETSc-bicg:  Solving for Uz, Initial residual = 0.016524688, Final residual = 5.9724887e-11, No Iterations 26
+PETSc-cg:  Solving for p, Initial residual = 0.020806592, Final residual = 9.0535277e-10, No Iterations 22
+PETSc-cg:  Solving for p, Initial residual = 0.00092665012, Final residual = 4.3923201e-10, No Iterations 17
+PETSc-cg:  Solving for p, Initial residual = 0.00013520164, Final residual = 9.5809077e-10, No Iterations 14
+time step continuity errors : sum local = 2.1647753e-10, global = -9.7141555e-14, cumulative = -4.2423954e-12
+ExecutionTime = 3.68 s  ClockTime = 4 s
+
+Time = 26
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.0036266466, Final residual = 2.4719232e-11, No Iterations 22
+PETSc-bicg:  Solving for Uy, Initial residual = 0.015105642, Final residual = 4.0423129e-11, No Iterations 26
+PETSc-bicg:  Solving for Uz, Initial residual = 0.015105642, Final residual = 4.0423141e-11, No Iterations 26
+PETSc-cg:  Solving for p, Initial residual = 0.017633335, Final residual = 4.9336275e-10, No Iterations 23
+PETSc-cg:  Solving for p, Initial residual = 0.0012228572, Final residual = 7.3405887e-10, No Iterations 17
+PETSc-cg:  Solving for p, Initial residual = 0.00017304538, Final residual = 5.0160302e-10, No Iterations 15
+time step continuity errors : sum local = 7.3117102e-11, global = -1.304554e-13, cumulative = -4.3728508e-12
+ExecutionTime = 3.78 s  ClockTime = 4 s
+
+Time = 27
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.0025644984, Final residual = 5.6222803e-11, No Iterations 21
+PETSc-bicg:  Solving for Uy, Initial residual = 0.01411758, Final residual = 3.5074832e-11, No Iterations 26
+PETSc-bicg:  Solving for Uz, Initial residual = 0.01411758, Final residual = 3.5074826e-11, No Iterations 26
+PETSc-cg:  Solving for p, Initial residual = 0.016476446, Final residual = 7.083161e-10, No Iterations 23
+PETSc-cg:  Solving for p, Initial residual = 0.0013491502, Final residual = 8.3193299e-10, No Iterations 17
+PETSc-cg:  Solving for p, Initial residual = 0.00018863498, Final residual = 6.0316827e-10, No Iterations 15
+time step continuity errors : sum local = 6.785608e-11, global = -1.402504e-13, cumulative = -4.5131012e-12
+ExecutionTime = 3.9 s  ClockTime = 4 s
+
+Time = 28
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.0028415247, Final residual = 6.5992821e-11, No Iterations 20
+PETSc-bicg:  Solving for Uy, Initial residual = 0.012697501, Final residual = 3.9413855e-11, No Iterations 26
+PETSc-bicg:  Solving for Uz, Initial residual = 0.0126975, Final residual = 3.9413887e-11, No Iterations 26
+PETSc-cg:  Solving for p, Initial residual = 0.016971233, Final residual = 5.3378108e-10, No Iterations 23
+PETSc-cg:  Solving for p, Initial residual = 0.0010365697, Final residual = 7.9794522e-10, No Iterations 16
+PETSc-cg:  Solving for p, Initial residual = 0.00014684345, Final residual = 5.3422391e-10, No Iterations 13
+time step continuity errors : sum local = 6.8504496e-11, global = 1.3647089e-13, cumulative = -4.3766303e-12
+ExecutionTime = 4.01 s  ClockTime = 4 s
+
+Time = 29
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.0030614707, Final residual = 7.4057224e-11, No Iterations 22
+PETSc-bicg:  Solving for Uy, Initial residual = 0.010914551, Final residual = 4.4821428e-11, No Iterations 26
+PETSc-bicg:  Solving for Uz, Initial residual = 0.010914551, Final residual = 4.482143e-11, No Iterations 26
+PETSc-cg:  Solving for p, Initial residual = 0.016225537, Final residual = 5.1432459e-10, No Iterations 22
+PETSc-cg:  Solving for p, Initial residual = 0.0006938099, Final residual = 8.9925461e-10, No Iterations 16
+PETSc-cg:  Solving for p, Initial residual = 9.830532e-05, Final residual = 5.8900285e-10, No Iterations 14
+time step continuity errors : sum local = 9.7826958e-11, global = 1.5392007e-13, cumulative = -4.2227102e-12
+ExecutionTime = 4.11 s  ClockTime = 4 s
+
+Time = 30
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.0027290268, Final residual = 1.3383936e-11, No Iterations 22
+PETSc-bicg:  Solving for Uy, Initial residual = 0.0090796372, Final residual = 6.2382657e-11, No Iterations 25
+PETSc-bicg:  Solving for Uz, Initial residual = 0.0090796372, Final residual = 6.2382667e-11, No Iterations 25
+PETSc-cg:  Solving for p, Initial residual = 0.013313146, Final residual = 9.1401574e-10, No Iterations 22
+PETSc-cg:  Solving for p, Initial residual = 0.00049489312, Final residual = 7.8839859e-10, No Iterations 16
+PETSc-cg:  Solving for p, Initial residual = 6.8755997e-05, Final residual = 5.4714705e-10, No Iterations 14
+time step continuity errors : sum local = 1.0727726e-10, global = 1.9579338e-13, cumulative = -4.0269169e-12
+ExecutionTime = 4.22 s  ClockTime = 4 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.96538782 -0.12664062 -0.16798856) in cell 5124 at location (0.0625 0.27157525 0.32672851)
+    max(U) = (1.0298356 0.10593317 0.14598589) in cell 15361 at location (0.0625 -0.23489193 -0.27576658)
+    min(p) = 0 in cell 5056 at location (10 0.21875 0.21875)
+    max(p) = 4.2768277 in cell 10247 at location (0.0625 0.37751533 -0.30813252)
+
+surfaceFieldValue inletPhi write:
+    sum(inlet) of phi = -0.78036129
+
+surfaceFieldValue outletPhi write:
+    sum(outlet) of phi = 0.78036129
+
+Time = 31
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.0020993157, Final residual = 9.1888106e-12, No Iterations 22
+PETSc-bicg:  Solving for Uy, Initial residual = 0.0076134731, Final residual = 4.9425946e-11, No Iterations 26
+PETSc-bicg:  Solving for Uz, Initial residual = 0.0076134732, Final residual = 4.9425968e-11, No Iterations 26
+PETSc-cg:  Solving for p, Initial residual = 0.010651372, Final residual = 9.1319884e-10, No Iterations 22
+PETSc-cg:  Solving for p, Initial residual = 0.00040175353, Final residual = 6.0854939e-10, No Iterations 16
+PETSc-cg:  Solving for p, Initial residual = 5.5214586e-05, Final residual = 4.4093073e-10, No Iterations 14
+time step continuity errors : sum local = 8.9559699e-11, global = 1.3116754e-13, cumulative = -3.8957493e-12
+ExecutionTime = 4.33 s  ClockTime = 4 s
+
+Time = 32
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.0017150636, Final residual = 8.3947142e-12, No Iterations 22
+PETSc-bicg:  Solving for Uy, Initial residual = 0.0064795305, Final residual = 3.4605779e-11, No Iterations 25
+PETSc-bicg:  Solving for Uz, Initial residual = 0.0064795305, Final residual = 3.4605784e-11, No Iterations 25
+PETSc-cg:  Solving for p, Initial residual = 0.0088086944, Final residual = 5.2086737e-10, No Iterations 22
+PETSc-cg:  Solving for p, Initial residual = 0.00036767852, Final residual = 6.6635784e-10, No Iterations 15
+PETSc-cg:  Solving for p, Initial residual = 5.0760378e-05, Final residual = 4.7680392e-10, No Iterations 12
+time step continuity errors : sum local = 9.0943272e-11, global = -1.8171921e-13, cumulative = -4.0774685e-12
+ExecutionTime = 4.43 s  ClockTime = 4 s
+
+Time = 33
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.0015838475, Final residual = 3.4562138e-11, No Iterations 20
+PETSc-bicg:  Solving for Uy, Initial residual = 0.0058378834, Final residual = 4.297234e-11, No Iterations 25
+PETSc-bicg:  Solving for Uz, Initial residual = 0.0058378835, Final residual = 4.2972357e-11, No Iterations 25
+PETSc-cg:  Solving for p, Initial residual = 0.0074857592, Final residual = 8.5796889e-10, No Iterations 21
+PETSc-cg:  Solving for p, Initial residual = 0.00034655831, Final residual = 4.7184699e-10, No Iterations 16
+PETSc-cg:  Solving for p, Initial residual = 4.7844078e-05, Final residual = 6.8887344e-10, No Iterations 13
+time step continuity errors : sum local = 1.1878223e-10, global = -5.0517692e-14, cumulative = -4.1279862e-12
+ExecutionTime = 4.53 s  ClockTime = 4 s
+
+Time = 34
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.0015387155, Final residual = 3.2883672e-11, No Iterations 20
+PETSc-bicg:  Solving for Uy, Initial residual = 0.0053549463, Final residual = 9.7629484e-11, No Iterations 24
+PETSc-bicg:  Solving for Uz, Initial residual = 0.0053549463, Final residual = 9.7629491e-11, No Iterations 24
+PETSc-cg:  Solving for p, Initial residual = 0.0063087347, Final residual = 3.9045469e-10, No Iterations 22
+PETSc-cg:  Solving for p, Initial residual = 0.00031331387, Final residual = 4.9463196e-10, No Iterations 16
+PETSc-cg:  Solving for p, Initial residual = 4.2156969e-05, Final residual = 7.0591572e-10, No Iterations 13
+time step continuity errors : sum local = 1.1317289e-10, global = -8.3226432e-14, cumulative = -4.2112127e-12
+ExecutionTime = 4.64 s  ClockTime = 4 s
+
+Time = 35
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.0015598992, Final residual = 4.8404974e-11, No Iterations 20
+PETSc-bicg:  Solving for Uy, Initial residual = 0.0049214311, Final residual = 9.6971325e-11, No Iterations 24
+PETSc-bicg:  Solving for Uz, Initial residual = 0.0049214311, Final residual = 9.6971168e-11, No Iterations 24
+PETSc-cg:  Solving for p, Initial residual = 0.0055832153, Final residual = 3.7771276e-10, No Iterations 22
+PETSc-cg:  Solving for p, Initial residual = 0.00026427985, Final residual = 9.6208919e-10, No Iterations 15
+PETSc-cg:  Solving for p, Initial residual = 3.5566771e-05, Final residual = 8.8614442e-10, No Iterations 12
+time step continuity errors : sum local = 1.407452e-10, global = -9.6223816e-14, cumulative = -4.3074365e-12
+ExecutionTime = 4.74 s  ClockTime = 5 s
+
+Time = 36
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.0015655829, Final residual = 5.4484491e-11, No Iterations 21
+PETSc-bicg:  Solving for Uy, Initial residual = 0.0043935545, Final residual = 2.8476588e-11, No Iterations 26
+PETSc-bicg:  Solving for Uz, Initial residual = 0.0043935545, Final residual = 2.8476552e-11, No Iterations 26
+PETSc-cg:  Solving for p, Initial residual = 0.0049711775, Final residual = 5.9117507e-10, No Iterations 21
+PETSc-cg:  Solving for p, Initial residual = 0.00021835313, Final residual = 5.472339e-10, No Iterations 15
+PETSc-cg:  Solving for p, Initial residual = 2.9918475e-05, Final residual = 9.0521786e-10, No Iterations 12
+time step continuity errors : sum local = 1.491759e-10, global = 7.9597198e-14, cumulative = -4.2278393e-12
+ExecutionTime = 4.85 s  ClockTime = 5 s
+
+Time = 37
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.0014943211, Final residual = 5.5624829e-11, No Iterations 21
+PETSc-bicg:  Solving for Uy, Initial residual = 0.003832023, Final residual = 4.7991286e-11, No Iterations 25
+PETSc-bicg:  Solving for Uz, Initial residual = 0.003832023, Final residual = 4.7991214e-11, No Iterations 25
+PETSc-cg:  Solving for p, Initial residual = 0.004217442, Final residual = 4.5883779e-10, No Iterations 21
+PETSc-cg:  Solving for p, Initial residual = 0.00017619795, Final residual = 6.0444195e-10, No Iterations 15
+PETSc-cg:  Solving for p, Initial residual = 2.3730211e-05, Final residual = 9.4082884e-10, No Iterations 12
+time step continuity errors : sum local = 1.6172612e-10, global = 1.8366986e-13, cumulative = -4.0441694e-12
+ExecutionTime = 4.95 s  ClockTime = 5 s
+
+Time = 38
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.0013402688, Final residual = 9.2200913e-11, No Iterations 20
+PETSc-bicg:  Solving for Uy, Initial residual = 0.0033217182, Final residual = 8.345017e-11, No Iterations 23
+PETSc-bicg:  Solving for Uz, Initial residual = 0.0033217182, Final residual = 8.3450158e-11, No Iterations 23
+PETSc-cg:  Solving for p, Initial residual = 0.0035019515, Final residual = 5.1340219e-10, No Iterations 21
+PETSc-cg:  Solving for p, Initial residual = 0.00014188768, Final residual = 5.5981857e-10, No Iterations 15
+PETSc-cg:  Solving for p, Initial residual = 1.874073e-05, Final residual = 7.8226541e-10, No Iterations 12
+time step continuity errors : sum local = 1.3719715e-10, global = 1.5791869e-13, cumulative = -3.8862507e-12
+ExecutionTime = 5.05 s  ClockTime = 5 s
+
+Time = 39
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.0011794721, Final residual = 8.1095369e-11, No Iterations 20
+PETSc-bicg:  Solving for Uy, Initial residual = 0.0029370838, Final residual = 4.4451828e-11, No Iterations 24
+PETSc-bicg:  Solving for Uz, Initial residual = 0.0029370838, Final residual = 4.4451831e-11, No Iterations 24
+PETSc-cg:  Solving for p, Initial residual = 0.0029515475, Final residual = 4.0196056e-10, No Iterations 21
+PETSc-cg:  Solving for p, Initial residual = 0.00011840584, Final residual = 4.4560825e-10, No Iterations 15
+PETSc-cg:  Solving for p, Initial residual = 1.561269e-05, Final residual = 7.1966322e-10, No Iterations 11
+time step continuity errors : sum local = 1.2542695e-10, global = 1.8946949e-14, cumulative = -3.8673038e-12
+ExecutionTime = 5.15 s  ClockTime = 5 s
+
+Time = 40
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.0010771136, Final residual = 8.7187527e-11, No Iterations 19
+PETSc-bicg:  Solving for Uy, Initial residual = 0.0026280557, Final residual = 2.9490639e-11, No Iterations 23
+PETSc-bicg:  Solving for Uz, Initial residual = 0.0026280557, Final residual = 2.949064e-11, No Iterations 23
+PETSc-cg:  Solving for p, Initial residual = 0.002529189, Final residual = 6.1995932e-10, No Iterations 20
+PETSc-cg:  Solving for p, Initial residual = 0.0001037274, Final residual = 9.948153e-10, No Iterations 12
+PETSc-cg:  Solving for p, Initial residual = 1.3760528e-05, Final residual = 9.2790099e-10, No Iterations 10
+time step continuity errors : sum local = 1.583339e-10, global = -1.590337e-13, cumulative = -4.0263375e-12
+ExecutionTime = 5.25 s  ClockTime = 5 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.9653591 -0.12664052 -0.16800944) in cell 5124 at location (0.0625 0.27157525 0.32672851)
+    max(U) = (1.0298136 0.10592909 0.14600729) in cell 15361 at location (0.0625 -0.23489193 -0.27576658)
+    min(p) = 0 in cell 5056 at location (10 0.21875 0.21875)
+    max(p) = 4.3724276 in cell 5183 at location (0.0625 -0.30813252 0.37751533)
+
+surfaceFieldValue inletPhi write:
+    sum(inlet) of phi = -0.78036129
+
+surfaceFieldValue outletPhi write:
+    sum(outlet) of phi = 0.78036129
+
+Time = 41
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.0010245991, Final residual = 8.0017336e-11, No Iterations 19
+PETSc-bicg:  Solving for Uy, Initial residual = 0.0024066314, Final residual = 3.070144e-11, No Iterations 23
+PETSc-bicg:  Solving for Uz, Initial residual = 0.0024066314, Final residual = 3.0701482e-11, No Iterations 23
+PETSc-cg:  Solving for p, Initial residual = 0.0021408543, Final residual = 6.0291246e-10, No Iterations 20
+PETSc-cg:  Solving for p, Initial residual = 8.7878594e-05, Final residual = 6.5804175e-10, No Iterations 14
+PETSc-cg:  Solving for p, Initial residual = 1.1589975e-05, Final residual = 8.3839139e-10, No Iterations 11
+time step continuity errors : sum local = 1.4019e-10, global = -5.3483745e-14, cumulative = -4.0798212e-12
+ExecutionTime = 5.35 s  ClockTime = 5 s
+
+Time = 42
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.00099169986, Final residual = 8.0896846e-11, No Iterations 19
+PETSc-bicg:  Solving for Uy, Initial residual = 0.0022553435, Final residual = 6.7073091e-11, No Iterations 23
+PETSc-bicg:  Solving for Uz, Initial residual = 0.0022553435, Final residual = 6.7073265e-11, No Iterations 23
+PETSc-cg:  Solving for p, Initial residual = 0.0017891034, Final residual = 6.08207e-10, No Iterations 20
+PETSc-cg:  Solving for p, Initial residual = 7.3141218e-05, Final residual = 6.7714912e-10, No Iterations 14
+PETSc-cg:  Solving for p, Initial residual = 9.5324697e-06, Final residual = 7.9061229e-10, No Iterations 10
+time step continuity errors : sum local = 1.3101788e-10, global = -8.1911851e-14, cumulative = -4.1617331e-12
+ExecutionTime = 5.46 s  ClockTime = 5 s
+
+Time = 43
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.00096262014, Final residual = 8.5365645e-11, No Iterations 19
+PETSc-bicg:  Solving for Uy, Initial residual = 0.0021010023, Final residual = 7.982256e-11, No Iterations 22
+PETSc-bicg:  Solving for Uz, Initial residual = 0.0021010023, Final residual = 7.9822485e-11, No Iterations 22
+PETSc-cg:  Solving for p, Initial residual = 0.0015405878, Final residual = 4.6524539e-10, No Iterations 20
+PETSc-cg:  Solving for p, Initial residual = 6.1066744e-05, Final residual = 9.233533e-10, No Iterations 12
+PETSc-cg:  Solving for p, Initial residual = 7.9931566e-06, Final residual = 4.8691869e-10, No Iterations 10
+time step continuity errors : sum local = 8.0905867e-11, global = -2.4623436e-14, cumulative = -4.1863565e-12
+ExecutionTime = 5.55 s  ClockTime = 5 s
+
+Time = 44
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.00092204782, Final residual = 8.9000139e-11, No Iterations 19
+PETSc-bicg:  Solving for Uy, Initial residual = 0.0019303891, Final residual = 4.5606686e-11, No Iterations 22
+PETSc-bicg:  Solving for Uz, Initial residual = 0.0019303891, Final residual = 4.5606734e-11, No Iterations 22
+PETSc-cg:  Solving for p, Initial residual = 0.0013051949, Final residual = 8.275702e-10, No Iterations 19
+PETSc-cg:  Solving for p, Initial residual = 5.1184684e-05, Final residual = 8.613178e-10, No Iterations 13
+PETSc-cg:  Solving for p, Initial residual = 6.7252291e-06, Final residual = 6.640909e-10, No Iterations 11
+time step continuity errors : sum local = 1.1120103e-10, global = 9.2657872e-14, cumulative = -4.0936986e-12
+ExecutionTime = 5.65 s  ClockTime = 5 s
+
+Time = 45
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.0008645184, Final residual = 8.9415718e-11, No Iterations 19
+PETSc-bicg:  Solving for Uy, Initial residual = 0.0017627119, Final residual = 9.3891703e-11, No Iterations 21
+PETSc-bicg:  Solving for Uz, Initial residual = 0.0017627119, Final residual = 9.389273e-11, No Iterations 21
+PETSc-cg:  Solving for p, Initial residual = 0.0011082688, Final residual = 8.4093887e-10, No Iterations 19
+PETSc-cg:  Solving for p, Initial residual = 4.1864294e-05, Final residual = 7.395043e-10, No Iterations 13
+PETSc-cg:  Solving for p, Initial residual = 5.3871855e-06, Final residual = 5.6152026e-10, No Iterations 11
+time step continuity errors : sum local = 9.4566871e-11, global = 1.2309527e-13, cumulative = -3.9706034e-12
+ExecutionTime = 5.75 s  ClockTime = 6 s
+
+Time = 46
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.00079917254, Final residual = 8.6462494e-11, No Iterations 19
+PETSc-bicg:  Solving for Uy, Initial residual = 0.0016281958, Final residual = 8.817267e-11, No Iterations 20
+PETSc-bicg:  Solving for Uz, Initial residual = 0.0016281958, Final residual = 8.8172789e-11, No Iterations 20
+PETSc-cg:  Solving for p, Initial residual = 0.0009456417, Final residual = 7.1672536e-10, No Iterations 19
+PETSc-cg:  Solving for p, Initial residual = 3.4447384e-05, Final residual = 6.6243408e-10, No Iterations 13
+PETSc-cg:  Solving for p, Initial residual = 4.3756026e-06, Final residual = 7.7532219e-10, No Iterations 10
+time step continuity errors : sum local = 1.3062519e-10, global = 1.4585795e-13, cumulative = -3.8247454e-12
+ExecutionTime = 5.84 s  ClockTime = 6 s
+
+Time = 47
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.00074153672, Final residual = 8.2525724e-11, No Iterations 19
+PETSc-bicg:  Solving for Uy, Initial residual = 0.0015171086, Final residual = 7.5924586e-11, No Iterations 20
+PETSc-bicg:  Solving for Uz, Initial residual = 0.0015171086, Final residual = 7.5924551e-11, No Iterations 20
+PETSc-cg:  Solving for p, Initial residual = 0.00081820222, Final residual = 5.134049e-10, No Iterations 19
+PETSc-cg:  Solving for p, Initial residual = 2.927937e-05, Final residual = 5.0693157e-10, No Iterations 13
+PETSc-cg:  Solving for p, Initial residual = 3.7580202e-06, Final residual = 6.2131233e-10, No Iterations 9
+time step continuity errors : sum local = 1.0425812e-10, global = -9.3599983e-14, cumulative = -3.9183454e-12
+ExecutionTime = 5.94 s  ClockTime = 6 s
+
+Time = 48
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.00069845131, Final residual = 7.9318891e-11, No Iterations 19
+PETSc-bicg:  Solving for Uy, Initial residual = 0.001420554, Final residual = 6.2035622e-11, No Iterations 20
+PETSc-bicg:  Solving for Uz, Initial residual = 0.001420554, Final residual = 6.2035616e-11, No Iterations 20
+PETSc-cg:  Solving for p, Initial residual = 0.00070627177, Final residual = 4.3893564e-10, No Iterations 19
+PETSc-cg:  Solving for p, Initial residual = 2.4678121e-05, Final residual = 4.7454929e-10, No Iterations 11
+PETSc-cg:  Solving for p, Initial residual = 3.2173057e-06, Final residual = 4.2187819e-10, No Iterations 9
+time step continuity errors : sum local = 7.0417169e-11, global = -1.0677755e-13, cumulative = -4.025123e-12
+ExecutionTime = 6.04 s  ClockTime = 6 s
+
+Time = 49
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.000665102, Final residual = 7.6811225e-11, No Iterations 19
+PETSc-bicg:  Solving for Uy, Initial residual = 0.0013408276, Final residual = 8.7665012e-11, No Iterations 21
+PETSc-bicg:  Solving for Uz, Initial residual = 0.0013408276, Final residual = 8.7665288e-11, No Iterations 21
+PETSc-cg:  Solving for p, Initial residual = 0.00059798676, Final residual = 4.6492106e-10, No Iterations 19
+PETSc-cg:  Solving for p, Initial residual = 2.0553704e-05, Final residual = 9.0167771e-10, No Iterations 11
+PETSc-cg:  Solving for p, Initial residual = 2.6645842e-06, Final residual = 4.3138975e-10, No Iterations 9
+time step continuity errors : sum local = 7.1734537e-11, global = -9.5072887e-14, cumulative = -4.1201958e-12
+ExecutionTime = 6.13 s  ClockTime = 6 s
+
+Time = 50
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.00063535224, Final residual = 7.4974761e-11, No Iterations 19
+PETSc-bicg:  Solving for Uy, Initial residual = 0.0012614919, Final residual = 6.1981319e-11, No Iterations 21
+PETSc-bicg:  Solving for Uz, Initial residual = 0.0012614919, Final residual = 6.1981119e-11, No Iterations 21
+PETSc-cg:  Solving for p, Initial residual = 0.00051089144, Final residual = 4.1510344e-10, No Iterations 19
+PETSc-cg:  Solving for p, Initial residual = 1.7368652e-05, Final residual = 5.2720473e-10, No Iterations 11
+PETSc-cg:  Solving for p, Initial residual = 2.2518017e-06, Final residual = 8.1503902e-10, No Iterations 8
+time step continuity errors : sum local = 1.3537065e-10, global = -6.2320604e-14, cumulative = -4.1825165e-12
+ExecutionTime = 6.23 s  ClockTime = 6 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.96536061 -0.12664053 -0.16800871) in cell 5124 at location (0.0625 0.27157525 0.32672851)
+    max(U) = (1.0298172 0.10592988 0.14600579) in cell 15361 at location (0.0625 -0.23489193 -0.27576658)
+    min(p) = 0 in cell 5056 at location (10 0.21875 0.21875)
+    max(p) = 4.297471 in cell 20487 at location (0.0625 -0.37751533 0.30813252)
+
+surfaceFieldValue inletPhi write:
+    sum(inlet) of phi = -0.78036129
+
+surfaceFieldValue outletPhi write:
+    sum(outlet) of phi = 0.78036129
+
+Time = 51
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.00060508564, Final residual = 7.3654995e-11, No Iterations 19
+PETSc-bicg:  Solving for Uy, Initial residual = 0.0011838669, Final residual = 2.6240214e-11, No Iterations 21
+PETSc-bicg:  Solving for Uz, Initial residual = 0.0011838669, Final residual = 2.6240219e-11, No Iterations 21
+PETSc-cg:  Solving for p, Initial residual = 0.00043604942, Final residual = 4.2639052e-10, No Iterations 19
+PETSc-cg:  Solving for p, Initial residual = 1.462916e-05, Final residual = 9.7345972e-10, No Iterations 11
+PETSc-cg:  Solving for p, Initial residual = 1.9242987e-06, Final residual = 9.5125373e-10, No Iterations 8
+time step continuity errors : sum local = 1.5809032e-10, global = 2.5747815e-14, cumulative = -4.1567686e-12
+ExecutionTime = 6.32 s  ClockTime = 6 s
+
+Time = 52
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.00057277002, Final residual = 7.2578222e-11, No Iterations 19
+PETSc-bicg:  Solving for Uy, Initial residual = 0.0011139757, Final residual = 1.9507833e-11, No Iterations 21
+PETSc-bicg:  Solving for Uz, Initial residual = 0.0011139757, Final residual = 1.9507833e-11, No Iterations 21
+PETSc-cg:  Solving for p, Initial residual = 0.00037792027, Final residual = 9.8897906e-10, No Iterations 18
+PETSc-cg:  Solving for p, Initial residual = 1.2265841e-05, Final residual = 5.4535578e-10, No Iterations 12
+PETSc-cg:  Solving for p, Initial residual = 1.596173e-06, Final residual = 6.9756352e-10, No Iterations 9
+time step continuity errors : sum local = 1.1603071e-10, global = 4.9282901e-14, cumulative = -4.1074857e-12
+ExecutionTime = 6.42 s  ClockTime = 6 s
+
+Time = 53
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.00053895886, Final residual = 7.1613746e-11, No Iterations 19
+PETSc-bicg:  Solving for Uy, Initial residual = 0.0010525736, Final residual = 7.7887508e-11, No Iterations 19
+PETSc-bicg:  Solving for Uz, Initial residual = 0.0010525736, Final residual = 7.7887037e-11, No Iterations 19
+PETSc-cg:  Solving for p, Initial residual = 0.00033415593, Final residual = 9.035848e-10, No Iterations 18
+PETSc-cg:  Solving for p, Initial residual = 1.0402913e-05, Final residual = 4.6383107e-10, No Iterations 12
+PETSc-cg:  Solving for p, Initial residual = 1.3257918e-06, Final residual = 6.5574419e-10, No Iterations 9
+time step continuity errors : sum local = 1.0907931e-10, global = 6.661094e-14, cumulative = -4.0408748e-12
+ExecutionTime = 6.51 s  ClockTime = 6 s
+
+Time = 54
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.00050659397, Final residual = 7.0870685e-11, No Iterations 19
+PETSc-bicg:  Solving for Uy, Initial residual = 0.0010006562, Final residual = 6.7177117e-11, No Iterations 19
+PETSc-bicg:  Solving for Uz, Initial residual = 0.0010006562, Final residual = 6.7176745e-11, No Iterations 19
+PETSc-cg:  Solving for p, Initial residual = 0.00029897771, Final residual = 8.6939807e-10, No Iterations 18
+PETSc-cg:  Solving for p, Initial residual = 8.9246823e-06, Final residual = 9.4955293e-10, No Iterations 11
+PETSc-cg:  Solving for p, Initial residual = 1.1330591e-06, Final residual = 9.2148286e-10, No Iterations 8
+time step continuity errors : sum local = 1.5312986e-10, global = 1.9656355e-13, cumulative = -3.8443113e-12
+ExecutionTime = 6.6 s  ClockTime = 6 s
+
+Time = 55
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.00047785384, Final residual = 7.0136468e-11, No Iterations 19
+PETSc-bicg:  Solving for Uy, Initial residual = 0.0009549129, Final residual = 6.421917e-11, No Iterations 19
+PETSc-bicg:  Solving for Uz, Initial residual = 0.00095491293, Final residual = 6.4219099e-11, No Iterations 19
+PETSc-cg:  Solving for p, Initial residual = 0.00026539613, Final residual = 8.78397e-10, No Iterations 18
+PETSc-cg:  Solving for p, Initial residual = 7.6205832e-06, Final residual = 8.2148976e-10, No Iterations 11
+PETSc-cg:  Solving for p, Initial residual = 9.9516972e-07, Final residual = 6.6155981e-10, No Iterations 8
+time step continuity errors : sum local = 1.0976526e-10, global = 1.2824471e-13, cumulative = -3.7160665e-12
+ExecutionTime = 6.69 s  ClockTime = 7 s
+
+Time = 56
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.00045247596, Final residual = 6.910808e-11, No Iterations 19
+PETSc-bicg:  Solving for Uy, Initial residual = 0.00091187129, Final residual = 6.8395782e-11, No Iterations 19
+PETSc-bicg:  Solving for Uz, Initial residual = 0.0009118713, Final residual = 6.8395645e-11, No Iterations 19
+PETSc-cg:  Solving for p, Initial residual = 0.00023391106, Final residual = 8.5954801e-10, No Iterations 18
+PETSc-cg:  Solving for p, Initial residual = 6.6673244e-06, Final residual = 6.4189004e-10, No Iterations 11
+PETSc-cg:  Solving for p, Initial residual = 8.9814028e-07, Final residual = 5.0858685e-10, No Iterations 8
+time step continuity errors : sum local = 8.4261801e-11, global = 8.48911e-14, cumulative = -3.6311754e-12
+ExecutionTime = 6.79 s  ClockTime = 7 s
+
+Time = 57
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.0004292647, Final residual = 6.7753837e-11, No Iterations 19
+PETSc-bicg:  Solving for Uy, Initial residual = 0.00086641612, Final residual = 6.7799061e-11, No Iterations 19
+PETSc-bicg:  Solving for Uz, Initial residual = 0.00086641611, Final residual = 6.7798898e-11, No Iterations 19
+PETSc-cg:  Solving for p, Initial residual = 0.00020854032, Final residual = 8.1521084e-10, No Iterations 18
+PETSc-cg:  Solving for p, Initial residual = 5.98447e-06, Final residual = 7.8176849e-10, No Iterations 10
+PETSc-cg:  Solving for p, Initial residual = 8.2946247e-07, Final residual = 9.6289948e-10, No Iterations 7
+time step continuity errors : sum local = 1.5937967e-10, global = -2.9633425e-13, cumulative = -3.9275097e-12
+ExecutionTime = 6.88 s  ClockTime = 7 s
+
+Time = 58
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.00040719323, Final residual = 6.6340635e-11, No Iterations 19
+PETSc-bicg:  Solving for Uy, Initial residual = 0.00082009049, Final residual = 6.7610958e-11, No Iterations 19
+PETSc-bicg:  Solving for Uz, Initial residual = 0.00082009048, Final residual = 6.7611027e-11, No Iterations 19
+PETSc-cg:  Solving for p, Initial residual = 0.00018336029, Final residual = 7.7460366e-10, No Iterations 18
+PETSc-cg:  Solving for p, Initial residual = 5.2979957e-06, Final residual = 8.1260841e-10, No Iterations 10
+PETSc-cg:  Solving for p, Initial residual = 7.4629865e-07, Final residual = 9.0097378e-10, No Iterations 7
+time step continuity errors : sum local = 1.4906111e-10, global = -2.7177674e-13, cumulative = -4.1992864e-12
+ExecutionTime = 6.97 s  ClockTime = 7 s
+
+Time = 59
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.00038570114, Final residual = 6.5218974e-11, No Iterations 19
+PETSc-bicg:  Solving for Uy, Initial residual = 0.00077607534, Final residual = 6.063363e-11, No Iterations 19
+PETSc-bicg:  Solving for Uz, Initial residual = 0.00077607533, Final residual = 6.0633817e-11, No Iterations 19
+PETSc-cg:  Solving for p, Initial residual = 0.00016403474, Final residual = 7.2864838e-10, No Iterations 18
+PETSc-cg:  Solving for p, Initial residual = 4.6151496e-06, Final residual = 9.5670759e-10, No Iterations 10
+PETSc-cg:  Solving for p, Initial residual = 6.5283952e-07, Final residual = 8.4904557e-10, No Iterations 7
+time step continuity errors : sum local = 1.4043623e-10, global = -2.5236609e-13, cumulative = -4.4516525e-12
+ExecutionTime = 7.06 s  ClockTime = 7 s
+
+Time = 60
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.00036471934, Final residual = 6.4621812e-11, No Iterations 19
+PETSc-bicg:  Solving for Uy, Initial residual = 0.00073685592, Final residual = 4.8665818e-11, No Iterations 19
+PETSc-bicg:  Solving for Uz, Initial residual = 0.00073685592, Final residual = 4.8666011e-11, No Iterations 19
+PETSc-cg:  Solving for p, Initial residual = 0.00015104752, Final residual = 6.7397773e-10, No Iterations 18
+PETSc-cg:  Solving for p, Initial residual = 4.0251707e-06, Final residual = 9.8591363e-10, No Iterations 10
+PETSc-cg:  Solving for p, Initial residual = 5.6084168e-07, Final residual = 8.0895948e-10, No Iterations 7
+time step continuity errors : sum local = 1.3376578e-10, global = -2.3703691e-13, cumulative = -4.6886894e-12
+ExecutionTime = 7.16 s  ClockTime = 7 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.96536088 -0.12664053 -0.16800868) in cell 5124 at location (0.0625 0.27157525 0.32672851)
+    max(U) = (1.0298176 0.10592975 0.14600573) in cell 15361 at location (0.0625 -0.23489193 -0.27576658)
+    min(p) = 0 in cell 5056 at location (10 0.21875 0.21875)
+    max(p) = 4.280426 in cell 10303 at location (0.0625 0.37751533 0.30813252)
+
+surfaceFieldValue inletPhi write:
+    sum(inlet) of phi = -0.78036129
+
+surfaceFieldValue outletPhi write:
+    sum(outlet) of phi = 0.78036129
+
+Time = 61
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.00034456379, Final residual = 6.4548416e-11, No Iterations 19
+PETSc-bicg:  Solving for Uy, Initial residual = 0.00070413197, Final residual = 4.2681449e-11, No Iterations 19
+PETSc-bicg:  Solving for Uz, Initial residual = 0.00070413197, Final residual = 4.2681529e-11, No Iterations 19
+PETSc-cg:  Solving for p, Initial residual = 0.0001378071, Final residual = 6.2746469e-10, No Iterations 18
+PETSc-cg:  Solving for p, Initial residual = 3.514498e-06, Final residual = 9.0776965e-10, No Iterations 10
+PETSc-cg:  Solving for p, Initial residual = 4.7605261e-07, Final residual = 7.4485844e-10, No Iterations 7
+time step continuity errors : sum local = 1.2310643e-10, global = -2.2043564e-13, cumulative = -4.9091251e-12
+ExecutionTime = 7.25 s  ClockTime = 7 s
+
+Time = 62
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.00032566773, Final residual = 6.4734657e-11, No Iterations 19
+PETSc-bicg:  Solving for Uy, Initial residual = 0.00067475149, Final residual = 4.0156879e-11, No Iterations 19
+PETSc-bicg:  Solving for Uz, Initial residual = 0.00067475149, Final residual = 4.0156792e-11, No Iterations 19
+PETSc-cg:  Solving for p, Initial residual = 0.00012684314, Final residual = 5.9372999e-10, No Iterations 18
+PETSc-cg:  Solving for p, Initial residual = 3.1392877e-06, Final residual = 8.3183228e-10, No Iterations 10
+PETSc-cg:  Solving for p, Initial residual = 4.2254837e-07, Final residual = 6.4445413e-10, No Iterations 7
+time step continuity errors : sum local = 1.0644399e-10, global = -2.0334155e-13, cumulative = -5.1124666e-12
+ExecutionTime = 7.35 s  ClockTime = 7 s
+
+Time = 63
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.00030811275, Final residual = 6.4858557e-11, No Iterations 19
+PETSc-bicg:  Solving for Uy, Initial residual = 0.00064568411, Final residual = 4.0116082e-11, No Iterations 19
+PETSc-bicg:  Solving for Uz, Initial residual = 0.0006456841, Final residual = 4.0115888e-11, No Iterations 19
+PETSc-cg:  Solving for p, Initial residual = 0.00011678137, Final residual = 5.6408737e-10, No Iterations 18
+PETSc-cg:  Solving for p, Initial residual = 2.9590364e-06, Final residual = 7.4635021e-10, No Iterations 10
+PETSc-cg:  Solving for p, Initial residual = 4.1734184e-07, Final residual = 5.7226185e-10, No Iterations 7
+time step continuity errors : sum local = 9.4457832e-11, global = -1.8813905e-13, cumulative = -5.3006057e-12
+ExecutionTime = 7.44 s  ClockTime = 7 s
+
+Time = 64
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.00029172517, Final residual = 6.4778162e-11, No Iterations 19
+PETSc-bicg:  Solving for Uy, Initial residual = 0.00061622951, Final residual = 4.1958863e-11, No Iterations 19
+PETSc-bicg:  Solving for Uz, Initial residual = 0.0006162295, Final residual = 4.1958746e-11, No Iterations 19
+PETSc-cg:  Solving for p, Initial residual = 0.00010774006, Final residual = 5.3192228e-10, No Iterations 18
+PETSc-cg:  Solving for p, Initial residual = 2.8348281e-06, Final residual = 9.7475991e-10, No Iterations 9
+PETSc-cg:  Solving for p, Initial residual = 4.1478196e-07, Final residual = 5.7614935e-10, No Iterations 7
+time step continuity errors : sum local = 9.504604e-11, global = -1.712466e-13, cumulative = -5.4718523e-12
+ExecutionTime = 7.54 s  ClockTime = 7 s
+
+Time = 65
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.00027626611, Final residual = 6.4611046e-11, No Iterations 19
+PETSc-bicg:  Solving for Uy, Initial residual = 0.0005869143, Final residual = 4.3832798e-11, No Iterations 19
+PETSc-bicg:  Solving for Uz, Initial residual = 0.0005869143, Final residual = 4.3832882e-11, No Iterations 19
+PETSc-cg:  Solving for p, Initial residual = 9.9720511e-05, Final residual = 4.9728582e-10, No Iterations 18
+PETSc-cg:  Solving for p, Initial residual = 2.6865948e-06, Final residual = 7.731638e-10, No Iterations 9
+PETSc-cg:  Solving for p, Initial residual = 3.9736257e-07, Final residual = 5.265517e-10, No Iterations 7
+time step continuity errors : sum local = 8.6825602e-11, global = -1.6238115e-13, cumulative = -5.6342334e-12
+ExecutionTime = 7.63 s  ClockTime = 7 s
+
+Time = 66
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.00026154638, Final residual = 6.4636338e-11, No Iterations 19
+PETSc-bicg:  Solving for Uy, Initial residual = 0.0005589311, Final residual = 4.1353865e-11, No Iterations 19
+PETSc-bicg:  Solving for Uz, Initial residual = 0.00055893111, Final residual = 4.1354006e-11, No Iterations 19
+PETSc-cg:  Solving for p, Initial residual = 9.3145077e-05, Final residual = 4.6460987e-10, No Iterations 18
+PETSc-cg:  Solving for p, Initial residual = 2.4840896e-06, Final residual = 6.6571327e-10, No Iterations 9
+PETSc-cg:  Solving for p, Initial residual = 3.6902438e-07, Final residual = 9.6393719e-10, No Iterations 6
+time step continuity errors : sum local = 1.5889279e-10, global = 3.1659284e-14, cumulative = -5.6025741e-12
+ExecutionTime = 7.71 s  ClockTime = 8 s
+
+Time = 67
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.00024748644, Final residual = 9.8777696e-11, No Iterations 17
+PETSc-bicg:  Solving for Uy, Initial residual = 0.00053264516, Final residual = 3.6126718e-11, No Iterations 19
+PETSc-bicg:  Solving for Uz, Initial residual = 0.00053264518, Final residual = 3.6126883e-11, No Iterations 19
+PETSc-cg:  Solving for p, Initial residual = 8.7156198e-05, Final residual = 4.3415113e-10, No Iterations 18
+PETSc-cg:  Solving for p, Initial residual = 2.2459429e-06, Final residual = 5.8705136e-10, No Iterations 9
+PETSc-cg:  Solving for p, Initial residual = 3.3337733e-07, Final residual = 8.1904154e-10, No Iterations 6
+time step continuity errors : sum local = 1.3496492e-10, global = 1.0257596e-14, cumulative = -5.5923166e-12
+ExecutionTime = 7.8 s  ClockTime = 8 s
+
+Time = 68
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.00023408011, Final residual = 8.4493158e-11, No Iterations 17
+PETSc-bicg:  Solving for Uy, Initial residual = 0.00050858446, Final residual = 3.223388e-11, No Iterations 19
+PETSc-bicg:  Solving for Uz, Initial residual = 0.00050858446, Final residual = 3.2234004e-11, No Iterations 19
+PETSc-cg:  Solving for p, Initial residual = 8.1024719e-05, Final residual = 4.0557693e-10, No Iterations 18
+PETSc-cg:  Solving for p, Initial residual = 2.0117943e-06, Final residual = 9.6601276e-10, No Iterations 8
+PETSc-cg:  Solving for p, Initial residual = 2.9511407e-07, Final residual = 7.2873611e-10, No Iterations 6
+time step continuity errors : sum local = 1.2004364e-10, global = -5.0240425e-15, cumulative = -5.5973406e-12
+ExecutionTime = 7.89 s  ClockTime = 8 s
+
+Time = 69
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.00022138664, Final residual = 7.4450348e-11, No Iterations 17
+PETSc-bicg:  Solving for Uy, Initial residual = 0.00048654857, Final residual = 3.0080874e-11, No Iterations 19
+PETSc-bicg:  Solving for Uz, Initial residual = 0.00048654856, Final residual = 3.0080944e-11, No Iterations 19
+PETSc-cg:  Solving for p, Initial residual = 7.6441625e-05, Final residual = 9.5333881e-10, No Iterations 17
+PETSc-cg:  Solving for p, Initial residual = 1.8317278e-06, Final residual = 8.5140111e-10, No Iterations 8
+PETSc-cg:  Solving for p, Initial residual = 2.6266587e-07, Final residual = 6.5520366e-10, No Iterations 6
+time step continuity errors : sum local = 1.0789192e-10, global = -1.9908013e-14, cumulative = -5.6172486e-12
+ExecutionTime = 7.98 s  ClockTime = 8 s
+
+Time = 70
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.00020940598, Final residual = 6.7001922e-11, No Iterations 17
+PETSc-bicg:  Solving for Uy, Initial residual = 0.00046566156, Final residual = 2.9291767e-11, No Iterations 19
+PETSc-bicg:  Solving for Uz, Initial residual = 0.00046566155, Final residual = 2.9291794e-11, No Iterations 19
+PETSc-cg:  Solving for p, Initial residual = 7.2068265e-05, Final residual = 8.8720575e-10, No Iterations 17
+PETSc-cg:  Solving for p, Initial residual = 1.7711987e-06, Final residual = 7.7639473e-10, No Iterations 8
+PETSc-cg:  Solving for p, Initial residual = 2.5731656e-07, Final residual = 6.1029205e-10, No Iterations 6
+time step continuity errors : sum local = 1.0045995e-10, global = -3.3317767e-14, cumulative = -5.6505664e-12
+ExecutionTime = 8.07 s  ClockTime = 8 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.96536083 -0.12664052 -0.16800869) in cell 5124 at location (0.0625 0.27157525 0.32672851)
+    max(U) = (1.0298176 0.10592975 0.14600574) in cell 15361 at location (0.0625 -0.23489193 -0.27576658)
+    min(p) = 0 in cell 5056 at location (10 0.21875 0.21875)
+    max(p) = 4.2702767 in cell 15367 at location (0.0625 -0.30813252 -0.37751533)
+
+surfaceFieldValue inletPhi write:
+    sum(inlet) of phi = -0.78036129
+
+surfaceFieldValue outletPhi write:
+    sum(outlet) of phi = 0.78036129
+
+Time = 71
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.00019811638, Final residual = 6.1354553e-11, No Iterations 17
+PETSc-bicg:  Solving for Uy, Initial residual = 0.00044535164, Final residual = 2.9646337e-11, No Iterations 19
+PETSc-bicg:  Solving for Uz, Initial residual = 0.00044535163, Final residual = 2.9646375e-11, No Iterations 19
+PETSc-cg:  Solving for p, Initial residual = 6.8018197e-05, Final residual = 8.1861191e-10, No Iterations 17
+PETSc-cg:  Solving for p, Initial residual = 1.7247821e-06, Final residual = 7.2016105e-10, No Iterations 8
+PETSc-cg:  Solving for p, Initial residual = 2.5493982e-07, Final residual = 5.7599778e-10, No Iterations 6
+time step continuity errors : sum local = 9.4782509e-11, global = -4.669766e-14, cumulative = -5.697264e-12
+ExecutionTime = 8.16 s  ClockTime = 8 s
+
+Time = 72
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.00018744684, Final residual = 5.7065555e-11, No Iterations 17
+PETSc-bicg:  Solving for Uy, Initial residual = 0.00042549353, Final residual = 2.9990171e-11, No Iterations 19
+PETSc-bicg:  Solving for Uz, Initial residual = 0.00042549353, Final residual = 2.9990237e-11, No Iterations 19
+PETSc-cg:  Solving for p, Initial residual = 6.4170294e-05, Final residual = 7.4823201e-10, No Iterations 17
+PETSc-cg:  Solving for p, Initial residual = 1.649091e-06, Final residual = 6.9055819e-10, No Iterations 8
+PETSc-cg:  Solving for p, Initial residual = 2.4674168e-07, Final residual = 5.4475858e-10, No Iterations 6
+time step continuity errors : sum local = 8.9614599e-11, global = -5.7176066e-14, cumulative = -5.7544401e-12
+ExecutionTime = 8.25 s  ClockTime = 8 s
+
+Time = 73
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.00017733625, Final residual = 9.9510424e-11, No Iterations 16
+PETSc-bicg:  Solving for Uy, Initial residual = 0.0004064334, Final residual = 2.9141817e-11, No Iterations 19
+PETSc-bicg:  Solving for Uz, Initial residual = 0.0004064334, Final residual = 2.9141909e-11, No Iterations 19
+PETSc-cg:  Solving for p, Initial residual = 6.0343961e-05, Final residual = 6.8178594e-10, No Iterations 17
+PETSc-cg:  Solving for p, Initial residual = 1.5526723e-06, Final residual = 6.8447842e-10, No Iterations 8
+PETSc-cg:  Solving for p, Initial residual = 2.3307304e-07, Final residual = 5.1441397e-10, No Iterations 6
+time step continuity errors : sum local = 8.4600061e-11, global = -6.4437528e-14, cumulative = -5.8188776e-12
+ExecutionTime = 8.34 s  ClockTime = 8 s
+
+Time = 74
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.00016773429, Final residual = 9.3428431e-11, No Iterations 16
+PETSc-bicg:  Solving for Uy, Initial residual = 0.00038816875, Final residual = 2.7289149e-11, No Iterations 19
+PETSc-bicg:  Solving for Uz, Initial residual = 0.00038816874, Final residual = 2.7289233e-11, No Iterations 19
+PETSc-cg:  Solving for p, Initial residual = 5.6814482e-05, Final residual = 6.2280693e-10, No Iterations 17
+PETSc-cg:  Solving for p, Initial residual = 1.4428582e-06, Final residual = 6.7958686e-10, No Iterations 8
+PETSc-cg:  Solving for p, Initial residual = 2.1637534e-07, Final residual = 4.8000629e-10, No Iterations 6
+time step continuity errors : sum local = 7.8921707e-11, global = -7.1160176e-14, cumulative = -5.8900378e-12
+ExecutionTime = 8.43 s  ClockTime = 8 s
+
+Time = 75
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.00015861798, Final residual = 8.8165e-11, No Iterations 16
+PETSc-bicg:  Solving for Uy, Initial residual = 0.00037092253, Final residual = 2.5532164e-11, No Iterations 19
+PETSc-bicg:  Solving for Uz, Initial residual = 0.00037092253, Final residual = 2.5532221e-11, No Iterations 19
+PETSc-cg:  Solving for p, Initial residual = 5.3526044e-05, Final residual = 8.6922344e-10, No Iterations 15
+PETSc-cg:  Solving for p, Initial residual = 1.3363143e-06, Final residual = 6.8987434e-10, No Iterations 8
+PETSc-cg:  Solving for p, Initial residual = 1.9896696e-07, Final residual = 4.4676245e-10, No Iterations 6
+time step continuity errors : sum local = 7.3438508e-11, global = -7.869269e-14, cumulative = -5.9687305e-12
+ExecutionTime = 8.52 s  ClockTime = 8 s
+
+Time = 76
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.00014997203, Final residual = 8.3576385e-11, No Iterations 16
+PETSc-bicg:  Solving for Uy, Initial residual = 0.00035459203, Final residual = 2.4454763e-11, No Iterations 19
+PETSc-bicg:  Solving for Uz, Initial residual = 0.00035459203, Final residual = 2.4454786e-11, No Iterations 19
+PETSc-cg:  Solving for p, Initial residual = 5.0793834e-05, Final residual = 5.1983884e-10, No Iterations 17
+PETSc-cg:  Solving for p, Initial residual = 1.2458201e-06, Final residual = 6.4526733e-10, No Iterations 8
+PETSc-cg:  Solving for p, Initial residual = 1.8317327e-07, Final residual = 4.2142671e-10, No Iterations 6
+time step continuity errors : sum local = 6.9257613e-11, global = -8.2319893e-14, cumulative = -6.0510504e-12
+ExecutionTime = 8.61 s  ClockTime = 8 s
+
+Time = 77
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.00014178763, Final residual = 7.9550996e-11, No Iterations 16
+PETSc-bicg:  Solving for Uy, Initial residual = 0.00033922941, Final residual = 2.4031351e-11, No Iterations 19
+PETSc-bicg:  Solving for Uz, Initial residual = 0.00033922941, Final residual = 2.4031347e-11, No Iterations 19
+PETSc-cg:  Solving for p, Initial residual = 4.8246265e-05, Final residual = 4.7108856e-10, No Iterations 17
+PETSc-cg:  Solving for p, Initial residual = 1.1940974e-06, Final residual = 6.2699863e-10, No Iterations 8
+PETSc-cg:  Solving for p, Initial residual = 1.756306e-07, Final residual = 9.7668054e-10, No Iterations 5
+time step continuity errors : sum local = 1.6047229e-10, global = -5.9693595e-13, cumulative = -6.6479863e-12
+ExecutionTime = 8.7 s  ClockTime = 9 s
+
+Time = 78
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.00013404386, Final residual = 7.600736e-11, No Iterations 16
+PETSc-bicg:  Solving for Uy, Initial residual = 0.00032455334, Final residual = 2.4088114e-11, No Iterations 19
+PETSc-bicg:  Solving for Uz, Initial residual = 0.00032455332, Final residual = 2.4088156e-11, No Iterations 19
+PETSc-cg:  Solving for p, Initial residual = 4.5746718e-05, Final residual = 4.2168356e-10, No Iterations 17
+PETSc-cg:  Solving for p, Initial residual = 1.1467807e-06, Final residual = 6.1455669e-10, No Iterations 8
+PETSc-cg:  Solving for p, Initial residual = 1.702781e-07, Final residual = 9.4109479e-10, No Iterations 5
+time step continuity errors : sum local = 1.5459221e-10, global = -5.8235088e-13, cumulative = -7.2303372e-12
+ExecutionTime = 8.78 s  ClockTime = 9 s
+
+Time = 79
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.00012671727, Final residual = 7.2840104e-11, No Iterations 16
+PETSc-bicg:  Solving for Uy, Initial residual = 0.0003104907, Final residual = 2.4160676e-11, No Iterations 19
+PETSc-bicg:  Solving for Uz, Initial residual = 0.00031049068, Final residual = 2.4160752e-11, No Iterations 19
+PETSc-cg:  Solving for p, Initial residual = 4.3373344e-05, Final residual = 3.7210486e-10, No Iterations 17
+PETSc-cg:  Solving for p, Initial residual = 1.0934233e-06, Final residual = 6.0785415e-10, No Iterations 8
+PETSc-cg:  Solving for p, Initial residual = 1.6387528e-07, Final residual = 8.9882438e-10, No Iterations 5
+time step continuity errors : sum local = 1.4761874e-10, global = -5.6543699e-13, cumulative = -7.7957742e-12
+ExecutionTime = 8.87 s  ClockTime = 9 s
+
+Time = 80
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.00011977557, Final residual = 6.9999986e-11, No Iterations 16
+PETSc-bicg:  Solving for Uy, Initial residual = 0.00029695903, Final residual = 2.3881578e-11, No Iterations 19
+PETSc-bicg:  Solving for Uz, Initial residual = 0.00029695903, Final residual = 2.3881681e-11, No Iterations 19
+PETSc-cg:  Solving for p, Initial residual = 4.0960659e-05, Final residual = 8.9908029e-10, No Iterations 16
+PETSc-cg:  Solving for p, Initial residual = 1.0364775e-06, Final residual = 6.061857e-10, No Iterations 8
+PETSc-cg:  Solving for p, Initial residual = 1.5590791e-07, Final residual = 8.5310828e-10, No Iterations 5
+time step continuity errors : sum local = 1.4008467e-10, global = -5.5036626e-13, cumulative = -8.3461405e-12
+ExecutionTime = 8.96 s  ClockTime = 9 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.96536084 -0.12664052 -0.16800869) in cell 5124 at location (0.0625 0.27157525 0.32672851)
+    max(U) = (1.0298176 0.10592975 0.14600574) in cell 15361 at location (0.0625 -0.23489193 -0.27576658)
+    min(p) = 0 in cell 5056 at location (10 0.21875 0.21875)
+    max(p) = 4.2646987 in cell 20487 at location (0.0625 -0.37751533 0.30813252)
+
+surfaceFieldValue inletPhi write:
+    sum(inlet) of phi = -0.78036129
+
+surfaceFieldValue outletPhi write:
+    sum(outlet) of phi = 0.78036129
+
+Time = 81
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.00011319784, Final residual = 6.7488251e-11, No Iterations 16
+PETSc-bicg:  Solving for Uy, Initial residual = 0.00028404924, Final residual = 2.3227904e-11, No Iterations 19
+PETSc-bicg:  Solving for Uz, Initial residual = 0.00028404925, Final residual = 2.3228012e-11, No Iterations 19
+PETSc-cg:  Solving for p, Initial residual = 3.8804134e-05, Final residual = 7.9420645e-10, No Iterations 16
+PETSc-cg:  Solving for p, Initial residual = 9.7818474e-07, Final residual = 6.0560814e-10, No Iterations 8
+PETSc-cg:  Solving for p, Initial residual = 1.4695437e-07, Final residual = 8.1111031e-10, No Iterations 5
+time step continuity errors : sum local = 1.3316566e-10, global = -5.3720487e-13, cumulative = -8.8833453e-12
+ExecutionTime = 9.05 s  ClockTime = 9 s
+
+Time = 82
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.0001069597, Final residual = 6.52863e-11, No Iterations 16
+PETSc-bicg:  Solving for Uy, Initial residual = 0.00027169159, Final residual = 2.2560815e-11, No Iterations 19
+PETSc-bicg:  Solving for Uz, Initial residual = 0.0002716916, Final residual = 2.2560884e-11, No Iterations 19
+PETSc-cg:  Solving for p, Initial residual = 3.6735987e-05, Final residual = 7.151878e-10, No Iterations 16
+PETSc-cg:  Solving for p, Initial residual = 9.2175798e-07, Final residual = 6.01406e-10, No Iterations 8
+PETSc-cg:  Solving for p, Initial residual = 1.3791977e-07, Final residual = 7.730998e-10, No Iterations 5
+time step continuity errors : sum local = 1.2690488e-10, global = -5.2393758e-13, cumulative = -9.4072829e-12
+ExecutionTime = 9.13 s  ClockTime = 9 s
+
+Time = 83
+
+PETSc-bicg:  Solving for Ux, Initial residual = 0.00010105009, Final residual = 6.3393823e-11, No Iterations 16
+PETSc-bicg:  Solving for Uy, Initial residual = 0.00025991935, Final residual = 2.2145615e-11, No Iterations 19
+PETSc-bicg:  Solving for Uz, Initial residual = 0.00025991936, Final residual = 2.2145623e-11, No Iterations 19
+PETSc-cg:  Solving for p, Initial residual = 3.4874341e-05, Final residual = 6.7707547e-10, No Iterations 16
+PETSc-cg:  Solving for p, Initial residual = 8.7071626e-07, Final residual = 5.9173146e-10, No Iterations 8
+PETSc-cg:  Solving for p, Initial residual = 1.294561e-07, Final residual = 7.3838803e-10, No Iterations 5
+time step continuity errors : sum local = 1.2118828e-10, global = -5.0769336e-13, cumulative = -9.9149763e-12
+ExecutionTime = 9.23 s  ClockTime = 9 s
+
+Time = 84
+
+PETSc-bicg:  Solving for Ux, Initial residual = 9.5449944e-05, Final residual = 6.1813274e-11, No Iterations 16
+PETSc-bicg:  Solving for Uy, Initial residual = 0.0002486584, Final residual = 2.2046751e-11, No Iterations 19
+PETSc-bicg:  Solving for Uz, Initial residual = 0.0002486584, Final residual = 2.204671e-11, No Iterations 19
+PETSc-cg:  Solving for p, Initial residual = 3.3183675e-05, Final residual = 6.8566879e-10, No Iterations 16
+PETSc-cg:  Solving for p, Initial residual = 8.3210035e-07, Final residual = 5.7701543e-10, No Iterations 8
+PETSc-cg:  Solving for p, Initial residual = 1.2352248e-07, Final residual = 7.0621554e-10, No Iterations 5
+time step continuity errors : sum local = 1.1589119e-10, global = -4.8816714e-13, cumulative = -1.0403143e-11
+ExecutionTime = 9.32 s  ClockTime = 9 s
+
+Time = 85
+
+PETSc-bicg:  Solving for Ux, Initial residual = 9.0148325e-05, Final residual = 6.0526376e-11, No Iterations 16
+PETSc-bicg:  Solving for Uy, Initial residual = 0.00023790562, Final residual = 2.2144338e-11, No Iterations 19
+PETSc-bicg:  Solving for Uz, Initial residual = 0.00023790562, Final residual = 2.2144247e-11, No Iterations 19
+PETSc-cg:  Solving for p, Initial residual = 3.1538034e-05, Final residual = 7.0192218e-10, No Iterations 16
+PETSc-cg:  Solving for p, Initial residual = 7.9685323e-07, Final residual = 5.5876673e-10, No Iterations 8
+PETSc-cg:  Solving for p, Initial residual = 1.1893403e-07, Final residual = 6.7480028e-10, No Iterations 5
+time step continuity errors : sum local = 1.1072047e-10, global = -4.6579421e-13, cumulative = -1.0868938e-11
+ExecutionTime = 9.41 s  ClockTime = 9 s
+
+Time = 86
+
+PETSc-bicg:  Solving for Ux, Initial residual = 8.5128007e-05, Final residual = 5.9552655e-11, No Iterations 16
+PETSc-bicg:  Solving for Uy, Initial residual = 0.00022760573, Final residual = 2.2253818e-11, No Iterations 19
+PETSc-bicg:  Solving for Uz, Initial residual = 0.00022760574, Final residual = 2.2253731e-11, No Iterations 19
+PETSc-cg:  Solving for p, Initial residual = 3.002201e-05, Final residual = 6.9636874e-10, No Iterations 16
+PETSc-cg:  Solving for p, Initial residual = 7.60446e-07, Final residual = 5.3759894e-10, No Iterations 8
+PETSc-cg:  Solving for p, Initial residual = 1.140481e-07, Final residual = 6.4357951e-10, No Iterations 5
+time step continuity errors : sum local = 1.0558422e-10, global = -4.4186954e-13, cumulative = -1.1310807e-11
+ExecutionTime = 9.49 s  ClockTime = 9 s
+
+Time = 87
+
+PETSc-bicg:  Solving for Ux, Initial residual = 8.0374089e-05, Final residual = 5.8910124e-11, No Iterations 16
+PETSc-bicg:  Solving for Uy, Initial residual = 0.00021781299, Final residual = 2.2242359e-11, No Iterations 19
+PETSc-bicg:  Solving for Uz, Initial residual = 0.00021781299, Final residual = 2.2242306e-11, No Iterations 19
+PETSc-cg:  Solving for p, Initial residual = 2.8472939e-05, Final residual = 6.7426083e-10, No Iterations 16
+PETSc-cg:  Solving for p, Initial residual = 7.2347674e-07, Final residual = 5.1602387e-10, No Iterations 8
+PETSc-cg:  Solving for p, Initial residual = 1.0889525e-07, Final residual = 6.1188777e-10, No Iterations 5
+time step continuity errors : sum local = 1.0037273e-10, global = -4.167386e-13, cumulative = -1.1727546e-11
+ExecutionTime = 9.58 s  ClockTime = 9 s
+
+Time = 88
+
+PETSc-bicg:  Solving for Ux, Initial residual = 7.5871816e-05, Final residual = 5.8668059e-11, No Iterations 16
+PETSc-bicg:  Solving for Uy, Initial residual = 0.00020844964, Final residual = 9.5636022e-11, No Iterations 18
+PETSc-bicg:  Solving for Uz, Initial residual = 0.00020844965, Final residual = 9.5635837e-11, No Iterations 18
+PETSc-cg:  Solving for p, Initial residual = 2.705936e-05, Final residual = 6.4595158e-10, No Iterations 16
+PETSc-cg:  Solving for p, Initial residual = 6.8776901e-07, Final residual = 9.7490073e-10, No Iterations 7
+PETSc-cg:  Solving for p, Initial residual = 1.0356616e-07, Final residual = 6.1469082e-10, No Iterations 5
+time step continuity errors : sum local = 1.0082134e-10, global = -4.3230224e-13, cumulative = -1.2159848e-11
+ExecutionTime = 9.66 s  ClockTime = 9 s
+
+Time = 89
+
+PETSc-bicg:  Solving for Ux, Initial residual = 7.160634e-05, Final residual = 5.8899653e-11, No Iterations 16
+PETSc-bicg:  Solving for Uy, Initial residual = 0.00019949653, Final residual = 9.9842662e-11, No Iterations 17
+PETSc-bicg:  Solving for Uz, Initial residual = 0.00019949654, Final residual = 9.9843063e-11, No Iterations 17
+PETSc-cg:  Solving for p, Initial residual = 2.5712071e-05, Final residual = 6.1727892e-10, No Iterations 16
+PETSc-cg:  Solving for p, Initial residual = 6.5300567e-07, Final residual = 9.2754074e-10, No Iterations 7
+PETSc-cg:  Solving for p, Initial residual = 9.8101649e-08, Final residual = 5.8573585e-10, No Iterations 5
+time step continuity errors : sum local = 9.6062017e-11, global = -4.0450951e-13, cumulative = -1.2564357e-11
+ExecutionTime = 9.75 s  ClockTime = 10 s
+
+Time = 90
+
+PETSc-bicg:  Solving for Ux, Initial residual = 6.7567385e-05, Final residual = 5.9662826e-11, No Iterations 16
+PETSc-bicg:  Solving for Uy, Initial residual = 0.00019091305, Final residual = 9.8488593e-11, No Iterations 17
+PETSc-bicg:  Solving for Uz, Initial residual = 0.00019091305, Final residual = 9.8488905e-11, No Iterations 17
+PETSc-cg:  Solving for p, Initial residual = 2.4434297e-05, Final residual = 5.9090918e-10, No Iterations 16
+PETSc-cg:  Solving for p, Initial residual = 6.2100877e-07, Final residual = 8.8324822e-10, No Iterations 7
+PETSc-cg:  Solving for p, Initial residual = 9.3032238e-08, Final residual = 5.5915438e-10, No Iterations 5
+time step continuity errors : sum local = 9.1693535e-11, global = -3.7589509e-13, cumulative = -1.2940253e-11
+ExecutionTime = 9.83 s  ClockTime = 10 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.96536084 -0.12664052 -0.16800869) in cell 5124 at location (0.0625 0.27157525 0.32672851)
+    max(U) = (1.0298176 0.10592975 0.14600574) in cell 15361 at location (0.0625 -0.23489193 -0.27576658)
+    min(p) = 0 in cell 5056 at location (10 0.21875 0.21875)
+    max(p) = 4.2618662 in cell 20487 at location (0.0625 -0.37751533 0.30813252)
+
+surfaceFieldValue inletPhi write:
+    sum(inlet) of phi = -0.78036129
+
+surfaceFieldValue outletPhi write:
+    sum(outlet) of phi = 0.78036129
+
+Time = 91
+
+PETSc-bicg:  Solving for Ux, Initial residual = 6.374137e-05, Final residual = 6.1126663e-11, No Iterations 16
+PETSc-bicg:  Solving for Uy, Initial residual = 0.00018270487, Final residual = 9.7023404e-11, No Iterations 17
+PETSc-bicg:  Solving for Uz, Initial residual = 0.00018270487, Final residual = 9.7023674e-11, No Iterations 17
+PETSc-cg:  Solving for p, Initial residual = 2.325964e-05, Final residual = 5.6760906e-10, No Iterations 16
+PETSc-cg:  Solving for p, Initial residual = 5.9353312e-07, Final residual = 8.4001979e-10, No Iterations 7
+PETSc-cg:  Solving for p, Initial residual = 8.879298e-08, Final residual = 5.3443028e-10, No Iterations 5
+time step continuity errors : sum local = 8.7630764e-11, global = -3.461153e-13, cumulative = -1.3286368e-11
+ExecutionTime = 9.93 s  ClockTime = 10 s
+
+Time = 92
+
+PETSc-bicg:  Solving for Ux, Initial residual = 6.0120572e-05, Final residual = 6.363083e-11, No Iterations 16
+PETSc-bicg:  Solving for Uy, Initial residual = 0.00017486099, Final residual = 9.5499517e-11, No Iterations 17
+PETSc-bicg:  Solving for Uz, Initial residual = 0.00017486099, Final residual = 9.549982e-11, No Iterations 17
+PETSc-cg:  Solving for p, Initial residual = 2.2140279e-05, Final residual = 5.4700391e-10, No Iterations 16
+PETSc-cg:  Solving for p, Initial residual = 5.6826092e-07, Final residual = 7.9584219e-10, No Iterations 7
+PETSc-cg:  Solving for p, Initial residual = 8.5218195e-08, Final residual = 5.102207e-10, No Iterations 5
+time step continuity errors : sum local = 8.365394e-11, global = -3.1545586e-13, cumulative = -1.3601824e-11
+ExecutionTime = 10.01 s  ClockTime = 10 s
+
+Time = 93
+
+PETSc-bicg:  Solving for Ux, Initial residual = 5.6691832e-05, Final residual = 6.7587579e-11, No Iterations 16
+PETSc-bicg:  Solving for Uy, Initial residual = 0.0001673364, Final residual = 9.3827275e-11, No Iterations 17
+PETSc-bicg:  Solving for Uz, Initial residual = 0.0001673364, Final residual = 9.3827656e-11, No Iterations 17
+PETSc-cg:  Solving for p, Initial residual = 2.110464e-05, Final residual = 5.2827949e-10, No Iterations 16
+PETSc-cg:  Solving for p, Initial residual = 5.4321634e-07, Final residual = 7.4977181e-10, No Iterations 7
+PETSc-cg:  Solving for p, Initial residual = 8.1667086e-08, Final residual = 4.8633066e-10, No Iterations 5
+time step continuity errors : sum local = 7.9730428e-11, global = -2.8396089e-13, cumulative = -1.3885785e-11
+ExecutionTime = 10.1 s  ClockTime = 10 s
+
+Time = 94
+
+PETSc-bicg:  Solving for Ux, Initial residual = 5.3447258e-05, Final residual = 7.3815614e-11, No Iterations 16
+PETSc-bicg:  Solving for Uy, Initial residual = 0.00016014506, Final residual = 9.2155262e-11, No Iterations 17
+PETSc-bicg:  Solving for Uz, Initial residual = 0.00016014506, Final residual = 9.2155654e-11, No Iterations 17
+PETSc-cg:  Solving for p, Initial residual = 2.008115e-05, Final residual = 5.1100937e-10, No Iterations 16
+PETSc-cg:  Solving for p, Initial residual = 5.1844763e-07, Final residual = 7.0321254e-10, No Iterations 7
+PETSc-cg:  Solving for p, Initial residual = 7.8047883e-08, Final residual = 4.6340104e-10, No Iterations 5
+time step continuity errors : sum local = 7.5965388e-11, global = -2.5253635e-13, cumulative = -1.4138321e-11
+ExecutionTime = 10.18 s  ClockTime = 10 s
+
+Time = 95
+
+PETSc-bicg:  Solving for Ux, Initial residual = 5.0375567e-05, Final residual = 8.3738322e-11, No Iterations 16
+PETSc-bicg:  Solving for Uy, Initial residual = 0.00015325604, Final residual = 9.0417384e-11, No Iterations 17
+PETSc-bicg:  Solving for Uz, Initial residual = 0.00015325604, Final residual = 9.0417752e-11, No Iterations 17
+PETSc-cg:  Solving for p, Initial residual = 1.9113146e-05, Final residual = 4.9461139e-10, No Iterations 16
+PETSc-cg:  Solving for p, Initial residual = 4.9438459e-07, Final residual = 6.5843871e-10, No Iterations 7
+PETSc-cg:  Solving for p, Initial residual = 7.4404828e-08, Final residual = 9.8767959e-10, No Iterations 4
+time step continuity errors : sum local = 1.6189935e-10, global = -1.7588917e-13, cumulative = -1.431421e-11
+ExecutionTime = 10.27 s  ClockTime = 10 s
+
+Time = 96
+
+PETSc-bicg:  Solving for Ux, Initial residual = 4.746846e-05, Final residual = 9.9876175e-11, No Iterations 16
+PETSc-bicg:  Solving for Uy, Initial residual = 0.00014669839, Final residual = 8.8716422e-11, No Iterations 17
+PETSc-bicg:  Solving for Uz, Initial residual = 0.00014669837, Final residual = 8.8718737e-11, No Iterations 17
+PETSc-cg:  Solving for p, Initial residual = 1.819835e-05, Final residual = 4.7868773e-10, No Iterations 16
+PETSc-cg:  Solving for p, Initial residual = 4.712947e-07, Final residual = 6.1752521e-10, No Iterations 7
+PETSc-cg:  Solving for p, Initial residual = 7.0842344e-08, Final residual = 9.3963923e-10, No Iterations 4
+time step continuity errors : sum local = 1.540142e-10, global = -1.3448842e-13, cumulative = -1.4448699e-11
+ExecutionTime = 10.35 s  ClockTime = 10 s
+
+Time = 97
+
+PETSc-bicg:  Solving for Ux, Initial residual = 4.4716819e-05, Final residual = 8.9901286e-11, No Iterations 15
+PETSc-bicg:  Solving for Uy, Initial residual = 0.00014041545, Final residual = 9.894503e-11, No Iterations 16
+PETSc-bicg:  Solving for Uz, Initial residual = 0.00014041544, Final residual = 9.8946407e-11, No Iterations 16
+PETSc-cg:  Solving for p, Initial residual = 1.7321661e-05, Final residual = 4.6297113e-10, No Iterations 16
+PETSc-cg:  Solving for p, Initial residual = 4.5011971e-07, Final residual = 5.8128809e-10, No Iterations 7
+PETSc-cg:  Solving for p, Initial residual = 6.7530293e-08, Final residual = 8.9775578e-10, No Iterations 4
+time step continuity errors : sum local = 1.4714023e-10, global = -9.5082222e-14, cumulative = -1.4543781e-11
+ExecutionTime = 10.43 s  ClockTime = 10 s
+
+Time = 98
+
+PETSc-bicg:  Solving for Ux, Initial residual = 4.2112936e-05, Final residual = 7.4927235e-11, No Iterations 15
+PETSc-bicg:  Solving for Uy, Initial residual = 0.00013440206, Final residual = 9.5613233e-11, No Iterations 16
+PETSc-bicg:  Solving for Uz, Initial residual = 0.00013440205, Final residual = 9.5614495e-11, No Iterations 16
+PETSc-cg:  Solving for p, Initial residual = 1.6492351e-05, Final residual = 4.4770469e-10, No Iterations 16
+PETSc-cg:  Solving for p, Initial residual = 4.3048676e-07, Final residual = 5.4962509e-10, No Iterations 7
+PETSc-cg:  Solving for p, Initial residual = 6.4582858e-08, Final residual = 8.6120059e-10, No Iterations 4
+time step continuity errors : sum local = 1.4114084e-10, global = -5.788316e-14, cumulative = -1.4601664e-11
+ExecutionTime = 10.52 s  ClockTime = 10 s
+
+Time = 99
+
+PETSc-bicg:  Solving for Ux, Initial residual = 3.9649748e-05, Final residual = 6.4799294e-11, No Iterations 15
+PETSc-bicg:  Solving for Uy, Initial residual = 0.00012862277, Final residual = 9.2322268e-11, No Iterations 16
+PETSc-bicg:  Solving for Uz, Initial residual = 0.00012862277, Final residual = 9.2322945e-11, No Iterations 16
+PETSc-cg:  Solving for p, Initial residual = 1.5704695e-05, Final residual = 4.3283502e-10, No Iterations 16
+PETSc-cg:  Solving for p, Initial residual = 4.1189118e-07, Final residual = 5.2151181e-10, No Iterations 7
+PETSc-cg:  Solving for p, Initial residual = 6.1843877e-08, Final residual = 8.2887194e-10, No Iterations 4
+time step continuity errors : sum local = 1.3583533e-10, global = -2.2760243e-14, cumulative = -1.4624424e-11
+ExecutionTime = 10.61 s  ClockTime = 10 s
+
+Time = 100
+
+PETSc-bicg:  Solving for Ux, Initial residual = 3.7319195e-05, Final residual = 5.7896743e-11, No Iterations 15
+PETSc-bicg:  Solving for Uy, Initial residual = 0.00012308885, Final residual = 8.9141068e-11, No Iterations 16
+PETSc-bicg:  Solving for Uz, Initial residual = 0.00012308886, Final residual = 8.914127e-11, No Iterations 16
+PETSc-cg:  Solving for p, Initial residual = 1.496984e-05, Final residual = 4.1855845e-10, No Iterations 16
+PETSc-cg:  Solving for p, Initial residual = 3.93815e-07, Final residual = 4.9630651e-10, No Iterations 7
+PETSc-cg:  Solving for p, Initial residual = 5.91605e-08, Final residual = 7.9954647e-10, No Iterations 4
+time step continuity errors : sum local = 1.3102292e-10, global = 9.9942004e-15, cumulative = -1.461443e-11
+ExecutionTime = 10.77 s  ClockTime = 11 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.96536084 -0.12664052 -0.16800869) in cell 5124 at location (0.0625 0.27157525 0.32672851)
+    max(U) = (1.0298176 0.10592975 0.14600574) in cell 15361 at location (0.0625 -0.23489193 -0.27576658)
+    min(p) = 0 in cell 5056 at location (10 0.21875 0.21875)
+    max(p) = 4.2605035 in cell 5183 at location (0.0625 -0.30813252 0.37751533)
+
+surfaceFieldValue inletPhi write:
+    sum(inlet) of phi = -0.78036129
+
+surfaceFieldValue outletPhi write:
+    sum(outlet) of phi = 0.78036129
+
+surfaceFieldValue pPlane7 write:
+    total faces   = 320
+    total area    = 0.78036129
+
+    areaAverage(pPlane7) of p = 0.99480537
+
+surfaceFieldValue pPlane9 write:
+    total faces   = 320
+    total area    = 0.78036129
+
+    areaAverage(pPlane9) of p = 0.34502559
+
+wallShearStress wallShear write:
+    writing field wallShearStress
+    min/max(walls) = (-0.33323922 -0.087776847 -0.087776847), (-0.080519979 0.087776847 0.087776847)
+Time = 101
+
+PETSc-bicg:  Solving for Ux, Initial residual = 3.5114932e-05, Final residual = 5.2868469e-11, No Iterations 15
+PETSc-bicg:  Solving for Uy, Initial residual = 0.00011779414, Final residual = 8.6037342e-11, No Iterations 16
+PETSc-bicg:  Solving for Uz, Initial residual = 0.00011779414, Final residual = 8.6037261e-11, No Iterations 16
+PETSc-cg:  Solving for p, Initial residual = 1.4271846e-05, Final residual = 4.04749e-10, No Iterations 16
+PETSc-cg:  Solving for p, Initial residual = 3.7630973e-07, Final residual = 4.7343144e-10, No Iterations 7
+PETSc-cg:  Solving for p, Initial residual = 5.653426e-08, Final residual = 7.7235296e-10, No Iterations 4
+time step continuity errors : sum local = 1.2656083e-10, global = 4.0322304e-14, cumulative = -1.4574108e-11
+ExecutionTime = 10.88 s  ClockTime = 11 s
+
+Time = 102
+
+PETSc-bicg:  Solving for Ux, Initial residual = 3.3029776e-05, Final residual = 4.9079108e-11, No Iterations 15
+PETSc-bicg:  Solving for Uy, Initial residual = 0.00011274782, Final residual = 8.3071549e-11, No Iterations 16
+PETSc-bicg:  Solving for Uz, Initial residual = 0.00011274782, Final residual = 8.307132e-11, No Iterations 16
+PETSc-cg:  Solving for p, Initial residual = 1.3593381e-05, Final residual = 3.9116718e-10, No Iterations 16
+PETSc-cg:  Solving for p, Initial residual = 3.5952524e-07, Final residual = 9.8907296e-10, No Iterations 6
+PETSc-cg:  Solving for p, Initial residual = 5.4058249e-08, Final residual = 8.0746352e-10, No Iterations 4
+time step continuity errors : sum local = 1.3230848e-10, global = 5.0629885e-14, cumulative = -1.4523478e-11
+ExecutionTime = 10.98 s  ClockTime = 11 s
+
+Time = 103
+
+PETSc-bicg:  Solving for Ux, Initial residual = 3.1058667e-05, Final residual = 4.6112222e-11, No Iterations 15
+PETSc-bicg:  Solving for Uy, Initial residual = 0.00010790982, Final residual = 8.0133338e-11, No Iterations 16
+PETSc-bicg:  Solving for Uz, Initial residual = 0.00010790983, Final residual = 8.013311e-11, No Iterations 16
+PETSc-cg:  Solving for p, Initial residual = 1.2957297e-05, Final residual = 3.7775097e-10, No Iterations 16
+PETSc-cg:  Solving for p, Initial residual = 3.4350023e-07, Final residual = 9.487424e-10, No Iterations 6
+PETSc-cg:  Solving for p, Initial residual = 5.1600864e-08, Final residual = 7.8180623e-10, No Iterations 4
+time step continuity errors : sum local = 1.2809919e-10, global = 8.1495952e-14, cumulative = -1.4441982e-11
+ExecutionTime = 11.06 s  ClockTime = 11 s
+
+Time = 104
+
+PETSc-bicg:  Solving for Ux, Initial residual = 2.9194615e-05, Final residual = 4.3734657e-11, No Iterations 15
+PETSc-bicg:  Solving for Uy, Initial residual = 0.00010327065, Final residual = 7.7284421e-11, No Iterations 16
+PETSc-bicg:  Solving for Uz, Initial residual = 0.00010327065, Final residual = 7.7284192e-11, No Iterations 16
+PETSc-cg:  Solving for p, Initial residual = 1.2356826e-05, Final residual = 9.7898041e-10, No Iterations 15
+PETSc-cg:  Solving for p, Initial residual = 3.2859826e-07, Final residual = 9.1244392e-10, No Iterations 6
+PETSc-cg:  Solving for p, Initial residual = 4.932539e-08, Final residual = 7.5764626e-10, No Iterations 4
+time step continuity errors : sum local = 1.241361e-10, global = 1.0779522e-13, cumulative = -1.4334187e-11
+ExecutionTime = 11.14 s  ClockTime = 11 s
+
+Time = 105
+
+PETSc-bicg:  Solving for Ux, Initial residual = 2.7432321e-05, Final residual = 4.1777708e-11, No Iterations 15
+PETSc-bicg:  Solving for Uy, Initial residual = 9.8813673e-05, Final residual = 7.4470195e-11, No Iterations 16
+PETSc-bicg:  Solving for Uz, Initial residual = 9.8813674e-05, Final residual = 7.4469998e-11, No Iterations 16
+PETSc-cg:  Solving for p, Initial residual = 1.1792702e-05, Final residual = 9.4706945e-10, No Iterations 15
+PETSc-cg:  Solving for p, Initial residual = 3.1428079e-07, Final residual = 8.7951055e-10, No Iterations 6
+PETSc-cg:  Solving for p, Initial residual = 4.7171206e-08, Final residual = 7.3463237e-10, No Iterations 4
+time step continuity errors : sum local = 1.2036135e-10, global = 1.3110687e-13, cumulative = -1.420308e-11
+ExecutionTime = 11.22 s  ClockTime = 11 s
+
+Time = 106
+
+PETSc-bicg:  Solving for Ux, Initial residual = 2.5766385e-05, Final residual = 9.9792069e-11, No Iterations 14
+PETSc-bicg:  Solving for Uy, Initial residual = 9.4542636e-05, Final residual = 7.1711342e-11, No Iterations 16
+PETSc-bicg:  Solving for Uz, Initial residual = 9.4542638e-05, Final residual = 7.1711143e-11, No Iterations 16
+PETSc-cg:  Solving for p, Initial residual = 1.1242081e-05, Final residual = 9.1499288e-10, No Iterations 15
+PETSc-cg:  Solving for p, Initial residual = 3.0049962e-07, Final residual = 8.4948058e-10, No Iterations 6
+PETSc-cg:  Solving for p, Initial residual = 4.5111342e-08, Final residual = 7.1232004e-10, No Iterations 4
+time step continuity errors : sum local = 1.1670209e-10, global = 1.5094462e-13, cumulative = -1.4052135e-11
+ExecutionTime = 11.31 s  ClockTime = 11 s
+
+Time = 107
+
+PETSc-bicg:  Solving for Ux, Initial residual = 2.4192447e-05, Final residual = 9.2349067e-11, No Iterations 14
+PETSc-bicg:  Solving for Uy, Initial residual = 9.04652e-05, Final residual = 6.8976577e-11, No Iterations 16
+PETSc-bicg:  Solving for Uz, Initial residual = 9.0465202e-05, Final residual = 6.8976425e-11, No Iterations 16
+PETSc-cg:  Solving for p, Initial residual = 1.0722097e-05, Final residual = 8.8267128e-10, No Iterations 15
+PETSc-cg:  Solving for p, Initial residual = 2.8725756e-07, Final residual = 8.2146278e-10, No Iterations 6
+PETSc-cg:  Solving for p, Initial residual = 4.3109884e-08, Final residual = 6.9011601e-10, No Iterations 4
+time step continuity errors : sum local = 1.13061e-10, global = 1.6740415e-13, cumulative = -1.3884731e-11
+ExecutionTime = 11.39 s  ClockTime = 11 s
+
+Time = 108
+
+PETSc-bicg:  Solving for Ux, Initial residual = 2.2705252e-05, Final residual = 8.6067227e-11, No Iterations 14
+PETSc-bicg:  Solving for Uy, Initial residual = 8.6560164e-05, Final residual = 6.6374029e-11, No Iterations 16
+PETSc-bicg:  Solving for Uz, Initial residual = 8.6560166e-05, Final residual = 6.6373875e-11, No Iterations 16
+PETSc-cg:  Solving for p, Initial residual = 1.0243208e-05, Final residual = 8.4985345e-10, No Iterations 15
+PETSc-cg:  Solving for p, Initial residual = 2.7461211e-07, Final residual = 7.9473378e-10, No Iterations 6
+PETSc-cg:  Solving for p, Initial residual = 4.11758e-08, Final residual = 6.6778767e-10, No Iterations 4
+time step continuity errors : sum local = 1.094002e-10, global = 1.8052648e-13, cumulative = -1.3704205e-11
+ExecutionTime = 11.47 s  ClockTime = 11 s
+
+Time = 109
+
+PETSc-bicg:  Solving for Ux, Initial residual = 2.129999e-05, Final residual = 8.0685186e-11, No Iterations 14
+PETSc-bicg:  Solving for Uy, Initial residual = 8.280967e-05, Final residual = 6.3901471e-11, No Iterations 16
+PETSc-bicg:  Solving for Uz, Initial residual = 8.2809672e-05, Final residual = 6.3901321e-11, No Iterations 16
+PETSc-cg:  Solving for p, Initial residual = 9.7827569e-06, Final residual = 8.1655463e-10, No Iterations 15
+PETSc-cg:  Solving for p, Initial residual = 2.6249363e-07, Final residual = 7.6874823e-10, No Iterations 6
+PETSc-cg:  Solving for p, Initial residual = 3.9320688e-08, Final residual = 6.4498955e-10, No Iterations 4
+time step continuity errors : sum local = 1.0566293e-10, global = 1.908341e-13, cumulative = -1.351337e-11
+ExecutionTime = 11.56 s  ClockTime = 11 s
+
+Time = 110
+
+PETSc-bicg:  Solving for Ux, Initial residual = 1.9972593e-05, Final residual = 7.5968441e-11, No Iterations 14
+PETSc-bicg:  Solving for Uy, Initial residual = 7.9211118e-05, Final residual = 6.1506377e-11, No Iterations 16
+PETSc-bicg:  Solving for Uz, Initial residual = 7.921112e-05, Final residual = 6.1506279e-11, No Iterations 16
+PETSc-cg:  Solving for p, Initial residual = 9.3349213e-06, Final residual = 7.8300597e-10, No Iterations 15
+PETSc-cg:  Solving for p, Initial residual = 2.5098677e-07, Final residual = 7.4318197e-10, No Iterations 6
+PETSc-cg:  Solving for p, Initial residual = 3.7561248e-08, Final residual = 6.2152656e-10, No Iterations 4
+time step continuity errors : sum local = 1.0181682e-10, global = 1.9831913e-13, cumulative = -1.3315051e-11
+ExecutionTime = 11.64 s  ClockTime = 11 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.96536084 -0.12664052 -0.16800869) in cell 5124 at location (0.0625 0.27157525 0.32672851)
+    max(U) = (1.2360907 0.078468251 0.078468251) in cell 127 at location (0.1875 -0.21875 -0.21875)
+    min(p) = 0 in cell 5056 at location (10 0.21875 0.21875)
+    max(p) = 4.2599293 in cell 5183 at location (0.0625 -0.30813252 0.37751533)
+
+surfaceFieldValue inletPhi write:
+    sum(inlet) of phi = -0.78036129
+
+surfaceFieldValue outletPhi write:
+    sum(outlet) of phi = 0.78036129
+
+Time = 111
+
+PETSc-bicg:  Solving for Ux, Initial residual = 1.8719327e-05, Final residual = 7.1764904e-11, No Iterations 14
+PETSc-bicg:  Solving for Uy, Initial residual = 7.5757334e-05, Final residual = 5.9190891e-11, No Iterations 16
+PETSc-bicg:  Solving for Uz, Initial residual = 7.5757336e-05, Final residual = 5.9190758e-11, No Iterations 16
+PETSc-cg:  Solving for p, Initial residual = 8.9097806e-06, Final residual = 7.4914516e-10, No Iterations 15
+PETSc-cg:  Solving for p, Initial residual = 2.4002948e-07, Final residual = 7.1791445e-10, No Iterations 6
+PETSc-cg:  Solving for p, Initial residual = 3.5905931e-08, Final residual = 5.9740132e-10, No Iterations 4
+time step continuity errors : sum local = 9.7862842e-11, global = 2.0355557e-13, cumulative = -1.3111496e-11
+ExecutionTime = 11.72 s  ClockTime = 12 s
+
+Time = 112
+
+PETSc-bicg:  Solving for Ux, Initial residual = 1.7536321e-05, Final residual = 6.7969303e-11, No Iterations 14
+PETSc-bicg:  Solving for Uy, Initial residual = 7.2460644e-05, Final residual = 5.6936942e-11, No Iterations 16
+PETSc-bicg:  Solving for Uz, Initial residual = 7.2460646e-05, Final residual = 5.69368e-11, No Iterations 16
+PETSc-cg:  Solving for p, Initial residual = 8.5159428e-06, Final residual = 7.1491966e-10, No Iterations 15
+PETSc-cg:  Solving for p, Initial residual = 2.2956335e-07, Final residual = 6.9248722e-10, No Iterations 6
+PETSc-cg:  Solving for p, Initial residual = 3.4319761e-08, Final residual = 5.7267438e-10, No Iterations 4
+time step continuity errors : sum local = 9.3810379e-11, global = 2.0640174e-13, cumulative = -1.2905094e-11
+ExecutionTime = 11.8 s  ClockTime = 12 s
+
+Time = 113
+
+PETSc-bicg:  Solving for Ux, Initial residual = 1.6419461e-05, Final residual = 6.4513092e-11, No Iterations 14
+PETSc-bicg:  Solving for Uy, Initial residual = 6.9305377e-05, Final residual = 5.4777538e-11, No Iterations 16
+PETSc-bicg:  Solving for Uz, Initial residual = 6.9305378e-05, Final residual = 5.4777361e-11, No Iterations 16
+PETSc-cg:  Solving for p, Initial residual = 8.1365628e-06, Final residual = 6.805972e-10, No Iterations 15
+PETSc-cg:  Solving for p, Initial residual = 2.1944768e-07, Final residual = 6.6683134e-10, No Iterations 6
+PETSc-cg:  Solving for p, Initial residual = 3.2792654e-08, Final residual = 5.4747223e-10, No Iterations 4
+time step continuity errors : sum local = 8.9680649e-11, global = 2.0711926e-13, cumulative = -1.2697975e-11
+ExecutionTime = 11.89 s  ClockTime = 12 s
+
+Time = 114
+
+PETSc-bicg:  Solving for Ux, Initial residual = 1.5365198e-05, Final residual = 6.1338769e-11, No Iterations 14
+PETSc-bicg:  Solving for Uy, Initial residual = 6.6276247e-05, Final residual = 5.2702229e-11, No Iterations 16
+PETSc-bicg:  Solving for Uz, Initial residual = 6.6276248e-05, Final residual = 5.2702022e-11, No Iterations 16
+PETSc-cg:  Solving for p, Initial residual = 7.7661805e-06, Final residual = 6.4625638e-10, No Iterations 15
+PETSc-cg:  Solving for p, Initial residual = 2.0983336e-07, Final residual = 6.4089862e-10, No Iterations 6
+PETSc-cg:  Solving for p, Initial residual = 3.1326907e-08, Final residual = 5.2191904e-10, No Iterations 4
+time step continuity errors : sum local = 8.5493629e-11, global = 2.0577177e-13, cumulative = -1.2492203e-11
+ExecutionTime = 11.98 s  ClockTime = 12 s
+
+Time = 115
+
+PETSc-bicg:  Solving for Ux, Initial residual = 1.4370856e-05, Final residual = 5.8404045e-11, No Iterations 14
+PETSc-bicg:  Solving for Uy, Initial residual = 6.3363254e-05, Final residual = 5.0762927e-11, No Iterations 16
+PETSc-bicg:  Solving for Uz, Initial residual = 6.3363254e-05, Final residual = 5.0762709e-11, No Iterations 16
+PETSc-cg:  Solving for p, Initial residual = 7.4197741e-06, Final residual = 6.1196998e-10, No Iterations 15
+PETSc-cg:  Solving for p, Initial residual = 2.0062349e-07, Final residual = 6.1466634e-10, No Iterations 6
+PETSc-cg:  Solving for p, Initial residual = 2.9916897e-08, Final residual = 9.815424e-10, No Iterations 3
+time step continuity errors : sum local = 1.607806e-10, global = 1.0164765e-12, cumulative = -1.1475726e-11
+ExecutionTime = 12.06 s  ClockTime = 12 s
+
+Time = 116
+
+PETSc-bicg:  Solving for Ux, Initial residual = 1.343306e-05, Final residual = 5.5688341e-11, No Iterations 14
+PETSc-bicg:  Solving for Uy, Initial residual = 6.0562901e-05, Final residual = 4.8936223e-11, No Iterations 16
+PETSc-bicg:  Solving for Uz, Initial residual = 6.0562872e-05, Final residual = 4.8936738e-11, No Iterations 16
+PETSc-cg:  Solving for p, Initial residual = 7.094048e-06, Final residual = 5.7800128e-10, No Iterations 15
+PETSc-cg:  Solving for p, Initial residual = 1.9180484e-07, Final residual = 5.880846e-10, No Iterations 6
+PETSc-cg:  Solving for p, Initial residual = 2.8580942e-08, Final residual = 9.3509771e-10, No Iterations 3
+time step continuity errors : sum local = 1.5317097e-10, global = 9.8086061e-13, cumulative = -1.0494866e-11
+ExecutionTime = 12.14 s  ClockTime = 12 s
+
+Time = 117
+
+PETSc-bicg:  Solving for Ux, Initial residual = 1.2548802e-05, Final residual = 9.8081926e-11, No Iterations 13
+PETSc-bicg:  Solving for Uy, Initial residual = 5.7874787e-05, Final residual = 4.7251087e-11, No Iterations 16
+PETSc-bicg:  Solving for Uz, Initial residual = 5.7874757e-05, Final residual = 4.7251744e-11, No Iterations 16
+PETSc-cg:  Solving for p, Initial residual = 6.7795623e-06, Final residual = 5.4436096e-10, No Iterations 15
+PETSc-cg:  Solving for p, Initial residual = 1.8342392e-07, Final residual = 5.6111673e-10, No Iterations 6
+PETSc-cg:  Solving for p, Initial residual = 2.730338e-08, Final residual = 8.8999614e-10, No Iterations 3
+time step continuity errors : sum local = 1.4578163e-10, global = 9.4308768e-13, cumulative = -9.5517782e-12
+ExecutionTime = 12.22 s  ClockTime = 12 s
+
+Time = 118
+
+PETSc-bicg:  Solving for Ux, Initial residual = 1.1714853e-05, Final residual = 9.4518345e-11, No Iterations 13
+PETSc-bicg:  Solving for Uy, Initial residual = 5.5323458e-05, Final residual = 4.5786397e-11, No Iterations 16
+PETSc-bicg:  Solving for Uz, Initial residual = 5.5323446e-05, Final residual = 4.5787115e-11, No Iterations 16
+PETSc-cg:  Solving for p, Initial residual = 6.4752008e-06, Final residual = 5.1101927e-10, No Iterations 15
+PETSc-cg:  Solving for p, Initial residual = 1.7540523e-07, Final residual = 5.3387717e-10, No Iterations 6
+PETSc-cg:  Solving for p, Initial residual = 2.6103837e-08, Final residual = 8.4590631e-10, No Iterations 3
+time step continuity errors : sum local = 1.3855858e-10, global = 9.0388663e-13, cumulative = -8.6478916e-12
+ExecutionTime = 12.3 s  ClockTime = 12 s
+
+Time = 119
+
+PETSc-bicg:  Solving for Ux, Initial residual = 1.0929289e-05, Final residual = 9.1302559e-11, No Iterations 13
+PETSc-bicg:  Solving for Uy, Initial residual = 5.2878108e-05, Final residual = 4.4420631e-11, No Iterations 16
+PETSc-bicg:  Solving for Uz, Initial residual = 5.2878116e-05, Final residual = 4.4420982e-11, No Iterations 16
+PETSc-cg:  Solving for p, Initial residual = 6.1889117e-06, Final residual = 4.7822868e-10, No Iterations 15
+PETSc-cg:  Solving for p, Initial residual = 1.6779161e-07, Final residual = 5.0656469e-10, No Iterations 6
+PETSc-cg:  Solving for p, Initial residual = 2.4955013e-08, Final residual = 8.0303781e-10, No Iterations 3
+time step continuity errors : sum local = 1.3153574e-10, global = 8.6381128e-13, cumulative = -7.7840803e-12
+ExecutionTime = 12.38 s  ClockTime = 12 s
+
+Time = 120
+
+PETSc-bicg:  Solving for Ux, Initial residual = 1.0189195e-05, Final residual = 8.8453008e-11, No Iterations 13
+PETSc-bicg:  Solving for Uy, Initial residual = 5.0527918e-05, Final residual = 4.3140716e-11, No Iterations 16
+PETSc-bicg:  Solving for Uz, Initial residual = 5.0527935e-05, Final residual = 4.3140689e-11, No Iterations 16
+PETSc-cg:  Solving for p, Initial residual = 5.9187338e-06, Final residual = 4.4598551e-10, No Iterations 15
+PETSc-cg:  Solving for p, Initial residual = 1.6047903e-07, Final residual = 4.7946657e-10, No Iterations 6
+PETSc-cg:  Solving for p, Initial residual = 2.3852488e-08, Final residual = 7.6150977e-10, No Iterations 3
+time step continuity errors : sum local = 1.2473256e-10, global = 8.2337735e-13, cumulative = -6.9607029e-12
+ExecutionTime = 12.47 s  ClockTime = 12 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.96536084 -0.12664052 -0.16800869) in cell 5124 at location (0.0625 0.27157525 0.32672851)
+    max(U) = (1.2360907 0.078468251 0.078468251) in cell 127 at location (0.1875 -0.21875 -0.21875)
+    min(p) = 0 in cell 5056 at location (10 0.21875 0.21875)
+    max(p) = 4.2597583 in cell 5183 at location (0.0625 -0.30813252 0.37751533)
+
+surfaceFieldValue inletPhi write:
+    sum(inlet) of phi = -0.78036129
+
+surfaceFieldValue outletPhi write:
+    sum(outlet) of phi = 0.78036129
+
+Time = 121
+
+PETSc-bicg:  Solving for Ux, Initial residual = 9.492469e-06, Final residual = 8.5953654e-11, No Iterations 13
+PETSc-bicg:  Solving for Uy, Initial residual = 4.8265542e-05, Final residual = 4.1958236e-11, No Iterations 16
+PETSc-bicg:  Solving for Uz, Initial residual = 4.8265555e-05, Final residual = 4.1958115e-11, No Iterations 16
+PETSc-cg:  Solving for p, Initial residual = 5.6571794e-06, Final residual = 9.9279425e-10, No Iterations 14
+PETSc-cg:  Solving for p, Initial residual = 1.5357925e-07, Final residual = 9.8138174e-10, No Iterations 5
+PETSc-cg:  Solving for p, Initial residual = 2.2937367e-08, Final residual = 7.8507711e-10, No Iterations 3
+time step continuity errors : sum local = 1.2859206e-10, global = 8.6782744e-13, cumulative = -6.0928755e-12
+ExecutionTime = 12.55 s  ClockTime = 12 s
+
+Time = 122
+
+PETSc-bicg:  Solving for Ux, Initial residual = 8.8362177e-06, Final residual = 8.3865518e-11, No Iterations 13
+PETSc-bicg:  Solving for Uy, Initial residual = 4.6087057e-05, Final residual = 9.5633638e-11, No Iterations 14
+PETSc-bicg:  Solving for Uz, Initial residual = 4.608706e-05, Final residual = 9.5633674e-11, No Iterations 14
+PETSc-cg:  Solving for p, Initial residual = 5.4082078e-06, Final residual = 9.0729603e-10, No Iterations 14
+PETSc-cg:  Solving for p, Initial residual = 1.4694117e-07, Final residual = 9.2808663e-10, No Iterations 5
+PETSc-cg:  Solving for p, Initial residual = 2.1932546e-08, Final residual = 7.4228443e-10, No Iterations 3
+time step continuity errors : sum local = 1.2158224e-10, global = 8.1957249e-13, cumulative = -5.273303e-12
+ExecutionTime = 12.64 s  ClockTime = 12 s
+
+Time = 123
+
+PETSc-bicg:  Solving for Ux, Initial residual = 8.2188813e-06, Final residual = 8.2353767e-11, No Iterations 13
+PETSc-bicg:  Solving for Uy, Initial residual = 4.3986939e-05, Final residual = 9.1107471e-11, No Iterations 14
+PETSc-bicg:  Solving for Uz, Initial residual = 4.3986935e-05, Final residual = 9.1107454e-11, No Iterations 14
+PETSc-cg:  Solving for p, Initial residual = 5.1710799e-06, Final residual = 8.1942514e-10, No Iterations 14
+PETSc-cg:  Solving for p, Initial residual = 1.4061043e-07, Final residual = 8.764394e-10, No Iterations 5
+PETSc-cg:  Solving for p, Initial residual = 2.0982843e-08, Final residual = 7.0139222e-10, No Iterations 3
+time step continuity errors : sum local = 1.1488386e-10, global = 7.7112518e-13, cumulative = -4.5021778e-12
+ExecutionTime = 12.71 s  ClockTime = 13 s
+
+Time = 124
+
+PETSc-bicg:  Solving for Ux, Initial residual = 7.6382673e-06, Final residual = 8.1353642e-11, No Iterations 13
+PETSc-bicg:  Solving for Uy, Initial residual = 4.1962423e-05, Final residual = 8.6719428e-11, No Iterations 14
+PETSc-bicg:  Solving for Uz, Initial residual = 4.1962417e-05, Final residual = 8.6719402e-11, No Iterations 14
+PETSc-cg:  Solving for p, Initial residual = 4.9465041e-06, Final residual = 7.216854e-10, No Iterations 14
+PETSc-cg:  Solving for p, Initial residual = 1.3452994e-07, Final residual = 8.2642267e-10, No Iterations 5
+PETSc-cg:  Solving for p, Initial residual = 2.008932e-08, Final residual = 6.6245557e-10, No Iterations 3
+time step continuity errors : sum local = 1.0850582e-10, global = 7.2227373e-13, cumulative = -3.7799041e-12
+ExecutionTime = 12.79 s  ClockTime = 13 s
+
+Time = 125
+
+PETSc-bicg:  Solving for Ux, Initial residual = 7.0926513e-06, Final residual = 8.0872434e-11, No Iterations 13
+PETSc-bicg:  Solving for Uy, Initial residual = 4.0008446e-05, Final residual = 8.246929e-11, No Iterations 14
+PETSc-bicg:  Solving for Uz, Initial residual = 4.0008442e-05, Final residual = 8.2469282e-11, No Iterations 14
+PETSc-cg:  Solving for p, Initial residual = 4.7289508e-06, Final residual = 5.875528e-10, No Iterations 14
+PETSc-cg:  Solving for p, Initial residual = 1.2876945e-07, Final residual = 7.7710754e-10, No Iterations 5
+PETSc-cg:  Solving for p, Initial residual = 1.9250721e-08, Final residual = 6.2542879e-10, No Iterations 3
+time step continuity errors : sum local = 1.024409e-10, global = 6.7280408e-13, cumulative = -3.1071e-12
+ExecutionTime = 12.87 s  ClockTime = 13 s
+
+Time = 126
+
+PETSc-bicg:  Solving for Ux, Initial residual = 6.5796038e-06, Final residual = 8.1028531e-11, No Iterations 13
+PETSc-bicg:  Solving for Uy, Initial residual = 3.8123347e-05, Final residual = 7.8372719e-11, No Iterations 14
+PETSc-bicg:  Solving for Uz, Initial residual = 3.8123347e-05, Final residual = 7.8372736e-11, No Iterations 14
+PETSc-cg:  Solving for p, Initial residual = 4.5207878e-06, Final residual = 7.5363407e-10, No Iterations 13
+PETSc-cg:  Solving for p, Initial residual = 1.233457e-07, Final residual = 7.2341242e-10, No Iterations 5
+PETSc-cg:  Solving for p, Initial residual = 1.8461165e-08, Final residual = 5.8929679e-10, No Iterations 3
+time step continuity errors : sum local = 9.6522454e-11, global = 6.0487061e-13, cumulative = -2.5022294e-12
+ExecutionTime = 12.95 s  ClockTime = 13 s
+
+Time = 127
+
+PETSc-bicg:  Solving for Ux, Initial residual = 6.0979699e-06, Final residual = 8.2116299e-11, No Iterations 13
+PETSc-bicg:  Solving for Uy, Initial residual = 3.6308231e-05, Final residual = 7.4479692e-11, No Iterations 14
+PETSc-bicg:  Solving for Uz, Initial residual = 3.6308233e-05, Final residual = 7.4479662e-11, No Iterations 14
+PETSc-cg:  Solving for p, Initial residual = 4.3200143e-06, Final residual = 6.9791004e-10, No Iterations 13
+PETSc-cg:  Solving for p, Initial residual = 1.1812586e-07, Final residual = 6.9869068e-10, No Iterations 5
+PETSc-cg:  Solving for p, Initial residual = 1.7719323e-08, Final residual = 5.6231896e-10, No Iterations 3
+time step continuity errors : sum local = 9.2103454e-11, global = 6.7215703e-13, cumulative = -1.8300724e-12
+ExecutionTime = 13.02 s  ClockTime = 13 s
+
+Time = 128
+
+PETSc-bicg:  Solving for Ux, Initial residual = 5.6458188e-06, Final residual = 8.4503963e-11, No Iterations 13
+PETSc-bicg:  Solving for Uy, Initial residual = 3.4593727e-05, Final residual = 7.0734487e-11, No Iterations 14
+PETSc-bicg:  Solving for Uz, Initial residual = 3.459373e-05, Final residual = 7.073444e-11, No Iterations 14
+PETSc-cg:  Solving for p, Initial residual = 4.1302922e-06, Final residual = 9.8530605e-10, No Iterations 13
+PETSc-cg:  Solving for p, Initial residual = 1.1314025e-07, Final residual = 6.7055449e-10, No Iterations 5
+PETSc-cg:  Solving for p, Initial residual = 1.7012243e-08, Final residual = 5.3431089e-10, No Iterations 3
+time step continuity errors : sum local = 8.7516014e-11, global = 6.5237309e-13, cumulative = -1.1776993e-12
+ExecutionTime = 13.11 s  ClockTime = 13 s
+
+Time = 129
+
+PETSc-bicg:  Solving for Ux, Initial residual = 5.2219442e-06, Final residual = 8.8645617e-11, No Iterations 13
+PETSc-bicg:  Solving for Uy, Initial residual = 3.2948338e-05, Final residual = 6.7195291e-11, No Iterations 14
+PETSc-bicg:  Solving for Uz, Initial residual = 3.294834e-05, Final residual = 6.7195219e-11, No Iterations 14
+PETSc-cg:  Solving for p, Initial residual = 3.9473847e-06, Final residual = 4.467495e-10, No Iterations 14
+PETSc-cg:  Solving for p, Initial residual = 1.083295e-07, Final residual = 6.2070513e-10, No Iterations 5
+PETSc-cg:  Solving for p, Initial residual = 1.6332011e-08, Final residual = 5.0247725e-10, No Iterations 3
+time step continuity errors : sum local = 8.2301863e-11, global = 5.7090317e-13, cumulative = -6.067961e-13
+ExecutionTime = 13.19 s  ClockTime = 13 s
+
+Time = 130
+
+PETSc-bicg:  Solving for Ux, Initial residual = 4.8243708e-06, Final residual = 9.5507876e-11, No Iterations 13
+PETSc-bicg:  Solving for Uy, Initial residual = 3.1356841e-05, Final residual = 6.3830513e-11, No Iterations 14
+PETSc-bicg:  Solving for Uz, Initial residual = 3.1356842e-05, Final residual = 6.3830472e-11, No Iterations 14
+PETSc-cg:  Solving for p, Initial residual = 3.7718756e-06, Final residual = 4.1109264e-10, No Iterations 14
+PETSc-cg:  Solving for p, Initial residual = 1.0380636e-07, Final residual = 5.8453273e-10, No Iterations 5
+PETSc-cg:  Solving for p, Initial residual = 1.5682751e-08, Final residual = 4.7566252e-10, No Iterations 3
+time step continuity errors : sum local = 7.7909809e-11, global = 5.3662549e-13, cumulative = -7.017061e-14
+ExecutionTime = 13.27 s  ClockTime = 13 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.96536084 -0.12664052 -0.16800869) in cell 5124 at location (0.0625 0.27157525 0.32672851)
+    max(U) = (1.0298176 0.10592975 0.14600574) in cell 15361 at location (0.0625 -0.23489193 -0.27576658)
+    min(p) = 0 in cell 5056 at location (10 0.21875 0.21875)
+    max(p) = 4.2597726 in cell 15423 at location (0.0625 0.30813252 -0.37751533)
+
+surfaceFieldValue inletPhi write:
+    sum(inlet) of phi = -0.78036129
+
+surfaceFieldValue outletPhi write:
+    sum(outlet) of phi = 0.78036129
+
+Time = 131
+
+PETSc-bicg:  Solving for Ux, Initial residual = 4.452117e-06, Final residual = 3.7511693e-11, No Iterations 14
+PETSc-bicg:  Solving for Uy, Initial residual = 2.9817622e-05, Final residual = 6.0698994e-11, No Iterations 14
+PETSc-bicg:  Solving for Uz, Initial residual = 2.9817622e-05, Final residual = 6.0698999e-11, No Iterations 14
+PETSc-cg:  Solving for p, Initial residual = 3.6015625e-06, Final residual = 9.1497123e-10, No Iterations 13
+PETSc-cg:  Solving for p, Initial residual = 9.9514466e-08, Final residual = 5.6016308e-10, No Iterations 5
+PETSc-cg:  Solving for p, Initial residual = 1.5064418e-08, Final residual = 4.5317228e-10, No Iterations 3
+time step continuity errors : sum local = 7.4225897e-11, global = 5.2203288e-13, cumulative = 4.5186227e-13
+ExecutionTime = 13.35 s  ClockTime = 13 s
+
+Time = 132
+
+PETSc-bicg:  Solving for Ux, Initial residual = 4.1035715e-06, Final residual = 9.9047964e-11, No Iterations 12
+PETSc-bicg:  Solving for Uy, Initial residual = 2.8326769e-05, Final residual = 5.7768172e-11, No Iterations 14
+PETSc-bicg:  Solving for Uz, Initial residual = 2.8326769e-05, Final residual = 5.7768155e-11, No Iterations 14
+PETSc-cg:  Solving for p, Initial residual = 3.4387687e-06, Final residual = 8.2191115e-10, No Iterations 13
+PETSc-cg:  Solving for p, Initial residual = 9.5299706e-08, Final residual = 5.256437e-10, No Iterations 5
+PETSc-cg:  Solving for p, Initial residual = 1.4462921e-08, Final residual = 4.2937224e-10, No Iterations 3
+time step continuity errors : sum local = 7.0327963e-11, global = 4.9311302e-13, cumulative = 9.449753e-13
+ExecutionTime = 13.43 s  ClockTime = 13 s
+
+Time = 133
+
+PETSc-bicg:  Solving for Ux, Initial residual = 3.7777218e-06, Final residual = 9.5854453e-11, No Iterations 12
+PETSc-bicg:  Solving for Uy, Initial residual = 2.6885411e-05, Final residual = 5.5101508e-11, No Iterations 14
+PETSc-bicg:  Solving for Uz, Initial residual = 2.6885412e-05, Final residual = 5.5101451e-11, No Iterations 14
+PETSc-cg:  Solving for p, Initial residual = 3.2861664e-06, Final residual = 7.3104057e-10, No Iterations 13
+PETSc-cg:  Solving for p, Initial residual = 9.1255312e-08, Final residual = 4.9289803e-10, No Iterations 5
+PETSc-cg:  Solving for p, Initial residual = 1.3885867e-08, Final residual = 4.0702721e-10, No Iterations 3
+time step continuity errors : sum local = 6.6667941e-11, global = 4.697331e-13, cumulative = 1.4147084e-12
+ExecutionTime = 13.51 s  ClockTime = 13 s
+
+Time = 134
+
+PETSc-bicg:  Solving for Ux, Initial residual = 3.4731875e-06, Final residual = 9.2900607e-11, No Iterations 12
+PETSc-bicg:  Solving for Uy, Initial residual = 2.5489024e-05, Final residual = 5.2662183e-11, No Iterations 14
+PETSc-bicg:  Solving for Uz, Initial residual = 2.5489025e-05, Final residual = 5.266211e-11, No Iterations 14
+PETSc-cg:  Solving for p, Initial residual = 3.1406816e-06, Final residual = 6.4939978e-10, No Iterations 13
+PETSc-cg:  Solving for p, Initial residual = 8.7351339e-08, Final residual = 4.6186683e-10, No Iterations 5
+PETSc-cg:  Solving for p, Initial residual = 1.3326128e-08, Final residual = 3.8608327e-10, No Iterations 3
+time step continuity errors : sum local = 6.3237626e-11, global = 4.5089857e-13, cumulative = 1.865607e-12
+ExecutionTime = 13.58 s  ClockTime = 13 s
+
+Time = 135
+
+PETSc-bicg:  Solving for Ux, Initial residual = 3.1889821e-06, Final residual = 9.0171862e-11, No Iterations 12
+PETSc-bicg:  Solving for Uy, Initial residual = 2.4138478e-05, Final residual = 5.0484137e-11, No Iterations 14
+PETSc-bicg:  Solving for Uz, Initial residual = 2.4138479e-05, Final residual = 5.0484037e-11, No Iterations 14
+PETSc-cg:  Solving for p, Initial residual = 2.9986269e-06, Final residual = 5.8105768e-10, No Iterations 13
+PETSc-cg:  Solving for p, Initial residual = 8.3570766e-08, Final residual = 4.3292204e-10, No Iterations 5
+PETSc-cg:  Solving for p, Initial residual = 1.2786996e-08, Final residual = 3.6640999e-10, No Iterations 3
+time step continuity errors : sum local = 6.001541e-11, global = 4.357448e-13, cumulative = 2.3013518e-12
+ExecutionTime = 13.66 s  ClockTime = 13 s
+
+Time = 136
+
+PETSc-bicg:  Solving for Ux, Initial residual = 2.9238654e-06, Final residual = 8.7806156e-11, No Iterations 12
+PETSc-bicg:  Solving for Uy, Initial residual = 2.2830253e-05, Final residual = 4.8523379e-11, No Iterations 14
+PETSc-bicg:  Solving for Uz, Initial residual = 2.2830254e-05, Final residual = 4.8523318e-11, No Iterations 14
+PETSc-cg:  Solving for p, Initial residual = 2.8623965e-06, Final residual = 5.2916578e-10, No Iterations 13
+PETSc-cg:  Solving for p, Initial residual = 7.9921108e-08, Final residual = 4.0604572e-10, No Iterations 5
+PETSc-cg:  Solving for p, Initial residual = 1.2262572e-08, Final residual = 9.9524088e-10, No Iterations 2
+time step continuity errors : sum local = 1.6301341e-10, global = -1.6996168e-13, cumulative = 2.1313901e-12
+ExecutionTime = 13.74 s  ClockTime = 14 s
+
+Time = 137
+
+PETSc-bicg:  Solving for Ux, Initial residual = 2.6769897e-06, Final residual = 8.5944692e-11, No Iterations 12
+PETSc-bicg:  Solving for Uy, Initial residual = 2.1566374e-05, Final residual = 4.6786555e-11, No Iterations 14
+PETSc-bicg:  Solving for Uz, Initial residual = 2.156635e-05, Final residual = 4.6785954e-11, No Iterations 14
+PETSc-cg:  Solving for p, Initial residual = 2.7319175e-06, Final residual = 4.9112081e-10, No Iterations 13
+PETSc-cg:  Solving for p, Initial residual = 7.6414538e-08, Final residual = 3.8108388e-10, No Iterations 5
+PETSc-cg:  Solving for p, Initial residual = 1.1753542e-08, Final residual = 9.5022226e-10, No Iterations 2
+time step continuity errors : sum local = 1.5563977e-10, global = -1.7350828e-13, cumulative = 1.9578818e-12
+ExecutionTime = 13.82 s  ClockTime = 14 s
+
+Time = 138
+
+PETSc-bicg:  Solving for Ux, Initial residual = 2.4471816e-06, Final residual = 8.4561414e-11, No Iterations 12
+PETSc-bicg:  Solving for Uy, Initial residual = 2.0342372e-05, Final residual = 4.5278448e-11, No Iterations 14
+PETSc-bicg:  Solving for Uz, Initial residual = 2.034235e-05, Final residual = 4.527715e-11, No Iterations 14
+PETSc-cg:  Solving for p, Initial residual = 2.6064278e-06, Final residual = 4.6237124e-10, No Iterations 13
+PETSc-cg:  Solving for p, Initial residual = 7.3050593e-08, Final residual = 3.5769912e-10, No Iterations 5
+PETSc-cg:  Solving for p, Initial residual = 1.1255328e-08, Final residual = 9.0710473e-10, No Iterations 2
+time step continuity errors : sum local = 1.4857767e-10, global = -1.7342466e-13, cumulative = 1.7844572e-12
+ExecutionTime = 13.91 s  ClockTime = 14 s
+
+Time = 139
+
+PETSc-bicg:  Solving for Ux, Initial residual = 2.2336343e-06, Final residual = 8.3714316e-11, No Iterations 12
+PETSc-bicg:  Solving for Uy, Initial residual = 1.9161261e-05, Final residual = 4.3997846e-11, No Iterations 14
+PETSc-bicg:  Solving for Uz, Initial residual = 1.9161255e-05, Final residual = 4.3996582e-11, No Iterations 14
+PETSc-cg:  Solving for p, Initial residual = 2.4847449e-06, Final residual = 4.4215276e-10, No Iterations 13
+PETSc-cg:  Solving for p, Initial residual = 6.9790226e-08, Final residual = 3.3569559e-10, No Iterations 5
+PETSc-cg:  Solving for p, Initial residual = 1.0770456e-08, Final residual = 8.6522602e-10, No Iterations 2
+time step continuity errors : sum local = 1.4171849e-10, global = -1.7008385e-13, cumulative = 1.6143733e-12
+ExecutionTime = 13.99 s  ClockTime = 14 s
+
+Time = 140
+
+PETSc-bicg:  Solving for Ux, Initial residual = 2.0354308e-06, Final residual = 8.3700737e-11, No Iterations 12
+PETSc-bicg:  Solving for Uy, Initial residual = 1.8020003e-05, Final residual = 4.2943348e-11, No Iterations 14
+PETSc-bicg:  Solving for Uz, Initial residual = 1.8020013e-05, Final residual = 4.2942211e-11, No Iterations 14
+PETSc-cg:  Solving for p, Initial residual = 2.3674538e-06, Final residual = 4.2882262e-10, No Iterations 13
+PETSc-cg:  Solving for p, Initial residual = 6.6620877e-08, Final residual = 9.9683628e-10, No Iterations 4
+PETSc-cg:  Solving for p, Initial residual = 1.0447451e-08, Final residual = 8.8755266e-10, No Iterations 2
+time step continuity errors : sum local = 1.4537559e-10, global = -1.1433201e-13, cumulative = 1.5000413e-12
+ExecutionTime = 14.06 s  ClockTime = 14 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.96536084 -0.12664052 -0.16800869) in cell 5124 at location (0.0625 0.27157525 0.32672851)
+    max(U) = (1.0298176 0.10592975 0.14600574) in cell 15361 at location (0.0625 -0.23489193 -0.27576658)
+    min(p) = 0 in cell 5056 at location (10 0.21875 0.21875)
+    max(p) = 4.2598477 in cell 20487 at location (0.0625 -0.37751533 0.30813252)
+
+surfaceFieldValue inletPhi write:
+    sum(inlet) of phi = -0.78036129
+
+surfaceFieldValue outletPhi write:
+    sum(outlet) of phi = 0.78036129
+
+Time = 141
+
+PETSc-bicg:  Solving for Ux, Initial residual = 1.8517777e-06, Final residual = 8.4948526e-11, No Iterations 12
+PETSc-bicg:  Solving for Uy, Initial residual = 1.6919531e-05, Final residual = 4.2208031e-11, No Iterations 14
+PETSc-bicg:  Solving for Uz, Initial residual = 1.6919542e-05, Final residual = 4.2206862e-11, No Iterations 14
+PETSc-cg:  Solving for p, Initial residual = 2.2535343e-06, Final residual = 4.1924163e-10, No Iterations 13
+PETSc-cg:  Solving for p, Initial residual = 6.3541668e-08, Final residual = 9.3870268e-10, No Iterations 4
+PETSc-cg:  Solving for p, Initial residual = 9.9781093e-09, Final residual = 8.4491739e-10, No Iterations 2
+time step continuity errors : sum local = 1.3839263e-10, global = -1.0664195e-13, cumulative = 1.3933993e-12
+ExecutionTime = 14.14 s  ClockTime = 14 s
+
+Time = 142
+
+PETSc-bicg:  Solving for Ux, Initial residual = 1.6817381e-06, Final residual = 8.7895672e-11, No Iterations 12
+PETSc-bicg:  Solving for Uy, Initial residual = 1.5858375e-05, Final residual = 4.1911435e-11, No Iterations 14
+PETSc-bicg:  Solving for Uz, Initial residual = 1.5858382e-05, Final residual = 4.1910567e-11, No Iterations 14
+PETSc-cg:  Solving for p, Initial residual = 2.1437058e-06, Final residual = 4.1031121e-10, No Iterations 13
+PETSc-cg:  Solving for p, Initial residual = 6.054968e-08, Final residual = 8.834744e-10, No Iterations 4
+PETSc-cg:  Solving for p, Initial residual = 9.518412e-09, Final residual = 8.0387976e-10, No Iterations 2
+time step continuity errors : sum local = 1.3167089e-10, global = -9.6559718e-14, cumulative = 1.2968396e-12
+ExecutionTime = 14.22 s  ClockTime = 14 s
+
+Time = 143
+
+PETSc-bicg:  Solving for Ux, Initial residual = 1.5245557e-06, Final residual = 9.3505924e-11, No Iterations 12
+PETSc-bicg:  Solving for Uy, Initial residual = 1.4837612e-05, Final residual = 4.2288628e-11, No Iterations 14
+PETSc-bicg:  Solving for Uz, Initial residual = 1.4837615e-05, Final residual = 4.2288284e-11, No Iterations 14
+PETSc-cg:  Solving for p, Initial residual = 2.0388121e-06, Final residual = 3.9960436e-10, No Iterations 13
+PETSc-cg:  Solving for p, Initial residual = 5.7624941e-08, Final residual = 8.3120312e-10, No Iterations 4
+PETSc-cg:  Solving for p, Initial residual = 9.0674833e-09, Final residual = 7.6442326e-10, No Iterations 2
+time step continuity errors : sum local = 1.2520842e-10, global = -8.4507949e-14, cumulative = 1.2123317e-12
+ExecutionTime = 14.3 s  ClockTime = 14 s
+
+Time = 144
+
+PETSc-bicg:  Solving for Ux, Initial residual = 1.3795323e-06, Final residual = 2.7631558e-11, No Iterations 13
+PETSc-bicg:  Solving for Uy, Initial residual = 1.3857083e-05, Final residual = 4.377565e-11, No Iterations 14
+PETSc-bicg:  Solving for Uz, Initial residual = 1.3857083e-05, Final residual = 4.3776058e-11, No Iterations 14
+PETSc-cg:  Solving for p, Initial residual = 1.9381755e-06, Final residual = 9.5986454e-10, No Iterations 12
+PETSc-cg:  Solving for p, Initial residual = 5.4949574e-08, Final residual = 7.9589837e-10, No Iterations 4
+PETSc-cg:  Solving for p, Initial residual = 8.636578e-09, Final residual = 7.332354e-10, No Iterations 2
+time step continuity errors : sum local = 1.2010023e-10, global = -8.8138235e-14, cumulative = 1.1241934e-12
+ExecutionTime = 14.38 s  ClockTime = 14 s
+
+Time = 145
+
+PETSc-bicg:  Solving for Ux, Initial residual = 1.2460153e-06, Final residual = 9.7246789e-11, No Iterations 11
+PETSc-bicg:  Solving for Uy, Initial residual = 1.2915874e-05, Final residual = 4.7158324e-11, No Iterations 14
+PETSc-bicg:  Solving for Uz, Initial residual = 1.2915874e-05, Final residual = 4.7159659e-11, No Iterations 14
+PETSc-cg:  Solving for p, Initial residual = 1.8404265e-06, Final residual = 9.1544186e-10, No Iterations 12
+PETSc-cg:  Solving for p, Initial residual = 5.2173905e-08, Final residual = 7.4940616e-10, No Iterations 4
+PETSc-cg:  Solving for p, Initial residual = 8.2034032e-09, Final residual = 6.9701287e-10, No Iterations 2
+time step continuity errors : sum local = 1.141673e-10, global = -7.6255493e-14, cumulative = 1.047938e-12
+ExecutionTime = 14.46 s  ClockTime = 14 s
+
+Time = 146
+
+PETSc-bicg:  Solving for Ux, Initial residual = 1.1231922e-06, Final residual = 9.0534329e-11, No Iterations 11
+PETSc-bicg:  Solving for Uy, Initial residual = 1.2013853e-05, Final residual = 9.9854974e-11, No Iterations 13
+PETSc-bicg:  Solving for Uz, Initial residual = 1.2013854e-05, Final residual = 9.9854394e-11, No Iterations 13
+PETSc-cg:  Solving for p, Initial residual = 1.7466427e-06, Final residual = 8.6831578e-10, No Iterations 12
+PETSc-cg:  Solving for p, Initial residual = 4.9445973e-08, Final residual = 7.0500454e-10, No Iterations 4
+PETSc-cg:  Solving for p, Initial residual = 7.7791517e-09, Final residual = 6.6142653e-10, No Iterations 2
+time step continuity errors : sum local = 1.083386e-10, global = -6.2168456e-14, cumulative = 9.8576949e-13
+ExecutionTime = 14.53 s  ClockTime = 14 s
+
+Time = 147
+
+PETSc-bicg:  Solving for Ux, Initial residual = 1.0104089e-06, Final residual = 8.4685095e-11, No Iterations 11
+PETSc-bicg:  Solving for Uy, Initial residual = 1.1150751e-05, Final residual = 9.5336949e-11, No Iterations 13
+PETSc-bicg:  Solving for Uz, Initial residual = 1.1150752e-05, Final residual = 9.5336471e-11, No Iterations 13
+PETSc-cg:  Solving for p, Initial residual = 1.6571901e-06, Final residual = 8.1920453e-10, No Iterations 12
+PETSc-cg:  Solving for p, Initial residual = 4.6764371e-08, Final residual = 6.6286993e-10, No Iterations 4
+PETSc-cg:  Solving for p, Initial residual = 7.3635629e-09, Final residual = 6.2682067e-10, No Iterations 2
+time step continuity errors : sum local = 1.0267058e-10, global = -4.6879788e-14, cumulative = 9.3888971e-13
+ExecutionTime = 14.61 s  ClockTime = 14 s
+
+Time = 148
+
+PETSc-bicg:  Solving for Ux, Initial residual = 9.071005e-07, Final residual = 7.9441084e-11, No Iterations 11
+PETSc-bicg:  Solving for Uy, Initial residual = 1.0326622e-05, Final residual = 9.2281956e-11, No Iterations 13
+PETSc-bicg:  Solving for Uz, Initial residual = 1.0326623e-05, Final residual = 9.2281604e-11, No Iterations 13
+PETSc-cg:  Solving for p, Initial residual = 1.5707437e-06, Final residual = 7.6960366e-10, No Iterations 12
+PETSc-cg:  Solving for p, Initial residual = 4.4141019e-08, Final residual = 6.2293645e-10, No Iterations 4
+PETSc-cg:  Solving for p, Initial residual = 6.956946e-09, Final residual = 5.9331473e-10, No Iterations 2
+time step continuity errors : sum local = 9.7182573e-11, global = -3.1523067e-14, cumulative = 9.0736664e-13
+ExecutionTime = 14.69 s  ClockTime = 15 s
+
+Time = 149
+
+PETSc-bicg:  Solving for Ux, Initial residual = 8.1271606e-07, Final residual = 7.4696099e-11, No Iterations 11
+PETSc-bicg:  Solving for Uy, Initial residual = 9.5414513e-06, Final residual = 9.0851822e-11, No Iterations 13
+PETSc-bicg:  Solving for Uz, Initial residual = 9.5414526e-06, Final residual = 9.0851547e-11, No Iterations 13
+PETSc-cg:  Solving for p, Initial residual = 1.4869207e-06, Final residual = 7.2121325e-10, No Iterations 12
+PETSc-cg:  Solving for p, Initial residual = 4.157553e-08, Final residual = 5.851566e-10, No Iterations 4
+PETSc-cg:  Solving for p, Initial residual = 6.5587555e-09, Final residual = 5.6089851e-10, No Iterations 2
+time step continuity errors : sum local = 9.187304e-11, global = -1.6846854e-14, cumulative = 8.9051978e-13
+ExecutionTime = 14.77 s  ClockTime = 15 s
+
+Time = 150
+
+PETSc-bicg:  Solving for Ux, Initial residual = 7.2655464e-07, Final residual = 7.0465486e-11, No Iterations 11
+PETSc-bicg:  Solving for Uy, Initial residual = 8.7949375e-06, Final residual = 9.1614669e-11, No Iterations 13
+PETSc-bicg:  Solving for Uz, Initial residual = 8.7949385e-06, Final residual = 9.1614402e-11, No Iterations 13
+PETSc-cg:  Solving for p, Initial residual = 1.4051997e-06, Final residual = 6.7516192e-10, No Iterations 12
+PETSc-cg:  Solving for p, Initial residual = 3.9077727e-08, Final residual = 5.4944643e-10, No Iterations 4
+PETSc-cg:  Solving for p, Initial residual = 6.1694563e-09, Final residual = 5.2954726e-10, No Iterations 2
+time step continuity errors : sum local = 8.6737982e-11, global = -3.4703981e-15, cumulative = 8.8704939e-13
+ExecutionTime = 14.85 s  ClockTime = 15 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.96536084 -0.12664052 -0.16800869) in cell 5124 at location (0.0625 0.27157525 0.32672851)
+    max(U) = (1.0298176 0.10592975 0.14600574) in cell 15361 at location (0.0625 -0.23489193 -0.27576658)
+    min(p) = 0 in cell 5056 at location (10 0.21875 0.21875)
+    max(p) = 4.259917 in cell 20487 at location (0.0625 -0.37751533 0.30813252)
+
+surfaceFieldValue inletPhi write:
+    sum(inlet) of phi = -0.78036129
+
+surfaceFieldValue outletPhi write:
+    sum(outlet) of phi = 0.78036129
+
+Time = 151
+
+PETSc-bicg:  Solving for Ux, Initial residual = 6.4809013e-07, Final residual = 6.674369e-11, No Iterations 11
+PETSc-bicg:  Solving for Uy, Initial residual = 8.086348e-06, Final residual = 9.5449012e-11, No Iterations 13
+PETSc-bicg:  Solving for Uz, Initial residual = 8.0863491e-06, Final residual = 9.5448862e-11, No Iterations 13
+PETSc-cg:  Solving for p, Initial residual = 1.3252864e-06, Final residual = 6.3231463e-10, No Iterations 12
+PETSc-cg:  Solving for p, Initial residual = 3.6637328e-08, Final residual = 5.1551859e-10, No Iterations 4
+PETSc-cg:  Solving for p, Initial residual = 5.789008e-09, Final residual = 4.9919362e-10, No Iterations 2
+time step continuity errors : sum local = 8.1766147e-11, global = 8.9522167e-15, cumulative = 8.960016e-13
+ExecutionTime = 14.93 s  ClockTime = 15 s
+
+Time = 152
+
+PETSc-bicg:  Solving for Ux, Initial residual = 5.7683099e-07, Final residual = 6.3486121e-11, No Iterations 11
+PETSc-bicg:  Solving for Uy, Initial residual = 7.4158486e-06, Final residual = 3.5096869e-11, No Iterations 14
+PETSc-bicg:  Solving for Uz, Initial residual = 7.4158497e-06, Final residual = 3.5097008e-11, No Iterations 14
+PETSc-cg:  Solving for p, Initial residual = 1.2480254e-06, Final residual = 5.9293798e-10, No Iterations 12
+PETSc-cg:  Solving for p, Initial residual = 3.4263041e-08, Final residual = 4.8322843e-10, No Iterations 4
+PETSc-cg:  Solving for p, Initial residual = 5.4187813e-09, Final residual = 4.6965214e-10, No Iterations 2
+time step continuity errors : sum local = 7.6927575e-11, global = 1.9563893e-14, cumulative = 9.155655e-13
+ExecutionTime = 15 s  ClockTime = 15 s
+
+Time = 153
+
+PETSc-bicg:  Solving for Ux, Initial residual = 5.1230555e-07, Final residual = 6.0745909e-11, No Iterations 11
+PETSc-bicg:  Solving for Uy, Initial residual = 6.7830509e-06, Final residual = 3.3328415e-11, No Iterations 14
+PETSc-bicg:  Solving for Uz, Initial residual = 6.7830522e-06, Final residual = 3.332848e-11, No Iterations 14
+PETSc-cg:  Solving for p, Initial residual = 1.1727894e-06, Final residual = 5.5661129e-10, No Iterations 12
+PETSc-cg:  Solving for p, Initial residual = 3.1957927e-08, Final residual = 4.5235947e-10, No Iterations 4
+PETSc-cg:  Solving for p, Initial residual = 5.0581945e-09, Final residual = 4.409556e-10, No Iterations 2
+time step continuity errors : sum local = 7.2227261e-11, global = 2.8464577e-14, cumulative = 9.4403007e-13
+ExecutionTime = 15.08 s  ClockTime = 15 s
+
+Time = 154
+
+PETSc-bicg:  Solving for Ux, Initial residual = 4.5395494e-07, Final residual = 5.8604956e-11, No Iterations 11
+PETSc-bicg:  Solving for Uy, Initial residual = 6.1876348e-06, Final residual = 3.2107315e-11, No Iterations 14
+PETSc-bicg:  Solving for Uz, Initial residual = 6.1876359e-06, Final residual = 3.2107351e-11, No Iterations 14
+PETSc-cg:  Solving for p, Initial residual = 1.0990931e-06, Final residual = 5.2303487e-10, No Iterations 12
+PETSc-cg:  Solving for p, Initial residual = 2.9735317e-08, Final residual = 4.2285547e-10, No Iterations 4
+PETSc-cg:  Solving for p, Initial residual = 4.7089541e-09, Final residual = 4.1308629e-10, No Iterations 2
+time step continuity errors : sum local = 6.7662385e-11, global = 3.5320082e-14, cumulative = 9.7935015e-13
+ExecutionTime = 15.16 s  ClockTime = 15 s
+
+Time = 155
+
+PETSc-bicg:  Solving for Ux, Initial residual = 4.0130271e-07, Final residual = 5.7160923e-11, No Iterations 11
+PETSc-bicg:  Solving for Uy, Initial residual = 5.6284495e-06, Final residual = 3.1168131e-11, No Iterations 14
+PETSc-bicg:  Solving for Uz, Initial residual = 5.6284506e-06, Final residual = 3.1168106e-11, No Iterations 14
+PETSc-cg:  Solving for p, Initial residual = 1.0273917e-06, Final residual = 4.9156163e-10, No Iterations 12
+PETSc-cg:  Solving for p, Initial residual = 2.7584785e-08, Final residual = 3.9461765e-10, No Iterations 4
+PETSc-cg:  Solving for p, Initial residual = 4.3705662e-09, Final residual = 3.8605945e-10, No Iterations 2
+time step continuity errors : sum local = 6.3235456e-11, global = 4.0227661e-14, cumulative = 1.0195778e-12
+ExecutionTime = 15.23 s  ClockTime = 15 s
+
+Time = 156
+
+PETSc-bicg:  Solving for Ux, Initial residual = 3.5396756e-07, Final residual = 5.6547985e-11, No Iterations 11
+PETSc-bicg:  Solving for Uy, Initial residual = 5.1048545e-06, Final residual = 3.0397648e-11, No Iterations 14
+PETSc-bicg:  Solving for Uz, Initial residual = 5.1048554e-06, Final residual = 3.0397599e-11, No Iterations 14
+PETSc-cg:  Solving for p, Initial residual = 9.5777704e-07, Final residual = 4.6155322e-10, No Iterations 12
+PETSc-cg:  Solving for p, Initial residual = 2.552605e-08, Final residual = 9.652396e-10, No Iterations 3
+PETSc-cg:  Solving for p, Initial residual = 4.2613818e-09, Final residual = 5.4625157e-10, No Iterations 2
+time step continuity errors : sum local = 8.9474533e-11, global = -1.0478802e-14, cumulative = 1.009099e-12
+ExecutionTime = 15.31 s  ClockTime = 15 s
+
+Time = 157
+
+PETSc-bicg:  Solving for Ux, Initial residual = 3.1154104e-07, Final residual = 5.7273847e-11, No Iterations 11
+PETSc-bicg:  Solving for Uy, Initial residual = 4.616223e-06, Final residual = 2.9773895e-11, No Iterations 14
+PETSc-bicg:  Solving for Uz, Initial residual = 4.61622e-06, Final residual = 2.9773387e-11, No Iterations 14
+PETSc-cg:  Solving for p, Initial residual = 8.9028692e-07, Final residual = 4.3274296e-10, No Iterations 12
+PETSc-cg:  Solving for p, Initial residual = 2.3550389e-08, Final residual = 8.9510647e-10, No Iterations 3
+PETSc-cg:  Solving for p, Initial residual = 3.931773e-09, Final residual = 5.0940364e-10, No Iterations 2
+time step continuity errors : sum local = 8.3439253e-11, global = -6.8531019e-15, cumulative = 1.0022459e-12
+ExecutionTime = 15.39 s  ClockTime = 15 s
+
+Time = 158
+
+PETSc-bicg:  Solving for Ux, Initial residual = 2.736199e-07, Final residual = 5.9895903e-11, No Iterations 11
+PETSc-bicg:  Solving for Uy, Initial residual = 4.1618079e-06, Final residual = 8.2395818e-11, No Iterations 13
+PETSc-bicg:  Solving for Uz, Initial residual = 4.1618053e-06, Final residual = 8.2396957e-11, No Iterations 13
+PETSc-cg:  Solving for p, Initial residual = 8.2500685e-07, Final residual = 9.3966678e-10, No Iterations 11
+PETSc-cg:  Solving for p, Initial residual = 2.1791547e-08, Final residual = 8.7214394e-10, No Iterations 3
+PETSc-cg:  Solving for p, Initial residual = 3.6534357e-09, Final residual = 5.1085561e-10, No Iterations 2
+time step continuity errors : sum local = 8.3677079e-11, global = 2.6256157e-15, cumulative = 1.0048715e-12
+ExecutionTime = 15.46 s  ClockTime = 15 s
+
+Time = 159
+
+PETSc-bicg:  Solving for Ux, Initial residual = 2.3975341e-07, Final residual = 6.5658309e-11, No Iterations 11
+PETSc-bicg:  Solving for Uy, Initial residual = 3.7407971e-06, Final residual = 6.3463309e-11, No Iterations 13
+PETSc-bicg:  Solving for Uz, Initial residual = 3.7407974e-06, Final residual = 6.3464115e-11, No Iterations 13
+PETSc-cg:  Solving for p, Initial residual = 7.6230054e-07, Final residual = 8.7800266e-10, No Iterations 11
+PETSc-cg:  Solving for p, Initial residual = 1.9986875e-08, Final residual = 8.0666119e-10, No Iterations 3
+PETSc-cg:  Solving for p, Initial residual = 3.3508487e-09, Final residual = 4.7504264e-10, No Iterations 2
+time step continuity errors : sum local = 7.7810996e-11, global = 3.2220398e-15, cumulative = 1.0080936e-12
+ExecutionTime = 15.54 s  ClockTime = 15 s
+
+Time = 160
+
+PETSc-bicg:  Solving for Ux, Initial residual = 2.0964278e-07, Final residual = 7.2557261e-11, No Iterations 11
+PETSc-bicg:  Solving for Uy, Initial residual = 3.3512591e-06, Final residual = 5.255729e-11, No Iterations 13
+PETSc-bicg:  Solving for Uz, Initial residual = 3.3512622e-06, Final residual = 5.2557788e-11, No Iterations 13
+PETSc-cg:  Solving for p, Initial residual = 7.0289843e-07, Final residual = 8.1756862e-10, No Iterations 11
+PETSc-cg:  Solving for p, Initial residual = 1.8270893e-08, Final residual = 7.4385701e-10, No Iterations 3
+PETSc-cg:  Solving for p, Initial residual = 3.0627608e-09, Final residual = 9.2027211e-10, No Iterations 1
+time step continuity errors : sum local = 1.507387e-10, global = 1.1600943e-12, cumulative = 2.1681878e-12
+ExecutionTime = 15.61 s  ClockTime = 15 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.96536084 -0.12664052 -0.16800869) in cell 5124 at location (0.0625 0.27157525 0.32672851)
+    max(U) = (1.0298176 0.10592975 0.14600574) in cell 15361 at location (0.0625 -0.23489193 -0.27576658)
+    min(p) = 0 in cell 5056 at location (10 0.21875 0.21875)
+    max(p) = 4.2599569 in cell 20487 at location (0.0625 -0.37751533 0.30813252)
+
+surfaceFieldValue inletPhi write:
+    sum(inlet) of phi = -0.78036129
+
+surfaceFieldValue outletPhi write:
+    sum(outlet) of phi = 0.78036129
+
+Time = 161
+
+PETSc-bicg:  Solving for Ux, Initial residual = 1.8288756e-07, Final residual = 7.7744748e-11, No Iterations 11
+PETSc-bicg:  Solving for Uy, Initial residual = 2.9927392e-06, Final residual = 4.5035724e-11, No Iterations 13
+PETSc-bicg:  Solving for Uz, Initial residual = 2.9927207e-06, Final residual = 4.5030217e-11, No Iterations 13
+PETSc-cg:  Solving for p, Initial residual = 6.4693463e-07, Final residual = 7.5827427e-10, No Iterations 11
+PETSc-cg:  Solving for p, Initial residual = 1.6654511e-08, Final residual = 6.8431709e-10, No Iterations 3
+PETSc-cg:  Solving for p, Initial residual = 2.7899119e-09, Final residual = 8.4055197e-10, No Iterations 1
+time step continuity errors : sum local = 1.3768082e-10, global = 1.0820255e-12, cumulative = 3.2502133e-12
+ExecutionTime = 15.69 s  ClockTime = 16 s
+
+Time = 162
+
+PETSc-bicg:  Solving for Ux, Initial residual = 1.5928996e-07, Final residual = 8.1260471e-11, No Iterations 11
+PETSc-bicg:  Solving for Uy, Initial residual = 2.6635671e-06, Final residual = 3.9399943e-11, No Iterations 13
+PETSc-bicg:  Solving for Uz, Initial residual = 2.6635486e-06, Final residual = 3.9396735e-11, No Iterations 13
+PETSc-cg:  Solving for p, Initial residual = 5.9372074e-07, Final residual = 7.0007067e-10, No Iterations 11
+PETSc-cg:  Solving for p, Initial residual = 1.5129752e-08, Final residual = 6.2731416e-10, No Iterations 3
+PETSc-cg:  Solving for p, Initial residual = 2.5314863e-09, Final residual = 7.6484268e-10, No Iterations 1
+time step continuity errors : sum local = 1.2527983e-10, global = 1.0028583e-12, cumulative = 4.2530716e-12
+ExecutionTime = 15.76 s  ClockTime = 16 s
+
+Time = 163
+
+PETSc-bicg:  Solving for Ux, Initial residual = 1.3852052e-07, Final residual = 8.0798357e-11, No Iterations 11
+PETSc-bicg:  Solving for Uy, Initial residual = 2.3626089e-06, Final residual = 3.4976731e-11, No Iterations 13
+PETSc-bicg:  Solving for Uz, Initial residual = 2.3626033e-06, Final residual = 3.4975028e-11, No Iterations 13
+PETSc-cg:  Solving for p, Initial residual = 5.43753e-07, Final residual = 6.4349278e-10, No Iterations 11
+PETSc-cg:  Solving for p, Initial residual = 1.3688505e-08, Final residual = 5.7273447e-10, No Iterations 3
+PETSc-cg:  Solving for p, Initial residual = 2.287633e-09, Final residual = 6.930609e-10, No Iterations 1
+time step continuity errors : sum local = 1.135221e-10, global = 9.2354185e-13, cumulative = 5.1766134e-12
+ExecutionTime = 15.84 s  ClockTime = 16 s
+
+Time = 164
+
+PETSc-bicg:  Solving for Ux, Initial residual = 1.202156e-07, Final residual = 9.9162996e-11, No Iterations 10
+PETSc-bicg:  Solving for Uy, Initial residual = 2.0881382e-06, Final residual = 9.8895641e-11, No Iterations 12
+PETSc-bicg:  Solving for Uz, Initial residual = 2.0881451e-06, Final residual = 9.8897853e-11, No Iterations 12
+PETSc-cg:  Solving for p, Initial residual = 4.9737155e-07, Final residual = 9.9766899e-10, No Iterations 10
+PETSc-cg:  Solving for p, Initial residual = 1.2539768e-08, Final residual = 6.0993384e-10, No Iterations 3
+PETSc-cg:  Solving for p, Initial residual = 2.1356977e-09, Final residual = 6.8558701e-10, No Iterations 1
+time step continuity errors : sum local = 1.1229806e-10, global = 8.5912856e-13, cumulative = 6.035742e-12
+ExecutionTime = 15.92 s  ClockTime = 16 s
+
+Time = 165
+
+PETSc-bicg:  Solving for Ux, Initial residual = 1.0413716e-07, Final residual = 7.8615224e-11, No Iterations 9
+PETSc-bicg:  Solving for Uy, Initial residual = 1.8390223e-06, Final residual = 8.3406257e-11, No Iterations 12
+PETSc-bicg:  Solving for Uz, Initial residual = 1.8390347e-06, Final residual = 8.3408161e-11, No Iterations 12
+PETSc-cg:  Solving for p, Initial residual = 4.5361155e-07, Final residual = 9.0671745e-10, No Iterations 10
+PETSc-cg:  Solving for p, Initial residual = 1.1278224e-08, Final residual = 5.5357719e-10, No Iterations 3
+PETSc-cg:  Solving for p, Initial residual = 1.9161395e-09, Final residual = 6.1756915e-10, No Iterations 1
+time step continuity errors : sum local = 1.0115675e-10, global = 7.8117892e-13, cumulative = 6.8169209e-12
+ExecutionTime = 15.99 s  ClockTime = 16 s
+
+Time = 166
+
+PETSc-bicg:  Solving for Ux, Initial residual = 9.011924e-08, Final residual = 9.1255928e-11, No Iterations 8
+PETSc-bicg:  Solving for Uy, Initial residual = 1.6138779e-06, Final residual = 7.0890038e-11, No Iterations 12
+PETSc-bicg:  Solving for Uz, Initial residual = 1.6138874e-06, Final residual = 7.0891355e-11, No Iterations 12
+PETSc-cg:  Solving for p, Initial residual = 4.1247297e-07, Final residual = 8.2054703e-10, No Iterations 10
+PETSc-cg:  Solving for p, Initial residual = 1.0083235e-08, Final residual = 4.99469e-10, No Iterations 3
+PETSc-cg:  Solving for p, Initial residual = 1.7094809e-09, Final residual = 5.530966e-10, No Iterations 1
+time step continuity errors : sum local = 9.059638e-11, global = 7.0472341e-13, cumulative = 7.5216443e-12
+ExecutionTime = 16.06 s  ClockTime = 16 s
+
+Time = 167
+
+PETSc-bicg:  Solving for Ux, Initial residual = 7.7967036e-08, Final residual = 8.0311173e-11, No Iterations 8
+PETSc-bicg:  Solving for Uy, Initial residual = 1.4112941e-06, Final residual = 6.0739313e-11, No Iterations 12
+PETSc-bicg:  Solving for Uz, Initial residual = 1.4112977e-06, Final residual = 6.0740544e-11, No Iterations 12
+PETSc-cg:  Solving for p, Initial residual = 3.7397477e-07, Final residual = 7.3769988e-10, No Iterations 10
+PETSc-cg:  Solving for p, Initial residual = 8.963135e-09, Final residual = 4.4812951e-10, No Iterations 3
+PETSc-cg:  Solving for p, Initial residual = 1.517238e-09, Final residual = 4.9260751e-10, No Iterations 1
+time step continuity errors : sum local = 8.0688416e-11, global = 6.31121e-13, cumulative = 8.1527653e-12
+ExecutionTime = 16.13 s  ClockTime = 16 s
+
+Time = 168
+
+PETSc-bicg:  Solving for Ux, Initial residual = 6.7377732e-08, Final residual = 7.0727035e-11, No Iterations 8
+PETSc-bicg:  Solving for Uy, Initial residual = 1.2296747e-06, Final residual = 5.2524573e-11, No Iterations 12
+PETSc-bicg:  Solving for Uz, Initial residual = 1.2296741e-06, Final residual = 5.2525942e-11, No Iterations 12
+PETSc-cg:  Solving for p, Initial residual = 3.378284e-07, Final residual = 6.5865e-10, No Iterations 10
+PETSc-cg:  Solving for p, Initial residual = 7.9388092e-09, Final residual = 4.0044567e-10, No Iterations 3
+PETSc-cg:  Solving for p, Initial residual = 1.341189e-09, Final residual = 4.3695486e-10, No Iterations 1
+time step continuity errors : sum local = 7.1572559e-11, global = 5.6225803e-13, cumulative = 8.7150233e-12
+ExecutionTime = 16.21 s  ClockTime = 16 s
+
+Time = 169
+
+PETSc-bicg:  Solving for Ux, Initial residual = 5.8171945e-08, Final residual = 6.226786e-11, No Iterations 8
+PETSc-bicg:  Solving for Uy, Initial residual = 1.0676334e-06, Final residual = 4.5840689e-11, No Iterations 12
+PETSc-bicg:  Solving for Uz, Initial residual = 1.0676321e-06, Final residual = 4.5842154e-11, No Iterations 12
+PETSc-cg:  Solving for p, Initial residual = 3.0449904e-07, Final residual = 9.4678314e-10, No Iterations 9
+PETSc-cg:  Solving for p, Initial residual = 7.1764522e-09, Final residual = 4.2648137e-10, No Iterations 3
+PETSc-cg:  Solving for p, Initial residual = 1.2373602e-09, Final residual = 4.2811754e-10, No Iterations 1
+time step continuity errors : sum local = 7.0125197e-11, global = 4.4086147e-13, cumulative = 9.1558848e-12
+ExecutionTime = 16.28 s  ClockTime = 16 s
+
+Time = 170
+
+PETSc-bicg:  Solving for Ux, Initial residual = 5.0223731e-08, Final residual = 5.4790517e-11, No Iterations 8
+PETSc-bicg:  Solving for Uy, Initial residual = 9.2354309e-07, Final residual = 4.0244803e-11, No Iterations 12
+PETSc-bicg:  Solving for Uz, Initial residual = 9.2354374e-07, Final residual = 4.0246754e-11, No Iterations 12
+PETSc-cg:  Solving for p, Initial residual = 2.7445058e-07, Final residual = 8.4262346e-10, No Iterations 9
+PETSc-cg:  Solving for p, Initial residual = 6.3255417e-09, Final residual = 9.8597269e-10, No Iterations 2
+PETSc-cg:  Solving for p, Initial residual = 1.5703838e-09, Final residual = 5.4311052e-10, No Iterations 1
+time step continuity errors : sum local = 8.8960932e-11, global = 9.0431638e-13, cumulative = 1.0060201e-11
+ExecutionTime = 16.36 s  ClockTime = 16 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.96536084 -0.12664052 -0.16800869) in cell 5124 at location (0.0625 0.27157525 0.32672851)
+    max(U) = (1.0298176 0.10592975 0.14600574) in cell 15361 at location (0.0625 -0.23489193 -0.27576658)
+    min(p) = 0 in cell 5056 at location (10 0.21875 0.21875)
+    max(p) = 4.2599723 in cell 20487 at location (0.0625 -0.37751533 0.30813252)
+
+surfaceFieldValue inletPhi write:
+    sum(inlet) of phi = -0.78036129
+
+surfaceFieldValue outletPhi write:
+    sum(outlet) of phi = 0.78036129
+
+Time = 171
+
+PETSc-bicg:  Solving for Ux, Initial residual = 4.3428836e-08, Final residual = 4.8180435e-11, No Iterations 8
+PETSc-bicg:  Solving for Uy, Initial residual = 7.9603978e-07, Final residual = 3.5396171e-11, No Iterations 12
+PETSc-bicg:  Solving for Uz, Initial residual = 7.9603302e-07, Final residual = 3.5393974e-11, No Iterations 12
+PETSc-cg:  Solving for p, Initial residual = 2.4721334e-07, Final residual = 7.4890611e-10, No Iterations 9
+PETSc-cg:  Solving for p, Initial residual = 5.5602737e-09, Final residual = 8.6705358e-10, No Iterations 2
+PETSc-cg:  Solving for p, Initial residual = 1.374233e-09, Final residual = 4.7749905e-10, No Iterations 1
+time step continuity errors : sum local = 7.8213662e-11, global = 8.0322352e-13, cumulative = 1.0863425e-11
+ExecutionTime = 16.43 s  ClockTime = 16 s
+
+Time = 172
+
+PETSc-bicg:  Solving for Ux, Initial residual = 3.7569218e-08, Final residual = 9.998777e-11, No Iterations 7
+PETSc-bicg:  Solving for Uy, Initial residual = 6.8354909e-07, Final residual = 3.0912924e-11, No Iterations 12
+PETSc-bicg:  Solving for Uz, Initial residual = 6.8354314e-07, Final residual = 3.0909361e-11, No Iterations 12
+PETSc-cg:  Solving for p, Initial residual = 2.22617e-07, Final residual = 6.6051731e-10, No Iterations 9
+PETSc-cg:  Solving for p, Initial residual = 4.9033208e-09, Final residual = 7.6129189e-10, No Iterations 2
+PETSc-cg:  Solving for p, Initial residual = 1.2007052e-09, Final residual = 4.1894727e-10, No Iterations 1
+time step continuity errors : sum local = 6.8623024e-11, global = 7.1321165e-13, cumulative = 1.1576636e-11
+ExecutionTime = 16.5 s  ClockTime = 16 s
+
+Time = 173
+
+PETSc-bicg:  Solving for Ux, Initial residual = 3.2516978e-08, Final residual = 8.8012792e-11, No Iterations 7
+PETSc-bicg:  Solving for Uy, Initial residual = 5.8495188e-07, Final residual = 7.1959621e-11, No Iterations 11
+PETSc-bicg:  Solving for Uz, Initial residual = 5.8495143e-07, Final residual = 7.1928513e-11, No Iterations 11
+PETSc-cg:  Solving for p, Initial residual = 1.9969058e-07, Final residual = 5.7787878e-10, No Iterations 9
+PETSc-cg:  Solving for p, Initial residual = 4.2765185e-09, Final residual = 6.6156757e-10, No Iterations 2
+PETSc-cg:  Solving for p, Initial residual = 1.0382814e-09, Final residual = 3.635114e-10, No Iterations 1
+time step continuity errors : sum local = 5.9542724e-11, global = 6.2249329e-13, cumulative = 1.219913e-11
+ExecutionTime = 16.58 s  ClockTime = 16 s
+
+Time = 174
+
+PETSc-bicg:  Solving for Ux, Initial residual = 2.8181981e-08, Final residual = 7.8680937e-11, No Iterations 7
+PETSc-bicg:  Solving for Uy, Initial residual = 4.988012e-07, Final residual = 5.2405202e-11, No Iterations 11
+PETSc-bicg:  Solving for Uz, Initial residual = 4.9880564e-07, Final residual = 5.2405083e-11, No Iterations 11
+PETSc-cg:  Solving for p, Initial residual = 1.7851274e-07, Final residual = 9.0300809e-10, No Iterations 8
+PETSc-cg:  Solving for p, Initial residual = 3.9250208e-09, Final residual = 6.0878249e-10, No Iterations 2
+PETSc-cg:  Solving for p, Initial residual = 9.2667991e-10, Final residual = 9.2667991e-10, No Iterations 0
+time step continuity errors : sum local = 1.5178885e-10, global = -9.8126322e-13, cumulative = 1.1217866e-11
+ExecutionTime = 16.64 s  ClockTime = 16 s
+
+Time = 175
+
+PETSc-bicg:  Solving for Ux, Initial residual = 2.4482909e-08, Final residual = 7.1556718e-11, No Iterations 7
+PETSc-bicg:  Solving for Uy, Initial residual = 4.2416038e-07, Final residual = 4.373068e-11, No Iterations 11
+PETSc-bicg:  Solving for Uz, Initial residual = 4.2416671e-07, Final residual = 4.3754406e-11, No Iterations 11
+PETSc-cg:  Solving for p, Initial residual = 1.5929403e-07, Final residual = 7.8538628e-10, No Iterations 8
+PETSc-cg:  Solving for p, Initial residual = 3.415608e-09, Final residual = 5.2795125e-10, No Iterations 2
+PETSc-cg:  Solving for p, Initial residual = 8.0144187e-10, Final residual = 8.0144187e-10, No Iterations 0
+time step continuity errors : sum local = 1.3127487e-10, global = -8.58651e-13, cumulative = 1.0359215e-11
+ExecutionTime = 16.71 s  ClockTime = 17 s
+
+Time = 176
+
+PETSc-bicg:  Solving for Ux, Initial residual = 2.1300209e-08, Final residual = 6.661657e-11, No Iterations 7
+PETSc-bicg:  Solving for Uy, Initial residual = 3.5967939e-07, Final residual = 3.7116772e-11, No Iterations 11
+PETSc-bicg:  Solving for Uz, Initial residual = 3.5968499e-07, Final residual = 3.7132604e-11, No Iterations 11
+PETSc-cg:  Solving for p, Initial residual = 1.4177579e-07, Final residual = 6.7904348e-10, No Iterations 8
+PETSc-cg:  Solving for p, Initial residual = 2.9605667e-09, Final residual = 4.5534607e-10, No Iterations 2
+PETSc-cg:  Solving for p, Initial residual = 6.8901837e-10, Final residual = 6.8901837e-10, No Iterations 0
+time step continuity errors : sum local = 1.1286025e-10, global = -7.4919697e-13, cumulative = 9.6100185e-12
+ExecutionTime = 16.78 s  ClockTime = 17 s
+
+Time = 177
+
+PETSc-bicg:  Solving for Ux, Initial residual = 1.8544357e-08, Final residual = 6.4103516e-11, No Iterations 7
+PETSc-bicg:  Solving for Uy, Initial residual = 3.0411506e-07, Final residual = 3.1580786e-11, No Iterations 11
+PETSc-bicg:  Solving for Uz, Initial residual = 3.0411823e-07, Final residual = 3.1588742e-11, No Iterations 11
+PETSc-cg:  Solving for p, Initial residual = 1.2589251e-07, Final residual = 5.8251133e-10, No Iterations 8
+PETSc-cg:  Solving for p, Initial residual = 2.5480053e-09, Final residual = 3.8876261e-10, No Iterations 2
+PETSc-cg:  Solving for p, Initial residual = 5.8580195e-10, Final residual = 5.8580195e-10, No Iterations 0
+time step continuity errors : sum local = 9.5953627e-11, global = -6.5165122e-13, cumulative = 8.9583672e-12
+ExecutionTime = 16.85 s  ClockTime = 17 s
+
+Time = 178
+
+PETSc-bicg:  Solving for Ux, Initial residual = 1.6166922e-08, Final residual = 6.5142377e-11, No Iterations 7
+PETSc-bicg:  Solving for Uy, Initial residual = 2.5645198e-07, Final residual = 2.6850298e-11, No Iterations 11
+PETSc-bicg:  Solving for Uz, Initial residual = 2.5645311e-07, Final residual = 2.6853179e-11, No Iterations 11
+PETSc-cg:  Solving for p, Initial residual = 1.1151666e-07, Final residual = 4.9538293e-10, No Iterations 8
+PETSc-cg:  Solving for p, Initial residual = 2.1774494e-09, Final residual = 9.7988511e-10, No Iterations 1
+PETSc-cg:  Solving for p, Initial residual = 9.9402654e-10, Final residual = 9.9402654e-10, No Iterations 0
+time step continuity errors : sum local = 1.6282031e-10, global = 1.2242199e-12, cumulative = 1.0182587e-11
+ExecutionTime = 16.92 s  ClockTime = 17 s
+
+Time = 179
+
+PETSc-bicg:  Solving for Ux, Initial residual = 1.4111858e-08, Final residual = 7.4099709e-11, No Iterations 7
+PETSc-bicg:  Solving for Uy, Initial residual = 2.1600099e-07, Final residual = 2.2799949e-11, No Iterations 11
+PETSc-bicg:  Solving for Uz, Initial residual = 2.1597867e-07, Final residual = 2.2778121e-11, No Iterations 11
+PETSc-cg:  Solving for p, Initial residual = 9.8714927e-08, Final residual = 9.7234382e-10, No Iterations 7
+PETSc-cg:  Solving for p, Initial residual = 2.1796824e-09, Final residual = 9.0308672e-10, No Iterations 1
+PETSc-cg:  Solving for p, Initial residual = 9.127239e-10, Final residual = 9.127239e-10, No Iterations 0
+time step continuity errors : sum local = 1.4950303e-10, global = 1.1454228e-12, cumulative = 1.132801e-11
+ExecutionTime = 16.99 s  ClockTime = 17 s
+
+Time = 180
+
+PETSc-bicg:  Solving for Ux, Initial residual = 1.2342376e-08, Final residual = 7.6374934e-11, No Iterations 6
+PETSc-bicg:  Solving for Uy, Initial residual = 1.8177775e-07, Final residual = 1.9239703e-11, No Iterations 11
+PETSc-bicg:  Solving for Uz, Initial residual = 1.8175529e-07, Final residual = 1.9218505e-11, No Iterations 11
+PETSc-cg:  Solving for p, Initial residual = 8.7352468e-08, Final residual = 8.2417373e-10, No Iterations 7
+PETSc-cg:  Solving for p, Initial residual = 1.8513573e-09, Final residual = 7.5216831e-10, No Iterations 1
+PETSc-cg:  Solving for p, Initial residual = 7.5997497e-10, Final residual = 7.5997497e-10, No Iterations 0
+time step continuity errors : sum local = 1.244827e-10, global = 9.9557171e-13, cumulative = 1.2323582e-11
+ExecutionTime = 17.05 s  ClockTime = 17 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.96536084 -0.12664052 -0.16800869) in cell 5124 at location (0.0625 0.27157525 0.32672851)
+    max(U) = (1.0298176 0.10592975 0.14600574) in cell 15361 at location (0.0625 -0.23489193 -0.27576658)
+    min(p) = 0 in cell 5056 at location (10 0.21875 0.21875)
+    max(p) = 4.2599761 in cell 20487 at location (0.0625 -0.37751533 0.30813252)
+
+surfaceFieldValue inletPhi write:
+    sum(inlet) of phi = -0.78036129
+
+surfaceFieldValue outletPhi write:
+    sum(outlet) of phi = 0.78036129
+
+Time = 181
+
+PETSc-bicg:  Solving for Ux, Initial residual = 1.0831959e-08, Final residual = 5.0311506e-11, No Iterations 6
+PETSc-bicg:  Solving for Uy, Initial residual = 1.5272485e-07, Final residual = 1.6172036e-11, No Iterations 11
+PETSc-bicg:  Solving for Uz, Initial residual = 1.5271503e-07, Final residual = 1.6163444e-11, No Iterations 11
+PETSc-cg:  Solving for p, Initial residual = 7.7148443e-08, Final residual = 6.9566266e-10, No Iterations 7
+PETSc-cg:  Solving for p, Initial residual = 1.5532228e-09, Final residual = 6.1834299e-10, No Iterations 1
+PETSc-cg:  Solving for p, Initial residual = 6.2490535e-10, Final residual = 6.2490535e-10, No Iterations 0
+time step continuity errors : sum local = 1.0235864e-10, global = 8.5485321e-13, cumulative = 1.3178435e-11
+ExecutionTime = 17.12 s  ClockTime = 17 s
+
+Time = 182
+
+PETSc-bicg:  Solving for Ux, Initial residual = 9.5234857e-09, Final residual = 4.021419e-11, No Iterations 6
+PETSc-bicg:  Solving for Uy, Initial residual = 1.285241e-07, Final residual = 1.3587374e-11, No Iterations 11
+PETSc-bicg:  Solving for Uz, Initial residual = 1.2852848e-07, Final residual = 1.3588717e-11, No Iterations 11
+PETSc-cg:  Solving for p, Initial residual = 6.7971687e-08, Final residual = 5.828372e-10, No Iterations 7
+PETSc-cg:  Solving for p, Initial residual = 1.2960667e-09, Final residual = 5.0454565e-10, No Iterations 1
+PETSc-cg:  Solving for p, Initial residual = 5.1044002e-10, Final residual = 5.1044002e-10, No Iterations 0
+time step continuity errors : sum local = 8.360943e-11, global = 7.2822923e-13, cumulative = 1.3906664e-11
+ExecutionTime = 17.2 s  ClockTime = 17 s
+
+Time = 183
+
+PETSc-bicg:  Solving for Ux, Initial residual = 8.3920853e-09, Final residual = 9.4928771e-11, No Iterations 5
+PETSc-bicg:  Solving for Uy, Initial residual = 1.0825282e-07, Final residual = 1.1396703e-11, No Iterations 11
+PETSc-bicg:  Solving for Uz, Initial residual = 1.0826498e-07, Final residual = 1.1401701e-11, No Iterations 11
+PETSc-cg:  Solving for p, Initial residual = 5.9739097e-08, Final residual = 4.8073353e-10, No Iterations 7
+PETSc-cg:  Solving for p, Initial residual = 1.1004035e-09, Final residual = 4.1744229e-10, No Iterations 1
+PETSc-cg:  Solving for p, Initial residual = 4.2380658e-10, Final residual = 4.2380658e-10, No Iterations 0
+time step continuity errors : sum local = 6.9418863e-11, global = 6.263341e-13, cumulative = 1.4532998e-11
+ExecutionTime = 17.27 s  ClockTime = 17 s
+
+Time = 184
+
+PETSc-bicg:  Solving for Ux, Initial residual = 7.4096965e-09, Final residual = 8.6554046e-11, No Iterations 5
+PETSc-bicg:  Solving for Uy, Initial residual = 9.1488693e-08, Final residual = 8.3748433e-11, No Iterations 9
+PETSc-bicg:  Solving for Uz, Initial residual = 9.1500099e-08, Final residual = 8.3873517e-11, No Iterations 9
+PETSc-cg:  Solving for p, Initial residual = 5.2512629e-08, Final residual = 8.9625665e-10, No Iterations 6
+PETSc-cg:  Solving for p, Initial residual = 1.2917157e-09, Final residual = 4.9709599e-10, No Iterations 1
+PETSc-cg:  Solving for p, Initial residual = 4.9967344e-10, Final residual = 4.9967344e-10, No Iterations 0
+time step continuity errors : sum local = 8.1845748e-11, global = -1.2397507e-13, cumulative = 1.4409023e-11
+ExecutionTime = 17.34 s  ClockTime = 17 s
+
+Time = 185
+
+PETSc-bicg:  Solving for Ux, Initial residual = 6.5552317e-09, Final residual = 7.8968176e-11, No Iterations 5
+PETSc-bicg:  Solving for Uy, Initial residual = 7.7477837e-08, Final residual = 9.6776189e-11, No Iterations 8
+PETSc-bicg:  Solving for Uz, Initial residual = 7.7481665e-08, Final residual = 9.6782504e-11, No Iterations 8
+PETSc-cg:  Solving for p, Initial residual = 4.6184841e-08, Final residual = 7.3683742e-10, No Iterations 6
+PETSc-cg:  Solving for p, Initial residual = 1.0733066e-09, Final residual = 3.9912829e-10, No Iterations 1
+PETSc-cg:  Solving for p, Initial residual = 4.0279705e-10, Final residual = 4.0279705e-10, No Iterations 0
+time step continuity errors : sum local = 6.5977582e-11, global = -3.2905263e-14, cumulative = 1.4376118e-11
+ExecutionTime = 17.4 s  ClockTime = 17 s
+
+Time = 186
+
+PETSc-bicg:  Solving for Ux, Initial residual = 5.8113363e-09, Final residual = 7.4078159e-11, No Iterations 5
+PETSc-bicg:  Solving for Uy, Initial residual = 6.6015175e-08, Final residual = 8.4881458e-11, No Iterations 8
+PETSc-bicg:  Solving for Uz, Initial residual = 6.6014925e-08, Final residual = 8.4886961e-11, No Iterations 8
+PETSc-cg:  Solving for p, Initial residual = 4.0613043e-08, Final residual = 6.0338469e-10, No Iterations 6
+PETSc-cg:  Solving for p, Initial residual = 8.8923697e-10, Final residual = 8.8923697e-10, No Iterations 0
+PETSc-cg:  Solving for p, Initial residual = 8.8923697e-10, Final residual = 8.8923697e-10, No Iterations 0
+time step continuity errors : sum local = 1.4565577e-10, global = 1.2000608e-12, cumulative = 1.5576179e-11
+ExecutionTime = 17.47 s  ClockTime = 17 s
+
+Time = 187
+
+PETSc-bicg:  Solving for Ux, Initial residual = 5.1598302e-09, Final residual = 9.3867827e-11, No Iterations 4
+PETSc-bicg:  Solving for Uy, Initial residual = 5.6612378e-08, Final residual = 7.720869e-11, No Iterations 8
+PETSc-bicg:  Solving for Uz, Initial residual = 5.661792e-08, Final residual = 7.7226305e-11, No Iterations 8
+PETSc-cg:  Solving for p, Initial residual = 3.5949563e-08, Final residual = 4.9152896e-10, No Iterations 6
+PETSc-cg:  Solving for p, Initial residual = 7.5521782e-10, Final residual = 7.5521782e-10, No Iterations 0
+PETSc-cg:  Solving for p, Initial residual = 7.5521782e-10, Final residual = 7.5521782e-10, No Iterations 0
+time step continuity errors : sum local = 1.2370355e-10, global = 1.0134868e-12, cumulative = 1.6589665e-11
+ExecutionTime = 17.54 s  ClockTime = 17 s
+
+Time = 188
+
+PETSc-bicg:  Solving for Ux, Initial residual = 4.588774e-09, Final residual = 6.7783391e-11, No Iterations 4
+PETSc-bicg:  Solving for Uy, Initial residual = 4.8699887e-08, Final residual = 7.3986344e-11, No Iterations 8
+PETSc-bicg:  Solving for Uz, Initial residual = 4.8705707e-08, Final residual = 7.4025524e-11, No Iterations 8
+PETSc-cg:  Solving for p, Initial residual = 3.177057e-08, Final residual = 9.7362951e-10, No Iterations 5
+PETSc-cg:  Solving for p, Initial residual = 1.1183293e-09, Final residual = 4.3771154e-10, No Iterations 1
+PETSc-cg:  Solving for p, Initial residual = 4.3318395e-10, Final residual = 4.3318395e-10, No Iterations 0
+time step continuity errors : sum local = 7.0955041e-11, global = 6.5051389e-13, cumulative = 1.7240179e-11
+ExecutionTime = 17.6 s  ClockTime = 17 s
+
+Time = 189
+
+PETSc-bicg:  Solving for Ux, Initial residual = 4.0831082e-09, Final residual = 5.7477773e-11, No Iterations 4
+PETSc-bicg:  Solving for Uy, Initial residual = 4.2056592e-08, Final residual = 7.532984e-11, No Iterations 8
+PETSc-bicg:  Solving for Uz, Initial residual = 4.205308e-08, Final residual = 7.5373437e-11, No Iterations 8
+PETSc-cg:  Solving for p, Initial residual = 2.8029835e-08, Final residual = 7.83979e-10, No Iterations 5
+PETSc-cg:  Solving for p, Initial residual = 9.0473709e-10, Final residual = 9.0473709e-10, No Iterations 0
+PETSc-cg:  Solving for p, Initial residual = 9.0473709e-10, Final residual = 9.0473709e-10, No Iterations 0
+time step continuity errors : sum local = 1.4819484e-10, global = -9.4243912e-13, cumulative = 1.629774e-11
+ExecutionTime = 17.66 s  ClockTime = 17 s
+
+Time = 190
+
+PETSc-bicg:  Solving for Ux, Initial residual = 3.6371589e-09, Final residual = 5.15081e-11, No Iterations 4
+PETSc-bicg:  Solving for Uy, Initial residual = 3.6682111e-08, Final residual = 8.5666774e-11, No Iterations 8
+PETSc-bicg:  Solving for Uz, Initial residual = 3.6669875e-08, Final residual = 8.5984321e-11, No Iterations 8
+PETSc-cg:  Solving for p, Initial residual = 2.4817577e-08, Final residual = 6.3318865e-10, No Iterations 5
+PETSc-cg:  Solving for p, Initial residual = 7.4044991e-10, Final residual = 7.4044991e-10, No Iterations 0
+PETSc-cg:  Solving for p, Initial residual = 7.4044991e-10, Final residual = 7.4044991e-10, No Iterations 0
+time step continuity errors : sum local = 1.2128467e-10, global = -3.8512618e-13, cumulative = 1.5912614e-11
+ExecutionTime = 17.74 s  ClockTime = 18 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.96536084 -0.12664052 -0.16800869) in cell 5124 at location (0.0625 0.27157525 0.32672851)
+    max(U) = (1.0298176 0.10592975 0.14600574) in cell 15361 at location (0.0625 -0.23489193 -0.27576658)
+    min(p) = 0 in cell 5056 at location (10 0.21875 0.21875)
+    max(p) = 4.2599767 in cell 5183 at location (0.0625 -0.30813252 0.37751533)
+
+surfaceFieldValue inletPhi write:
+    sum(inlet) of phi = -0.78036129
+
+surfaceFieldValue outletPhi write:
+    sum(outlet) of phi = 0.78036129
+
+Time = 191
+
+PETSc-bicg:  Solving for Ux, Initial residual = 3.2433885e-09, Final residual = 4.9274441e-11, No Iterations 4
+PETSc-bicg:  Solving for Uy, Initial residual = 3.2180496e-08, Final residual = 1.1045029e-11, No Iterations 9
+PETSc-bicg:  Solving for Uz, Initial residual = 3.2171404e-08, Final residual = 1.1028742e-11, No Iterations 9
+PETSc-cg:  Solving for p, Initial residual = 2.2026912e-08, Final residual = 5.1022226e-10, No Iterations 5
+PETSc-cg:  Solving for p, Initial residual = 6.0991205e-10, Final residual = 6.0991205e-10, No Iterations 0
+PETSc-cg:  Solving for p, Initial residual = 6.0991205e-10, Final residual = 6.0991205e-10, No Iterations 0
+time step continuity errors : sum local = 9.9902787e-11, global = -8.2370262e-14, cumulative = 1.5830244e-11
+ExecutionTime = 17.8 s  ClockTime = 18 s
+
+Time = 192
+
+PETSc-bicg:  Solving for Ux, Initial residual = 2.8955184e-09, Final residual = 4.5398217e-11, No Iterations 4
+PETSc-bicg:  Solving for Uy, Initial residual = 2.833564e-08, Final residual = 7.7661458e-11, No Iterations 7
+PETSc-bicg:  Solving for Uz, Initial residual = 2.8334433e-08, Final residual = 7.7407727e-11, No Iterations 7
+PETSc-cg:  Solving for p, Initial residual = 1.963247e-08, Final residual = 4.1222076e-10, No Iterations 5
+PETSc-cg:  Solving for p, Initial residual = 5.0720887e-10, Final residual = 5.0720887e-10, No Iterations 0
+PETSc-cg:  Solving for p, Initial residual = 5.0720887e-10, Final residual = 5.0720887e-10, No Iterations 0
+time step continuity errors : sum local = 8.3080103e-11, global = 1.3015312e-14, cumulative = 1.5843259e-11
+ExecutionTime = 17.86 s  ClockTime = 18 s
+
+Time = 193
+
+PETSc-bicg:  Solving for Ux, Initial residual = 2.5864872e-09, Final residual = 3.7645646e-11, No Iterations 4
+PETSc-bicg:  Solving for Uy, Initial residual = 2.5043821e-08, Final residual = 5.7544808e-11, No Iterations 7
+PETSc-bicg:  Solving for Uz, Initial residual = 2.5048293e-08, Final residual = 5.7472908e-11, No Iterations 7
+PETSc-cg:  Solving for p, Initial residual = 1.7482443e-08, Final residual = 8.659096e-10, No Iterations 4
+PETSc-cg:  Solving for p, Initial residual = 9.1460902e-10, Final residual = 9.1460902e-10, No Iterations 0
+PETSc-cg:  Solving for p, Initial residual = 9.1460902e-10, Final residual = 9.1460902e-10, No Iterations 0
+time step continuity errors : sum local = 1.4981185e-10, global = 1.2345326e-13, cumulative = 1.5966712e-11
+ExecutionTime = 17.93 s  ClockTime = 18 s
+
+Time = 194
+
+PETSc-bicg:  Solving for Ux, Initial residual = 2.3110634e-09, Final residual = 9.533741e-11, No Iterations 3
+PETSc-bicg:  Solving for Uy, Initial residual = 2.2173232e-08, Final residual = 9.3367518e-11, No Iterations 6
+PETSc-bicg:  Solving for Uz, Initial residual = 2.2179355e-08, Final residual = 9.3342761e-11, No Iterations 6
+PETSc-cg:  Solving for p, Initial residual = 1.5570953e-08, Final residual = 7.4093388e-10, No Iterations 4
+PETSc-cg:  Solving for p, Initial residual = 7.9888628e-10, Final residual = 7.9888628e-10, No Iterations 0
+PETSc-cg:  Solving for p, Initial residual = 7.9888628e-10, Final residual = 7.9888628e-10, No Iterations 0
+time step continuity errors : sum local = 1.3085652e-10, global = 4.7067074e-13, cumulative = 1.6437383e-11
+ExecutionTime = 17.99 s  ClockTime = 18 s
+
+Time = 195
+
+PETSc-bicg:  Solving for Ux, Initial residual = 2.0632797e-09, Final residual = 9.1298324e-11, No Iterations 3
+PETSc-bicg:  Solving for Uy, Initial residual = 1.9687192e-08, Final residual = 7.7827486e-11, No Iterations 6
+PETSc-bicg:  Solving for Uz, Initial residual = 1.9692752e-08, Final residual = 7.7717872e-11, No Iterations 6
+PETSc-cg:  Solving for p, Initial residual = 1.3824561e-08, Final residual = 6.5748759e-10, No Iterations 4
+PETSc-cg:  Solving for p, Initial residual = 7.1351389e-10, Final residual = 7.1351389e-10, No Iterations 0
+PETSc-cg:  Solving for p, Initial residual = 7.1351389e-10, Final residual = 7.1351389e-10, No Iterations 0
+time step continuity errors : sum local = 1.1687257e-10, global = 3.5830869e-13, cumulative = 1.6795692e-11
+ExecutionTime = 18.05 s  ClockTime = 18 s
+
+Time = 196
+
+PETSc-bicg:  Solving for Ux, Initial residual = 1.843139e-09, Final residual = 8.883338e-11, No Iterations 3
+PETSc-bicg:  Solving for Uy, Initial residual = 1.7530425e-08, Final residual = 6.6461938e-11, No Iterations 6
+PETSc-bicg:  Solving for Uz, Initial residual = 1.7534766e-08, Final residual = 6.6351069e-11, No Iterations 6
+PETSc-cg:  Solving for p, Initial residual = 1.225267e-08, Final residual = 5.9649264e-10, No Iterations 4
+PETSc-cg:  Solving for p, Initial residual = 6.4436366e-10, Final residual = 6.4436366e-10, No Iterations 0
+PETSc-cg:  Solving for p, Initial residual = 6.4436366e-10, Final residual = 6.4436366e-10, No Iterations 0
+time step continuity errors : sum local = 1.0554598e-10, global = 3.0639268e-13, cumulative = 1.7102085e-11
+ExecutionTime = 18.11 s  ClockTime = 18 s
+
+Time = 197
+
+PETSc-bicg:  Solving for Ux, Initial residual = 1.6468725e-09, Final residual = 8.8435842e-11, No Iterations 3
+PETSc-bicg:  Solving for Uy, Initial residual = 1.5638857e-08, Final residual = 5.6805368e-11, No Iterations 6
+PETSc-bicg:  Solving for Uz, Initial residual = 1.5640469e-08, Final residual = 5.6720924e-11, No Iterations 6
+PETSc-cg:  Solving for p, Initial residual = 1.0842265e-08, Final residual = 5.3933682e-10, No Iterations 4
+PETSc-cg:  Solving for p, Initial residual = 5.7791955e-10, Final residual = 5.7791955e-10, No Iterations 0
+PETSc-cg:  Solving for p, Initial residual = 5.7791955e-10, Final residual = 5.7791955e-10, No Iterations 0
+time step continuity errors : sum local = 9.4662489e-11, global = 2.9778648e-13, cumulative = 1.7399871e-11
+ExecutionTime = 18.17 s  ClockTime = 18 s
+
+Time = 198
+
+PETSc-bicg:  Solving for Ux, Initial residual = 1.4713811e-09, Final residual = 9.1504912e-11, No Iterations 3
+PETSc-bicg:  Solving for Uy, Initial residual = 1.4003827e-08, Final residual = 4.8599831e-11, No Iterations 6
+PETSc-bicg:  Solving for Uz, Initial residual = 1.4002442e-08, Final residual = 4.8549399e-11, No Iterations 6
+PETSc-cg:  Solving for p, Initial residual = 9.5976739e-09, Final residual = 4.8480466e-10, No Iterations 4
+PETSc-cg:  Solving for p, Initial residual = 5.1637649e-10, Final residual = 5.1637649e-10, No Iterations 0
+PETSc-cg:  Solving for p, Initial residual = 5.1637649e-10, Final residual = 5.1637649e-10, No Iterations 0
+time step continuity errors : sum local = 8.4581813e-11, global = 2.2190091e-13, cumulative = 1.7621772e-11
+ExecutionTime = 18.23 s  ClockTime = 18 s
+
+Time = 199
+
+PETSc-bicg:  Solving for Ux, Initial residual = 1.3140619e-09, Final residual = 2.1724389e-11, No Iterations 4
+PETSc-bicg:  Solving for Uy, Initial residual = 1.2574431e-08, Final residual = 4.2103657e-11, No Iterations 6
+PETSc-bicg:  Solving for Uz, Initial residual = 1.2570767e-08, Final residual = 4.2079708e-11, No Iterations 6
+PETSc-cg:  Solving for p, Initial residual = 8.7152043e-09, Final residual = 4.3337051e-10, No Iterations 4
+PETSc-cg:  Solving for p, Initial residual = 4.5747908e-10, Final residual = 4.5747908e-10, No Iterations 0
+PETSc-cg:  Solving for p, Initial residual = 4.5747908e-10, Final residual = 4.5747908e-10, No Iterations 0
+time step continuity errors : sum local = 7.4934428e-11, global = 3.6457531e-13, cumulative = 1.7986347e-11
+ExecutionTime = 18.29 s  ClockTime = 18 s
+
+Time = 200
+
+PETSc-bicg:  Solving for Ux, Initial residual = 1.1757176e-09, Final residual = 1.9908131e-11, No Iterations 4
+PETSc-bicg:  Solving for Uy, Initial residual = 1.1330774e-08, Final residual = 3.798596e-11, No Iterations 6
+PETSc-bicg:  Solving for Uz, Initial residual = 1.1327077e-08, Final residual = 3.7954182e-11, No Iterations 6
+PETSc-cg:  Solving for p, Initial residual = 7.7755636e-09, Final residual = 9.4805555e-10, No Iterations 3
+PETSc-cg:  Solving for p, Initial residual = 9.6443483e-10, Final residual = 9.6443483e-10, No Iterations 0
+PETSc-cg:  Solving for p, Initial residual = 9.6443483e-10, Final residual = 9.6443483e-10, No Iterations 0
+time step continuity errors : sum local = 1.5797313e-10, global = -1.3567911e-12, cumulative = 1.6629556e-11
+ExecutionTime = 18.44 s  ClockTime = 18 s
+
+fieldMinMax minmaxdomain write:
+    min(U) = (0.96536084 -0.12664052 -0.16800869) in cell 5124 at location (0.0625 0.27157525 0.32672851)
+    max(U) = (1.277398 0.011881731 0.099910288) in cell 15513 at location (0.3125 -0.03434357 -0.29614448)
+    min(p) = 0 in cell 5056 at location (10 0.21875 0.21875)
+    max(p) = 4.2599768 in cell 20543 at location (0.0625 -0.37751533 -0.30813252)
+
+surfaceFieldValue inletPhi write:
+    sum(inlet) of phi = -0.78036129
+
+surfaceFieldValue outletPhi write:
+    sum(outlet) of phi = 0.78036129
+
+surfaceFieldValue pPlane7 write:
+    areaAverage(pPlane7) of p = 0.99365743
+
+surfaceFieldValue pPlane9 write:
+    areaAverage(pPlane9) of p = 0.34408706
+
+wallShearStress wallShear write:
+    writing field wallShearStress
+    min/max(walls) = (-0.33323922 -0.087776847 -0.087776847), (-0.080278777 0.087776847 0.087776847)
+Time = 201
+
+PETSc-bicg:  Solving for Ux, Initial residual = 1.0489351e-09, Final residual = 1.855849e-11, No Iterations 4
+PETSc-bicg:  Solving for Uy, Initial residual = 1.0218677e-08, Final residual = 3.7579115e-11, No Iterations 6
+PETSc-bicg:  Solving for Uz, Initial residual = 1.022117e-08, Final residual = 3.7547475e-11, No Iterations 6
+PETSc-cg:  Solving for p, Initial residual = 6.785559e-09, Final residual = 8.9963168e-10, No Iterations 3
+PETSc-cg:  Solving for p, Initial residual = 9.1363784e-10, Final residual = 9.1363784e-10, No Iterations 0
+PETSc-cg:  Solving for p, Initial residual = 9.1363784e-10, Final residual = 9.1363784e-10, No Iterations 0
+time step continuity errors : sum local = 1.496527e-10, global = -1.0813897e-12, cumulative = 1.5548166e-11
+ExecutionTime = 18.51 s  ClockTime = 18 s
+
+Time = 202
+
+PETSc-bicg:  Solving for Ux, Initial residual = 9.3463629e-10, Final residual = 1.6884937e-11, No Iterations 4
+PETSc-bicg:  Solving for Uy, Initial residual = 9.2185608e-09, Final residual = 3.5802053e-11, No Iterations 6
+PETSc-bicg:  Solving for Uz, Initial residual = 9.2211115e-09, Final residual = 3.5803458e-11, No Iterations 6
+PETSc-cg:  Solving for p, Initial residual = 5.9286924e-09, Final residual = 8.6524164e-10, No Iterations 3
+PETSc-cg:  Solving for p, Initial residual = 8.7798343e-10, Final residual = 8.7798343e-10, No Iterations 0
+PETSc-cg:  Solving for p, Initial residual = 8.7798343e-10, Final residual = 8.7798343e-10, No Iterations 0
+time step continuity errors : sum local = 1.4381255e-10, global = -1.4693857e-12, cumulative = 1.4078781e-11
+ExecutionTime = 18.57 s  ClockTime = 18 s
+
+
+SIMPLE solution converged in 202 iterations
+
+surfaceFieldValue pPlane7 write:
+    areaAverage(pPlane7) of p = 0.99365744
+
+surfaceFieldValue pPlane9 write:
+    areaAverage(pPlane9) of p = 0.34408706
+
+wallShearStress wallShear write:
+    writing field wallShearStress
+    min/max(walls) = (-0.33323922 -0.087776847 -0.087776847), (-0.080278781 0.087776847 0.087776847)
+End
+
+Finalizing PETSc
+--> FOAM IOWarning :
+    Found [v1612] 'basePoint' entry instead of 'point' in dictionary "system/controlDict/functions/pPlane7/sampledSurfaceDict/pointAndNormalDict"
+
+    This keyword is 102 months old.
+
+--> FOAM IOWarning :
+    Found [v1612] 'normalVector' entry instead of 'normal' in dictionary "system/controlDict/functions/pPlane7/sampledSurfaceDict/pointAndNormalDict"
+
+    This keyword is 102 months old.
+
+--> FOAM IOWarning :
+    Found [v1612] 'basePoint' entry instead of 'point' in dictionary "system/controlDict/functions/pPlane9/sampledSurfaceDict/pointAndNormalDict"
+
+    This keyword is 102 months old.
+
+--> FOAM IOWarning :
+    Found [v1612] 'normalVector' entry instead of 'normal' in dictionary "system/controlDict/functions/pPlane9/sampledSurfaceDict/pointAndNormalDict"
+
+    This keyword is 102 months old.
+
