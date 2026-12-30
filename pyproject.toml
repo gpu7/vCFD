@@ -37,6 +37,7 @@ build-backend = "uv_build"
 testpaths = ["tests"]
 asyncio_mode = "auto"
 filterwarnings = ["ignore::DeprecationWarning"]
+markers = ["raw_operation: call slow MCP tools without waiting for the operation"]
 
 [tool.ruff]
 line-length = 100

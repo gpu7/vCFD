@@ -32,4 +32,7 @@ def test_voice_prompt_has_proven_pipe_phrasing():
     assert "Case Study #1 improvement campaign" in text
     assert 'reference="developed_gradient"' in text
     assert "laminar-pipe-flow-case2-3d-r1-tight" in text
+    assert "get_operation_status" in text
+    assert "list_operations" in text
+    assert "Never retry an archive with a new run label." in text
     assert len(text.encode()) < 16000

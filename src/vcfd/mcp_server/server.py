@@ -61,6 +61,7 @@ from vcfd.mcp_server.field_sample import sample_pipe_results
 from vcfd.mcp_server.foam_runner import FoamRunner
 from vcfd.mcp_server.gmsh_boundary import set_walls_patch_type_wall
 from vcfd.mcp_server.jobs import JobManager
+from vcfd.mcp_server.operations import OperationManager, OperationState
 from vcfd.mcp_server.parallel import (
     parallel_commands_run,
     validate_num_procs,
@@ -71,13 +72,15 @@ from vcfd.mcp_server.pipe_params import set_pipe_parameters as apply_pipe_params
 from vcfd.mcp_server.planar_compare import compare_planar_channel
 from vcfd.mcp_server.remote_gpu import (
     build_plan,
+    case_pull_marker,
     is_mock_mode,
     job_meta_for_plan,
     mock_gpu_script,
-    preflight_ssh,
     prepare_local_case_for_gpu,
     preview_data,
     preview_summary,
+    probe_remote_progress,
+    pull_remote_gpu_results,
     real_gpu_command,
     resolve_solver_backend,
     target_from_settings,
@@ -109,6 +112,7 @@ mcp = FastMCP(
         "Committed projects are listed with list_projects and copied with "
         "create_case(project=the name). "
         "Long runs return job_id; poll with get_job_status. "
+        "Slow tools return an operation_id; poll with get_operation_status. "
         "cylinder_aeroacoustic is a coarse 2D circular cylinder with Curle "
         "observers, not FW-H. "
         "For a different speed, size, tandem spacing, observer distance, or "
@@ -143,15 +147,17 @@ mcp = FastMCP(
 
 _settings: Settings | None = None
 _jobs: JobManager | None = None
+_ops: OperationManager | None = None
 _runner: FoamRunner | None = None
 _auth_middleware_installed = False
 
 
 def _init(settings: Settings | None = None) -> Settings:
-    global _settings, _jobs, _runner, _auth_middleware_installed
+    global _settings, _jobs, _ops, _runner, _auth_middleware_installed
     _settings = settings or get_settings()
     _settings.ensure_dirs()
     _jobs = JobManager(_settings.jobs_root, max_concurrent=_settings.max_concurrent_jobs)
+    _ops = OperationManager(_settings.jobs_root.parent / "operations")
     _runner = FoamRunner(_settings)
     if not _auth_middleware_installed and _settings.auth_token:
         from vcfd.mcp_server.auth import BearerTokenMiddleware
@@ -183,6 +189,37 @@ def _r() -> FoamRunner:
         _init()
     assert _runner is not None
     return _runner
+
+
+def _o() -> OperationManager:
+    if _ops is None:
+        _init()
+    assert _ops is not None
+    return _ops
+
+
+def _operation_started(rec: Any, *, reused: bool) -> dict[str, Any]:
+    verb = "already running" if reused else "started"
+    summary = (
+        f"{rec.kind} {verb} as operation {rec.operation_id}. "
+        f"State {rec.state.value}, step {rec.step}. "
+        "Poll get_operation_status."
+    )
+    data = rec.to_dict(include_result=False)
+    data["reused"] = reused
+    return ok(summary, data=data)
+
+
+def _defer(
+    *,
+    kind: str,
+    key: str,
+    step: str,
+    work: Any,
+    meta: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    rec, started = _o().start(kind=kind, key=key, work=work, step=step, meta=meta)
+    return _operation_started(rec, reused=not started)
 
 
 # ---------------------------------------------------------------------------
@@ -587,8 +624,7 @@ def clean_case(case_name: str, confirm: bool = False) -> dict[str, Any]:
 # ---------------------------------------------------------------------------
 
 
-@mcp.tool
-def generate_cad_geometry(
+def _generate_cad_geometry_now(
     case_name: str,
     shape: str = "pipe",
     radius_m: float = DEFAULT_RADIUS_M,
@@ -648,6 +684,51 @@ def generate_cad_geometry(
     if has_snappy_hex_mesh(path):
         summary += " Next: generate_mesh to run blockMesh and snappyHexMesh."
     return ok(summary, data=data, warnings=warnings)
+
+
+@mcp.tool
+def generate_cad_geometry(
+    case_name: str,
+    shape: str = "pipe",
+    radius_m: float = DEFAULT_RADIUS_M,
+    length_m: float = DEFAULT_LENGTH_M,
+    geometry_name: str | None = None,
+    linear_deflection_mm: float = DEFAULT_LINEAR_DEFLECTION_MM,
+    angular_deflection_deg: float = DEFAULT_ANGULAR_DEFLECTION_DEG,
+) -> dict[str, Any]:
+    """Generate CAD and named meter-scaled STL patches for a case.
+
+    Default shape is a 3D circular pipe: radius 0.5 m, length 10 m, axis +X
+    from x=0 to x=length_m. Writes cad/<name>.FCStd, cad/<name>.step, and
+    constant/triSurface/{inlet,outlet,walls}.stl. FreeCAD works in millimetres;
+    STL vertices are scaled to metres once. Mock OpenFOAM mode writes
+    placeholder files and sets mock true. The case must already exist.
+    Slow CAD runs return an operation_id; poll get_operation_status.
+    """
+    try:
+        _existing_case(case_name)
+    except (FileNotFoundError, ValueError) as exc:
+        return fail(str(exc))
+
+    def work(progress: Any) -> dict[str, Any]:
+        progress("generating CAD")
+        return _generate_cad_geometry_now(
+            case_name,
+            shape=shape,
+            radius_m=radius_m,
+            length_m=length_m,
+            geometry_name=geometry_name,
+            linear_deflection_mm=linear_deflection_mm,
+            angular_deflection_deg=angular_deflection_deg,
+        )
+
+    return _defer(
+        kind="generate_cad_geometry",
+        key=f"cad:{case_name}:{shape}:{geometry_name or case_name}",
+        step="generating CAD",
+        work=work,
+        meta={"case_name": case_name, "shape": shape},
+    )
 
 
 @mcp.tool
@@ -778,8 +859,7 @@ def _generate_gmsh_mesh_for_case(
     return ok(summary, data=data, warnings=warnings)
 
 
-@mcp.tool
-def generate_mesh(
+def _generate_mesh_now(
     case_name: str,
     background: bool = False,
     mesher: str = "auto",
@@ -896,6 +976,65 @@ def generate_mesh(
     )
 
 
+@mcp.tool
+def generate_mesh(
+    case_name: str,
+    background: bool = False,
+    mesher: str = "auto",
+    mesh_size_m: float | None = None,
+    mesh_size_min_m: float | None = None,
+    mesh_size_max_m: float | None = None,
+    scale_factor: float = DEFAULT_SCALE_FACTOR,
+    face_map: dict[str, list[int]] | None = None,
+) -> dict[str, Any]:
+    """Mesh the case. Default auto: blockMesh, or snappyHexMesh when that dictionary exists.
+
+    mesher may be auto, blockMesh, snappyHexMesh, or gmsh. Use background=true
+    for an async job on the blockMesh / snappyHexMesh paths. CAD/STL cases need
+    named STLs in constant/triSurface/ first; run generate_cad_geometry when
+    they are missing. mesher='gmsh' needs a .step file in cad/, writes
+    cad/<name>.msh as MSH v2.2, then runs gmshToFoam.
+    A synchronous mesh returns an operation_id; poll get_operation_status.
+    """
+    try:
+        path = _existing_case(case_name)
+        resolved = resolve_mesher(path, mesher)
+    except (FileNotFoundError, ValueError) as exc:
+        return fail(str(exc))
+    if background and resolved != "gmsh":
+        return _generate_mesh_now(
+            case_name,
+            background=True,
+            mesher=mesher,
+            mesh_size_m=mesh_size_m,
+            mesh_size_min_m=mesh_size_min_m,
+            mesh_size_max_m=mesh_size_max_m,
+            scale_factor=scale_factor,
+            face_map=face_map,
+        )
+
+    def work(progress: Any) -> dict[str, Any]:
+        progress("meshing")
+        return _generate_mesh_now(
+            case_name,
+            background=False,
+            mesher=mesher,
+            mesh_size_m=mesh_size_m,
+            mesh_size_min_m=mesh_size_min_m,
+            mesh_size_max_m=mesh_size_max_m,
+            scale_factor=scale_factor,
+            face_map=face_map,
+        )
+
+    return _defer(
+        kind="generate_mesh",
+        key=f"mesh:{case_name}:{resolved}",
+        step="meshing",
+        work=work,
+        meta={"case_name": case_name, "mesher": resolved},
+    )
+
+
 def _save_check_mesh_log(case_dir: Path, output: str) -> tuple[str | None, str | None]:
     """Write checkMesh stdout/stderr to <case>/log.checkMesh. Returns path, error."""
     log_path = case_dir / "log.checkMesh"
@@ -906,8 +1045,7 @@ def _save_check_mesh_log(case_dir: Path, output: str) -> tuple[str | None, str |
     return str(log_path), None
 
 
-@mcp.tool
-def check_mesh(case_name: str) -> dict[str, Any]:
+def _check_mesh_now(case_name: str) -> dict[str, Any]:
     """Run checkMesh and return a quality summary.
 
     The full checkMesh output is written to ``<case>/log.checkMesh``.
@@ -936,6 +1074,32 @@ def check_mesh(case_name: str) -> dict[str, Any]:
         f"{'Mesh OK.' if parsed.get('mesh_ok') else 'Review mesh quality carefully.'}{saved}",
         data=payload,
         warnings=warnings,
+    )
+
+
+@mcp.tool
+def check_mesh(case_name: str) -> dict[str, Any]:
+    """Run checkMesh and return a quality summary.
+
+    The full checkMesh output is written to ``<case>/log.checkMesh``.
+    ``data.log_path`` is that file. The check returns an operation_id;
+    poll get_operation_status.
+    """
+    try:
+        _existing_case(case_name)
+    except (FileNotFoundError, ValueError) as exc:
+        return fail(str(exc))
+
+    def work(progress: Any) -> dict[str, Any]:
+        progress("checking mesh")
+        return _check_mesh_now(case_name)
+
+    return _defer(
+        kind="check_mesh",
+        key=f"check:{case_name}",
+        step="checking mesh",
+        work=work,
+        meta={"case_name": case_name},
     )
 
 
@@ -1322,8 +1486,9 @@ def _start_remote_gpu_solver(
         )
     try:
         if not is_mock_mode(settings):
-            target = target_from_settings(settings, case_name, use_gpu=use_gpu)
-            preflight_ssh(target)
+            # Validate connection settings now. The background job does the SSH
+            # preflight and the mesh upload so this tool call stays short.
+            target_from_settings(settings, case_name, use_gpu=use_gpu)
         gpu_warnings = prepare_local_case_for_gpu(
             path,
             num_procs=ranks,
@@ -1425,22 +1590,119 @@ def validate_setup(case_name: str) -> dict[str, Any]:
     return ok(summary, data=report, warnings=report["warnings"])
 
 
+def _gpu_job(rec: Any) -> bool:
+    return rec.meta.get("backend") == "gpu" or rec.meta.get("backend_used") == "gpu"
+
+
+def _attach_remote_progress(rec: Any, data: dict[str, Any]) -> None:
+    if not _gpu_job(rec) or is_mock_mode(_s()):
+        return
+    solver = rec.meta.get("solver")
+    if not isinstance(solver, str) or not solver:
+        return
+    use_gpu = bool(rec.meta.get("use_gpu", True))
+    progress = probe_remote_progress(_s(), rec.case_name, solver, use_gpu=use_gpu)
+    if progress:
+        data["remote_progress"] = progress
+        if progress.get("latest_time"):
+            data["remote_latest_time"] = progress["latest_time"]
+        if progress.get("time_line"):
+            data["remote_time_line"] = progress["time_line"]
+
+
+def _maybe_start_result_pull(rec: Any, data: dict[str, Any]) -> str | None:
+    """Start or report a result pull. Never waits for rsync."""
+    if not _gpu_job(rec):
+        return None
+    if rec.state.value != "finished":
+        data["results_ready"] = False
+        return None
+    try:
+        case_dir = _existing_case(rec.case_name)
+    except (FileNotFoundError, ValueError):
+        data["results_ready"] = False
+        return None
+    existing = _o().find_active(f"pull:{rec.job_id}")
+    finished_pull = None
+    if existing is None:
+        for item in _o().list_recent(limit=100):
+            if item.key == f"pull:{rec.job_id}" and item.state == OperationState.SUCCEEDED:
+                finished_pull = item
+                break
+    if is_mock_mode(_s()) or case_pull_marker(case_dir).is_file() or finished_pull is not None:
+        data["results_ready"] = True
+        rec.meta["results_pull"] = "done"
+        if finished_pull is not None:
+            data["pull_operation_id"] = finished_pull.operation_id
+            data["pull_state"] = finished_pull.state.value
+        return None
+
+    use_gpu = bool(rec.meta.get("use_gpu", True))
+
+    def work(progress: Any) -> dict[str, Any]:
+        pulled = pull_remote_gpu_results(
+            _s(),
+            rec.case_name,
+            use_gpu=use_gpu,
+            progress=progress,
+        )
+        count = pulled.get("file_count")
+        size = pulled.get("bytes_pulled")
+        return ok(
+            f"Pulled {count} files ({size} bytes) for case '{rec.case_name}'.",
+            data=pulled,
+        )
+
+    op, _started = _o().start(
+        kind="result_pull",
+        key=f"pull:{rec.job_id}",
+        work=work,
+        step="pulling results",
+        meta={"job_id": rec.job_id, "case_name": rec.case_name},
+    )
+    data["results_ready"] = op.state == OperationState.SUCCEEDED
+    data["pull_operation_id"] = op.operation_id
+    data["pull_state"] = op.state.value
+    data["pull_step"] = op.step
+    if op.state == OperationState.FAILED:
+        data["pull_error"] = op.error
+    return op.operation_id
+
+
 @mcp.tool
 def get_job_status(job_id: str | None = None, case_name: str | None = None) -> dict[str, Any]:
-    """Get status of a job by job_id, or list jobs for a case / all jobs."""
+    """Get status of a job by job_id, or list jobs for a case / all jobs.
+
+    A finished remote GPU job starts a result-pull operation and returns
+    immediately. Poll get_operation_status for the pull. This call does not
+    wait for rsync.
+    """
     if job_id:
         rec = _j().get(job_id)
         if not rec:
             return fail(f"Unknown job_id '{job_id}'.")
         log_tail = _j().tail_log(job_id, lines=15)
         residuals = case_ops.parse_residuals_from_log(log_tail)
+        data = {**rec.to_dict(), "log_tail": log_tail, "residuals": residuals}
+        _attach_remote_progress(rec, data)
+        pull_id = _maybe_start_result_pull(rec, data)
         summary = f"Job {job_id} for case '{rec.case_name}' is {rec.state.value}." + (
             f" Error: {rec.error}" if rec.error else ""
         )
+        remote_time = data.get("remote_latest_time")
+        if remote_time:
+            summary += f" Remote latest time {remote_time}."
+        if pull_id and not data.get("results_ready"):
+            summary += (
+                f" Result pull is {data.get('pull_state')} as operation {pull_id}. "
+                "Poll get_operation_status."
+            )
+        elif data.get("results_ready"):
+            summary += " Results are on this host."
         return ok(
             summary,
             job_id=job_id,
-            data={**rec.to_dict(), "log_tail": log_tail, "residuals": residuals},
+            data=data,
         )
     jobs = _j().list_jobs(case_name=case_name)
     if not jobs:
@@ -1449,6 +1711,39 @@ def get_job_status(job_id: str | None = None, case_name: str | None = None) -> d
     return ok(
         f"Found {len(jobs)} job(s). Latest: {', '.join(brief)}.",
         data={"jobs": [j.to_dict() for j in jobs[:20]]},
+    )
+
+
+@mcp.tool
+def get_operation_status(operation_id: str) -> dict[str, Any]:
+    """Return the state of a background operation. Always returns quickly."""
+    rec = _o().get(operation_id)
+    if rec is None:
+        return fail(f"Unknown operation_id '{operation_id}'.")
+    data = rec.to_dict(include_result=True)
+    if rec.state == OperationState.SUCCEEDED and isinstance(rec.result, dict):
+        summary = str(rec.result.get("summary") or f"Operation {operation_id} succeeded.")
+        return ok(summary, data=data, warnings=list(rec.result.get("warnings") or []))
+    if rec.state == OperationState.FAILED:
+        summary = rec.error or f"Operation {operation_id} failed."
+        return fail(summary, data=data)
+    summary = (
+        f"Operation {operation_id} is {rec.state.value}, step {rec.step}, "
+        f"elapsed {data['elapsed_sec']} seconds."
+    )
+    return ok(summary, data=data)
+
+
+@mcp.tool
+def list_operations(limit: int = 20) -> dict[str, Any]:
+    """List recent background operations, newest first."""
+    records = _o().list_recent(limit=limit)
+    if not records:
+        return ok("No operations found.", data={"operations": []})
+    brief = [f"{rec.operation_id}:{rec.state.value}" for rec in records[:10]]
+    return ok(
+        f"Found {len(records)} operation(s). Latest: {', '.join(brief)}.",
+        data={"operations": [rec.to_dict(include_result=False) for rec in records]},
     )
 
 
@@ -2117,8 +2412,7 @@ def _open_paraview(target: Path) -> tuple[bool, list[str], str | None]:
     return False, tried, f"ParaView was not launched ({last_detail})."
 
 
-@mcp.tool
-def export_for_paraview(
+def _export_for_paraview_now(
     case_name: str,
     make_zip: bool = True,
     upload_s3: bool = True,
@@ -2299,6 +2593,42 @@ def export_for_paraview(
 
 
 @mcp.tool
+def export_for_paraview(
+    case_name: str,
+    make_zip: bool = True,
+    upload_s3: bool = True,
+    open_paraview: bool = False,
+) -> dict[str, Any]:
+    """Export case for ParaView (foamToVTK + zip).
+
+    When VCFD_S3_BUCKET is configured and upload_s3 is true, uploads the zip to
+    S3 and returns a time-limited presigned HTTPS download URL for the Mac.
+    The export returns an operation_id; poll get_operation_status.
+    """
+    try:
+        _existing_case(case_name)
+    except (FileNotFoundError, ValueError) as exc:
+        return fail(str(exc))
+
+    def work(progress: Any) -> dict[str, Any]:
+        progress("exporting")
+        return _export_for_paraview_now(
+            case_name,
+            make_zip=make_zip,
+            upload_s3=upload_s3,
+            open_paraview=open_paraview,
+        )
+
+    return _defer(
+        kind="export_for_paraview",
+        key=f"export:{case_name}:{int(make_zip)}:{int(upload_s3)}",
+        step="exporting",
+        work=work,
+        meta={"case_name": case_name},
+    )
+
+
+@mcp.tool
 def visualize_case(
     case_dir: str,
     field: str = "U",
@@ -2328,12 +2658,45 @@ def visualize_case(
         except ValueError as exc:
             return fail(str(exc))
         if chosen == "deliverables":
-            return write_paraview_capture(
+            def capture(progress: Any) -> dict[str, Any]:
+                progress("rendering")
+                return write_paraview_capture(
+                    _s(),
+                    case_dir=case_dir,
+                    preset="deliverables",
+                    time_step=time_step,
+                )
+
+            return _defer(
+                kind="visualize_case",
+                key=f"visualize:{case_dir}:deliverables:{time_step}",
+                step="rendering",
+                work=capture,
+                meta={"case_dir": case_dir, "preset": "deliverables"},
+            )
+    if mode == "batch":
+        def render(progress: Any) -> dict[str, Any]:
+            progress("rendering")
+            return write_visualize_case(
                 _s(),
                 case_dir=case_dir,
-                preset="deliverables",
+                field=field,
+                component=component,
+                filters=filters,
+                mode=mode,
+                camera=camera,
+                slice_axis=slice_axis,
                 time_step=time_step,
+                output_name=output_name,
             )
+
+        return _defer(
+            kind="visualize_case",
+            key=f"visualize:{case_dir}:{field}:{output_name or 'view'}",
+            step="rendering",
+            work=render,
+            meta={"case_dir": case_dir, "mode": mode},
+        )
     return write_visualize_case(
         _s(),
         case_dir=case_dir,
@@ -2365,14 +2728,35 @@ def paraview_capture(
     PNGs and the real pvbatch script. dry_run writes the script and reports
     planned paths without rendering.
     """
-    return write_paraview_capture(
-        _s(),
-        case_dir=case_dir,
-        preset=preset,
-        output_dir=output_dir,
-        time_step=time_step,
-        dry_run=dry_run,
-        jail_output=True,
+    if dry_run:
+        return write_paraview_capture(
+            _s(),
+            case_dir=case_dir,
+            preset=preset,
+            output_dir=output_dir,
+            time_step=time_step,
+            dry_run=True,
+            jail_output=True,
+        )
+
+    def work(progress: Any) -> dict[str, Any]:
+        progress("rendering")
+        return write_paraview_capture(
+            _s(),
+            case_dir=case_dir,
+            preset=preset,
+            output_dir=output_dir,
+            time_step=time_step,
+            dry_run=False,
+            jail_output=True,
+        )
+
+    return _defer(
+        kind="paraview_capture",
+        key=f"capture:{case_dir}:{preset}:{time_step}",
+        step="rendering",
+        work=work,
+        meta={"case_dir": case_dir, "preset": preset},
     )
 
 
@@ -2398,8 +2782,7 @@ def _latest_solver_job_log(case_name: str) -> tuple[str | None, str | None]:
     return None, None
 
 
-@mcp.tool
-def build_run_artifacts(case_name: str) -> dict[str, Any]:
+def _build_run_artifacts_now(case_name: str) -> dict[str, Any]:
     """Write residuals, continuity, profile, and mesh-convergence files.
 
     Inspects a solved workspace case and writes ``analysis/residuals.csv``,
@@ -2455,6 +2838,30 @@ def build_run_artifacts(case_name: str) -> dict[str, Any]:
 
 
 @mcp.tool
+def build_run_artifacts(case_name: str) -> dict[str, Any]:
+    """Write residuals, continuity, profile, and mesh-convergence files.
+
+    The write returns an operation_id; poll get_operation_status.
+    """
+    try:
+        _existing_case(case_name)
+    except (FileNotFoundError, ValueError) as exc:
+        return fail(str(exc))
+
+    def work(progress: Any) -> dict[str, Any]:
+        progress("writing analysis")
+        return _build_run_artifacts_now(case_name)
+
+    return _defer(
+        kind="build_run_artifacts",
+        key=f"artifacts:{case_name}",
+        step="writing analysis",
+        work=work,
+        meta={"case_name": case_name},
+    )
+
+
+@mcp.tool
 def archive_case_results(
     case_dir: str,
     project_name: str,
@@ -2480,8 +2887,26 @@ def archive_case_results(
     deliverables=true also writes HANDOFF.md and REPORT.pdf into the
     archived results directory. Heavy time directories, VTK, processor
     folders, and oversized files are never copied.
+    confirm=false stays a fast preview. confirm=true returns an
+    operation_id; poll get_operation_status for the commit SHA, push
+    status, and pull request.
     """
-    return write_archive_case_results(
+    if not confirm:
+        return write_archive_case_results(
+            _s(),
+            case_dir=case_dir,
+            project_name=project_name,
+            run_label=run_label,
+            run_date=run_date,
+            summary_notes=summary_notes,
+            open_pr=open_pr,
+            auto_merge=auto_merge,
+            confirm=False,
+            deliverables=deliverables,
+        )
+
+    # Refuse bad names and private cases before starting background work.
+    preview = write_archive_case_results(
         _s(),
         case_dir=case_dir,
         project_name=project_name,
@@ -2490,8 +2915,46 @@ def archive_case_results(
         summary_notes=summary_notes,
         open_pr=open_pr,
         auto_merge=auto_merge,
-        confirm=confirm,
+        confirm=False,
         deliverables=deliverables,
+    )
+    if not preview.get("success"):
+        return preview
+
+    from vcfd.archive import validate_run_date
+
+    try:
+        resolved_date = validate_run_date(run_date)
+    except ValueError as exc:
+        return fail(str(exc))
+
+    def work(progress: Any) -> dict[str, Any]:
+        progress("archiving")
+        return write_archive_case_results(
+            _s(),
+            case_dir=case_dir,
+            project_name=project_name,
+            run_label=run_label,
+            run_date=resolved_date,
+            summary_notes=summary_notes,
+            open_pr=open_pr,
+            auto_merge=auto_merge,
+            confirm=True,
+            deliverables=deliverables,
+            progress=progress,
+        )
+
+    return _defer(
+        kind="archive_case_results",
+        key=f"archive:{project_name}:{resolved_date}:{run_label}",
+        step="archiving",
+        work=work,
+        meta={
+            "project_name": project_name,
+            "run_label": run_label,
+            "run_date": resolved_date,
+            "case_dir": case_dir,
+        },
     )
 
 
@@ -2505,13 +2968,33 @@ def upload_client_inputs(
     """Upload client input files to that client's mapped private S3 bucket.
 
     confirm defaults to false and returns a preview. Files stay out of git.
+    confirm=true returns an operation_id; poll get_operation_status.
     """
-    return write_upload_client_inputs(
-        _s(),
-        client_id=client_id,
-        case_name=case_name,
-        source_dir=source_dir,
-        confirm=confirm,
+    if not confirm:
+        return write_upload_client_inputs(
+            _s(),
+            client_id=client_id,
+            case_name=case_name,
+            source_dir=source_dir,
+            confirm=False,
+        )
+
+    def work(progress: Any) -> dict[str, Any]:
+        progress("uploading")
+        return write_upload_client_inputs(
+            _s(),
+            client_id=client_id,
+            case_name=case_name,
+            source_dir=source_dir,
+            confirm=True,
+        )
+
+    return _defer(
+        kind="upload_client_inputs",
+        key=f"upload:{client_id}:{case_name}",
+        step="uploading",
+        work=work,
+        meta={"client_id": client_id, "case_name": case_name},
     )
 
 
@@ -2524,12 +3007,31 @@ def fetch_client_inputs(
     """Download client inputs from the mapped bucket into the client working directory.
 
     confirm defaults to false and returns a preview.
+    confirm=true returns an operation_id; poll get_operation_status.
     """
-    return write_fetch_client_inputs(
-        _s(),
-        client_id=client_id,
-        case_name=case_name,
-        confirm=confirm,
+    if not confirm:
+        return write_fetch_client_inputs(
+            _s(),
+            client_id=client_id,
+            case_name=case_name,
+            confirm=False,
+        )
+
+    def work(progress: Any) -> dict[str, Any]:
+        progress("fetching")
+        return write_fetch_client_inputs(
+            _s(),
+            client_id=client_id,
+            case_name=case_name,
+            confirm=True,
+        )
+
+    return _defer(
+        kind="fetch_client_inputs",
+        key=f"fetch:{client_id}:{case_name}",
+        step="fetching",
+        work=work,
+        meta={"client_id": client_id, "case_name": case_name},
     )
 
 
@@ -2543,12 +3045,31 @@ def apply_client_inputs(
 
     confirm defaults to false and returns a preview. The case must already
     exist as private_client work for this client_id.
+    confirm=true returns an operation_id; poll get_operation_status.
     """
-    return write_apply_client_inputs(
-        _s(),
-        client_id=client_id,
-        case_name=case_name,
-        confirm=confirm,
+    if not confirm:
+        return write_apply_client_inputs(
+            _s(),
+            client_id=client_id,
+            case_name=case_name,
+            confirm=False,
+        )
+
+    def work(progress: Any) -> dict[str, Any]:
+        progress("applying inputs")
+        return write_apply_client_inputs(
+            _s(),
+            client_id=client_id,
+            case_name=case_name,
+            confirm=True,
+        )
+
+    return _defer(
+        kind="apply_client_inputs",
+        key=f"apply:{client_id}:{case_name}",
+        step="applying inputs",
+        work=work,
+        meta={"client_id": client_id, "case_name": case_name},
     )
 
 
@@ -2567,17 +3088,41 @@ def archive_client_results(
 
     confirm defaults to false and returns a preview. Never writes into
     cases/projects, never calls git or gh, and leaves local working files.
+    confirm=true returns an operation_id; poll get_operation_status.
     """
-    return write_archive_client_results(
-        _s(),
-        case_name=case_name,
-        client_id=client_id,
-        run_label=run_label,
-        run_date=run_date,
-        summary_notes=summary_notes,
-        deliverables=deliverables,
-        include_latest_time=include_latest_time,
-        confirm=confirm,
+    if not confirm:
+        return write_archive_client_results(
+            _s(),
+            case_name=case_name,
+            client_id=client_id,
+            run_label=run_label,
+            run_date=run_date,
+            summary_notes=summary_notes,
+            deliverables=deliverables,
+            include_latest_time=include_latest_time,
+            confirm=False,
+        )
+
+    def work(progress: Any) -> dict[str, Any]:
+        progress("archiving client results")
+        return write_archive_client_results(
+            _s(),
+            case_name=case_name,
+            client_id=client_id,
+            run_label=run_label,
+            run_date=run_date,
+            summary_notes=summary_notes,
+            deliverables=deliverables,
+            include_latest_time=include_latest_time,
+            confirm=True,
+        )
+
+    return _defer(
+        kind="archive_client_results",
+        key=f"client-archive:{client_id}:{case_name}:{run_label}",
+        step="archiving client results",
+        work=work,
+        meta={"client_id": client_id, "case_name": case_name, "run_label": run_label},
     )
 
 

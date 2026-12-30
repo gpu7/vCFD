@@ -65,6 +65,27 @@ MAX_ARCHIVE_GIT_TIMEOUT_SEC = 900
 TIMEOUT_RETURNCODE = 124
 
 CommandRunner = Callable[[Sequence[str], Path], "CommandResult"]
+ProgressFn = Callable[[str], None]
+
+
+def archive_step_for_argv(argv: Sequence[str]) -> str | None:
+    """Map a git/gh argv to a short archive step name."""
+    args = [str(part) for part in argv]
+    if args[:2] == ["git", "worktree"]:
+        return "preparing worktree"
+    if args[:2] == ["git", "add"]:
+        return "staging files"
+    if args[:2] == ["git", "commit"]:
+        return "committing"
+    if args[:2] == ["git", "push"]:
+        return "pushing"
+    if args[:3] == ["gh", "pr", "create"] or args[:3] == ["gh", "pr", "list"]:
+        return "opening PR"
+    if args[:3] == ["gh", "pr", "merge"]:
+        return "requesting auto-merge"
+    if args[:2] == ["gh", "auth"]:
+        return "checking GitHub auth"
+    return None
 
 
 class ArchiveGitError(RuntimeError):
@@ -1973,8 +1994,19 @@ def archive_case_results(
     confirm: bool = False,
     deliverables: bool = False,
     run: CommandRunner | None = None,
+    progress: ProgressFn | None = None,
 ) -> dict[str, Any]:
-    runner = run or default_run
+    def note(step: str) -> None:
+        if progress is not None:
+            progress(step)
+
+    base_runner = run or default_run
+
+    def runner(argv: Sequence[str], cwd: Path) -> CommandResult:
+        step = archive_step_for_argv(argv)
+        if step:
+            note(step)
+        return base_runner(argv, cwd)
     if not isinstance(confirm, bool):
         return fail("confirm must be true or false.")
     if not isinstance(open_pr, bool):
@@ -2021,6 +2053,7 @@ def archive_case_results(
         if gh_error:
             return fail(gh_error, data=confirm_failure_payload(plan))
         try:
+            note("writing bundle")
             written, git_data = archive_open_pr_in_worktree(plan, run=runner)
         except (RuntimeError, ValueError) as exc:
             return fail(
@@ -2051,6 +2084,7 @@ def archive_case_results(
         return ok(summary, data=data)
 
     try:
+        note("writing bundle")
         written = write_bundle(plan)
     except ValueError as exc:
         return fail(str(exc), data=preview_payload(plan))

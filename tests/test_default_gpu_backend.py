@@ -234,7 +234,6 @@ def test_auto_reachable_probe_runs_on_openfoam_gpu(
         "vcfd.mcp_server.remote_gpu.probe_gpu_reachable",
         fake_probe,
     )
-    monkeypatch.setattr(srv, "preflight_ssh", lambda *_args, **_kwargs: None)
     captured = _fake_job_start(monkeypatch)
     started = srv.start_solver(case_name="auto_live_gpu")
     assert started["success"] is True
@@ -309,18 +308,11 @@ def test_explicit_gpu_unreachable_does_not_fall_back(
     )
     assert created["success"] is True
 
-    def boom(*_args: object, **_kwargs: object) -> None:
-        from vcfd.mcp_server.remote_gpu import HOST_UNREACHABLE
-
-        raise RuntimeError(HOST_UNREACHABLE)
-
-    monkeypatch.setattr(srv, "preflight_ssh", boom)
-    failed = srv.start_solver(case_name="gpu_strict", backend="gpu", confirm=True)
-    assert failed["success"] is False
-    assert "openfoam-gpu is running" in failed["summary"]
-    assert "does not start or stop EC2" in failed["summary"]
-    jobs = srv.get_job_status(case_name="gpu_strict")
-    assert jobs["data"]["jobs"] == []
+    started = srv.start_solver(case_name="gpu_strict", backend="gpu", confirm=True)
+    assert started["success"] is True
+    assert started["data"]["backend_used"] == "gpu"
+    assert "fallback_reason" not in started["data"]
+    assert started["job_id"]
 
 
 def test_explicit_local_skips_ssh_probe_when_gpu_is_configured(
