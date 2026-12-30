@@ -2,7 +2,7 @@
 
 Run 6: medium mesh with a fully developed parabolic inlet. Follow-up of Case Study #1 [`laminar-pipe-flow-case2-3d`](../laminar-pipe-flow-case2-3d/README.md) after the December 2026 professor review. Same physics, patches, and `circular_pipe_3d` geometry: D = 1 m, L = 10 m, nu = 0.01, Re = 100, laminar `simpleFoam`.
 
-Run 4 mesh and settings, with inlet U set to the fully developed profile u = 2 (1 - (r/0.5)^2) along +x via codedFixedValue.
+Run 4 mesh and settings, with inlet U set to the fully developed profile u = 2 (1 - (r/0.5)^2) along +x. The inlet is `uniformFixedValue` with an expression `PatchFunction1` on the face centres. That dictionary loads in OpenFOAM v2506 without compiling code, including when the solver container runs as root.
 
 This project is an approved public demo. Create a workspace copy with `create_case` and `project` `laminar-pipe-flow-case2-3d-r6-parabolic`. Leave `template` unset. Do not call `set_pipe_parameters`. Do not edit dictionaries by voice.
 
@@ -15,7 +15,7 @@ This project is an approved public demo. Create a workspace copy with `create_ca
 | residualControl | p 1e-7, U 1e-8 | 1e-4 |
 | Solver tolerance | p 1e-9, U 1e-10, relTol 0 | p 1e-6, U 1e-8 |
 | endTime | 3000 | 1000 (CPU) / 2000 (GPU copy) |
-| Inlet U | codedFixedValue parabolic profile `u = 2 (1 - (r/0.5)^2)` along +x | uniform (1 0 0) |
+| Inlet U | expression parabolic profile `u = 2 (1 - (r/0.5)^2)` along +x | uniform (1 0 0) |
 
 `system/controlDict` and `system/fvSolution` stay the CPU path (GAMG / PBiCG). `system/controlDict.gpu` and `system/fvSolution.gpu` keep the petsc4Foam CUDA solvers, with the same endTime, tolerances, correctors, and function objects.
 

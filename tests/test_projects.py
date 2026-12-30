@@ -17,6 +17,15 @@ from vcfd.mcp_server.case_spec import read_case_spec, read_control_dict_applicat
 
 REPO = Path(__file__).resolve().parents[1]
 PROJECTS = REPO / "cases" / "projects"
+_CODED_BC_MARKERS = (
+    "codedFixedValue",
+    "codedMixed",
+    "codedFixedGradient",
+    "#codeStream",
+    "dynamicCode",
+    "groovyBC",
+)
+_SKIP_SCAN_SUFFIXES = {".md", ".json", ".yaml", ".yml", ".csv", ".svg", ".png", ".txt"}
 
 
 def _setup(tmp_path: Path, projects_root: Path | None = None) -> Settings:
@@ -43,6 +52,25 @@ def _wait(job_id: str) -> dict:
             break
         time.sleep(0.05)
     return status
+
+
+def test_committed_projects_have_no_coded_boundary_conditions() -> None:
+    offenders: list[str] = []
+    for path in PROJECTS.rglob("*"):
+        if not path.is_file():
+            continue
+        if "results" in path.relative_to(PROJECTS).parts:
+            continue
+        if path.name == ".gitignore" or path.suffix.lower() in _SKIP_SCAN_SUFFIXES:
+            continue
+        try:
+            text = path.read_text(encoding="utf-8")
+        except UnicodeDecodeError:
+            continue
+        for marker in _CODED_BC_MARKERS:
+            if marker in text:
+                offenders.append(f"{path.relative_to(REPO)}: {marker}")
+    assert offenders == []
 
 
 def test_committed_project_metadata():

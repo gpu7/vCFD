@@ -22,24 +22,22 @@ boundaryField
 {
     inlet
     {
-        // OpenFOAM v2506 exprFixedValue / uniformFixedValue expressions are
-        // spatially uniform, so they cannot impose u(r). codedFixedValue is
-        // the stock v2506 path for a radial profile.
-        type            codedFixedValue;
-        name            parabolicInlet;
+        // Fully developed laminar profile on the inlet face centres.
+        // Axis is +x, R = 0.5 m, Umax = 2 m/s, so the continuous mean is 1 m/s.
+        // uniformFixedValue with an expression PatchFunction1 is stock in
+        // OpenFOAM.com v2506 and does not compile code, so it loads when the
+        // solver container runs as root. exprFixedValue also loads, but v2506
+        // marks it deprecated in favour of this form.
+        type            uniformFixedValue;
+        uniformValue
+        {
+            type            expression;
+            expression
+            #{
+                vector(2.0*(1.0 - sqr(min(sqrt(sqr(pos().y()) + sqr(pos().z()))/0.5, 1.0))), 0, 0)
+            #};
+        }
         value           uniform (1 0 0);
-        code
-        #{
-            const vectorField& Cf = patch().Cf();
-            vectorField& field = *this;
-            const scalar radius = 0.5;
-            forAll(Cf, faceI)
-            {
-                const scalar r = sqrt(sqr(Cf[faceI].y()) + sqr(Cf[faceI].z()));
-                const scalar rr = min(r / radius, scalar(1));
-                field[faceI] = vector(2.0 * (1.0 - sqr(rr)), 0, 0);
-            }
-        #};
     }
 
     outlet

@@ -156,3 +156,7 @@ If `archive_case_results` confirm is retried, call it again with the same `proje
 ## Analysis artifacts
 
 `build_run_artifacts` writes `analysis/profile.csv` when profile rows exist in `validation.json`, `validation_summary.json`, the latest `postProcessing` radial sample, or `figures/*_profile.csv`. If none of those have profile data, speak the tool summary: the profile was not available and `analysis/profile.csv` was not written.
+
+## Run 6 parabolic inlet
+
+Run 6 uses a stock OpenFOAM expression inlet. Do not edit `0/U` by voice. `create_case` does not overwrite an existing workspace name. If `pipe3d-r6-parabolic` already exists, stop and ask Richard before `delete_case` with `confirm=true`. After a fresh copy, mesh and solve again. Hold off summarize, compare, artifacts, and archive on a failed Run 6 until that new solve finishes.
