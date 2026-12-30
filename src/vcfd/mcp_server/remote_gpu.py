@@ -692,6 +692,8 @@ def parse_remote_progress(output: str) -> dict[str, Any]:
     latest = times[-1][1] if times else None
     return {
         "latest_time": latest,
+        "iteration": latest,
+        "iteration_source": "newest time directory" if latest else None,
         "time_line": last_time_line,
         "iteration_line": last_iteration,
     }
@@ -748,6 +750,29 @@ def summarize_pulled_case(case_dir: Path) -> dict[str, Any]:
     }
 
 
+def write_pull_marker(case_dir: Path, job_id: str) -> None:
+    case_pull_marker(case_dir).write_text(f"{job_id}\n", encoding="utf-8")
+
+
+def pull_marker_matches(case_dir: Path, job_id: str) -> bool:
+    marker = case_pull_marker(case_dir)
+    if not marker.is_file():
+        return False
+    try:
+        recorded = marker.read_text(encoding="utf-8").strip()
+    except OSError:
+        return False
+    return recorded == job_id
+
+
+def clear_pull_marker(case_dir: Path) -> None:
+    marker = case_pull_marker(case_dir)
+    try:
+        marker.unlink(missing_ok=True)
+    except OSError:
+        return
+
+
 def pull_remote_gpu_results(
     settings: Settings,
     case_name: str,
@@ -776,7 +801,6 @@ def pull_remote_gpu_results(
     else:
         _tar_pull(plan.case_dir, target, run)
     summary = summarize_pulled_case(plan.case_dir)
-    case_pull_marker(plan.case_dir).write_text("pulled\n", encoding="utf-8")
     if progress:
         progress("done")
     return summary
@@ -828,7 +852,6 @@ def execute_remote_gpu_run(
             _raise_if_failed(pulled, "Result pull-back")
         else:
             _tar_pull(plan.case_dir, target, _run)
-        case_pull_marker(plan.case_dir).write_text("pulled\n", encoding="utf-8")
     latest = _latest_local_time(plan.case_dir)
     log_name = f"log.{plan.solver}"
     log_path = plan.case_dir / log_name

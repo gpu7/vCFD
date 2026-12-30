@@ -72,7 +72,7 @@ from vcfd.mcp_server.pipe_params import set_pipe_parameters as apply_pipe_params
 from vcfd.mcp_server.planar_compare import compare_planar_channel
 from vcfd.mcp_server.remote_gpu import (
     build_plan,
-    case_pull_marker,
+    clear_pull_marker,
     is_mock_mode,
     job_meta_for_plan,
     mock_gpu_script,
@@ -80,11 +80,13 @@ from vcfd.mcp_server.remote_gpu import (
     preview_data,
     preview_summary,
     probe_remote_progress,
+    pull_marker_matches,
     pull_remote_gpu_results,
     real_gpu_command,
     resolve_solver_backend,
     target_from_settings,
     validate_backend,
+    write_pull_marker,
 )
 from vcfd.mcp_server.responses import fail, ok
 from vcfd.mcp_server.snappy import (
@@ -1499,6 +1501,19 @@ def _start_remote_gpu_solver(
             timeout,
             backend_requested=backend_requested,
         )
+        job_meta["remote_host"] = settings.gpu_host or job_meta.get("remote_host")
+        job_meta["remote_user"] = settings.gpu_user
+        job_meta["remote_ssh_key"] = settings.gpu_ssh_key
+        job_meta["remote_dir"] = settings.gpu_remote_dir
+        job_meta["cases_root"] = str(settings.cases_root)
+        try:
+            classified = classify_working_case(_s(), path)
+            job_meta["private_client"] = bool(classified.is_private_client)
+            if classified.client_id:
+                job_meta["client_id"] = classified.client_id
+        except (ClassificationError, ClientConfigError, ValueError):
+            job_meta["private_client"] = False
+        clear_pull_marker(path)
         if is_mock_mode(settings):
             host = plan.host or "mock-gpu-host"
             job_meta["remote_host"] = host
@@ -1594,6 +1609,49 @@ def _gpu_job(rec: Any) -> bool:
     return rec.meta.get("backend") == "gpu" or rec.meta.get("backend_used") == "gpu"
 
 
+def _settings_for_job(rec: Any) -> Settings:
+    """Rebuild the host settings the job was launched with.
+
+    Private client jobs never fall back to the shared openfoam-gpu host.
+    """
+    base = _s()
+    host = rec.meta.get("remote_host")
+    user = rec.meta.get("remote_user")
+    key = rec.meta.get("remote_ssh_key")
+    remote_dir = rec.meta.get("remote_dir")
+    cases_root = rec.meta.get("cases_root")
+    private = bool(rec.meta.get("private_client"))
+    if private and (not host or not user or not key or not remote_dir or not cases_root):
+        raise ClientConfigError(
+            "Private client job is missing the host, user, SSH key, or remote path "
+            "it was launched with. Refusing to use the shared GPU host."
+        )
+    if private and base.gpu_host and str(host) == str(base.gpu_host):
+        raise ClientConfigError(
+            "Private client job resolved to the shared GPU host. "
+            "Client runs do not use openfoam-gpu."
+        )
+    updates: dict[str, Any] = {}
+    if host:
+        updates["gpu_host"] = host
+    if user:
+        updates["gpu_user"] = user
+    if key:
+        updates["gpu_ssh_key"] = key
+    if remote_dir:
+        updates["gpu_remote_dir"] = remote_dir
+    if cases_root:
+        updates["cases_root"] = Path(str(cases_root))
+    if not updates:
+        if private:
+            raise ClientConfigError(
+                "Private client job has no stored remote connection. "
+                "Refusing to use the shared GPU host."
+            )
+        return base
+    return base.model_copy(update=updates)
+
+
 def _attach_remote_progress(rec: Any, data: dict[str, Any]) -> None:
     if not _gpu_job(rec) or is_mock_mode(_s()):
         return
@@ -1601,11 +1659,18 @@ def _attach_remote_progress(rec: Any, data: dict[str, Any]) -> None:
     if not isinstance(solver, str) or not solver:
         return
     use_gpu = bool(rec.meta.get("use_gpu", True))
-    progress = probe_remote_progress(_s(), rec.case_name, solver, use_gpu=use_gpu)
+    try:
+        settings = _settings_for_job(rec)
+    except ClientConfigError as exc:
+        data["remote_progress_error"] = str(exc)
+        return
+    progress = probe_remote_progress(settings, rec.case_name, solver, use_gpu=use_gpu)
     if progress:
         data["remote_progress"] = progress
         if progress.get("latest_time"):
             data["remote_latest_time"] = progress["latest_time"]
+            data["remote_iteration"] = progress["latest_time"]
+            data["remote_iteration_source"] = "newest time directory"
         if progress.get("time_line"):
             data["remote_time_line"] = progress["time_line"]
 
@@ -1629,7 +1694,11 @@ def _maybe_start_result_pull(rec: Any, data: dict[str, Any]) -> str | None:
             if item.key == f"pull:{rec.job_id}" and item.state == OperationState.SUCCEEDED:
                 finished_pull = item
                 break
-    if is_mock_mode(_s()) or case_pull_marker(case_dir).is_file() or finished_pull is not None:
+    if (
+        is_mock_mode(_s())
+        or pull_marker_matches(case_dir, rec.job_id)
+        or finished_pull is not None
+    ):
         data["results_ready"] = True
         rec.meta["results_pull"] = "done"
         if finished_pull is not None:
@@ -1638,14 +1707,21 @@ def _maybe_start_result_pull(rec: Any, data: dict[str, Any]) -> str | None:
         return None
 
     use_gpu = bool(rec.meta.get("use_gpu", True))
+    try:
+        settings = _settings_for_job(rec)
+    except ClientConfigError as exc:
+        data["results_ready"] = False
+        data["pull_error"] = str(exc)
+        return None
 
     def work(progress: Any) -> dict[str, Any]:
         pulled = pull_remote_gpu_results(
-            _s(),
+            settings,
             rec.case_name,
             use_gpu=use_gpu,
             progress=progress,
         )
+        write_pull_marker(case_dir, rec.job_id)
         count = pulled.get("file_count")
         size = pulled.get("bytes_pulled")
         return ok(
@@ -1691,7 +1767,10 @@ def get_job_status(job_id: str | None = None, case_name: str | None = None) -> d
         )
         remote_time = data.get("remote_latest_time")
         if remote_time:
-            summary += f" Remote latest time {remote_time}."
+            summary += (
+                f" Remote newest time directory {remote_time}; "
+                "that directory is the iteration."
+            )
         if pull_id and not data.get("results_ready"):
             summary += (
                 f" Result pull is {data.get('pull_state')} as operation {pull_id}. "
@@ -1707,11 +1786,19 @@ def get_job_status(job_id: str | None = None, case_name: str | None = None) -> d
     jobs = _j().list_jobs(case_name=case_name)
     if not jobs:
         return ok("No jobs found.", data={"jobs": []})
+    listed: list[dict[str, Any]] = []
+    pull_notes: list[str] = []
+    for job in jobs[:20]:
+        item = job.to_dict()
+        pull_id = _maybe_start_result_pull(job, item)
+        if pull_id and not item.get("results_ready"):
+            pull_notes.append(f"{job.job_id} pull {pull_id}")
+        listed.append(item)
     brief = [f"{j.job_id}:{j.state.value}" for j in jobs[:10]]
-    return ok(
-        f"Found {len(jobs)} job(s). Latest: {', '.join(brief)}.",
-        data={"jobs": [j.to_dict() for j in jobs[:20]]},
-    )
+    summary = f"Found {len(jobs)} job(s). Latest: {', '.join(brief)}."
+    if pull_notes:
+        summary += " Result pulls: " + ", ".join(pull_notes) + ". Poll get_operation_status."
+    return ok(summary, data={"jobs": listed})
 
 
 @mcp.tool
@@ -2905,27 +2992,32 @@ def archive_case_results(
             deliverables=deliverables,
         )
 
-    # Refuse bad names and private cases before starting background work.
-    preview = write_archive_case_results(
-        _s(),
-        case_dir=case_dir,
-        project_name=project_name,
-        run_label=run_label,
-        run_date=run_date,
-        summary_notes=summary_notes,
-        open_pr=open_pr,
-        auto_merge=auto_merge,
-        confirm=False,
-        deliverables=deliverables,
-    )
-    if not preview.get("success"):
-        return preview
-
+    # Fast local checks only. Branch lookup and git ls-remote stay in the operation.
+    from vcfd.archive import build_plan as build_archive_plan
     from vcfd.archive import validate_run_date
+    from vcfd.publication import guard_archive_publication
 
+    if not isinstance(confirm, bool):
+        return fail("confirm must be true or false.")
     try:
         resolved_date = validate_run_date(run_date)
-    except ValueError as exc:
+        plan = build_archive_plan(
+            _s(),
+            case_dir=case_dir,
+            project_name=project_name,
+            run_label=run_label,
+            run_date=resolved_date,
+            summary_notes=summary_notes,
+            open_pr=open_pr,
+            auto_merge=auto_merge,
+            deliverables=deliverables,
+        )
+        guard_archive_publication(
+            _s(),
+            case_dir=plan.case_dir,
+            project_name=plan.project_name,
+        )
+    except (FileNotFoundError, ValueError) as exc:
         return fail(str(exc))
 
     def work(progress: Any) -> dict[str, Any]:
