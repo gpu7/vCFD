@@ -11,6 +11,8 @@
       <div class="inner">
         <a class="brand" href="../../index.html">vCFD case studies</a>
         <a href="../../index.html">Back to index</a>
+        <a href="#campaign">Campaign</a>
+        <a href="#baseline">Baseline</a>
         <a href="#setup">Setup</a>
         <a href="#figures">Figures</a>
         <a href="#validation">Validation</a>
@@ -34,6 +36,237 @@
         <div><strong>Solver:</strong> simpleFoam</div>
         <div><strong>Mesh:</strong> 50k–300k, 5-block O-grid hex</div>
         <div><strong>GPU host:</strong> Nvidia Tesla T4 on EC2 openfoam-gpu</div>
+      </div>
+
+
+      <h2 id="campaign">Case Study #1 improvement campaign</h2>
+      <p>
+        Six follow-up runs from 30 December 2026, after the professor review of
+        the original Case Study #1 pipe. Each card is one archived GPU
+        <code>simpleFoam</code> solve on an NVIDIA Tesla T4 (AWS g4dn). The
+        cards are ordered by accuracy: the most accurate run is at the top,
+        and the least accurate run is at the bottom. Reading from the bottom
+        of this section to the top shows how the model moved toward the
+        Hagen–Poiseuille solution.
+      </p>
+      <p>
+        Ranking metric: the mean of the absolute axis-Umax percent error and
+        the absolute developed-dp/dx percent error. Axis Umax is compared with
+        2.0 m/s. Developed dp/dx is compared with −0.32 Pa/m. A smaller mean
+        is more accurate. Runs R2–R6 use
+        <code>validation_summary.json</code>. Run R1 has no
+        <code>validation_summary.json</code> in the archive because
+        <code>validation.json</code> exceeded the size cap, so R1 uses the
+        same relative errors recorded in <code>RESULTS.md</code>.
+      </p>
+      <p>
+        Mesh refinement from R3 to R4 to R5 converges toward the analytical
+        solution. The parabolic inlet (R6) brings Umax to within about 0.14%
+        but does not change developed dp/dx, so the remaining ~1% dp/dx
+        difference is a mesh/discretization effect, with a formal
+        grid-convergence review pending.
+      </p>
+      <p>
+        Review of the six runs: tightening convergence on the original 50k
+        orthogonal-scheme mesh (R1) left a 3.01% developed-pressure-gradient
+        error. Corrected Laplacian and snGrad schemes with two
+        non-orthogonal correctors (R2) cut that gradient error to 1.28% on
+        the same mesh. The coarse 25,600-cell mesh (R3) is less accurate
+        than R2. Medium and fine refinement (R4, then R5) then reduce both
+        Umax error and dp/dx error. R5 is the most accurate run on the
+        combined metric. The parabolic inlet on the medium mesh (R6) is
+        second: it nearly matches the analytical centerline speed, while
+        developed dp/dx stays close to the R4 value. All six runs report
+        relative mass-balance error 0, and every archived
+        <code>checkMesh</code> log ends with Mesh OK.
+      </p>
+
+      <article class="run-card" id="run-r5" data-run="r5_fine" data-rank="1" data-mean-error="0.593100859375">
+        <p class="run-rank">#1 most accurate</p>
+        <h3>R5 fine — 18/18/180 mesh, 291,600 cells</h3>
+        <p>
+          Corrected schemes and two non-orthogonal correctors on the fine
+          18/18/180 O-grid.
+        </p>
+        <dl class="run-metrics">
+          <div><dt>Mesh / cells</dt><dd>18/18/180 O-grid, 291,600 cells</dd></div>
+          <div><dt>Max non-orthogonality</dt><dd>37.249996 (log.checkMesh)</dd></div>
+          <div><dt>Iterations</dt><dd>598 (SIMPLE solution converged)</dd></div>
+          <div><dt>Final initial residuals</dt><dd>Ux 2.1685278e-09, Uy 9.7699794e-09, Uz 9.7699535e-09, p 1.2851509e-09</dd></div>
+          <div><dt>Axis Umax</dt><dd>1.9945763 m/s versus 2.0 m/s (0.271185% error)</dd></div>
+          <div><dt>Developed dp/dx</dt><dd>−0.3229280535 Pa/m versus −0.32 Pa/m (0.915017% error)</dd></div>
+          <div><dt>Mean ranking error</dt><dd>0.593101%</dd></div>
+          <div><dt>Mass balance</dt><dd>relative error 0</dd></div>
+          <div><dt>What changed versus the baseline</dt><dd>Fine 18/18/180 mesh (291,600 cells), corrected Laplacian/snGrad schemes, two non-orthogonal correctors, and tight residual control. Uniform inlet (1 0 0) m/s.</dd></div>
+        </dl>
+        <figure>
+          <img src="media/r5_residuals.svg" alt="R5 fine residuals versus iteration" />
+          <figcaption>R5 residuals versus iteration, from the archived analysis/residuals.svg.</figcaption>
+        </figure>
+        <figure>
+          <img src="media/r5_profile.svg" alt="R5 fine developed velocity profile" />
+          <figcaption>R5 developed velocity profile, from the archived analysis/profile.svg.</figcaption>
+        </figure>
+        <p>
+          Archive:
+          <a href="https://github.com/gpu7/vCFD/tree/master/cases/projects/laminar-pipe-flow-case2-3d/results/2026-12-30_r5_fine">results/2026-12-30_r5_fine</a>
+        </p>
+      </article>
+
+      <article class="run-card" id="run-r6" data-run="r6_parabolic" data-rank="2" data-mean-error="0.66866359375">
+        <p class="run-rank">#2</p>
+        <h3>R6 parabolic — R4 mesh with a fully developed inlet</h3>
+        <p>
+          Same 12/12/120 mesh as R4, with a fully developed parabolic inlet
+          u = 2 (1 − (r/0.5)²).
+        </p>
+        <dl class="run-metrics">
+          <div><dt>Mesh / cells</dt><dd>12/12/120 O-grid, 86,400 cells</dd></div>
+          <div><dt>Max non-orthogonality</dt><dd>33.721468 (log.checkMesh)</dd></div>
+          <div><dt>Iterations</dt><dd>684 (SIMPLE solution converged)</dd></div>
+          <div><dt>Final initial residuals</dt><dd>Ux 4.1977014e-13, Uy 9.4638515e-09, Uz 9.563242e-09, p 7.0026285e-10</dd></div>
+          <div><dt>Axis Umax</dt><dd>2.0028149 m/s versus 2.0 m/s (0.140745% error)</dd></div>
+          <div><dt>Developed dp/dx</dt><dd>−0.323829063 Pa/m versus −0.32 Pa/m (1.196582% error)</dd></div>
+          <div><dt>Mean ranking error</dt><dd>0.668664%</dd></div>
+          <div><dt>Mass balance</dt><dd>relative error 0</dd></div>
+          <div><dt>What changed versus the baseline</dt><dd>R4 medium mesh and corrected settings, plus a fully developed parabolic inlet. Developed dp/dx stays near the R4 value.</dd></div>
+        </dl>
+        <figure>
+          <img src="media/r6_residuals.svg" alt="R6 parabolic residuals versus iteration" />
+          <figcaption>R6 residuals versus iteration, from the archived analysis/residuals.svg.</figcaption>
+        </figure>
+        <figure>
+          <img src="media/r6_profile.svg" alt="R6 parabolic developed velocity profile" />
+          <figcaption>R6 developed velocity profile, from the archived analysis/profile.svg.</figcaption>
+        </figure>
+        <p>
+          Archive:
+          <a href="https://github.com/gpu7/vCFD/tree/master/cases/projects/laminar-pipe-flow-case2-3d/results/2026-12-30_r6_parabolic">results/2026-12-30_r6_parabolic</a>
+        </p>
+      </article>
+
+      <article class="run-card" id="run-r4" data-run="r4_medium" data-rank="3" data-mean-error="0.813815390625">
+        <p class="run-rank">#3</p>
+        <h3>R4 medium — 12/12/120 mesh, 86,400 cells</h3>
+        <p>
+          Corrected schemes on the medium 12/12/120 O-grid, refinement ratio
+          1.5 versus R3.
+        </p>
+        <dl class="run-metrics">
+          <div><dt>Mesh / cells</dt><dd>12/12/120 O-grid, 86,400 cells</dd></div>
+          <div><dt>Max non-orthogonality</dt><dd>33.721468 (log.checkMesh)</dd></div>
+          <div><dt>Iterations</dt><dd>336 (SIMPLE solution converged)</dd></div>
+          <div><dt>Final initial residuals</dt><dd>Ux 1.139136e-09, Uy 9.6718031e-09, Uz 9.6750142e-09, p 1.4247856e-09</dd></div>
+          <div><dt>Axis Umax</dt><dd>1.9901879 m/s versus 2.0 m/s (0.490605% error)</dd></div>
+          <div><dt>Developed dp/dx</dt><dd>−0.3236384825 Pa/m versus −0.32 Pa/m (1.137026% error)</dd></div>
+          <div><dt>Mean ranking error</dt><dd>0.813815%</dd></div>
+          <div><dt>Mass balance</dt><dd>relative error 0</dd></div>
+          <div><dt>What changed versus the baseline</dt><dd>Medium 12/12/120 mesh (86,400 cells) with the R2 corrected schemes and two non-orthogonal correctors. Uniform inlet (1 0 0) m/s.</dd></div>
+        </dl>
+        <figure>
+          <img src="media/r4_residuals.svg" alt="R4 medium residuals versus iteration" />
+          <figcaption>R4 residuals versus iteration, from the archived analysis/residuals.svg. This archive has no analysis/profile.svg.</figcaption>
+        </figure>
+        <p>
+          Archive:
+          <a href="https://github.com/gpu7/vCFD/tree/master/cases/projects/laminar-pipe-flow-case2-3d/results/2026-12-30_r4_medium">results/2026-12-30_r4_medium</a>
+        </p>
+      </article>
+
+      <article class="run-card" id="run-r2" data-run="r2_corrected" data-rank="4" data-mean-error="0.97181109375">
+        <p class="run-rank">#4</p>
+        <h3>R2 corrected — 50k mesh, corrected schemes</h3>
+        <p>
+          Original 50,000-cell mesh with corrected Laplacian/snGrad schemes
+          and two non-orthogonal correctors.
+        </p>
+        <dl class="run-metrics">
+          <div><dt>Mesh / cells</dt><dd>10/10/100 O-grid, 50,000 cells</dd></div>
+          <div><dt>Max non-orthogonality</dt><dd>31.710632 (log.checkMesh)</dd></div>
+          <div><dt>Iterations</dt><dd>266 (SIMPLE solution converged)</dd></div>
+          <div><dt>Final initial residuals</dt><dd>Ux 9.8696785e-10, Uy 9.728793e-09, Uz 9.7305898e-09, p 1.5835041e-09</dd></div>
+          <div><dt>Axis Umax</dt><dd>1.986632 m/s versus 2.0 m/s (0.668400% error)</dd></div>
+          <div><dt>Developed dp/dx</dt><dd>−0.324080711 Pa/m versus −0.32 Pa/m (1.275222% error)</dd></div>
+          <div><dt>Mean ranking error</dt><dd>0.971811%</dd></div>
+          <div><dt>Mass balance</dt><dd>relative error 0</dd></div>
+          <div><dt>What changed versus the baseline</dt><dd>Same 50k mesh as R1, with laplacian Gauss linear corrected, snGrad corrected, and nNonOrthogonalCorrectors 2.</dd></div>
+        </dl>
+        <figure>
+          <img src="media/r2_residuals.svg" alt="R2 corrected residuals versus iteration" />
+          <figcaption>R2 residuals versus iteration, from the archived analysis/residuals.svg. This archive has no analysis/profile.svg.</figcaption>
+        </figure>
+        <p>
+          Archive:
+          <a href="https://github.com/gpu7/vCFD/tree/master/cases/projects/laminar-pipe-flow-case2-3d/results/2026-12-30_r2_corrected">results/2026-12-30_r2_corrected</a>
+        </p>
+      </article>
+
+      <article class="run-card" id="run-r3" data-run="r3_coarse" data-rank="5" data-mean-error="1.247567890625">
+        <p class="run-rank">#5</p>
+        <h3>R3 coarse — 8/8/80 mesh, 25,600 cells</h3>
+        <p>
+          Corrected settings on the coarse 8/8/80 O-grid.
+        </p>
+        <dl class="run-metrics">
+          <div><dt>Mesh / cells</dt><dd>8/8/80 O-grid, 25,600 cells</dd></div>
+          <div><dt>Max non-orthogonality</dt><dd>28.839416 (log.checkMesh)</dd></div>
+          <div><dt>Iterations</dt><dd>202 (SIMPLE solution converged)</dd></div>
+          <div><dt>Final initial residuals</dt><dd>Ux 9.3463629e-10, Uy 9.2185608e-09, Uz 9.2211115e-09, p 5.9286924e-09</dd></div>
+          <div><dt>Axis Umax</dt><dd>1.9800047 m/s versus 2.0 m/s (0.999765% error)</dd></div>
+          <div><dt>Developed dp/dx</dt><dd>−0.3247851865 Pa/m versus −0.32 Pa/m (1.495371% error)</dd></div>
+          <div><dt>Mean ranking error</dt><dd>1.247568%</dd></div>
+          <div><dt>Mass balance</dt><dd>relative error 0</dd></div>
+          <div><dt>What changed versus the baseline</dt><dd>Coarse 8/8/80 mesh (25,600 cells) with the R2 corrected schemes and two non-orthogonal correctors. Uniform inlet (1 0 0) m/s.</dd></div>
+        </dl>
+        <figure>
+          <img src="media/r3_residuals.svg" alt="R3 coarse residuals versus iteration" />
+          <figcaption>R3 residuals versus iteration, from the archived analysis/residuals.svg.</figcaption>
+        </figure>
+        <figure>
+          <img src="media/r3_profile.svg" alt="R3 coarse developed velocity profile" />
+          <figcaption>R3 developed velocity profile, from the archived analysis/profile.svg.</figcaption>
+        </figure>
+        <p>
+          Archive:
+          <a href="https://github.com/gpu7/vCFD/tree/master/cases/projects/laminar-pipe-flow-case2-3d/results/2026-12-30_r3_coarse">results/2026-12-30_r3_coarse</a>
+        </p>
+      </article>
+
+      <article class="run-card" id="run-r1" data-run="r1_tight" data-rank="6" data-mean-error="1.942608125">
+        <p class="run-rank">#6 least accurate</p>
+        <h3>R1 tight — original 50k mesh, tight convergence</h3>
+        <p>
+          Original 50,000-cell mesh and orthogonal schemes, with tighter
+          residual control.
+        </p>
+        <dl class="run-metrics">
+          <div><dt>Mesh / cells</dt><dd>10/10/100 O-grid, 50,000 cells</dd></div>
+          <div><dt>Max non-orthogonality</dt><dd>31.710632 (log.checkMesh)</dd></div>
+          <div><dt>Iterations</dt><dd>258 (SIMPLE solution converged)</dd></div>
+          <div><dt>Final initial residuals</dt><dd>Ux 9.71748e-10, Uy 9.5944893e-09, Uz 9.5939383e-09, p 2.0228984e-09</dd></div>
+          <div><dt>Axis Umax</dt><dd>1.98241 m/s versus 2.0 m/s (0.879630% error)</dd></div>
+          <div><dt>Developed dp/dx</dt><dd>−0.329618 Pa/m versus −0.32 Pa/m (3.005586% error)</dd></div>
+          <div><dt>Mean ranking error</dt><dd>1.942608%</dd></div>
+          <div><dt>Mass balance</dt><dd>relative error 0</dd></div>
+          <div><dt>What changed versus the baseline</dt><dd>Same 50k mesh and orthogonal schemes as the original case, with residualControl p 1e-7 and U 1e-8, tighter solver tolerances, and endTime 3000.</dd></div>
+        </dl>
+        <p>
+          This archive has no analysis/residuals.svg or analysis/profile.svg.
+          Numbers above are from RESULTS.md and the solver logs.
+        </p>
+        <p>
+          Archive:
+          <a href="https://github.com/gpu7/vCFD/tree/master/cases/projects/laminar-pipe-flow-case2-3d/results/2026-12-30_r1_tight">results/2026-12-30_r1_tight</a>
+        </p>
+      </article>
+
+      <div class="baseline-banner" id="baseline">
+        <h2>Original December 2026 baseline results</h2>
+        <p>
+          The sections below are the original Case Study #1 write-up from the
+          23 and 25 December 2026 runs. They stay here for comparison with the
+          ranked 30 December 2026 improvement campaign above.
+        </p>
       </div>
 
       <h2 id="setup">Problem Description &amp; Setup</h2>
