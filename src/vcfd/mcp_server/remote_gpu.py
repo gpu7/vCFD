@@ -655,6 +655,157 @@ def _latest_local_time(case_dir: Path) -> str | None:
     return times[-1][1]
 
 
+PULL_MARKER = ".vcfd_results_pulled"
+REMOTE_PROGRESS_TIMEOUT_SEC = 4
+
+
+def remote_progress_argv(target: RemoteGpuTarget, solver: str) -> list[str]:
+    """Short SSH command that lists remote time directories and a log tail."""
+    name = validate_solver_token(solver)
+    remote = shlex.quote(target.remote_case_dir)
+    log_name = shlex.quote(f"log.{name}")
+    script = (
+        f"cd {remote} && ls -1 && "
+        f"(tail -n 20 {log_name} 2>/dev/null || true)"
+    )
+    return [
+        *ssh_base_argv(target.ssh_key, connect_timeout=3),
+        f"{target.user}@{target.host}",
+        script,
+    ]
+
+
+def parse_remote_progress(output: str) -> dict[str, Any]:
+    """Extract the newest time directory and last Time=/iteration line."""
+    times: list[tuple[float, str]] = []
+    last_time_line = None
+    last_iteration = None
+    for raw in output.splitlines():
+        line = raw.strip()
+        if _TIME_DIR_RE.fullmatch(line) and line != "0":
+            times.append((float(line), line))
+        if line.startswith("Time = "):
+            last_time_line = line
+        if line.startswith("Iteration:") or line.lower().startswith("iteration"):
+            last_iteration = line
+    times.sort()
+    latest = times[-1][1] if times else None
+    return {
+        "latest_time": latest,
+        "iteration": latest,
+        "iteration_source": "newest time directory" if latest else None,
+        "time_line": last_time_line,
+        "iteration_line": last_iteration,
+    }
+
+
+def probe_remote_progress(
+    settings: Settings,
+    case_name: str,
+    solver: str,
+    *,
+    use_gpu: bool = True,
+    run: CommandFn = default_run,
+) -> dict[str, Any] | None:
+    """Best-effort remote progress. Returns None when the probe cannot finish quickly."""
+    if is_mock_mode(settings):
+        return None
+    try:
+        target = target_from_settings(settings, case_name, use_gpu=use_gpu)
+    except (ValueError, FileNotFoundError):
+        return None
+    result = run(remote_progress_argv(target, solver), REMOTE_PROGRESS_TIMEOUT_SEC)
+    if result.returncode != 0:
+        return None
+    parsed = parse_remote_progress(result.stdout)
+    parsed["remote_host"] = target.host
+    return parsed
+
+
+def case_pull_marker(case_dir: Path) -> Path:
+    return case_dir / PULL_MARKER
+
+
+def summarize_pulled_case(case_dir: Path) -> dict[str, Any]:
+    files: list[str] = []
+    total = 0
+    root = case_dir.resolve()
+    for path in root.rglob("*"):
+        if not path.is_file():
+            continue
+        rel = path.relative_to(root).as_posix()
+        if rel == PULL_MARKER or rel.startswith("processor"):
+            continue
+        files.append(rel)
+        try:
+            total += path.stat().st_size
+        except OSError:
+            continue
+    files.sort()
+    return {
+        "files_pulled": files[:40],
+        "file_count": len(files),
+        "bytes_pulled": total,
+        "latest_time": _latest_local_time(case_dir),
+    }
+
+
+def write_pull_marker(case_dir: Path, job_id: str) -> None:
+    case_pull_marker(case_dir).write_text(f"{job_id}\n", encoding="utf-8")
+
+
+def pull_marker_matches(case_dir: Path, job_id: str) -> bool:
+    marker = case_pull_marker(case_dir)
+    if not marker.is_file():
+        return False
+    try:
+        recorded = marker.read_text(encoding="utf-8").strip()
+    except OSError:
+        return False
+    return recorded == job_id
+
+
+def clear_pull_marker(case_dir: Path) -> None:
+    marker = case_pull_marker(case_dir)
+    try:
+        marker.unlink(missing_ok=True)
+    except OSError:
+        return
+
+
+def pull_remote_gpu_results(
+    settings: Settings,
+    case_name: str,
+    *,
+    use_gpu: bool = True,
+    run: CommandFn = default_run,
+    progress: Callable[[str], None] | None = None,
+) -> dict[str, Any]:
+    """Pull a finished remote case back to the local workspace. No AWS calls."""
+    plan = build_plan(
+        settings,
+        case_name,
+        "simpleFoam",
+        num_procs=1,
+        use_gpu=use_gpu,
+    )
+    target = target_from_settings(settings, case_name, use_gpu=use_gpu)
+    if progress:
+        progress("connecting")
+    preflight_ssh(target, run=run)
+    if progress:
+        progress("pulling results")
+    if shutil.which("rsync"):
+        pulled = run(rsync_pull_argv(plan.case_dir, target), 600)
+        _raise_if_failed(pulled, "Result pull-back")
+    else:
+        _tar_pull(plan.case_dir, target, run)
+    summary = summarize_pulled_case(plan.case_dir)
+    if progress:
+        progress("done")
+    return summary
+
+
 def execute_remote_gpu_run(
     settings: Settings,
     case_name: str,
@@ -664,8 +815,9 @@ def execute_remote_gpu_run(
     use_gpu: bool = True,
     timeout_sec: int | None = None,
     run: CommandFn = default_run,
+    pull: bool = True,
 ) -> dict[str, Any]:
-    """Sync, solve on the remote host, and pull results back. No AWS calls."""
+    """Sync, solve on the remote host, and optionally pull results back. No AWS calls."""
     plan = build_plan(
         settings,
         case_name,
@@ -694,11 +846,12 @@ def execute_remote_gpu_run(
         _tar_push(plan.case_dir, target, _run)
     docker = _run(docker_ssh_argv(target, plan.solver, plan.num_procs), timeout_sec)
     _raise_if_failed(docker, "Remote Docker solver")
-    if shutil.which("rsync"):
-        pulled = _run(rsync_pull_argv(plan.case_dir, target), 600)
-        _raise_if_failed(pulled, "Result pull-back")
-    else:
-        _tar_pull(plan.case_dir, target, _run)
+    if pull:
+        if shutil.which("rsync"):
+            pulled = _run(rsync_pull_argv(plan.case_dir, target), 600)
+            _raise_if_failed(pulled, "Result pull-back")
+        else:
+            _tar_pull(plan.case_dir, target, _run)
     latest = _latest_local_time(plan.case_dir)
     log_name = f"log.{plan.solver}"
     log_path = plan.case_dir / log_name
@@ -714,6 +867,7 @@ def execute_remote_gpu_run(
         "use_gpu": use_gpu,
         "num_procs": plan.num_procs,
         "solver": plan.solver,
+        "pulled": pull,
     }
 
 
@@ -820,6 +974,8 @@ def real_gpu_command(
         cmd.append("--use-gpu")
     else:
         cmd.append("--no-use-gpu")
+    # The voice host pulls results from get_job_status so that poll stays fast.
+    cmd.append("--skip-pull")
     return cmd
 
 
@@ -855,6 +1011,7 @@ def job_meta_for_plan(
         "commands_run": plan.commands_run,
         "use_gpu": plan.use_gpu,
         "num_procs": plan.num_procs,
+        "results_pull": "pending",
     }
     if plan.num_procs > 1:
         meta["parallel"] = True
@@ -892,6 +1049,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--remote-dir", default=None)
     parser.add_argument("--docker-image", default=None)
     parser.add_argument("--cpu-docker-image", default=None)
+    parser.add_argument("--skip-pull", action="store_true")
     args = parser.parse_args(argv)
     _install_stop_handler()
     settings = get_settings()
@@ -921,6 +1079,7 @@ def main(argv: list[str] | None = None) -> int:
             num_procs=args.num_procs,
             use_gpu=args.use_gpu,
             timeout_sec=args.timeout_sec,
+            pull=not args.skip_pull,
         )
     except (RuntimeError, ValueError, FileNotFoundError) as exc:
         print(str(exc), file=sys.stderr)

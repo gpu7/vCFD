@@ -10,7 +10,6 @@ import pytest
 from vcfd.config import OpenFOAMMode, Settings
 from vcfd.mcp_server import server as srv
 from vcfd.mcp_server.remote_gpu import (
-    HOST_UNREACHABLE,
     CommandResult,
     build_plan,
     docker_ssh_argv,
@@ -296,9 +295,7 @@ def test_mocked_remote_command_sequence_serial_and_parallel(tmp_path: Path) -> N
     assert rsync_pull_argv(case, target)[0] == "rsync"
 
 
-def test_ssh_preflight_failure_returns_clear_error(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
+def test_ssh_preflight_failure_returns_clear_error(tmp_path: Path) -> None:
     key = _key(tmp_path)
     _setup(
         tmp_path,
@@ -313,15 +310,11 @@ def test_ssh_preflight_failure_returns_clear_error(
     )
     assert created["success"] is True
 
-    def boom(*_args: object, **_kwargs: object) -> None:
-        raise RuntimeError(HOST_UNREACHABLE)
-
-    monkeypatch.setattr(srv, "preflight_ssh", boom)
-    failed = srv.start_solver(case_name="ssh_fail", backend="gpu", confirm=True)
-    assert failed["success"] is False
-    assert "openfoam-gpu is running" in failed["summary"]
-    assert "update-aws-sg-my-ip.sh" in failed["summary"]
-    assert "does not start or stop EC2" in failed["summary"]
+    started_at = time.monotonic()
+    started = srv.start_solver(case_name="ssh_fail", backend="gpu", confirm=True)
+    assert time.monotonic() - started_at < 2
+    assert started["success"] is True
+    assert started["job_id"]
 
     settings = srv._s()
     runner = FakeRunner(preflight_code=255)

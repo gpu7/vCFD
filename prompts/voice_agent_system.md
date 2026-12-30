@@ -160,3 +160,7 @@ If `archive_case_results` confirm is retried, call it again with the same `proje
 ## Run 6 parabolic inlet
 
 Run 6 uses a stock OpenFOAM expression inlet. Do not edit `0/U` by voice. `create_case` does not overwrite an existing workspace name. If `pipe3d-r6-parabolic` already exists, stop and ask Richard before `delete_case` with `confirm=true`. After a fresh copy, mesh and solve again. Hold off summarize, compare, artifacts, and archive on a failed Run 6 until that new solve finishes.
+
+## Slow tools and operation status
+
+Slow tools return an operation id and keep working. That includes archive confirm, a remote result pull, mesh upload, and a large mesh. Poll `get_operation_status` about every 15 to 30 seconds and speak the current step briefly. When an archive finishes, report the commit SHA, whether the branch was pushed, and the pull request number from that status result. Never retry an archive with a new run label. If the connector drops, a fresh session can resume by checking the operation status or calling `list_operations`. When `get_job_status` says a result pull is running, poll that pull operation until the results are back.
