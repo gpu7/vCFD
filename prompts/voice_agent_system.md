@@ -131,3 +131,20 @@ Git hooks, CI, and `archive_case_results` refuse client data in the public repos
 `inhaler-passage-3d-pimple` is laminar transient `pimpleFoam` of the idealized inhaler passage. Same geometry and `snappyHexMesh` as `inhaler-passage-3d`. `endTime` 0.4 s. Skip `compare_to_analytical` and `set_pipe_parameters`.
 
 When asked to run it: `create_case` with `project` `inhaler-passage-3d-pimple` and `classification="public_demo"`; `generate_mesh`; `check_mesh`; `start_solver` with `backend="auto"`; `get_job_status` until `finished`; `summarize_results`.
+
+## Case Study #1 improvement campaign (3D laminar pipe, Professor review, Dec 30 2026)
+- Six follow-up runs of Case Study #1 (laminar-pipe-flow-case2-3d), run ONE AT A TIME, only when Richard asks for a specific run number.
+- Each run copies its own committed project; never edit dictionaries by voice:
+  Run 1 laminar-pipe-flow-case2-3d-r1-tight      (50k mesh, current schemes, tight convergence)
+  Run 2 laminar-pipe-flow-case2-3d-r2-corrected  (50k mesh, corrected schemes, 2 non-orthogonal correctors)
+  Run 3 laminar-pipe-flow-case2-3d-r3-coarse     (8/8/80, 25,600 cells)
+  Run 4 laminar-pipe-flow-case2-3d-r4-medium     (12/12/120, 86,400 cells)
+  Run 5 laminar-pipe-flow-case2-3d-r5-fine       (18/18/180, 291,600 cells)
+  Run 6 laminar-pipe-flow-case2-3d-r6-parabolic  (medium mesh, parabolic inlet)
+- Workspace case name: pipe3d-r<N>-<label>, classification public_demo.
+- Steps: create_case -> generate_mesh -> check_mesh -> start_solver (backend auto, GPU) -> poll get_job_status -> summarize_results -> compare_to_analytical (developed gradient) -> build_run_artifacts -> archive_case_results preview, then confirm with open_pr under project laminar-pipe-flow-case2-3d, label <YYYY-MM-DD>_r<N>_<label>.
+- Report: iterations, final residuals, axis Umax vs 2.0 m/s, developed dp/dx vs 0.32 Pa/m, mass-balance error, checkMesh max non-orthogonality.
+- These runs can take up to 3000 iterations; poll patiently and never stop a job unless Richard says so.
+- Never launch or start EC2. Never change dictionaries, meshes or schemes by voice.
+- compare_to_analytical exact call: compare_to_analytical(case_name, reference="developed_gradient").
+- archive_case_results exact call: archive_case_results(case_dir, project_name="laminar-pipe-flow-case2-3d", run_label="r<N>_<label>", confirm=false), then confirm=true.

@@ -1,0 +1,198 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  2506                                  |
+|   \\  /    A nd           | Web:      www.OpenFOAM.org                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      controlDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+application     simpleFoam;
+
+
+startFrom       startTime;
+
+startTime       0;
+
+stopAt          endTime;
+
+endTime         3000;
+
+deltaT          1;
+
+writeControl    timeStep;
+
+writeInterval   100;
+
+purgeWrite      0;
+
+writeFormat     ascii;
+
+writePrecision  8;
+
+writeCompression off;
+
+timeFormat      general;
+
+timePrecision   6;
+
+runTimeModifiable true;
+
+// ************************************************************************* //
+
+functions
+{
+    minmaxdomain
+    {
+        type            fieldMinMax;
+        libs            (fieldFunctionObjects);
+        enabled         true;
+        mode            component;
+        writeControl    timeStep;
+        writeInterval   10;
+        log             true;
+        fields          (p U);
+    }
+
+    inletPhi
+    {
+        type            surfaceFieldValue;
+        libs            (fieldFunctionObjects);
+        enabled         true;
+        writeControl    timeStep;
+        writeInterval   10;
+        log             true;
+        writeFields     false;
+        regionType      patch;
+        name            inlet;
+        operation       sum;
+        fields          (phi);
+    }
+
+    outletPhi
+    {
+        type            surfaceFieldValue;
+        libs            (fieldFunctionObjects);
+        enabled         true;
+        writeControl    timeStep;
+        writeInterval   10;
+        log             true;
+        writeFields     false;
+        regionType      patch;
+        name            outlet;
+        operation       sum;
+        fields          (phi);
+    }
+
+    pPlane7
+    {
+        type            surfaceFieldValue;
+        libs            (fieldFunctionObjects);
+        enabled         true;
+        writeControl    writeTime;
+        log             true;
+        writeFields     false;
+        regionType      sampledSurface;
+        name            pPlane7;
+        operation       areaAverage;
+        fields          (p);
+        sampledSurfaceDict
+        {
+            type            cuttingPlane;
+            planeType       pointAndNormal;
+            pointAndNormalDict
+            {
+                basePoint       (7 0 0);
+                normalVector    (1 0 0);
+            }
+            interpolate     true;
+        }
+    }
+
+    pPlane9
+    {
+        type            surfaceFieldValue;
+        libs            (fieldFunctionObjects);
+        enabled         true;
+        writeControl    writeTime;
+        log             true;
+        writeFields     false;
+        regionType      sampledSurface;
+        name            pPlane9;
+        operation       areaAverage;
+        fields          (p);
+        sampledSurfaceDict
+        {
+            type            cuttingPlane;
+            planeType       pointAndNormal;
+            pointAndNormalDict
+            {
+                basePoint       (9 0 0);
+                normalVector    (1 0 0);
+            }
+            interpolate     true;
+        }
+    }
+
+    axisAndRadii
+    {
+        type            sets;
+        libs            (sampling);
+        enabled         true;
+        writeControl    writeTime;
+        interpolationScheme cellPoint;
+        setFormat       raw;
+        fields          (U p);
+        sets
+        {
+            axis
+            {
+                type        uniform;
+                axis        x;
+                start       (0 0 0);
+                end         (10 0 0);
+                nPoints     101;
+            }
+            radial7
+            {
+                type        uniform;
+                axis        distance;
+                start       (7 -0.5 0);
+                end         (7 0.5 0);
+                nPoints     51;
+            }
+            radial8
+            {
+                type        uniform;
+                axis        distance;
+                start       (8 -0.5 0);
+                end         (8 0.5 0);
+                nPoints     51;
+            }
+            radial9
+            {
+                type        uniform;
+                axis        distance;
+                start       (9 -0.5 0);
+                end         (9 0.5 0);
+                nPoints     51;
+            }
+        }
+    }
+
+    wallShear
+    {
+        type            wallShearStress;
+        libs            (fieldFunctionObjects);
+        enabled         true;
+        writeControl    writeTime;
+        patches         (walls);
+    }
+}

@@ -1,0 +1,112 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  4.x                                   |
+|   \\  /    A nd           | Web:      www.OpenFOAM.org                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      blockMeshDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+// Full 3D circular pipe, axis along x. R = 0.5 m, L = 10 m.
+// Five-block O-grid. Inner square half-side 0.25 m (corners at r = sqrt(0.125)).
+// Outer corners are those points scaled onto r = 0.5. Arc edges pass through
+// the cardinal points so the wall is the circle. Core 10 x 10, each outer
+// block 10 tangential x 10 radial, 100 axial. 500 cells per cross-section,
+// 50 000 cells. Uniform grading. Shared vertices, no mergePatchPairs.
+
+scale 1;
+
+// 0.25 * sqrt(2): inner-corner direction scaled onto the wall.
+rOuter 0.3535533905932738;
+
+vertices
+(
+    (0  0.25    0.25)      // 0 inner NE, inlet
+    (0 -0.25    0.25)      // 1 inner NW, inlet
+    (0 -0.25   -0.25)      // 2 inner SW, inlet
+    (0  0.25   -0.25)      // 3 inner SE, inlet
+    (0  $rOuter  $rOuter)  // 4 outer NE, inlet
+    (0 -$rOuter  $rOuter)  // 5 outer NW, inlet
+    (0 -$rOuter -$rOuter)  // 6 outer SW, inlet
+    (0  $rOuter -$rOuter)  // 7 outer SE, inlet
+
+    (10  0.25    0.25)     // 8 inner NE, outlet
+    (10 -0.25    0.25)     // 9 inner NW, outlet
+    (10 -0.25   -0.25)     // 10 inner SW, outlet
+    (10  0.25   -0.25)     // 11 inner SE, outlet
+    (10  $rOuter  $rOuter) // 12 outer NE, outlet
+    (10 -$rOuter  $rOuter) // 13 outer NW, outlet
+    (10 -$rOuter -$rOuter) // 14 outer SW, outlet
+    (10  $rOuter -$rOuter) // 15 outer SE, outlet
+);
+
+blocks
+(
+    // Core. x is the third index (100 cells).
+    hex (0 1 2 3 8 9 10 11) (10 10 100) simpleGrading (1 1 1)
+    // Outer blocks: 10 along the inner side, 10 radial, 100 axial.
+    hex (0 4 5 1 8 12 13 9) (10 10 100) simpleGrading (1 1 1)   // +z
+    hex (3 7 4 0 11 15 12 8) (10 10 100) simpleGrading (1 1 1)  // +y
+    hex (2 6 7 3 10 14 15 11) (10 10 100) simpleGrading (1 1 1) // -z
+    hex (1 5 6 2 9 13 14 10) (10 10 100) simpleGrading (1 1 1)  // -y
+);
+
+edges
+(
+    arc 4 5 (0 0 0.5)
+    arc 5 6 (0 -0.5 0)
+    arc 6 7 (0 0 -0.5)
+    arc 7 4 (0 0.5 0)
+    arc 12 13 (10 0 0.5)
+    arc 13 14 (10 -0.5 0)
+    arc 14 15 (10 0 -0.5)
+    arc 15 12 (10 0.5 0)
+);
+
+boundary
+(
+    inlet
+    {
+        type patch;
+        faces
+        (
+            (0 3 2 1)
+            (0 1 5 4)
+            (3 0 4 7)
+            (2 3 7 6)
+            (1 2 6 5)
+        );
+    }
+    outlet
+    {
+        type patch;
+        faces
+        (
+            (8 9 10 11)
+            (8 12 13 9)
+            (11 15 12 8)
+            (10 14 15 11)
+            (9 13 14 10)
+        );
+    }
+    walls
+    {
+        type wall;
+        faces
+        (
+            (4 5 13 12)
+            (7 4 12 15)
+            (6 7 15 14)
+            (5 6 14 13)
+        );
+    }
+);
+
+// ************************************************************************* //

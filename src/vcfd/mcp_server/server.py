@@ -1496,6 +1496,11 @@ _BRIEF_COMPARE_KEYS = (
     "delta_p_analytical_pa",
     "sample_x_min",
     "sample_x_max",
+    "reference",
+    "dpdx_rel_error",
+    "dpdx_sampled_pa_per_m",
+    "dpdx_analytical_pa_per_m",
+    "u_max_axis",
 )
 
 
@@ -1642,6 +1647,7 @@ def compare_to_analytical(
     sample_x_min: float | None = None,
     sample_x_max: float | None = None,
     brief: bool = True,
+    reference: str | None = None,
 ) -> dict[str, Any]:
     """Compare a solved case with pipe or planar Poiseuille theory.
 
@@ -1654,6 +1660,13 @@ def compare_to_analytical(
     window, not the inlet-to-outlet drop. The window defaults to 80–90%
     of the length. ``sample_x_min`` and ``sample_x_max`` override it.
     A wedge still uses ``Δp = 32 μ L U_bulk / D²`` from inlet to outlet.
+
+    For ``circular_pipe_3d``, ``reference="developed_gradient"`` compares
+    the developed pressure gradient from the x = 7 m and x = 9 m plane
+    averages (cell-band averages if postProcessing is missing) with
+    ``32 μ U_bulk / D²``, and reports axis Umax from the axis sample when
+    that file is present. Leave ``reference`` unset to keep the default
+    window comparison.
 
     Any other geometry fails with an unsupported-geometry message. A wedge
     case with no pipe parameters still asks for ``set_pipe_parameters``.
@@ -1690,6 +1703,21 @@ def compare_to_analytical(
     meta = case_ops.read_meta(path)
     params = meta.get("parameters") or {}
     physics = meta.get("physics") or {}
+    if reference not in {None, "", "developed_gradient"}:
+        return publish(
+            path,
+            fail(
+                "Unknown compare_to_analytical reference. "
+                "Leave it unset, or pass reference='developed_gradient'."
+            ),
+        )
+    if reference == "developed_gradient" and not is_circular_pipe_3d(path):
+        return publish(
+            path,
+            fail(
+                "reference='developed_gradient' is only supported for circular_pipe_3d."
+            ),
+        )
     if is_planar_channel(path):
         status = case_ops.case_status(path)
         latest = status.get("latest_time")
@@ -1730,6 +1758,7 @@ def compare_to_analytical(
                 sample_x_max=sample_x_max,
                 validating=_s().openfoam_mode != OpenFOAMMode.MOCK,
                 openfoam_mode=_s().openfoam_mode.value,
+                reference=reference,
             ),
         )
     p = _pipe_from_params(params)
