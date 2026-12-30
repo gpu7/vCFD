@@ -313,9 +313,26 @@ def delete_case(cases_root: Path, name: str) -> None:
     shutil.rmtree(path)
 
 
+_MAX_NON_ORTHO = re.compile(
+    r"(?:Max non-orthogonality\s*=\s*|Mesh non-orthogonality Max:\s*)([0-9.eE+-]+)",
+    re.IGNORECASE,
+)
+
+
+def max_non_orthogonality_from_log(output: str) -> float | None:
+    """Max non-orthogonality from either OpenFOAM checkMesh wording."""
+    match = _MAX_NON_ORTHO.search(output)
+    if not match:
+        return None
+    try:
+        return float(match.group(1))
+    except ValueError:
+        return None
+
+
 def parse_check_mesh(output: str) -> dict[str, Any]:
     cells = _search_int(output, r"cells:\s*(\d+)")
-    max_nonortho = _search_float(output, r"Max non-orthogonality\s*=\s*([0-9.eE+-]+)")
+    max_nonortho = max_non_orthogonality_from_log(output)
     mesh_ok = "Mesh OK" in output or "mesh OK" in output.lower()
     return {
         "cells": cells,
@@ -350,8 +367,3 @@ def last_initial_residual(log: str) -> float | None:
 def _search_int(text: str, pattern: str) -> int | None:
     m = re.search(pattern, text, re.IGNORECASE)
     return int(m.group(1)) if m else None
-
-
-def _search_float(text: str, pattern: str) -> float | None:
-    m = re.search(pattern, text, re.IGNORECASE)
-    return float(m.group(1)) if m else None

@@ -101,7 +101,7 @@ Enable the hooks once per checkout:
 ./scripts/install-git-hooks.sh
 ```
 
-The installer writes `.git/hooks/pre-commit` and `.git/hooks/pre-push`. If either hook already exists and was not written by this installer, it refuses to overwrite that file. Pre-commit inspects the staged index, not the working tree. Pre-push inspects every commit being pushed, so a client file added in one commit and deleted in a later commit is still caught. New branches, deletions, renames, and filenames with spaces are handled.
+The installer writes `.git/hooks/pre-commit` and `.git/hooks/pre-push`. If either hook already exists and was not written by this installer, it refuses to overwrite that file. Pre-commit inspects the staged index, not the working tree. Pre-push inspects every commit being pushed, so a client file added in one commit and deleted in a later commit is still caught. New branches, deletions, renames, and filenames with spaces are handled. Both hooks resolve the main worktree with `git rev-parse --git-common-dir` and run the checker with that checkout's existing `.venv` (or `uv sync` in the main worktree only). A linked worktree such as the temporary `archive_case_results` checkout therefore does not build a new `.venv`. After pulling hook changes, re-run `./scripts/install-git-hooks.sh` so `.git/hooks` is updated.
 
 `archive_case_results` runs the same checker in its temporary worktree after staging and again after the commit, before `git push`. That check does not depend on hooks being installed. A failure stops the archive before anything is pushed.
 

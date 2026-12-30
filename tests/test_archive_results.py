@@ -12,6 +12,7 @@ import pytest
 from vcfd.archive import (
     MAX_FILE_BYTES,
     CommandResult,
+    _cleanup_archive_worktree,
     archive_case_results,
     archive_git_timeout_sec,
     default_run,
@@ -1452,3 +1453,13 @@ def test_unrelated_existing_branch_is_not_overwritten(tmp_path: Path) -> None:
     assert "new run_label" not in result["summary"]
     assert _git_out(clone, "rev-parse", branch).strip() == before
     assert _worktree_count(clone) == 1
+
+
+def test_archive_worktree_cleanup_removes_leftover_venv(tmp_path: Path) -> None:
+    worktree = tmp_path / "checkout"
+    venv = worktree / ".venv" / "lib"
+    venv.mkdir(parents=True)
+    (venv / "marker.txt").write_text("leftover\n", encoding="utf-8")
+    _cleanup_archive_worktree(default_run, tmp_path, worktree)
+    assert not worktree.exists()
+    assert not venv.exists()

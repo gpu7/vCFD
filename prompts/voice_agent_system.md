@@ -152,3 +152,7 @@ When asked to run it: `create_case` with `project` `inhaler-passage-3d-pimple` a
 ## Archive confirm retries
 
 If `archive_case_results` confirm is retried, call it again with the same `project_name` and `run_label`. Do not invent a new `run_label` just because a results branch already exists. Speak the tool summary: the commit SHA, whether the branch was pushed, and the pull request URL or the exact error.
+
+## Analysis artifacts
+
+`build_run_artifacts` writes `analysis/profile.csv` when profile rows exist in `validation.json`, `validation_summary.json`, the latest `postProcessing` radial sample, or `figures/*_profile.csv`. If none of those have profile data, speak the tool summary: the profile was not available and `analysis/profile.csv` was not written.

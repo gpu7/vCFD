@@ -2405,8 +2405,12 @@ def build_run_artifacts(case_name: str) -> dict[str, Any]:
     Inspects a solved workspace case and writes ``analysis/residuals.csv``,
     ``analysis/continuity.csv``, ``analysis/profile.csv``,
     ``analysis/mesh_convergence.json``, ``analysis/residuals.svg``, and
-    ``analysis/profile.svg`` when profile data exists. Missing optional
-    inputs are recorded as notes; the tool still writes what it can.
+    ``analysis/profile.svg`` when profile data exists. Profile rows come
+    from ``validation.json``, ``validation_summary.json``, latest-time
+    ``postProcessing`` radial ``.xy`` samples, or ``figures/*_profile.csv``.
+    If none of those have profile data, the tool says so and does not write
+    a header-only ``profile.csv``. Missing optional inputs are recorded as
+    notes; the tool still writes what it can.
     """
     try:
         path = _existing_case(case_name)
@@ -2435,7 +2439,17 @@ def build_run_artifacts(case_name: str) -> dict[str, Any]:
     )
     iterations = payload.get("iterations")
     iter_txt = f"{iterations} iterations" if iterations is not None else "unknown iterations"
-    summary = f"Wrote analysis artifacts for '{case_name}' under analysis/. {iter_txt}.{mass_txt}"
+    profile_rows = payload.get("profile_rows") or 0
+    if profile_rows:
+        profile_txt = f" Profile rows {profile_rows}."
+    else:
+        profile_txt = (
+            " Profile data was not available, so analysis/profile.csv was not written."
+        )
+    summary = (
+        f"Wrote analysis artifacts for '{case_name}' under analysis/. "
+        f"{iter_txt}.{mass_txt}{profile_txt}"
+    )
     warnings = [note for note in notes if isinstance(note, str)]
     return ok(summary, data=payload, warnings=warnings)
 

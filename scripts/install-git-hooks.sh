@@ -55,3 +55,4 @@ install_hook() {
 install_hook pre-commit
 install_hook pre-push
 echo "Git hooks are enabled for this checkout."
+echo "Re-run this installer after pulling hook changes so .git/hooks picks them up."

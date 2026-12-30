@@ -7,14 +7,53 @@ set -euo pipefail
 ROOT="$(git rev-parse --show-toplevel)"
 cd "$ROOT"
 
+# Linked worktrees (archive_case_results) check out under a temp directory.
+# git-common-dir points at the main checkout's .git, whose .venv must be reused
+# so uv does not build a new environment on every archive push.
+abs_from_root() {
+  raw="$1"
+  case "$raw" in
+    /*) printf '%s\n' "$raw" ;;
+    *) (cd "$ROOT" && cd "$raw" && pwd) ;;
+  esac
+}
+
+COMMON_DIR="$(abs_from_root "$(git rev-parse --git-common-dir)")"
+MAIN_ROOT="$ROOT"
+case "$COMMON_DIR" in
+  */.git)
+    candidate="${COMMON_DIR%/.git}"
+    if [[ -d "$candidate" ]]; then
+      MAIN_ROOT="$candidate"
+    fi
+    ;;
+esac
+
+run_python_guard() {
+  py="$1"
+  PYTHONPATH="${ROOT}/src${PYTHONPATH:+:${PYTHONPATH}}"
+  export PYTHONPATH
+  "$py" -m vcfd.repo_guard check-push
+}
+
 run_guard() {
-  if command -v uv >/dev/null 2>&1; then
-    uv run --directory "$ROOT" python -m vcfd.repo_guard check-push
+  if [[ -x "${MAIN_ROOT}/.venv/bin/python" ]]; then
+    run_python_guard "${MAIN_ROOT}/.venv/bin/python"
     return $?
   fi
   if [[ -x "${ROOT}/.venv/bin/python" ]]; then
-    "${ROOT}/.venv/bin/python" -m vcfd.repo_guard check-push
+    run_python_guard "${ROOT}/.venv/bin/python"
     return $?
+  fi
+  if command -v uv >/dev/null 2>&1 && [[ -f "${MAIN_ROOT}/pyproject.toml" ]]; then
+    # Create or reuse the environment in the main worktree only.
+    if [[ ! -x "${MAIN_ROOT}/.venv/bin/python" ]]; then
+      (cd "$MAIN_ROOT" && uv sync)
+    fi
+    if [[ -x "${MAIN_ROOT}/.venv/bin/python" ]]; then
+      run_python_guard "${MAIN_ROOT}/.venv/bin/python"
+      return $?
+    fi
   fi
   PYTHONPATH="${ROOT}/src${PYTHONPATH:+:${PYTHONPATH}}"
   export PYTHONPATH
