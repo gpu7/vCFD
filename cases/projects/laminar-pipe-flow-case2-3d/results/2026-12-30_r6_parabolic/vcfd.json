@@ -1,0 +1,12 @@
+{
+  "name": "pipe3d-r6-parabolic-b",
+  "project": "laminar-pipe-flow-case2-3d-r6-parabolic",
+  "description": "Run 6 parabolic inlet: medium 12/12/120 mesh from Run 4 with fully developed parabolic velocity profile at inlet.",
+  "solver": "simpleFoam",
+  "parameters": {},
+  "physics": {
+    "geometry": "circular_pipe_3d"
+  },
+  "classification": "public_demo",
+  "approved_public": true
+}

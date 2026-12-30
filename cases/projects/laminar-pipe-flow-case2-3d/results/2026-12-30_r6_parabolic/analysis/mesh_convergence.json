@@ -1,0 +1,56 @@
+{
+  "check_mesh": {
+    "present": true,
+    "passed": true,
+    "cells": 86400,
+    "failed_checks": 0,
+    "mesh_ok": true,
+    "max_non_orthogonality": 33.721468,
+    "log_path": "log.checkMesh"
+  },
+  "solver_log": "log.simpleFoam",
+  "iterations": 684,
+  "converged": true,
+  "final_residuals": {
+    "Ux": 4.1977014e-13,
+    "Uy": 9.4638515e-09,
+    "Uz": 9.563242e-09,
+    "p": 7.0026285e-10
+  },
+  "residual_control": {
+    "p": 1e-07,
+    "U": 1e-08,
+    "nuTilda": 1e-08,
+    "k": 1e-08,
+    "omega": 1e-08
+  },
+  "residuals_meet_control": true,
+  "continuity": {
+    "iteration": 684,
+    "local": 7.0119467e-11,
+    "global": -2.8902012e-14,
+    "cumulative": -6.5219242e-10
+  },
+  "mass_balance": {
+    "source": "postProcessing",
+    "inlet_phi": -0.787134258,
+    "outlet_phi": 0.787134258,
+    "imbalance": 0.0,
+    "relative": 0.0,
+    "samples": {
+      "inletPhi": {
+        "patch": "inlet",
+        "phi": -0.787134258,
+        "path": "postProcessing/inletPhi/0/surfaceFieldValue.dat"
+      },
+      "outletPhi": {
+        "patch": "outlet",
+        "phi": 0.787134258,
+        "path": "postProcessing/outletPhi/0/surfaceFieldValue.dat"
+      }
+    },
+    "note": null
+  },
+  "profile_source": "postProcessing/axisAndRadii/684/radial9_p_U.xy",
+  "notes": []
+}
