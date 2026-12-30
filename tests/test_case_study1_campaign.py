@@ -267,6 +267,107 @@ def test_developed_gradient_prefers_plane_averages_and_axis_sample(tmp_path: Pat
     assert data["u_max_source"] == "axis_sample"
 
 
+AXIS_P_U_FIXTURE = """\
+0 \t3.754059 \t1 \t0 \t0
+0.1 \t3.7207053 \t1.0350413 \t-2.4954336e-16 \t-1.8174619e-17
+8.9 \t0.36159963 \t1.9822453 \t-4.7181103e-12 \t2.1146963e-13
+10 \t6.4210853e-15 \t1.9835694 \t3.8434562e-12 \t3.1552994e-12
+"""
+
+RADIAL_P_U_FIXTURE = """\
+0.0 \t0.36159963 \t1.9822453 \t-4.7181103e-12 \t2.1146963e-13
+0.1 \t0.36000000 \t1.9000000 \t0 \t0
+"""
+
+
+def test_developed_gradient_reads_openfoam_p_then_u_columns(tmp_path: Path) -> None:
+    _setup(tmp_path)
+    assert srv.create_case(
+        name="pipe3d-r1-tight",
+        project="laminar-pipe-flow-case2-3d-r1-tight",
+        classification="public_demo",
+    )["success"]
+    case = tmp_path / "workspace" / "pipe3d-r1-tight"
+    _write_developed_field(case)
+    axis = case / "postProcessing" / "axisAndRadii" / "258"
+    axis.mkdir(parents=True)
+    (axis / "axis_p_U.xy").write_text(AXIS_P_U_FIXTURE, encoding="utf-8")
+    (axis / "radial8_p_U.xy").write_text(RADIAL_P_U_FIXTURE, encoding="utf-8")
+    compared = srv.compare_to_analytical(
+        case_name="pipe3d-r1-tight",
+        reference="developed_gradient",
+        brief=False,
+    )
+    assert compared["success"] is True
+    data = compared["data"]
+    assert data["u_max_source"] == "axis_sample"
+    assert math.isclose(data["u_max_axis"], 1.9822453, abs_tol=1e-9)
+    assert math.isclose(data["u_max_numerical"], 1.9822453, abs_tol=1e-9)
+    assert math.isclose(data["u_max_axis_x"], 8.9, abs_tol=1e-9)
+    assert data["u_max_axis"] < 2.5
+    assert not math.isclose(data["u_max_axis"], 3.754059)
+    brief = srv.compare_to_analytical(
+        case_name="pipe3d-r1-tight",
+        reference="developed_gradient",
+    )
+    assert brief["success"] is True
+    assert math.isclose(brief["data"]["u_max_axis"], 1.9822453, abs_tol=1e-9)
+
+
+def test_compare_and_artifacts_report_inlet_outlet_phi(tmp_path: Path) -> None:
+    _setup(tmp_path)
+    assert srv.create_case(
+        name="pipe3d-r1-tight",
+        project="laminar-pipe-flow-case2-3d-r1-tight",
+        classification="public_demo",
+    )["success"]
+    case = tmp_path / "workspace" / "pipe3d-r1-tight"
+    _write_developed_field(case)
+    inlet = case / "postProcessing" / "inletPhi" / "0"
+    outlet = case / "postProcessing" / "outletPhi" / "0"
+    inlet.mkdir(parents=True)
+    outlet.mkdir(parents=True)
+    (inlet / "surfaceFieldValue.dat").write_text(
+        "# Region type : patch inlet\n"
+        "# Time sum(phi)\n"
+        "0 \t-7.85e-01\n"
+        "250 \t-7.82172325e-01\n",
+        encoding="utf-8",
+    )
+    (outlet / "surfaceFieldValue.dat").write_text(
+        "# Region type : patch outlet\n"
+        "# Time sum(phi)\n"
+        "0 \t7.85e-01\n"
+        "250 \t7.82172325e-01\n",
+        encoding="utf-8",
+    )
+    full = srv.compare_to_analytical(
+        case_name="pipe3d-r1-tight",
+        reference="developed_gradient",
+        brief=False,
+    )
+    assert full["success"] is True
+    assert math.isclose(full["data"]["inlet_phi"], -7.82172325e-01)
+    assert math.isclose(full["data"]["outlet_phi"], 7.82172325e-01)
+    assert full["data"]["mass_balance_rel_error"] == 0.0
+    brief = srv.compare_to_analytical(
+        case_name="pipe3d-r1-tight",
+        reference="developed_gradient",
+    )
+    assert brief["success"] is True
+    assert math.isclose(brief["data"]["inlet_phi"], -7.82172325e-01)
+    assert math.isclose(brief["data"]["outlet_phi"], 7.82172325e-01)
+    assert brief["data"]["mass_balance_rel_error"] == 0.0
+    assert "mass-balance" in brief["summary"]
+    build_run_artifacts(case)
+    payload = json.loads((case / "analysis" / "mesh_convergence.json").read_text())
+    mass = payload["mass_balance"]
+    assert math.isclose(mass["inlet_phi"], -7.82172325e-01)
+    assert math.isclose(mass["outlet_phi"], 7.82172325e-01)
+    assert mass["relative"] == 0.0
+    assert mass["source"] == "postProcessing"
+
+
 def test_parse_phi_log_accepts_pipe_and_campaign_names() -> None:
     pipe = parse_phi_log(
         "surfaceFieldValue inMassFlow write:\n"

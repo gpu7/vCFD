@@ -15,6 +15,7 @@ from vcfd.analytics.poiseuille import (
 from vcfd.mcp_server.case_spec import CaseSpec
 from vcfd.mcp_server.field_sample import plane_pressure_band, sample_pipe_3d
 from vcfd.mcp_server.responses import fail, ok
+from vcfd.mcp_server.sets_xy import max_axial_velocity, parse_sets_xy
 
 _NUMBER = re.compile(r"[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][-+]?\d+)?")
 _PLANE7_NAMES = ("pPlane7", "plane7")
@@ -117,7 +118,15 @@ def compare_circular_pipe_3d(
     )
     if developed is not None:
         axis_txt = (
-            f" Axis Umax {developed['u_max_axis']:.6g} m/s."
+            f" Axis Umax {developed['u_max_axis']:.6g} m/s "
+            f"(max Ux on the axis sample in x = {DEVELOPED_PLANES_M[0]:.4g}"
+            f"–{DEVELOPED_PLANES_M[1]:.4g} m"
+            + (
+                f" at x = {developed['u_max_axis_x']:.4g} m"
+                if developed.get("u_max_axis_x") is not None
+                else ""
+            )
+            + ")."
             if developed.get("u_max_axis") is not None
             else " Axis sample was not available."
         )
@@ -187,6 +196,7 @@ def compare_circular_pipe_3d(
                 "dpdx_rel_error": developed["dpdx_rel_error"],
                 "pressure_source": developed["pressure_source"],
                 "u_max_axis": developed.get("u_max_axis"),
+                "u_max_axis_x": developed.get("u_max_axis_x"),
                 "u_max_source": developed["u_max_source"],
                 "p_plane_first": developed["p_first"],
                 "p_plane_last": developed["p_last"],
@@ -278,7 +288,13 @@ def _developed_gradient_sample(
     analytical_mag = 32.0 * params.viscosity * params.bulk_velocity / (diameter**2)
     analytical_pa = -analytical_mag
     rel = abs(dpdx_pa - analytical_pa) / max(abs(analytical_pa), 1e-12)
-    axis_umax = _axis_umax(case_dir, latest=latest)
+    axis = _axis_umax(
+        case_dir,
+        latest=latest,
+        x_min=DEVELOPED_PLANES_M[0],
+        x_max=DEVELOPED_PLANES_M[1],
+    )
+    axis_umax = axis[0] if axis is not None else None
     u_max = axis_umax if axis_umax is not None else sample["u_max"]
     return {
         "p_first": p_first,
@@ -291,6 +307,7 @@ def _developed_gradient_sample(
         "dpdx_rel_error": rel,
         "delta_p_kinematic_over_length": (p_first - p_last) * params.length / window_dx,
         "u_max_axis": axis_umax,
+        "u_max_axis_x": axis[1] if axis is not None else None,
         "u_max_source": "axis_sample" if axis_umax is not None else "window",
         "sample_overrides": {
             "p_first": p_first,
@@ -339,42 +356,50 @@ def _postprocessing_plane_average(
     return None
 
 
-def _axis_umax(case_dir: Path, *, latest: str) -> float | None:
+def _axis_umax(
+    case_dir: Path,
+    *,
+    latest: str,
+    x_min: float,
+    x_max: float,
+) -> tuple[float, float] | None:
+    """Max axis Ux in the developed window. Never uses the pressure column."""
     root = case_dir / "postProcessing"
     if not root.is_dir():
         return None
     files = [
         path
         for path in root.rglob("*")
-        if path.is_file() and "axis" in path.name.lower() and "u" in path.name.lower()
+        if path.is_file()
+        and path.suffix.lower() == ".xy"
+        and path.name.lower().startswith("axis")
+        and "u" in path.name.lower()
     ]
     preferred = [path for path in files if path.parent.name == latest]
-    best: float | None = None
-    for path in preferred or files:
-        value = _axis_file_umax(path.read_text(encoding="utf-8", errors="replace"))
-        if value is None:
+    chosen = preferred or _latest_time_files(files)
+    best: tuple[float, float] | None = None
+    for path in chosen:
+        rows = parse_sets_xy(path)
+        found = max_axial_velocity(rows, x_min=x_min, x_max=x_max)
+        if found is None:
             continue
-        best = value if best is None else max(best, value)
+        if best is None or found[0] > best[0]:
+            best = found
     return best
 
 
-def _axis_file_umax(text: str) -> float | None:
-    speeds: list[float] = []
-    for raw in text.splitlines():
-        line = raw.strip()
-        if not line or line.startswith("#"):
-            continue
-        numbers = [float(token) for token in _NUMBER.findall(line)]
-        if len(numbers) < 2:
-            continue
-        # Raw axis=x samples write x then field values. Prefer Ux when present.
-        if len(numbers) >= 4:
-            speeds.append(numbers[1])
-        else:
-            speeds.append(numbers[-1])
-    if not speeds:
-        return None
-    return max(speeds)
+def _latest_time_files(files: list[Path]) -> list[Path]:
+    timed: list[tuple[float, Path]] = []
+    untimed: list[Path] = []
+    for path in files:
+        try:
+            timed.append((float(path.parent.name), path))
+        except ValueError:
+            untimed.append(path)
+    if not timed:
+        return untimed or files
+    latest = max(item[0] for item in timed)
+    return [path for time_value, path in timed if time_value == latest]
 
 
 def _last_dat_scalar(text: str) -> float | None:
