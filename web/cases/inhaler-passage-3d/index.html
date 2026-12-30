@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Case Study #3 — inhaler-passage-3d — vCFD</title>
+    <link rel="stylesheet" href="../../assets/style.css" />
+  </head>
+  <body>
+    <nav class="site-nav">
+      <div class="inner">
+        <a class="brand" href="../../index.html">vCFD case studies</a>
+        <a href="../../index.html">Back to index</a>
+        <a href="#setup">Setup</a>
+        <a href="#figures">Figures</a>
+        <a href="#results">Results</a>
+        <a href="#gpu">GPU</a>
+        <a href="#workflow">Workflow</a>
+        <a href="#deliverables">Deliverables</a>
+      </div>
+    </nav>
+
+    <main class="page">
+      <h1>Case Study #3 — inhaler-passage-3d</h1>
+      <p class="lede">
+        Steady laminar <code>simpleFoam</code> of an idealized 3D swirl
+        inhaler. GPU campaign on 23 December 2026. The 100k serial CPU
+        solve did not converge.
+        <strong>Idealized, illustrative geometry — not a specific commercial device.</strong>
+      </p>
+
+      <div class="meta-strip">
+        <div><strong>Geometry:</strong> idealized swirl chamber, D = 16 mm, nozzle D = 6 mm, two tangential inlets</div>
+        <div><strong>Reynolds number / flow regime:</strong> nozzle Re ≈ 450, laminar (reduced inlet speed)</div>
+        <div><strong>Solver:</strong> simpleFoam</div>
+        <div><strong>Mesh:</strong> 117,756 cells, background blockMesh + snappyHexMesh, no layers</div>
+        <div><strong>GPU host:</strong> serial CPU on EC2 openfoam-gpu (Tesla T4 host; GPU solve not started)</div>
+      </div>
+
+      <h2 id="setup">Problem Description &amp; Setup</h2>
+      <p>
+        Two tangential inlets feed a swirl chamber. The flow leaves through a
+        central nozzle. The CAD was built in-house with CadQuery and exported
+        as STEP and STL. The solver is OpenFOAM v2506 steady laminar
+        <code>simpleFoam</code>. Case Study #3b later ran the same geometry
+        as transient <code>pimpleFoam</code>:
+        <a href="../inhaler-passage-3d-pimple/">inhaler-passage-3d-pimple</a>.
+      </p>
+      <p class="note">
+        Idealized, illustrative geometry — not a specific commercial device.
+        Real inhaler flow is typically turbulent; this case uses a reduced
+        laminar flow rate.
+      </p>
+
+      <h3>Geometry and mesh</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Item</th>
+              <th>Value</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Chamber diameter / height</td>
+              <td>16 mm / 10 mm</td>
+            </tr>
+            <tr>
+              <td>Nozzle diameter / length</td>
+              <td>6 mm / 18 mm</td>
+            </tr>
+            <tr>
+              <td>Tangential inlets</td>
+              <td>two, 4 mm × 4 mm, 14 mm long</td>
+            </tr>
+            <tr>
+              <td>Inlet offset</td>
+              <td>6 mm from the chamber axis</td>
+            </tr>
+            <tr>
+              <td>Background mesh</td>
+              <td>64 × 30 × 44</td>
+            </tr>
+            <tr>
+              <td>Surface level</td>
+              <td>(2 2)</td>
+            </tr>
+            <tr>
+              <td>Cells</td>
+              <td>117,756</td>
+            </tr>
+            <tr>
+              <td>Layers</td>
+              <td>none</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        Campaign <code>RESULTS.md</code>: <code>snappyHexMesh</code> +
+        <code>checkMesh</code> passed, 117,756 cells, Mesh OK, 0 failed
+        checks. Harness mesh time 35.1 s. <code>snappyHexMesh</code>
+        reported 32.46 s. <code>checkMesh</code>: max non-orthogonality
+        33.9, max skewness 2.28, max aspect ratio 4.38. A
+        <code>log.checkMesh</code> file is not archived for this campaign.
+        Project <code>README.md</code> also records local Mesh OK at
+        314,964 cells (300k) and 990,220 cells (1M). Those finer campaign
+        solves were not started.
+      </p>
+
+      <h3>Boundary conditions and solver</h3>
+      <p>
+        Air <code>nu = 1.5e-5</code> m²/s. Density 1.2 kg/m³ is used only to
+        report pascals. Both inlets are 1.0 m/s. Continuity gives a nozzle
+        speed near 1.13 m/s, so nozzle Re ≈ 450. Pressure is kinematic.
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Patch</th>
+              <th>U</th>
+              <th>p</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>inletLeft</td>
+              <td>fixedValue (1 0 0)</td>
+              <td>zeroGradient</td>
+            </tr>
+            <tr>
+              <td>inletRight</td>
+              <td>fixedValue (−1 0 0)</td>
+              <td>zeroGradient</td>
+            </tr>
+            <tr>
+              <td>outlet</td>
+              <td>zeroGradient</td>
+              <td>fixedValue 0</td>
+            </tr>
+            <tr>
+              <td>walls</td>
+              <td>noSlip</td>
+              <td>zeroGradient</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        Laminar <code>simpleFoam</code>. Committed CPU
+        <code>controlDict</code> uses <code>endTime 1000</code>. The
+        campaign iteration cap is 2000. SIMPLE
+        <code>residualControl</code> is 1e-4. Relaxation is p 0.3 and
+        U 0.7. <code>nNonOrthogonalCorrectors</code> is 1.
+        <code>fvSchemes</code> uses <code>steadyState</code> and
+        <code>bounded Gauss linearUpwind grad(U)</code>. CPU dictionaries
+        use GAMG / PBiCG. GPU copies exist, but the GPU solve was not
+        started.
+      </p>
+
+      <h2 id="figures">Static Figures</h2>
+      <p>
+        Figures from the 23 December 2026 campaign. Geometry is idealized
+        and illustrative. The velocity, vorticity, and pressure-history
+        views use the unconverged 100k serial CPU
+        <code>simpleFoam</code> fields at iteration 2000. Residual history
+        on the chart stops at iteration 1314, which is the log the harness
+        saved.
+      </p>
+
+      <figure>
+        <img
+          src="media/inhaler_geometry.png"
+          alt="Idealized swirl inhaler surface, 100k mesh, unconverged serial CPU"
+        />
+        <figcaption>
+          Idealized inhaler geometry, 100k mesh. Case Study #3. The figure
+          title records that the serial CPU solve is unconverged.
+        </figcaption>
+      </figure>
+
+      <figure>
+        <img
+          src="media/inhaler_velocity_slice.png"
+          alt="Velocity magnitude on the chamber mid-plane at iteration 2000, unconverged"
+        />
+        <figcaption>
+          Velocity magnitude on the chamber mid-plane, iteration 2000.
+          Unconverged 100k serial CPU <code>simpleFoam</code>.
+        </figcaption>
+      </figure>
+
+      <figure>
+        <img
+          src="media/inhaler_swirl.png"
+          alt="Chamber vorticity magnitude at iteration 2000, unconverged"
+        />
+        <figcaption>
+          Chamber vorticity, iteration 2000. Unconverged 100k serial CPU
+          <code>simpleFoam</code>. The figure scale is capped at 16000 1/s.
+        </figcaption>
+      </figure>
+
+      <figure>
+        <img
+          src="media/c3_residual_and_pressure_history.png"
+          alt="Initial residuals to iteration 1314 and pressure drop to iteration 2000, unconverged"
+        />
+        <figcaption>
+          Residuals to iteration 1314 and pressure drop to iteration 2000.
+          The chart labels the solve unconverged, with sustained pressure-drop
+          oscillation. Iterations 1500–2000: mean 7.75 Pa, range 7.29–8.26 Pa.
+        </figcaption>
+      </figure>
+      <p class="note">
+        No ParaView animation is archived for this case yet. When one is
+        exported, drop the file into <code>media/</code> and use:
+      </p>
+      <pre><code>&lt;figure&gt;
+  &lt;video autoplay loop muted playsinline&gt;
+    &lt;source src="media/flow.mp4" type="video/mp4" /&gt;
+  &lt;/video&gt;
+  &lt;figcaption&gt;Future ParaView animation of the inhaler flow.&lt;/figcaption&gt;
+&lt;/figure&gt;</code></pre>
+
+      <h2 id="results">Unconverged Steady Results</h2>
+      <p>
+        The steady laminar <code>simpleFoam</code> solve reached the
+        2,000-iteration cap and did not converge. Residuals flattened and
+        oscillated: p about 0.22–0.30 and U about 0.02–0.06, against the
+        1e-4 target. Pressure drop kept oscillating. The transient
+        Case Study #3b <code>pimpleFoam</code> run is the better reference
+        for this chamber flow:
+        <a href="../inhaler-passage-3d-pimple/">inhaler-passage-3d-pimple</a>.
+      </p>
+      <p>
+        Pressure-drop values below use ρ = 1.2 kg/m³, matching
+        <code>constant/transportProperties</code> and the Case Study #3b
+        page. Source:
+        <code>results/2026-12-23_gpu_campaign/RESULTS.md</code> and
+        <code>c3_pressure_history_to_iter2000.csv</code>.
+      </p>
+
+      <h3>Residuals</h3>
+      <p>
+        <code>c3_residuals_to_iter1314.csv</code> is the residual history
+        the harness saved. From about iteration 30 the residuals plateau
+        and oscillate. Last 50 saved iterations (1265–1314): p 0.221–0.300,
+        Ux 0.029–0.036, Uy 0.038–0.055, Uz 0.025–0.035. The full solver
+        log through iteration 2000 is not committed.
+      </p>
+
+      <h3>Pressure drop</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Window</th>
+              <th>Δp</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Iteration 2000</td>
+              <td>7.899 Pa (7.90 Pa)</td>
+            </tr>
+            <tr>
+              <td>Iterations 1500–2000 mean</td>
+              <td>7.755 Pa (7.75 Pa)</td>
+            </tr>
+            <tr>
+              <td>Iterations 1500–2000 min / max</td>
+              <td>7.295 / 8.264 Pa (7.29–8.26 Pa)</td>
+            </tr>
+            <tr>
+              <td>Iterations 1500–2000 std</td>
+              <td>0.246 Pa</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        <code>run.json</code> <code>delta_p_pa</code> is 7.553 Pa, sampled
+        from the truncated harness view. The <code>postProcessing</code>
+        series through iteration 2000 is the pressure-drop record.
+        <code>u_max</code> in <code>run.json</code> is 3.17 m/s, taken at
+        metrics time 2000.
+      </p>
+
+      <h3>Chamber vorticity at iteration 2000</h3>
+      <p>
+        ParaView point values: median 649.3 s⁻¹, 95th percentile
+        4520.3 s⁻¹, 99th percentile 25548.8 s⁻¹. Maxima are dominated by
+        degenerate cells; use the percentiles. These values come from the
+        unconverged iteration-2000 field.
+      </p>
+
+      <h3>Harness stop versus solver finish</h3>
+      <p>
+        The solver wrote time directory 2000 and <code>postProcessing</code>
+        through iteration 2000. Mesh finished at 19:40:53 UTC, so solver
+        execution was about 695 s. <code>run.json</code> records
+        <code>stop_reason</code> <code>wall_clock</code>, 1314 iterations,
+        solve 1164 s, wall 1209 s, return code 124. The harness
+        <code>_solve_monitored</code> O(N²) log parser lagged after the
+        solver had already finished. That is why the residual CSV ends at
+        1314 while the pressure-drop CSV and the ParaView figures use
+        iteration 2000.
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Field</th>
+              <th>Recorded value</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>converged</code></td>
+              <td>false</td>
+            </tr>
+            <tr>
+              <td><code>stop_reason</code></td>
+              <td><code>wall_clock</code></td>
+            </tr>
+            <tr>
+              <td><code>iterations</code></td>
+              <td>1314</td>
+            </tr>
+            <tr>
+              <td><code>solve_time_sec</code></td>
+              <td>1164.45</td>
+            </tr>
+            <tr>
+              <td><code>wall_time_sec</code></td>
+              <td>1208.78</td>
+            </tr>
+            <tr>
+              <td><code>solve_returncode</code></td>
+              <td>124</td>
+            </tr>
+            <tr>
+              <td><code>metrics_time</code></td>
+              <td>2000</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        No retry and no geometry change were made. Parallel CPU, GPU,
+        300k, and 1M solves were not started.
+      </p>
+
+      <h2 id="gpu">GPU Performance &amp; Cost</h2>
+      <p>
+        Case Study #3 of the guarded CPU vs CPU+GPU campaign, 23 December
+        2026. The archived run is the 100k serial CPU campaign run on EC2
+        <code>openfoam-gpu</code> (<code>g4dn.xlarge</code>, Tesla T4) in
+        <code>vcfd-openfoam-cuda:v2506</code>. Hourly list price $0.526/hr,
+        us-east-1, recorded 2026-12-23. That is a list price, not a bill.
+      </p>
+      <p>
+        The steady solve did not converge, so this archive has no GPU
+        speedup, no 4-rank timing, and no cost per converged solve.
+        Parallel CPU, GPU, 300k, and 1M solves were not started.
+        <code>timing.csv</code> records the 100k serial row as 0/1
+        converged, with mesh time 35.1 s and no solve-time median.
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Quantity</th>
+              <th>Value</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>GPU speedup vs 4-rank</td>
+              <td>Not yet archived</td>
+            </tr>
+            <tr>
+              <td>GPU speedup vs serial</td>
+              <td>Not yet archived</td>
+            </tr>
+            <tr>
+              <td>Cost $/solve</td>
+              <td>Not yet archived</td>
+            </tr>
+            <tr>
+              <td>GPU offload / utilization / VRAM</td>
+              <td>Not yet archived</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="workflow">Voice Workflow &amp; Reproducibility</h2>
+      <p>
+        A Grok voice agent calls vCFD MCP tools. For this project the
+        recorded campaign path is:
+      </p>
+      <ol>
+        <li>
+          Copy or create the public project
+          <code>inhaler-passage-3d</code>.
+        </li>
+        <li>
+          Mesh with background <code>blockMesh</code> and
+          <code>snappyHexMesh</code>.
+        </li>
+        <li><code>checkMesh</code>.</li>
+        <li>Run laminar <code>simpleFoam</code>.</li>
+      </ol>
+      <p>
+        Do not treat this unconverged steady field as a residual-converged
+        inhaler result. The later transient page is
+        <a href="../inhaler-passage-3d-pimple/">Case Study #3b</a>.
+        Compact results are archived under the project on GitHub. Solved
+        time directories, VTK, and the full solver log stay out of Git.
+      </p>
+      <ul>
+        <li>
+          Project:
+          <a href="https://github.com/gpu7/vCFD/tree/master/cases/projects/inhaler-passage-3d">https://github.com/gpu7/vCFD/tree/master/cases/projects/inhaler-passage-3d</a>
+        </li>
+        <li>
+          Campaign archive:
+          <a href="https://github.com/gpu7/vCFD/tree/master/cases/projects/inhaler-passage-3d/results/2026-12-23_gpu_campaign">results/2026-12-23_gpu_campaign</a>
+        </li>
+        <li>
+          Case Study #3b transient page:
+          <a href="../inhaler-passage-3d-pimple/">inhaler-passage-3d-pimple</a>
+        </li>
+      </ul>
+
+      <h2 id="deliverables">Client Deliverables Demonstrated</h2>
+      <p class="note">
+        vCFD provides CFD simulation and modeling services and does not
+        provide licensed professional engineering (PE) design or stamping.
+      </p>
+      <p>
+        The six items below are the vCFD Standard Deliverables Package,
+        shown from the archived records of this case.
+      </p>
+      <ol>
+        <li>
+          <strong>CFD Simulation Report (PDF).</strong>
+          This page is the report-style narrative: setup, boundary
+          conditions, the unconverged steady findings, the Case Study #3b
+          pointer, and the disclaimer above. Clients receive that
+          narrative as a PDF.
+        </li>
+        <li>
+          <strong>Quantitative Summary &amp; Profile Data (CSV).</strong>
+          Archived tables:
+          <a href="https://github.com/gpu7/vCFD/blob/master/cases/projects/inhaler-passage-3d/results/2026-12-23_gpu_campaign/c3_residuals_to_iter1314.csv">c3_residuals_to_iter1314.csv</a>
+          and
+          <a href="https://github.com/gpu7/vCFD/blob/master/cases/projects/inhaler-passage-3d/results/2026-12-23_gpu_campaign/c3_pressure_history_to_iter2000.csv">c3_pressure_history_to_iter2000.csv</a>.
+          The campaign timing row is in
+          <a href="https://github.com/gpu7/vCFD/blob/master/cases/projects/branching-airway-3d/results/2026-12-23_gpu_campaign/timing.csv">timing.csv</a>
+          under the Case Study #2 archive, which holds the shared campaign
+          tables. This project does not archive
+          <code>outlet_profile.csv</code>,
+          <code>profile_x9.95_cells.csv</code>, or
+          <code>residuals.csv</code>.
+        </li>
+        <li>
+          <strong>Publication-Ready ParaView Visuals (PNG).</strong>
+          The figures above are the archived ParaView PNGs: idealized
+          geometry, velocity magnitude on the chamber mid-plane, and
+          chamber vorticity, all from the unconverged 100k serial CPU
+          solve at iteration 2000. The residual and pressure-drop chart
+          is an offline plot of the archived CSV histories.
+        </li>
+        <li>
+          <strong>Mesh &amp; Convergence Proof.</strong>
+          A <code>log.checkMesh</code> file is not archived.
+          <code>run.json</code> reports <code>checkMesh</code> passed,
+          117,756 cells, 0 failed checks, and Mesh OK. SIMPLE
+          <code>residualControl</code> is 1e-4. The solve did not
+          converge: residuals stayed near p 0.22–0.30 and U 0.02–0.06,
+          and pressure drop oscillated through iteration 2000.
+          <code>mass_balance_rel</code> is null because inlet and outlet
+          flux were not recorded.
+        </li>
+        <li>
+          <strong>Reproducible OpenFOAM Case &amp; Mesh Archive.</strong>
+          Project and results:
+          <a href="https://github.com/gpu7/vCFD/tree/master/cases/projects/inhaler-passage-3d">cases/projects/inhaler-passage-3d</a>.
+          Paying clients receive the full compressed
+          <code>.tar.zst</code> / <code>.tar.gz</code> OpenFOAM case and
+          mesh archive upon full payment. Reusable automation and AI
+          workflow scripts remain vCFD IP.
+        </li>
+        <li>
+          <strong>Handoff &amp; Walkthrough.</strong>
+          Written handoff notes are included on Tier 1. A 30–60 minute
+          review call is included on Tier 2.
+        </li>
+      </ol>
+    </main>
+
+    <footer class="site-footer">
+      <div class="inner">
+        <a href="../../index.html">Back to index</a>
+      </div>
+    </footer>
+  </body>
+</html>

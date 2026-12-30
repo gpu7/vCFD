@@ -8,5 +8,8 @@ echo "Preview the vCFD case-study site in Brave:"
 echo "  http://127.0.0.1:${PORT}/"
 echo "  http://127.0.0.1:${PORT}/cases/laminar-pipe-flow-case2/"
 echo "  http://127.0.0.1:${PORT}/cases/laminar-pipe-flow-case2-3d/"
+echo "  http://127.0.0.1:${PORT}/cases/branching-airway-3d/"
+echo "  http://127.0.0.1:${PORT}/cases/inhaler-passage-3d/"
+echo "  http://127.0.0.1:${PORT}/cases/inhaler-passage-3d-pimple/"
 echo "Stop with Ctrl+C."
 exec python3 -m http.server -d web "${PORT:-8080}" --bind 127.0.0.1
