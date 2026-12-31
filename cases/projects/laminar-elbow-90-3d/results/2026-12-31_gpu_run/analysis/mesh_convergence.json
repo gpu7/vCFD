@@ -1,0 +1,69 @@
+{
+  "check_mesh": {
+    "present": true,
+    "passed": true,
+    "cells": 732602,
+    "failed_checks": 0,
+    "mesh_ok": true,
+    "max_non_orthogonality": 44.280329,
+    "log_path": "log.checkMesh"
+  },
+  "solver_log": "log.simpleFoam",
+  "iterations": 964,
+  "converged": true,
+  "final_residuals": {
+    "Ux": 2.6997777e-09,
+    "Uy": 5.576722e-09,
+    "Uz": 9.7946613e-09,
+    "p": 4.8397519e-09
+  },
+  "residual_control": {
+    "p": 1e-07,
+    "U": 1e-08,
+    "nuTilda": 1e-08,
+    "k": 1e-08,
+    "omega": 1e-08
+  },
+  "residuals_meet_control": true,
+  "continuity": {
+    "iteration": 964,
+    "local": 1.0100056e-07,
+    "global": 1.7260205e-11,
+    "cumulative": -3.1204827e-08
+  },
+  "mass_balance": {
+    "source": "postProcessing",
+    "inlet_phi": 9725.2853231521,
+    "outlet_phi": 0.0208468479,
+    "imbalance": 9725.30617,
+    "relative": 1.000002143571855,
+    "samples": {
+      "inletPhi": {
+        "patch": "inlet",
+        "phi": -0.0208468479,
+        "path": "postProcessing/inletPhi/0/surfaceFieldValue.dat"
+      },
+      "inletP": {
+        "patch": "inlet",
+        "phi": 9725.30617,
+        "path": "postProcessing/inletP/0/surfaceFieldValue.dat"
+      },
+      "outletP": {
+        "patch": "outlet",
+        "phi": 0.0,
+        "path": "postProcessing/outletP/0/surfaceFieldValue.dat"
+      },
+      "outletPhi": {
+        "patch": "outlet",
+        "phi": 0.0208468479,
+        "path": "postProcessing/outletPhi/0/surfaceFieldValue.dat"
+      }
+    },
+    "note": null
+  },
+  "profile_source": null,
+  "notes": [
+    "No profile data was found in validation.json, validation_summary.json, postProcessing radial samples, or figures/*_profile.csv.",
+    "Profile data was not available from validation.json, validation_summary.json, postProcessing radial samples, or figures/*_profile.csv, so analysis/profile.csv was not written."
+  ]
+}

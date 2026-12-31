@@ -40,3 +40,7 @@ CPU dictionaries (`GAMG` / `PBiCG`) use the Case Study #1 R4/R5 settings: correc
 ## Status
 
 Geometry, dictionaries, and the mesh pipeline are committed. The production GPU solve is not archived in this revision.
+
+## Results
+
+- `2026-12-31` `gpu_run`: [`results/2026-12-31_gpu_run/RESULTS.md`](results/2026-12-31_gpu_run/RESULTS.md)
