@@ -27,6 +27,9 @@ web/
   cases/inhaler-passage-3d-pimple/
     index.html               Case Study #3b transient pimpleFoam page
     media/                   Pressure-history PNG from the archived postProcessing files
+  cases/laminar-elbow-90-3d/
+    index.html               Case Study #4 independent demo elbow page
+    media/                   Figures copied from the GPU run archive
 ```
 
 Numbers on a case page must come from that project's `README.md`, `case.yaml`, and archived `RESULTS.md` files under `cases/projects/<name>/`. Do not invent metrics.
@@ -78,5 +81,6 @@ In Brave, open:
 - http://127.0.0.1:8080/cases/branching-airway-3d/
 - http://127.0.0.1:8080/cases/inhaler-passage-3d/
 - http://127.0.0.1:8080/cases/inhaler-passage-3d-pimple/
+- http://127.0.0.1:8080/cases/laminar-elbow-90-3d/
 
 Stop the server with Ctrl+C. The pages use only local CSS and figures, so they work offline once the files are on disk.
