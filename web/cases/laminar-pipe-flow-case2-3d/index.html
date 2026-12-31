@@ -41,63 +41,81 @@
 
       <h2 id="campaign">Case Study #1 improvement campaign</h2>
       <p>
-        Six follow-up runs from 30 December 2026, after the professor review of
-        the original Case Study #1 pipe. Each card is one archived GPU
+        Six follow-up runs from 30 December 2026. Each card is one archived GPU
         <code>simpleFoam</code> solve on an NVIDIA Tesla T4 (AWS g4dn). The
-        cards are ordered by accuracy: the most accurate run is at the top,
-        and the least accurate run is at the bottom. Reading from the bottom
-        of this section to the top shows how the model moved toward the
-        Hagen–Poiseuille solution.
+        ranked list below holds the uniform-inlet runs only. The most accurate
+        of those runs is at the top, and the least accurate is at the bottom.
+        Reading upward shows how the like-for-like model moved toward the
+        Hagen–Poiseuille check. Confidence in this ranking is moderate.
       </p>
       <p>
-        Ranking metric: the mean of the absolute axis-Umax percent error and
-        the absolute developed-dp/dx percent error. Axis Umax is compared with
-        2.0 m/s. Developed dp/dx is compared with −0.32 Pa/m. A smaller mean
-        is more accurate. Runs R2–R6 use
+        Ranking metric: the worst of the two raw percent errors,
+        max(|Umax % error|, |dp/dx % error|). Axis Umax is compared with
+        2.0 m/s. Developed dp/dx is compared with 0.32 Pa/m. A smaller worst
+        error is more accurate. This metric does not let a close Umax hide a
+        larger pressure-gradient error. Runs R2–R5 use
         <code>validation_summary.json</code>. Run R1 has no
         <code>validation_summary.json</code> in the archive because
         <code>validation.json</code> exceeded the size cap, so R1 uses the
-        same relative errors recorded in <code>RESULTS.md</code>.
+        relative errors recorded in <code>RESULTS.md</code>.
       </p>
       <p>
-        Mesh refinement from R3 to R4 to R5 converges toward the analytical
-        solution. The parabolic inlet (R6) brings Umax to within about 0.14%
-        but does not change developed dp/dx, so the remaining ~1% dp/dx
-        difference is a mesh/discretization effect, with a formal
-        grid-convergence review pending.
+        Each card also shows provisional area- and flux-corrected errors.
+        The corrected targets use that run’s own flow rate Q and inlet area A:
+        Umax = 2Q/A, and dp/dx ≈ 8 μ π Q / A². The dp/dx correction treats
+        the meshed cross-section as an equal-area circle. That correction is
+        provisional until an exact polygon solution is available. Ranking
+        stays on the raw worst error.
       </p>
       <p>
-        Review of the six runs: tightening convergence on the original 50k
-        orthogonal-scheme mesh (R1) left a 3.01% developed-pressure-gradient
-        error. Corrected Laplacian and snGrad schemes with two
-        non-orthogonal correctors (R2) cut that gradient error to 1.28% on
-        the same mesh. The coarse 25,600-cell mesh (R3) is less accurate
-        than R2. Medium and fine refinement (R4, then R5) then reduce both
-        Umax error and dp/dx error. R5 is the most accurate run on the
-        combined metric. The parabolic inlet on the medium mesh (R6) is
-        second: it nearly matches the analytical centerline speed, while
-        developed dp/dx stays close to the R4 value. All six runs report
+        On the raw worst-error metric, R5 is the best like-for-like run.
+        Mesh refinement from R3 to R4 to R5 moves both Umax and dp/dx toward
+        the circular-pipe targets. R1 and R2 use the older uneven 50k mesh.
+        R3, R4, and R5 are the evenly refined family. All six runs report
         relative mass-balance error 0, and every archived
         <code>checkMesh</code> log ends with Mesh OK.
       </p>
+      <div class="gci-summary" id="gci">
+        <h3>Grid-convergence summary for R3–R5</h3>
+        <p>
+          The evenly refined series uses a refinement ratio of 1.5. Using the
+          Celik et al. 2008 method, axis Umax has an observed order of about
+          2.08, an extrapolated value of 1.9979 m/s, and a fine-grid GCI of
+          0.21%. Developed |dp/dx| has an observed order of about 1.18, an
+          extrapolated value of 0.3218 Pa/m, and a fine-grid GCI of 0.45%.
+          Both series are monotone and appear to be in the asymptotic range.
+        </p>
+        <p>
+          One caveat: the wall polygon gains sides with each refinement
+          (N = 32, 48, and 72), so the geometry changes slightly as well as
+          the cell size. A small dp/dx offset of about 0.4–0.5% remains under
+          investigation. Likely contributors are near-wall resolution and the
+          polygon cross-section. Confidence in that explanation is moderate
+          to low.
+        </p>
+      </div>
 
-      <article class="run-card" id="run-r5" data-run="r5_fine" data-rank="1" data-mean-error="0.593100859375">
+      <div id="ranked-runs">
+      <article class="run-card" id="run-r5" data-run="r5_fine" data-rank="1" data-worst-error="0.91501671875">
         <p class="run-rank">#1 most accurate</p>
-        <h3>R5 fine — 18/18/180 mesh, 291,600 cells</h3>
+        <p class="mesh-label">Evenly refined family, 18/18/180</p>
+        <h3>R5 fine — 291,600 cells</h3>
         <p>
           Corrected schemes and two non-orthogonal correctors on the fine
-          18/18/180 O-grid.
+          18/18/180 O-grid. Uniform inlet (1 0 0) m/s.
         </p>
         <dl class="run-metrics">
-          <div><dt>Mesh / cells</dt><dd>18/18/180 O-grid, 291,600 cells</dd></div>
+          <div><dt>Mesh / cells</dt><dd>18/18/180 O-grid, 291,600 cells, wall polygon N = 72</dd></div>
+          <div><dt>Q and A</dt><dd>Q = 0.784401685, A = 0.784401685</dd></div>
           <div><dt>Max non-orthogonality</dt><dd>37.249996 (log.checkMesh)</dd></div>
           <div><dt>Iterations</dt><dd>598 (SIMPLE solution converged)</dd></div>
           <div><dt>Final initial residuals</dt><dd>Ux 2.1685278e-09, Uy 9.7699794e-09, Uz 9.7699535e-09, p 1.2851509e-09</dd></div>
-          <div><dt>Axis Umax</dt><dd>1.9945763 m/s versus 2.0 m/s (0.271185% error)</dd></div>
-          <div><dt>Developed dp/dx</dt><dd>−0.3229280535 Pa/m versus −0.32 Pa/m (0.915017% error)</dd></div>
-          <div><dt>Mean ranking error</dt><dd>0.593101%</dd></div>
+          <div><dt>Axis Umax, raw</dt><dd>1.9945763 m/s versus 2.0 m/s (−0.271185%)</dd></div>
+          <div><dt>Developed dp/dx, raw</dt><dd>0.3229280535 Pa/m versus 0.32 Pa/m (+0.915017%)</dd></div>
+          <div><dt>Worst raw error</dt><dd>0.915017%</dd></div>
+          <div><dt>Corrected errors</dt><dd>Umax −0.271185%, dp/dx +0.786980% versus provisional targets 2.0 m/s and 0.320407 Pa/m</dd></div>
           <div><dt>Mass balance</dt><dd>relative error 0</dd></div>
-          <div><dt>What changed versus the baseline</dt><dd>Fine 18/18/180 mesh (291,600 cells), corrected Laplacian/snGrad schemes, two non-orthogonal correctors, and tight residual control. Uniform inlet (1 0 0) m/s.</dd></div>
+          <div><dt>What changed versus the baseline</dt><dd>Fine evenly refined mesh, corrected Laplacian/snGrad schemes, two non-orthogonal correctors, and tight residual control.</dd></div>
         </dl>
         <figure>
           <img src="media/r5_residuals.svg" alt="R5 fine residuals versus iteration" />
@@ -113,55 +131,26 @@
         </p>
       </article>
 
-      <article class="run-card" id="run-r6" data-run="r6_parabolic" data-rank="2" data-mean-error="0.66866359375">
+      <article class="run-card" id="run-r4" data-run="r4_medium" data-rank="2" data-worst-error="1.13702578125">
         <p class="run-rank">#2</p>
-        <h3>R6 parabolic — R4 mesh with a fully developed inlet</h3>
-        <p>
-          Same 12/12/120 mesh as R4, with a fully developed parabolic inlet
-          u = 2 (1 − (r/0.5)²).
-        </p>
-        <dl class="run-metrics">
-          <div><dt>Mesh / cells</dt><dd>12/12/120 O-grid, 86,400 cells</dd></div>
-          <div><dt>Max non-orthogonality</dt><dd>33.721468 (log.checkMesh)</dd></div>
-          <div><dt>Iterations</dt><dd>684 (SIMPLE solution converged)</dd></div>
-          <div><dt>Final initial residuals</dt><dd>Ux 4.1977014e-13, Uy 9.4638515e-09, Uz 9.563242e-09, p 7.0026285e-10</dd></div>
-          <div><dt>Axis Umax</dt><dd>2.0028149 m/s versus 2.0 m/s (0.140745% error)</dd></div>
-          <div><dt>Developed dp/dx</dt><dd>−0.323829063 Pa/m versus −0.32 Pa/m (1.196582% error)</dd></div>
-          <div><dt>Mean ranking error</dt><dd>0.668664%</dd></div>
-          <div><dt>Mass balance</dt><dd>relative error 0</dd></div>
-          <div><dt>What changed versus the baseline</dt><dd>R4 medium mesh and corrected settings, plus a fully developed parabolic inlet. Developed dp/dx stays near the R4 value.</dd></div>
-        </dl>
-        <figure>
-          <img src="media/r6_residuals.svg" alt="R6 parabolic residuals versus iteration" />
-          <figcaption>R6 residuals versus iteration, from the archived analysis/residuals.svg.</figcaption>
-        </figure>
-        <figure>
-          <img src="media/r6_profile.svg" alt="R6 parabolic developed velocity profile" />
-          <figcaption>R6 developed velocity profile, from the archived analysis/profile.svg.</figcaption>
-        </figure>
-        <p>
-          Archive:
-          <a href="https://github.com/gpu7/vCFD/tree/master/cases/projects/laminar-pipe-flow-case2-3d/results/2026-12-30_r6_parabolic">results/2026-12-30_r6_parabolic</a>
-        </p>
-      </article>
-
-      <article class="run-card" id="run-r4" data-run="r4_medium" data-rank="3" data-mean-error="0.813815390625">
-        <p class="run-rank">#3</p>
-        <h3>R4 medium — 12/12/120 mesh, 86,400 cells</h3>
+        <p class="mesh-label">Evenly refined family, 12/12/120</p>
+        <h3>R4 medium — 86,400 cells</h3>
         <p>
           Corrected schemes on the medium 12/12/120 O-grid, refinement ratio
-          1.5 versus R3.
+          1.5 versus R3. Uniform inlet (1 0 0) m/s.
         </p>
         <dl class="run-metrics">
-          <div><dt>Mesh / cells</dt><dd>12/12/120 O-grid, 86,400 cells</dd></div>
+          <div><dt>Mesh / cells</dt><dd>12/12/120 O-grid, 86,400 cells, wall polygon N = 48</dd></div>
+          <div><dt>Q and A</dt><dd>Q = 0.783157153, A = 0.783157153</dd></div>
           <div><dt>Max non-orthogonality</dt><dd>33.721468 (log.checkMesh)</dd></div>
           <div><dt>Iterations</dt><dd>336 (SIMPLE solution converged)</dd></div>
           <div><dt>Final initial residuals</dt><dd>Ux 1.139136e-09, Uy 9.6718031e-09, Uz 9.6750142e-09, p 1.4247856e-09</dd></div>
-          <div><dt>Axis Umax</dt><dd>1.9901879 m/s versus 2.0 m/s (0.490605% error)</dd></div>
-          <div><dt>Developed dp/dx</dt><dd>−0.3236384825 Pa/m versus −0.32 Pa/m (1.137026% error)</dd></div>
-          <div><dt>Mean ranking error</dt><dd>0.813815%</dd></div>
+          <div><dt>Axis Umax, raw</dt><dd>1.9901879 m/s versus 2.0 m/s (−0.490605%)</dd></div>
+          <div><dt>Developed dp/dx, raw</dt><dd>0.3236384825 Pa/m versus 0.32 Pa/m (+1.137026%)</dd></div>
+          <div><dt>Worst raw error</dt><dd>1.137026%</dd></div>
+          <div><dt>Corrected errors</dt><dd>Umax −0.490605%, dp/dx +0.848447% versus provisional targets 2.0 m/s and 0.320916 Pa/m</dd></div>
           <div><dt>Mass balance</dt><dd>relative error 0</dd></div>
-          <div><dt>What changed versus the baseline</dt><dd>Medium 12/12/120 mesh (86,400 cells) with the R2 corrected schemes and two non-orthogonal correctors. Uniform inlet (1 0 0) m/s.</dd></div>
+          <div><dt>What changed versus the baseline</dt><dd>Medium evenly refined mesh with the R2 corrected schemes and two non-orthogonal correctors.</dd></div>
         </dl>
         <figure>
           <img src="media/r4_residuals.svg" alt="R4 medium residuals versus iteration" />
@@ -173,23 +162,26 @@
         </p>
       </article>
 
-      <article class="run-card" id="run-r2" data-run="r2_corrected" data-rank="4" data-mean-error="0.97181109375">
-        <p class="run-rank">#4</p>
-        <h3>R2 corrected — 50k mesh, corrected schemes</h3>
+      <article class="run-card" id="run-r2" data-run="r2_corrected" data-rank="3" data-worst-error="1.2752221875">
+        <p class="run-rank">#3</p>
+        <p class="mesh-label">Older uneven 50k mesh</p>
+        <h3>R2 corrected — 50,000 cells</h3>
         <p>
-          Original 50,000-cell mesh with corrected Laplacian/snGrad schemes
-          and two non-orthogonal correctors.
+          Older uneven 50,000-cell mesh with corrected Laplacian/snGrad
+          schemes and two non-orthogonal correctors. Uniform inlet (1 0 0) m/s.
         </p>
         <dl class="run-metrics">
-          <div><dt>Mesh / cells</dt><dd>10/10/100 O-grid, 50,000 cells</dd></div>
+          <div><dt>Mesh / cells</dt><dd>Older uneven 10/10/100 O-grid, 50,000 cells, wall polygon N = 40</dd></div>
+          <div><dt>Q and A</dt><dd>Q = 0.782172325, A = 0.782172325</dd></div>
           <div><dt>Max non-orthogonality</dt><dd>31.710632 (log.checkMesh)</dd></div>
           <div><dt>Iterations</dt><dd>266 (SIMPLE solution converged)</dd></div>
           <div><dt>Final initial residuals</dt><dd>Ux 9.8696785e-10, Uy 9.728793e-09, Uz 9.7305898e-09, p 1.5835041e-09</dd></div>
-          <div><dt>Axis Umax</dt><dd>1.986632 m/s versus 2.0 m/s (0.668400% error)</dd></div>
-          <div><dt>Developed dp/dx</dt><dd>−0.324080711 Pa/m versus −0.32 Pa/m (1.275222% error)</dd></div>
-          <div><dt>Mean ranking error</dt><dd>0.971811%</dd></div>
+          <div><dt>Axis Umax, raw</dt><dd>1.986632 m/s versus 2.0 m/s (−0.668400%)</dd></div>
+          <div><dt>Developed dp/dx, raw</dt><dd>0.324080711 Pa/m versus 0.32 Pa/m (+1.275222%)</dd></div>
+          <div><dt>Worst raw error</dt><dd>1.275222%</dd></div>
+          <div><dt>Corrected errors</dt><dd>Umax −0.668400%, dp/dx +0.859258% versus provisional targets 2.0 m/s and 0.321320 Pa/m</dd></div>
           <div><dt>Mass balance</dt><dd>relative error 0</dd></div>
-          <div><dt>What changed versus the baseline</dt><dd>Same 50k mesh as R1, with laplacian Gauss linear corrected, snGrad corrected, and nNonOrthogonalCorrectors 2.</dd></div>
+          <div><dt>What changed versus the baseline</dt><dd>Same older uneven 50k mesh as R1, with laplacian Gauss linear corrected, snGrad corrected, and nNonOrthogonalCorrectors 2.</dd></div>
         </dl>
         <figure>
           <img src="media/r2_residuals.svg" alt="R2 corrected residuals versus iteration" />
@@ -201,22 +193,26 @@
         </p>
       </article>
 
-      <article class="run-card" id="run-r3" data-run="r3_coarse" data-rank="5" data-mean-error="1.247567890625">
-        <p class="run-rank">#5</p>
-        <h3>R3 coarse — 8/8/80 mesh, 25,600 cells</h3>
+      <article class="run-card" id="run-r3" data-run="r3_coarse" data-rank="4" data-worst-error="1.49537078125">
+        <p class="run-rank">#4</p>
+        <p class="mesh-label">Evenly refined family, 8/8/80</p>
+        <h3>R3 coarse — 25,600 cells</h3>
         <p>
-          Corrected settings on the coarse 8/8/80 O-grid.
+          Corrected settings on the coarse 8/8/80 O-grid. Uniform inlet
+          (1 0 0) m/s.
         </p>
         <dl class="run-metrics">
-          <div><dt>Mesh / cells</dt><dd>8/8/80 O-grid, 25,600 cells</dd></div>
+          <div><dt>Mesh / cells</dt><dd>8/8/80 O-grid, 25,600 cells, wall polygon N = 32</dd></div>
+          <div><dt>Q and A</dt><dd>Q = 0.780361288, A = 0.780361288</dd></div>
           <div><dt>Max non-orthogonality</dt><dd>28.839416 (log.checkMesh)</dd></div>
           <div><dt>Iterations</dt><dd>202 (SIMPLE solution converged)</dd></div>
           <div><dt>Final initial residuals</dt><dd>Ux 9.3463629e-10, Uy 9.2185608e-09, Uz 9.2211115e-09, p 5.9286924e-09</dd></div>
-          <div><dt>Axis Umax</dt><dd>1.9800047 m/s versus 2.0 m/s (0.999765% error)</dd></div>
-          <div><dt>Developed dp/dx</dt><dd>−0.3247851865 Pa/m versus −0.32 Pa/m (1.495371% error)</dd></div>
-          <div><dt>Mean ranking error</dt><dd>1.247568%</dd></div>
+          <div><dt>Axis Umax, raw</dt><dd>1.9800047 m/s versus 2.0 m/s (−0.999765%)</dd></div>
+          <div><dt>Developed dp/dx, raw</dt><dd>0.3247851865 Pa/m versus 0.32 Pa/m (+1.495371%)</dd></div>
+          <div><dt>Worst raw error</dt><dd>1.495371%</dd></div>
+          <div><dt>Corrected errors</dt><dd>Umax −0.999765%, dp/dx +0.844466% versus provisional targets 2.0 m/s and 0.322065 Pa/m</dd></div>
           <div><dt>Mass balance</dt><dd>relative error 0</dd></div>
-          <div><dt>What changed versus the baseline</dt><dd>Coarse 8/8/80 mesh (25,600 cells) with the R2 corrected schemes and two non-orthogonal correctors. Uniform inlet (1 0 0) m/s.</dd></div>
+          <div><dt>What changed versus the baseline</dt><dd>Coarse evenly refined mesh with the R2 corrected schemes and two non-orthogonal correctors.</dd></div>
         </dl>
         <figure>
           <img src="media/r3_residuals.svg" alt="R3 coarse residuals versus iteration" />
@@ -232,23 +228,26 @@
         </p>
       </article>
 
-      <article class="run-card" id="run-r1" data-run="r1_tight" data-rank="6" data-mean-error="1.942608125">
-        <p class="run-rank">#6 least accurate</p>
-        <h3>R1 tight — original 50k mesh, tight convergence</h3>
+      <article class="run-card" id="run-r1" data-run="r1_tight" data-rank="5" data-worst-error="3.00558625">
+        <p class="run-rank">#5 least accurate</p>
+        <p class="mesh-label">Older uneven 50k mesh</p>
+        <h3>R1 tight — 50,000 cells</h3>
         <p>
-          Original 50,000-cell mesh and orthogonal schemes, with tighter
-          residual control.
+          Older uneven 50,000-cell mesh and orthogonal schemes, with tighter
+          residual control. Uniform inlet (1 0 0) m/s.
         </p>
         <dl class="run-metrics">
-          <div><dt>Mesh / cells</dt><dd>10/10/100 O-grid, 50,000 cells</dd></div>
+          <div><dt>Mesh / cells</dt><dd>Older uneven 10/10/100 O-grid, 50,000 cells, wall polygon N = 40</dd></div>
+          <div><dt>Q and A</dt><dd>Q = 0.782172325, A = 0.782172325</dd></div>
           <div><dt>Max non-orthogonality</dt><dd>31.710632 (log.checkMesh)</dd></div>
           <div><dt>Iterations</dt><dd>258 (SIMPLE solution converged)</dd></div>
           <div><dt>Final initial residuals</dt><dd>Ux 9.71748e-10, Uy 9.5944893e-09, Uz 9.5939383e-09, p 2.0228984e-09</dd></div>
-          <div><dt>Axis Umax</dt><dd>1.98241 m/s versus 2.0 m/s (0.879630% error)</dd></div>
-          <div><dt>Developed dp/dx</dt><dd>−0.329618 Pa/m versus −0.32 Pa/m (3.005586% error)</dd></div>
-          <div><dt>Mean ranking error</dt><dd>1.942608%</dd></div>
+          <div><dt>Axis Umax, raw</dt><dd>1.98241 m/s versus 2.0 m/s (−0.879630%)</dd></div>
+          <div><dt>Developed dp/dx, raw</dt><dd>0.329618 Pa/m versus 0.32 Pa/m (+3.005586%)</dd></div>
+          <div><dt>Worst raw error</dt><dd>3.005586%</dd></div>
+          <div><dt>Corrected errors</dt><dd>Umax −0.879630%, dp/dx +2.582515% versus provisional targets 2.0 m/s and 0.321320 Pa/m</dd></div>
           <div><dt>Mass balance</dt><dd>relative error 0</dd></div>
-          <div><dt>What changed versus the baseline</dt><dd>Same 50k mesh and orthogonal schemes as the original case, with residualControl p 1e-7 and U 1e-8, tighter solver tolerances, and endTime 3000.</dd></div>
+          <div><dt>What changed versus the baseline</dt><dd>Same older uneven 50k mesh and orthogonal schemes as the original case, with residualControl p 1e-7 and U 1e-8, tighter solver tolerances, and endTime 3000.</dd></div>
         </dl>
         <p>
           This archive has no analysis/residuals.svg or analysis/profile.svg.
@@ -259,6 +258,49 @@
           <a href="https://github.com/gpu7/vCFD/tree/master/cases/projects/laminar-pipe-flow-case2-3d/results/2026-12-30_r1_tight">results/2026-12-30_r1_tight</a>
         </p>
       </article>
+      </div>
+
+      <section class="variant-panel" id="r6-variant">
+        <h3>Parabolic-inlet variant on the R4 mesh</h3>
+        <p>
+          R6 uses the R4 mesh with a fully developed parabolic inlet. It is
+          not a head-to-head comparison with the uniform-inlet runs above.
+          The inlet samples the parabola at face centroids, and that sampling
+          carries about 0.5% more flow: Q = 0.787134258 on A = 0.783157153,
+          so the mean speed is about 1.005 m/s. Its raw Umax therefore looks
+          better than a same-flow comparison would show.
+        </p>
+        <article class="run-card variant-card" id="run-r6" data-run="r6_parabolic" data-variant="true">
+          <p class="run-rank">Shown separately, not in the ranked list</p>
+          <p class="mesh-label">R4 mesh, parabolic inlet</p>
+          <h3>R6 parabolic — 86,400 cells</h3>
+          <dl class="run-metrics">
+            <div><dt>Mesh / cells</dt><dd>12/12/120 O-grid, 86,400 cells, wall polygon N = 48</dd></div>
+            <div><dt>Q and A</dt><dd>Q = 0.787134258, A = 0.783157153</dd></div>
+            <div><dt>Max non-orthogonality</dt><dd>33.721468 (log.checkMesh)</dd></div>
+            <div><dt>Iterations</dt><dd>684 (SIMPLE solution converged)</dd></div>
+            <div><dt>Final initial residuals</dt><dd>Ux 4.1977014e-13, Uy 9.4638515e-09, Uz 9.563242e-09, p 7.0026285e-10</dd></div>
+            <div><dt>Axis Umax, raw</dt><dd>2.0028149 m/s versus 2.0 m/s (+0.140745%)</dd></div>
+            <div><dt>Developed dp/dx, raw</dt><dd>0.323829063 Pa/m versus 0.32 Pa/m (+1.196582%)</dd></div>
+            <div><dt>Worst raw error</dt><dd>1.196582%</dd></div>
+            <div><dt>Corrected errors</dt><dd>Umax −0.365230%, dp/dx +0.397983% versus provisional targets 2.010157 m/s and 0.322545 Pa/m</dd></div>
+            <div><dt>Mass balance</dt><dd>relative error 0</dd></div>
+            <div><dt>What changed versus the baseline</dt><dd>R4 medium mesh and corrected settings, plus a fully developed parabolic inlet sampled at face centroids.</dd></div>
+          </dl>
+          <figure>
+            <img src="media/r6_residuals.svg" alt="R6 parabolic residuals versus iteration" />
+            <figcaption>R6 residuals versus iteration, from the archived analysis/residuals.svg.</figcaption>
+          </figure>
+          <figure>
+            <img src="media/r6_profile.svg" alt="R6 parabolic developed velocity profile" />
+            <figcaption>R6 developed velocity profile, from the archived analysis/profile.svg.</figcaption>
+          </figure>
+          <p>
+            Archive:
+            <a href="https://github.com/gpu7/vCFD/tree/master/cases/projects/laminar-pipe-flow-case2-3d/results/2026-12-30_r6_parabolic">results/2026-12-30_r6_parabolic</a>
+          </p>
+        </article>
+      </section>
 
       <div class="baseline-banner" id="baseline">
         <h2>Original December 2026 baseline results</h2>
@@ -288,8 +330,10 @@
       <p>
         <code>system/blockMeshDict</code> is a five-block O-grid, all hex,
         <code>simpleGrading (1 1 1)</code>. The inner square has half-side
-        0.25 m. Arc edges pass through the cardinal points, so the wall is the
-        circle rather than the chord.
+        0.25 m. Arc edges pass through the cardinal points, but the wall
+        faces between those points are chords. The meshed cross-section is
+        the inscribed polygon with N = 4 n_side sides and area
+        (N/2) R² sin(2π/N). On this 50,000-cell mesh, N = 40.
       </p>
       <div class="table-wrap">
         <table>
@@ -342,7 +386,7 @@
             </tr>
             <tr>
               <td>Wall</td>
-              <td><code>walls</code> (<code>wall</code>), the four outer arcs</td>
+              <td><code>walls</code> (<code>wall</code>), the four outer sides, with chord faces</td>
             </tr>
           </tbody>
         </table>
@@ -383,11 +427,15 @@
         </table>
       </div>
       <p>
-        Pressure is kinematic. Laminar <code>simpleFoam</code>,
-        <code>endTime 1000</code>, <code>deltaT 1</code>,
-        <code>writeInterval 10</code>, SIMPLE <code>residualControl</code> 1e-4,
-        relaxation p 0.3 and U 0.7. The O-grid is not orthogonal;
-        <code>nNonOrthogonalCorrectors</code> is 1.
+        Pressure is kinematic. These are the original baseline settings:
+        laminar <code>simpleFoam</code>, <code>endTime 1000</code>,
+        <code>deltaT 1</code>, <code>writeInterval 10</code>, SIMPLE
+        <code>residualControl</code> 1e-4, relaxation p 0.3 and U 0.7. The
+        O-grid is not orthogonal. The original baseline used
+        <code>nNonOrthogonalCorrectors</code> 1 and orthogonal Laplacian and
+        snGrad schemes. The 30 December 2026 campaign runs used tighter
+        residual control, p 1e-7 and U 1e-8. R2–R6 also used corrected
+        schemes and two non-orthogonal correctors.
       </p>
 
       <h3>Hagen–Poiseuille reference</h3>
@@ -399,10 +447,13 @@
         <li>developed drop over 10 m = 3.2, which is 3.2 Pa at density 1 kg/m³</li>
       </ul>
       <p>
-        The hydrodynamic entry length is about 0.05 Re D = 5 m. The comparison
-        window is x = 8 m to 9 m, downstream of that entry. The developed drop
-        uses the pressure gradient inside the window, not the inlet-to-outlet
-        drop, because the inlet includes entry losses.
+        A classic estimate of the hydrodynamic entry length is about
+        0.05 Re D = 5 m. Durst et al. 2005 give a longer laminar development
+        length, about 5.8 D (5.8 m) at this Reynolds number. The original
+        baseline comparison window is x = 8 m to 9 m. The 30 December 2026
+        campaign uses x = 7 m to 9 m. The developed drop uses the pressure
+        gradient inside the window, not the inlet-to-outlet drop, because
+        the inlet includes entry losses.
       </p>
       <p>
         On the 50,000-cell mesh the core cell nearest the axis is centred at
@@ -450,6 +501,12 @@
 &lt;/figure&gt;</code></pre>
 
       <h2 id="validation">Analytical Validation</h2>
+      <p class="note">
+        The 25 December 2026 numbers below are superseded by the
+        30 December 2026 improvement campaign above. The 1.36% velocity
+        error was measured off-axis, at the core-cell centre near
+        r = 0.035 m, not on the pipe axis.
+      </p>
       <p>
         Numbers below are from the archived run
         <code>2026-12-25_pipe3d_roundtrip3_gpu_v2</code>
@@ -457,7 +514,7 @@
         <code>simpleFoam</code>). <code>validating</code> is True.
         <code>openfoam_mode</code> is <code>docker</code>. The comparison is at
         time 126. Density is 1 kg/m³. Mean velocity is 1 m/s; analytical
-        centerline is 2 m/s (2 × mean). Sampled x from 8 to 9 m.
+        centerline is 2 m/s (2 × mean). The original baseline sample window is x = 8 m to 9 m. The later campaign uses x = 7 m to 9 m.
       </p>
       <div class="table-wrap">
         <table>
@@ -707,10 +764,15 @@
         647.7 s, over the 10 minute serial target.
       </p>
       <p>
-        Campaign Hagen–Poiseuille values from the counted GPU repeats:
-        numerical centerline 1.973 / 1.981 / 1.972 m/s at 50k / 100k / 300k;
-        developed drop 3.296 / 3.295 / 3.297 Pa (+3.0% of 3.2 Pa). CPU vs GPU
-        agreement is below 1e-6 relative on pressure drop and max speed.
+        The 23 December 2026 GPU repeats used uneven mesh scaling and the
+        original orthogonal schemes. Their Hagen–Poiseuille values were
+        numerical centerline 1.973 / 1.981 / 1.972 m/s at 50k / 100k / 300k,
+        and developed drop 3.296 / 3.295 / 3.297 Pa. Those three drop values
+        sit near each other, but that series is not a mesh-independence
+        demonstration. The later evenly refined R3–R5 series, with the
+        grid-convergence summary above, is the better place to judge
+        discretization error. CPU vs GPU agreement on the December 23
+        repeats is below 1e-6 relative on pressure drop and max speed.
       </p>
 
       <figure>
@@ -745,8 +807,9 @@
         <li><code>summarize_results</code>.</li>
         <li>
           <code>compare_to_analytical</code> with <code>case_name</code> only.
-          The default sample window is 8 m to 9 m. This is the Hagen–Poiseuille
-          check, centerline = 2 × mean.
+          The original baseline default sample window is 8 m to 9 m. The
+          30 December 2026 campaign uses x = 7 m to 9 m. This is the
+          Hagen–Poiseuille check, centerline = 2 × mean.
         </li>
         <li><code>export_for_paraview</code>.</li>
       </ol>
@@ -813,15 +876,17 @@
           23 December 2026 report <code>checkMesh</code> passed, Mesh OK,
           and 0 failed checks at 50,000, 99,710, and 299,700 cells
           (<a href="https://github.com/gpu7/vCFD/tree/master/cases/projects/laminar-pipe-flow-case2-3d/results/2026-12-23_gpu_campaign/campaign_run_records">campaign_run_records</a>).
-          SIMPLE <code>residualControl</code> is 1e-4. The round-trip GPU
-          log records
+          The original baseline SIMPLE <code>residualControl</code> was
+          1e-4. The round-trip GPU log records
           <code>SIMPLE solution converged in 126 iterations</code>.
           Final initial residuals at iteration 126: Ux 3.1188966e-05,
           Uy 9.7300349e-05, Uz 9.7301909e-05, p 1.1034236e-05, all below
-          1e-4. Cumulative continuity error at 126 is -1.7643969e-08.
-          Campaign <code>mass_balance_rel</code> is null because inlet
-          and outlet flux were not recorded. The validation summary uses
-          mean velocity 1 m/s.
+          that original 1e-4 setting. Cumulative continuity error at 126 is
+          -1.7643969e-08. The 23 December 2026 campaign
+          <code>mass_balance_rel</code> is null because inlet and outlet
+          flux were not recorded on those repeats. The 30 December 2026
+          campaign runs report relative mass-balance error 0. The original
+          validation summary uses mean velocity 1 m/s.
         </li>
         <li>
           <strong>Reproducible OpenFOAM Case &amp; Mesh Archive.</strong>

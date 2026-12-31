@@ -289,6 +289,22 @@ CASE2_3D_RESULTS = (
 )
 
 
+UNIFORM_INLET_RUNS = (
+    "2026-12-30_r1_tight",
+    "2026-12-30_r2_corrected",
+    "2026-12-30_r3_coarse",
+    "2026-12-30_r4_medium",
+    "2026-12-30_r5_fine",
+)
+STALE_PAGE_PHRASES = (
+    "circle rather than the chord",
+    "mean of the absolute axis-Umax percent error",
+    "The hydrodynamic entry length is about 0.05 Re D = 5 m.",
+    "Campaign <code>mass_balance_rel</code> is null because inlet",
+    "nNonOrthogonalCorrectors</code> is 1.",
+)
+
+
 def _campaign_rel_errors(run: str) -> tuple[float, float, float]:
     archive = CASE2_3D_RESULTS / run
     summary = archive / "validation_summary.json"
@@ -296,27 +312,31 @@ def _campaign_rel_errors(run: str) -> tuple[float, float, float]:
         data = json.loads(summary.read_text(encoding="utf-8"))
         umax = abs(float(data["u_max"]["rel_error"])) * 100.0
         dpdx = abs(float(data["dpdx"]["rel_error"])) * 100.0
-        return umax, dpdx, (umax + dpdx) / 2.0
+        return umax, dpdx, max(umax, dpdx)
     text = (archive / "RESULTS.md").read_text(encoding="utf-8")
     umax_match = re.search(r"u_max_rel_error: `([^`]+)`", text)
     dpdx_match = re.search(r"delta_p_rel_error: `([^`]+)`", text)
     assert umax_match is not None and dpdx_match is not None, run
     umax = abs(float(umax_match.group(1))) * 100.0
     dpdx = abs(float(dpdx_match.group(1))) * 100.0
-    return umax, dpdx, (umax + dpdx) / 2.0
+    return umax, dpdx, max(umax, dpdx)
 
 
 class _RunCardParser(HTMLParser):
     def __init__(self) -> None:
         super().__init__()
         self.cards: list[dict[str, str]] = []
+        self.variant_cards: list[dict[str, str]] = []
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         if tag != "article":
             return
         attr_map = {key: value for key, value in attrs if value}
-        if attr_map.get("class") == "run-card":
+        css_class = attr_map.get("class", "")
+        if css_class == "run-card":
             self.cards.append(attr_map)
+        elif "variant-card" in css_class.split():
+            self.variant_cards.append(attr_map)
 
 
 def test_case2_3d_campaign_cards_ranked_by_accuracy() -> None:
@@ -324,27 +344,40 @@ def test_case2_3d_campaign_cards_ranked_by_accuracy() -> None:
     collapsed = " ".join(text.split())
     assert 'id="campaign"' in text
     assert "Case Study #1 improvement campaign" in text
-    assert "mean of the absolute axis-Umax percent error" in collapsed
-    assert "absolute developed-dp/dx percent error" in collapsed
+    assert "max(|Umax % error|, |dp/dx % error|)" in collapsed
     assert "Original December 2026 baseline results" in text
+    assert "Older uneven 50k mesh" in text
+    assert 'id="r6-variant"' in text
+    assert "Parabolic-inlet variant on the R4 mesh" in text
+    assert "about 0.5% more flow" in collapsed
     campaign_at = text.index('id="campaign"')
     meta_at = text.index('<div class="meta-strip">')
+    ranked_at = text.index('id="ranked-runs"')
+    variant_at = text.index('id="r6-variant"')
     setup_at = text.index('id="setup"')
     baseline_at = text.index('id="baseline"')
-    assert meta_at < campaign_at < baseline_at < setup_at
+    assert meta_at < campaign_at < ranked_at < variant_at < baseline_at < setup_at
+    for phrase in STALE_PAGE_PHRASES:
+        assert phrase not in text
 
     parser = _RunCardParser()
     parser.feed(text)
-    assert len(parser.cards) == 6
+    assert len(parser.cards) == 5
+    assert len(parser.variant_cards) == 1
+    assert parser.variant_cards[0]["data-run"] == "r6_parabolic"
     ranks = [int(card["data-rank"]) for card in parser.cards]
-    assert ranks == [1, 2, 3, 4, 5, 6]
+    assert ranks == [1, 2, 3, 4, 5]
     assert "#1 most accurate" in text
-    assert "#6 least accurate" in text
+    assert "#5 least accurate" in text
+    r1_at = text.index('id="run-r1"')
+    r2_at = text.index('id="run-r2"')
+    assert "Older uneven 50k mesh" in text[r1_at : r1_at + 400]
+    assert "Older uneven 50k mesh" in text[r2_at : r2_at + 400]
 
     scored = []
     for run in CASE2_3D_CAMPAIGN_RUNS:
-        umax, dpdx, mean = _campaign_rel_errors(run)
-        scored.append((mean, run, umax, dpdx))
+        umax, dpdx, worst = _campaign_rel_errors(run)
+        scored.append((worst, run, umax, dpdx))
         folder = (
             "https://github.com/gpu7/vCFD/tree/master/cases/projects/"
             f"laminar-pipe-flow-case2-3d/results/{run}"
@@ -367,20 +400,30 @@ def test_case2_3d_campaign_cards_ranked_by_accuracy() -> None:
                 assert copied.read_bytes() == source.read_bytes()
                 assert f"media/{run_id}_{figure}" in text
 
-    expected = [run for _, run, _, _ in sorted(scored, key=lambda item: item[0])]
+    expected = [
+        run
+        for _, run, _, _ in sorted(
+            (item for item in scored if item[1] in UNIFORM_INLET_RUNS),
+            key=lambda item: item[0],
+        )
+    ]
     page_runs = []
     for card in parser.cards:
         label = card["data-run"]
-        match = [run for run in CASE2_3D_CAMPAIGN_RUNS if run.endswith(label)]
+        match = [run for run in UNIFORM_INLET_RUNS if run.endswith(label)]
         assert len(match) == 1, label
         page_runs.append(match[0])
-        mean = float(card["data-mean-error"])
-        expected_mean = next(item[0] for item in scored if item[1] == match[0])
-        assert mean == pytest.approx(expected_mean, rel=0, abs=1e-9)
+        worst = float(card["data-worst-error"])
+        expected_worst = next(item[0] for item in scored if item[1] == match[0])
+        assert worst == pytest.approx(expected_worst, rel=0, abs=1e-9)
     assert page_runs == expected
-    means = [float(card["data-mean-error"]) for card in parser.cards]
-    assert means == sorted(means)
-    assert means[0] < means[-1]
+    worst_errors = [float(card["data-worst-error"]) for card in parser.cards]
+    assert worst_errors == sorted(worst_errors)
+    assert worst_errors[0] < worst_errors[-1]
+    assert "30 December 2026 campaign runs report relative mass-balance error 0" in collapsed
+    assert "Durst et al. 2005" in text
+    assert "superseded by the" in collapsed
+    assert "measured off-axis" in collapsed
 
 
 def test_pimple_page_uses_archived_pressure_files() -> None:
