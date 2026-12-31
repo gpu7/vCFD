@@ -37,6 +37,7 @@ CASE_PAGES = (
     WEB / "cases" / "branching-airway-3d" / "index.html",
     WEB / "cases" / "inhaler-passage-3d" / "index.html",
     WEB / "cases" / "inhaler-passage-3d-pimple" / "index.html",
+    WEB / "cases" / "laminar-elbow-90-3d" / "index.html",
 )
 TEMPLATE_PAGE = WEB / "cases" / "_template" / "index.html"
 
@@ -72,6 +73,11 @@ REQUIRED = [
     WEB / "cases" / "inhaler-passage-3d" / "media" / "c3_residual_and_pressure_history.png",
     WEB / "cases" / "inhaler-passage-3d-pimple" / "index.html",
     WEB / "cases" / "inhaler-passage-3d-pimple" / "media" / "pressure_history.png",
+    WEB / "cases" / "laminar-elbow-90-3d" / "index.html",
+    WEB / "cases" / "laminar-elbow-90-3d" / "media" / "mesh_overview.png",
+    WEB / "cases" / "laminar-elbow-90-3d" / "media" / "velocity_slice.png",
+    WEB / "cases" / "laminar-elbow-90-3d" / "media" / "pressure_slice.png",
+    WEB / "cases" / "laminar-elbow-90-3d" / "media" / "residuals.svg",
     SCRIPT,
 ]
 
@@ -140,6 +146,7 @@ def test_preview_script_is_executable_and_parses() -> None:
         WEB / "cases" / "branching-airway-3d" / "index.html",
         WEB / "cases" / "inhaler-passage-3d" / "index.html",
         WEB / "cases" / "inhaler-passage-3d-pimple" / "index.html",
+        WEB / "cases" / "laminar-elbow-90-3d" / "index.html",
     ],
 )
 def test_local_relative_links_resolve(html_path: Path) -> None:
@@ -465,6 +472,38 @@ def test_pimple_page_uses_archived_pressure_files() -> None:
     ).read_text(encoding="utf-8")
     assert "Case Study #3b" in readme
     assert "No solved results are committed" not in readme
+
+
+def test_elbow_page_uses_archived_gpu_files() -> None:
+    text = (WEB / "cases" / "laminar-elbow-90-3d" / "index.html").read_text(
+        encoding="utf-8"
+    )
+    archive = (
+        ROOT
+        / "cases"
+        / "projects"
+        / "laminar-elbow-90-3d"
+        / "results"
+        / "2026-12-31_gpu_run"
+    )
+    collapsed = " ".join(text.split())
+    assert "Case Study #4" in text
+    assert "Independent demo geometry" in text
+    assert "Re_D = 100" in text or "Re<sub>D</sub> = 100" in text
+    assert "59.13" in text
+    assert "732,602" in text
+    assert "9725.30617" in text
+    assert "13.8039" in text
+    assert "Dean, W. R., 1927" in text
+    assert "McMaster" not in text
+    assert (archive / "renders" / "velocity_slice.png").is_file()
+    assert (archive / "analysis" / "residuals.csv").is_file()
+    assert "residuals.csv" in text
+    assert "continuity.csv" in text
+    assert "validation_summary.json" in text
+    gallery = (WEB / "index.html").read_text(encoding="utf-8")
+    assert "cases/laminar-elbow-90-3d/" in gallery
+    assert "independent demo" in collapsed.lower()
 
 
 def test_airway_page_uses_archived_campaign_files() -> None:

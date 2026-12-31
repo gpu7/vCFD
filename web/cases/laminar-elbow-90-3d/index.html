@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Case Study #4 — laminar-elbow-90-3d — vCFD</title>
+    <link rel="stylesheet" href="../../assets/style.css" />
+  </head>
+  <body>
+    <nav class="site-nav">
+      <div class="inner">
+        <a class="brand" href="../../index.html">vCFD case studies</a>
+        <a href="../../index.html">Back to index</a>
+        <a href="#setup">Setup</a>
+        <a href="#figures">Figures</a>
+        <a href="#results">Results</a>
+        <a href="#gpu">GPU</a>
+        <a href="#workflow">Workflow</a>
+        <a href="#deliverables">Deliverables</a>
+      </div>
+    </nav>
+
+    <main class="page">
+      <h1>Case Study #4 — laminar-elbow-90-3d</h1>
+      <p class="lede">
+        Steady laminar <code>simpleFoam</code> of an independent demo 90-degree
+        plain-bore pipe elbow. GPU run archived 31 December 2026.
+        <strong>Independent demo geometry</strong> from published NPS 1
+        Schedule 40 and ASME B16.9 long-radius dimensions.
+      </p>
+
+      <div class="meta-strip">
+        <div><strong>Geometry:</strong> independent demo 90-degree elbow, ID = 26.64 mm, bend radius = 38.1 mm</div>
+        <div><strong>Reynolds number / flow regime:</strong> Re_D = 100, Dean number ≈ 59.13, laminar</div>
+        <div><strong>Solver:</strong> simpleFoam</div>
+        <div><strong>Mesh:</strong> 732,602 cells, uniform background + snappyHexMesh, 2 wall layers</div>
+        <div><strong>GPU host:</strong> Nvidia Tesla T4 on EC2 openfoam-gpu</div>
+      </div>
+
+      <h2 id="setup">Problem Description &amp; Setup</h2>
+      <p>
+        The fluid volume is a circular bore with a 90-degree bend. Inlet axis
+        is +x. The bend turns the flow onto +y. Patches are
+        <code>inlet</code>, <code>outlet</code>, and <code>walls</code>.
+        The surface was generated in-house from published dimensions. It is
+        not a vendor model.
+      </p>
+      <p class="note">
+        Independent demo geometry. Dimensions follow NPS 1 Schedule 40
+        (ASME B36.10M): OD 33.40 mm, wall 3.38 mm, ID 26.64 mm. The
+        centerline bend radius is the ASME B16.9 long-radius value
+        1.5 × NPS = 38.1 mm.
+      </p>
+
+      <h3>Geometry and mesh</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Item</th>
+              <th>Value</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Inside diameter</td>
+              <td>26.64 mm</td>
+            </tr>
+            <tr>
+              <td>Bend radius</td>
+              <td>38.1 mm</td>
+            </tr>
+            <tr>
+              <td>Inlet leg</td>
+              <td>5 D = 133.2 mm</td>
+            </tr>
+            <tr>
+              <td>Outlet leg</td>
+              <td>10 D = 266.4 mm</td>
+            </tr>
+            <tr>
+              <td>Centerline length</td>
+              <td>459.45 mm</td>
+            </tr>
+            <tr>
+              <td>Mesh</td>
+              <td>732,602 cells, Mesh OK</td>
+            </tr>
+            <tr>
+              <td>Max non-orthogonality</td>
+              <td>44.280329</td>
+            </tr>
+            <tr>
+              <td>Max skewness</td>
+              <td>0.58435273</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        The inlet leg is 5 D, matching the 0.05 Re D laminar entry-length
+        scale at Re = 100. The outlet leg is 10 D so the bend disturbance
+        can recover before the outlet patch. The mesh used a uniform
+        background of about 0.75 mm, surface refinement (0 0), and two wall
+        layers.
+      </p>
+
+      <h3>Fluid, Reynolds number, and Dean number</h3>
+      <p>
+        Fluid properties are Reynolds-matched to Case Study #1:
+        <code>nu = 0.01</code> m²/s and the same laminar
+        <code>simpleFoam</code> regime. Inlet speed is 37.53753754 m/s, so
+        Re_D = U D / nu = 100. The Dean number is
+        De = Re √((D/2) / Rc) ≈ 59.13. Density 1 kg/m³ is used only when a
+        kinematic pressure is reported in pascals, as on the Case Study #1
+        page.
+      </p>
+      <p>
+        Boundary conditions follow Case Study #1: uniform
+        <code>fixedValue</code> velocity and <code>zeroGradient</code>
+        pressure at the inlet, <code>zeroGradient</code> velocity and
+        <code>fixedValue</code> 0 pressure at the outlet, and
+        <code>noSlip</code> walls. Schemes and residual control follow the
+        Case Study #1 R4/R5 settings: corrected Laplacian and snGrad,
+        two non-orthogonal correctors, residualControl p 1e-7 and U 1e-8.
+      </p>
+
+      <h2 id="figures">Flow Visualizations</h2>
+      <p>
+        Figures below are the archived ParaView renders and the residual
+        plot from <code>results/2026-12-31_gpu_run/</code>.
+      </p>
+      <figure>
+        <img src="media/mesh_overview.png" alt="Mesh overview of the independent demo elbow" />
+        <figcaption>
+          Mesh overview of the 732,602-cell elbow, from the archived
+          renders/mesh_overview.png.
+        </figcaption>
+      </figure>
+      <figure>
+        <img src="media/velocity_slice.png" alt="Velocity magnitude slice through the elbow" />
+        <figcaption>
+          Velocity magnitude on a slice through the bend. The faster core
+          sits toward the outside of the bend, which is the expected
+          curved-pipe shift at this Dean number. A separate cross-plane
+          secondary-flow render was not archived.
+        </figcaption>
+      </figure>
+      <figure>
+        <img src="media/pressure_slice.png" alt="Pressure slice through the elbow" />
+        <figcaption>
+          Kinematic pressure on the same slice, from the archived
+          renders/pressure_slice.png.
+        </figcaption>
+      </figure>
+      <figure>
+        <img src="media/residuals.svg" alt="Residuals versus iteration for the GPU elbow run" />
+        <figcaption>
+          Residuals versus iteration, from the archived analysis/residuals.svg.
+        </figcaption>
+      </figure>
+
+      <h2 id="results">Results</h2>
+      <p>
+        Numbers below are from the archived GPU run
+        <code>2026-12-31_gpu_run</code>. <code>simpleFoam</code> converged
+        in 964 iterations. Final initial residuals: Ux 2.6997777e-09,
+        Uy 5.576722e-09, Uz 9.7946613e-09, p 4.8397519e-09. Inlet
+        <code>phi</code> is −0.0208468479 m³/s and outlet
+        <code>phi</code> is +0.0208468479 m³/s, so the relative mass-balance
+        error is 0.
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Quantity</th>
+              <th>Value</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Area-averaged inlet kinematic p</td>
+              <td>9725.30617</td>
+            </tr>
+            <tr>
+              <td>Area-averaged outlet kinematic p</td>
+              <td>0</td>
+            </tr>
+            <tr>
+              <td>Inlet-to-outlet pressure drop</td>
+              <td>9725.30617, or 9725.30617 Pa at density 1</td>
+            </tr>
+            <tr>
+              <td>Overall loss coefficient K</td>
+              <td>13.8039</td>
+            </tr>
+            <tr>
+              <td>Straight-pipe fL/D, f = 64/Re</td>
+              <td>11.0378</td>
+            </tr>
+            <tr>
+              <td>K minus fL/D</td>
+              <td>2.7661</td>
+            </tr>
+            <tr>
+              <td>Relative mass-balance error</td>
+              <td>0</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        K = Δp / (½ ρ U²) uses the uniform inlet speed, ρ = 1 kg/m³, and
+        the inlet-to-outlet drop. The Hagen–Poiseuille comparison uses
+        f = 64/Re over the full 459.45 mm centerline, which gives
+        fL/D ≈ 11.04. Subtracting that developed straight-pipe friction
+        leaves about 2.77. That remainder includes the bend and the
+        uniform-inlet entrance together. It is not a pure bend coefficient,
+        and this page does not treat it as a fitting-catalog value.
+      </p>
+      <p>
+        Curved-pipe laminar flow and the secondary motion that accompanies
+        it are the classical Dean problem: Dean, W. R., 1927, “Note on the
+        motion of fluid in a curved pipe,” Philosophical Magazine, and
+        Dean, W. R., 1928, “The stream-line motion of fluid in a curved
+        pipe,” Philosophical Magazine. The comparison here stays
+        qualitative. No literature K is quoted as a validation target.
+      </p>
+
+      <h2 id="gpu">GPU Performance &amp; Cost</h2>
+      <p>
+        The production solve ran on EC2 <code>openfoam-gpu</code>
+        (<code>g4dn.xlarge</code>, Tesla T4) in
+        <code>vcfd-openfoam-cuda:v2506</code>. The archived solver log
+        records ClockTime 1823 s and ExecutionTime 1821.8 s at iteration
+        964. This archive has no CPU-versus-GPU timing table and no cost
+        row.
+      </p>
+
+      <h2 id="workflow">Voice Workflow &amp; Reproducibility</h2>
+      <p>
+        A Grok voice agent calls vCFD MCP tools. For this project the
+        recorded path is:
+      </p>
+      <ol>
+        <li>
+          <code>create_case</code> with <code>project</code>
+          <code>laminar-elbow-90-3d</code> and
+          <code>classification="public_demo"</code>.
+        </li>
+        <li><code>generate_mesh</code>.</li>
+        <li><code>check_mesh</code>.</li>
+        <li><code>start_solver</code> with <code>backend="gpu"</code>.</li>
+        <li><code>get_job_status</code> until the job is finished.</li>
+        <li><code>build_run_artifacts</code>.</li>
+        <li><code>paraview_capture</code> with <code>preset="deliverables"</code>.</li>
+        <li><code>archive_case_results</code> with <code>deliverables=True</code>.</li>
+      </ol>
+      <p>
+        Compact results are archived under the project on GitHub. Solved
+        time directories and VTK stay out of Git.
+      </p>
+      <ul>
+        <li>
+          Project:
+          <a href="https://github.com/gpu7/vCFD/tree/master/cases/projects/laminar-elbow-90-3d">https://github.com/gpu7/vCFD/tree/master/cases/projects/laminar-elbow-90-3d</a>
+        </li>
+        <li>
+          GPU archive:
+          <a href="https://github.com/gpu7/vCFD/tree/master/cases/projects/laminar-elbow-90-3d/results/2026-12-31_gpu_run">results/2026-12-31_gpu_run</a>
+        </li>
+      </ul>
+
+      <h2 id="deliverables">Client Deliverables Demonstrated</h2>
+      <p class="note">
+        vCFD provides CFD simulation and modeling services and does not
+        provide licensed professional engineering (PE) design or stamping.
+      </p>
+      <p>
+        The six items below are the vCFD Standard Deliverables Package,
+        shown from the archived records of this case.
+      </p>
+      <ol>
+        <li>
+          <strong>CFD Simulation Report (PDF).</strong>
+          This page is the report-style narrative: setup, boundary
+          conditions, pressure-drop and loss-coefficient findings, and the
+          disclaimer above. The archived report is
+          <a href="https://github.com/gpu7/vCFD/blob/master/cases/projects/laminar-elbow-90-3d/results/2026-12-31_gpu_run/REPORT.pdf">REPORT.pdf</a>.
+          Clients receive that narrative as a PDF.
+        </li>
+        <li>
+          <strong>Quantitative Summary &amp; Profile Data (CSV).</strong>
+          Archived tables:
+          <a href="https://github.com/gpu7/vCFD/blob/master/cases/projects/laminar-elbow-90-3d/results/2026-12-31_gpu_run/analysis/residuals.csv">residuals.csv</a>
+          and
+          <a href="https://github.com/gpu7/vCFD/blob/master/cases/projects/laminar-elbow-90-3d/results/2026-12-31_gpu_run/analysis/continuity.csv">continuity.csv</a>.
+          The compact comparison record is
+          <a href="https://github.com/gpu7/vCFD/blob/master/cases/projects/laminar-elbow-90-3d/results/2026-12-31_gpu_run/validation_summary.json">validation_summary.json</a>.
+          This archive does not include <code>outlet_profile.csv</code> or
+          <code>profile.csv</code>.
+        </li>
+        <li>
+          <strong>Publication-Ready ParaView Visuals (PNG).</strong>
+          The figures above are the archived ParaView PNGs: mesh overview,
+          velocity slice, and pressure slice. A streamline or vorticity PNG
+          was not archived. <code>residuals.svg</code> is the residual chart.
+        </li>
+        <li>
+          <strong>Mesh &amp; Convergence Proof.</strong>
+          Archived
+          <a href="https://github.com/gpu7/vCFD/blob/master/cases/projects/laminar-elbow-90-3d/results/2026-12-31_gpu_run/log.checkMesh">log.checkMesh</a>
+          ends with Mesh OK on 732,602 cells. Max non-orthogonality is
+          44.280329 and max skewness is 0.58435273. SIMPLE residualControl
+          was p 1e-7 and U 1e-8. The solver log records
+          <code>SIMPLE solution converged in 964 iterations</code>. Final
+          initial residuals are listed above. Relative mass-balance error
+          is 0. Cumulative continuity error at iteration 964 is
+          −3.1204827e-08.
+        </li>
+        <li>
+          <strong>Reproducible OpenFOAM Case &amp; Mesh Archive.</strong>
+          Project and results:
+          <a href="https://github.com/gpu7/vCFD/tree/master/cases/projects/laminar-elbow-90-3d">cases/projects/laminar-elbow-90-3d</a>.
+          Paying clients receive the full compressed
+          <code>.tar.zst</code> / <code>.tar.gz</code> OpenFOAM case and
+          mesh archive upon full payment. Reusable automation and AI
+          workflow scripts remain vCFD IP.
+        </li>
+        <li>
+          <strong>Handoff &amp; Walkthrough.</strong>
+          Written handoff notes are in
+          <a href="https://github.com/gpu7/vCFD/blob/master/cases/projects/laminar-elbow-90-3d/results/2026-12-31_gpu_run/HANDOFF.md">HANDOFF.md</a>.
+          Written handoff notes are included on Tier 1. A 30–60 minute
+          review call is included on Tier 2.
+        </li>
+      </ol>
+    </main>
+
+    <footer class="site-footer">
+      <div class="inner">
+        <a href="../../index.html">Back to index</a>
+      </div>
+    </footer>
+  </body>
+</html>
