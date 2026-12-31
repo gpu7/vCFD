@@ -18,6 +18,7 @@ Compact results archived from workspace case `elbow90`.
 - `log.checkMesh`
 - `log.simpleFoam`
 - `vcfd.json`
+- `validation_summary.json`
 - `postProcessing/inletP/0/surfaceFieldValue.dat`
 - `postProcessing/inletPhi/0/surfaceFieldValue.dat`
 - `postProcessing/minmaxdomain/0/fieldMinMax.dat`

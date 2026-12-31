@@ -33,25 +33,15 @@
   },
   "mass_balance": {
     "source": "postProcessing",
-    "inlet_phi": 9725.2853231521,
+    "inlet_phi": -0.0208468479,
     "outlet_phi": 0.0208468479,
-    "imbalance": 9725.30617,
-    "relative": 1.000002143571855,
+    "imbalance": 0.0,
+    "relative": 0.0,
     "samples": {
       "inletPhi": {
         "patch": "inlet",
         "phi": -0.0208468479,
         "path": "postProcessing/inletPhi/0/surfaceFieldValue.dat"
-      },
-      "inletP": {
-        "patch": "inlet",
-        "phi": 9725.30617,
-        "path": "postProcessing/inletP/0/surfaceFieldValue.dat"
-      },
-      "outletP": {
-        "patch": "outlet",
-        "phi": 0.0,
-        "path": "postProcessing/outletP/0/surfaceFieldValue.dat"
       },
       "outletPhi": {
         "patch": "outlet",

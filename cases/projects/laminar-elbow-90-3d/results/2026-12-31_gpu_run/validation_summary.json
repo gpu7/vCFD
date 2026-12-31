@@ -1,0 +1,41 @@
+{
+  "schema": "vcfd.validation_summary.v1",
+  "case": "elbow90",
+  "time": "964",
+  "geometry": "laminar_elbow_90_3d",
+  "reference": "elbow_loss_coefficient",
+  "success": true,
+  "validating": false,
+  "openfoam_mode": "gpu",
+  "analytical_inputs": {
+    "diameter_m": 0.02664,
+    "bend_radius_m": 0.0381,
+    "centerline_length_m": 0.4594473400508856,
+    "nu": 0.01,
+    "rho": 1.0,
+    "u_in_m_s": 37.53753754,
+    "re": 100.00000000656001,
+    "dean_number": 59.1275146829686
+  },
+  "pressure_drop": {
+    "sampled_pa": 9725.30617,
+    "inlet_p_kinematic": 9725.30617,
+    "outlet_p_kinematic": 0.0,
+    "density_kg_m3": 1.0,
+    "note": "simpleFoam p is kinematic. Density 1 kg/m3 matches Case Study #1 reporting."
+  },
+  "loss_coefficient": {
+    "K_overall": 13.803897289518591,
+    "definition": "K = delta_p / (0.5 * rho * U_in^2) with rho = 1 and U_in the uniform inlet speed",
+    "straight_pipe_friction_K": 11.037773934432332,
+    "friction_method": "Hagen-Poiseuille f = 64/Re over the full centerline length L/D",
+    "K_bend_and_entrance": 2.7661233550862594,
+    "K_bend_method": "K_overall minus developed laminar straight-pipe friction fL/D. The remainder includes the bend and the uniform-inlet entrance, so it is not a pure bend coefficient."
+  },
+  "mass_balance": {
+    "inlet_phi": -0.0208468479,
+    "outlet_phi": 0.0208468479,
+    "rel_error": 0.0
+  },
+  "summary": "Elbow run elbow90 at iteration 964: inlet-to-outlet kinematic pressure drop 9725.30617. Overall K = 13.8039 using U_in = 37.53753754 m/s and density 1. Subtracting Hagen-Poiseuille fL/D = 11.0378 over centerline length 0.45945 m leaves K_bend_and_entrance = 2.7661. Re = 100, Dean number = 59.1275. Inlet flux -0.0208468479, outlet flux 0.0208468479, relative mass-balance error 0.0."
+}

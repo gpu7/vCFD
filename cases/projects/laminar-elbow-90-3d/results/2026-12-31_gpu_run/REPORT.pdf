@@ -4,7 +4,7 @@
 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
 endobj
 2 0 obj
-<< /Length 3052 >>
+<< /Length 3298 >>
 stream
 BT
 /F1 16 Tf
@@ -45,142 +45,154 @@ BT
 (Key quantitative results) Tj
 /F1 10 Tf
 1 0 0 1 54 566 Tm
-(quantitative results: not available) Tj
+(validation summary: Elbow run elbow90 at iteration 964: inlet-to-outlet kinematic) Tj
 /F1 10 Tf
 1 0 0 1 54 553 Tm
+(pressure drop 9725.30617. Overall K = 13.8039 using U_in = 37.53753754 m/s and density) Tj
+/F1 10 Tf
+1 0 0 1 54 540 Tm
+(1. Subtracting Hagen-Poiseuille fL/D = 11.0378 over centerline length 0.45945 m leaves) Tj
+/F1 10 Tf
+1 0 0 1 54 527 Tm
+(K_bend_and_entrance = 2.7661. Re = 100, Dean number = 59.1275. Inlet flux -0.0208468479,) Tj
+/F1 10 Tf
+1 0 0 1 54 514 Tm
+(outlet flux 0.0208468479, relative mass-balance error 0.0.) Tj
+/F1 10 Tf
+1 0 0 1 54 501 Tm
+(validating: False) Tj
+/F1 10 Tf
+1 0 0 1 54 488 Tm
+(delta_p_sampled_pa: 9725.30617) Tj
+/F1 10 Tf
+1 0 0 1 54 475 Tm
 () Tj
 /F1 13 Tf
-1 0 0 1 54 540 Tm
+1 0 0 1 54 462 Tm
 (Mesh and convergence metrics) Tj
 /F1 10 Tf
-1 0 0 1 54 523 Tm
+1 0 0 1 54 445 Tm
 (checkMesh: passed) Tj
 /F1 10 Tf
-1 0 0 1 54 510 Tm
+1 0 0 1 54 432 Tm
 (cells: 732602) Tj
 /F1 10 Tf
-1 0 0 1 54 497 Tm
+1 0 0 1 54 419 Tm
 (max non-orthogonality: 44.280329) Tj
 /F1 10 Tf
-1 0 0 1 54 484 Tm
+1 0 0 1 54 406 Tm
 (mesh source: analysis/mesh_convergence.json) Tj
 /F1 10 Tf
-1 0 0 1 54 471 Tm
+1 0 0 1 54 393 Tm
 (iterations: 964) Tj
 /F1 10 Tf
-1 0 0 1 54 458 Tm
+1 0 0 1 54 380 Tm
 (solver converged: True) Tj
 /F1 10 Tf
-1 0 0 1 54 445 Tm
+1 0 0 1 54 367 Tm
 (final residuals: Ux=2.6997777e-09, Uy=5.576722e-09, Uz=9.7946613e-09, p=4.8397519e-09) Tj
 /F1 10 Tf
-1 0 0 1 54 432 Tm
+1 0 0 1 54 354 Tm
 (residuals meet residualControl: True) Tj
 /F1 10 Tf
-1 0 0 1 54 419 Tm
+1 0 0 1 54 341 Tm
 (last continuity: local 1.0100056e-07, global 1.7260205e-11, cumulative -3.1204827e-08) Tj
 /F1 10 Tf
-1 0 0 1 54 406 Tm
-(mass balance relative imbalance: 1.000002143571855 \(inlet 9725.2853231521, outlet) Tj
+1 0 0 1 54 328 Tm
+(mass balance relative imbalance: 0.0 \(inlet -0.0208468479, outlet 0.0208468479\)) Tj
 /F1 10 Tf
-1 0 0 1 54 393 Tm
-(0.0208468479\)) Tj
-/F1 10 Tf
-1 0 0 1 54 380 Tm
+1 0 0 1 54 315 Tm
 () Tj
 /F1 13 Tf
-1 0 0 1 54 367 Tm
+1 0 0 1 54 302 Tm
 (Artifact inventory) Tj
 /F1 10 Tf
-1 0 0 1 54 350 Tm
+1 0 0 1 54 285 Tm
 (Report PDF: REPORT.pdf) Tj
 /F1 10 Tf
-1 0 0 1 54 337 Tm
+1 0 0 1 54 272 Tm
 (CSV files:) Tj
 /F1 10 Tf
-1 0 0 1 54 324 Tm
+1 0 0 1 54 259 Tm
 (analysis/continuity.csv) Tj
 /F1 10 Tf
-1 0 0 1 54 311 Tm
+1 0 0 1 54 246 Tm
 (analysis/residuals.csv) Tj
 /F1 10 Tf
-1 0 0 1 54 298 Tm
+1 0 0 1 54 233 Tm
 (ParaView PNGs:) Tj
 /F1 10 Tf
-1 0 0 1 54 285 Tm
+1 0 0 1 54 220 Tm
 (renders/mesh_overview.png) Tj
 /F1 10 Tf
-1 0 0 1 54 272 Tm
+1 0 0 1 54 207 Tm
 (renders/pressure_slice.png) Tj
 /F1 10 Tf
-1 0 0 1 54 259 Tm
+1 0 0 1 54 194 Tm
 (renders/velocity_slice.png) Tj
 /F1 10 Tf
-1 0 0 1 54 246 Tm
+1 0 0 1 54 181 Tm
 (Mesh and convergence proof:) Tj
 /F1 10 Tf
-1 0 0 1 54 233 Tm
+1 0 0 1 54 168 Tm
 (RESULTS.md) Tj
 /F1 10 Tf
-1 0 0 1 54 220 Tm
+1 0 0 1 54 155 Tm
 (analysis/mesh_convergence.json) Tj
 /F1 10 Tf
-1 0 0 1 54 207 Tm
+1 0 0 1 54 142 Tm
 (log.checkMesh) Tj
 /F1 10 Tf
-1 0 0 1 54 194 Tm
+1 0 0 1 54 129 Tm
 (Mass-flux .dat files:) Tj
 /F1 10 Tf
-1 0 0 1 54 181 Tm
+1 0 0 1 54 116 Tm
 (postProcessing/inletP/0/surfaceFieldValue.dat) Tj
 /F1 10 Tf
-1 0 0 1 54 168 Tm
+1 0 0 1 54 103 Tm
 (postProcessing/inletPhi/0/surfaceFieldValue.dat) Tj
 /F1 10 Tf
-1 0 0 1 54 155 Tm
+1 0 0 1 54 90 Tm
 (postProcessing/minmaxdomain/0/fieldMinMax.dat) Tj
 /F1 10 Tf
-1 0 0 1 54 142 Tm
+1 0 0 1 54 77 Tm
 (postProcessing/outletP/0/surfaceFieldValue.dat) Tj
-/F1 10 Tf
-1 0 0 1 54 129 Tm
-(postProcessing/outletPhi/0/surfaceFieldValue.dat) Tj
-/F1 10 Tf
-1 0 0 1 54 116 Tm
-(postProcessing/wallShear/0/wallShearStress.dat) Tj
-/F1 10 Tf
-1 0 0 1 54 103 Tm
-() Tj
-/F1 13 Tf
-1 0 0 1 54 90 Tm
-(Notes) Tj
-/F1 10 Tf
-1 0 0 1 54 73 Tm
-(Quantitative validation metrics were not available.) Tj
 ET
 endstream
 endobj
 3 0 obj
-<< /Length 409 >>
+<< /Length 700 >>
 stream
 BT
 /F1 10 Tf
 1 0 0 1 54 738 Tm
-(validation.json was not present.) Tj
+(postProcessing/outletPhi/0/surfaceFieldValue.dat) Tj
 /F1 10 Tf
 1 0 0 1 54 725 Tm
+(postProcessing/wallShear/0/wallShearStress.dat) Tj
+/F1 10 Tf
+1 0 0 1 54 712 Tm
 () Tj
 /F1 13 Tf
-1 0 0 1 54 712 Tm
-(Disclaimer) Tj
-/F1 10 Tf
-1 0 0 1 54 695 Tm
-(CFD simulation and modeling services -- not licensed Professional Engineering \(PE\) design) Tj
+1 0 0 1 54 699 Tm
+(Notes) Tj
 /F1 10 Tf
 1 0 0 1 54 682 Tm
-(sign-off.) Tj
+(validation.json was not present; quantitative metrics came from validation_summary.json.) Tj
 /F1 10 Tf
 1 0 0 1 54 669 Tm
+() Tj
+/F1 13 Tf
+1 0 0 1 54 656 Tm
+(Disclaimer) Tj
+/F1 10 Tf
+1 0 0 1 54 639 Tm
+(CFD simulation and modeling services -- not licensed Professional Engineering \(PE\) design) Tj
+/F1 10 Tf
+1 0 0 1 54 626 Tm
+(sign-off.) Tj
+/F1 10 Tf
+1 0 0 1 54 613 Tm
 (This report documents CFD simulation and modeling results.) Tj
 ET
 endstream
@@ -202,13 +214,13 @@ xref
 0000000000 65535 f 
 0000000015 00000 n 
 0000000085 00000 n 
-0000003189 00000 n 
-0000003649 00000 n 
-0000003712 00000 n 
-0000003838 00000 n 
-0000003964 00000 n 
+0000003435 00000 n 
+0000004186 00000 n 
+0000004249 00000 n 
+0000004375 00000 n 
+0000004501 00000 n 
 trailer
 << /Size 8 /Root 7 0 R >>
 startxref
-4013
+4550
 %%EOF

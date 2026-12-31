@@ -131,7 +131,7 @@ def test_create_case_from_project_keeps_dictionaries(tmp_path: Path):
     )
     assert created["success"] is True
     assert "icoFoam" in created["summary"]
-    assert created["warnings"] == []
+    assert any("mock" in warning.lower() for warning in created["warnings"])
     case = tmp_path / "workspace" / "run0"
     source = PROJECTS / "laminar-pipe-flow-case0"
     assert (case / "system" / "blockMeshDict").read_bytes() == (

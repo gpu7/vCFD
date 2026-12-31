@@ -75,6 +75,35 @@ def test_write_elbow_stls_in_metres(tmp_path: Path) -> None:
     assert math.isclose(max(zs) - min(zs), spec.id_m, rel_tol=0.01)
 
 
+def test_mock_mode_warns_on_public_elbow_project(tmp_path: Path) -> None:
+    from vcfd.config import OpenFOAMMode, Settings
+    from vcfd.mcp_server import server as srv
+
+    settings = Settings(
+        cases_root=tmp_path / "workspace",
+        templates_root=REPO / "cases" / "templates",
+        projects_root=REPO / "cases" / "projects",
+        jobs_root=tmp_path / "jobs",
+        public_demos_file=REPO / "cases" / "public_demos.json",
+        openfoam_mode=OpenFOAMMode.MOCK,
+        max_concurrent_jobs=4,
+        default_job_timeout_sec=60,
+        auto_open_paraview=False,
+    )
+    settings.ensure_dirs()
+    srv._init(settings)
+    created = srv.create_case(
+        name="elbow_mock",
+        project="laminar-elbow-90-3d",
+        classification="public_demo",
+    )
+    assert created["success"] is True
+    assert any("VCFD_OPENFOAM_MODE" in warning for warning in created["warnings"])
+    mesh = srv._generate_mesh_now("elbow_mock")
+    assert mesh["success"] is True
+    assert any("placeholder" in warning for warning in mesh["warnings"])
+
+
 def test_committed_project_stls_and_snappy_pipeline() -> None:
     tri = PROJECT / "constant" / "triSurface"
     for name in ("inlet.stl", "outlet.stl", "walls.stl"):
