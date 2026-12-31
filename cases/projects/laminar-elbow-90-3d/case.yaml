@@ -1,0 +1,36 @@
+name: laminar-elbow-90-3d
+status: project committed; production GPU solve pending
+geometry: laminar_elbow_90_3d
+geometry_label: "independent demo geometry"
+mesh_route: parametric STL + uniform background blockMesh + snappyHexMesh, 2 wall layers
+mesh_cells: 732602
+check_mesh: Mesh OK
+dimensions:
+  nps_m: 0.0254
+  od_m: 0.03340
+  wall_m: 0.00338
+  id_m: 0.02664
+  diameter_m: 0.02664
+  bend_radius_m: 0.0381
+  inlet_length_m: 0.1332
+  outlet_length_m: 0.2664
+  centerline_length_m: 0.45944734
+nu: 0.01
+U_in_m_s: 37.53753754
+Re: 100
+Re_basis: U_in * D / nu with D = 0.02664 m
+dean_number: 59.13
+dean_basis: Re * sqrt((D/2) / Rc)
+solver:
+  application: simpleFoam
+  turbulence: laminar
+boundary_conditions:
+  inlet:
+    U: fixedValue (37.53753754 0 0)
+    p: zeroGradient
+  outlet:
+    U: zeroGradient
+    p: fixedValue 0
+  walls:
+    U: noSlip
+    p: zeroGradient

@@ -1,0 +1,82 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| Independent demo geometry. Published NPS 1 Schedule 40 dimensions only.    |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      fvSolution;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+// GPU copy. The worker installs this over fvSolution only when a CUDA image
+// is set. The committed fvSolution stays GAMG/PBiCG for Mac CPU parity.
+
+solvers
+{
+    p
+    {
+        solver          petsc;
+        preconditioner  petsc;
+        tolerance       1e-9;
+        relTol          0;
+        petsc
+        {
+            options
+            {
+                ksp_type        cg;
+                pc_type         gamg;
+                mat_type        aijcusparse;
+            }
+        }
+    }
+
+    U
+    {
+        solver          petsc;
+        preconditioner  petsc;
+        tolerance       1e-10;
+        relTol          0;
+        petsc
+        {
+            options
+            {
+                ksp_type        bicg;
+                pc_type         jacobi;
+                mat_type        aijcusparse;
+            }
+        }
+    }
+}
+
+SIMPLE
+{
+    nNonOrthogonalCorrectors 2;
+    pRefCell        0;
+    pRefValue       0;
+
+    residualControl
+    {
+        p               1e-7;
+        U               1e-8;
+        nuTilda         1e-8;
+        k               1e-8;
+        omega           1e-8;
+    }
+}
+
+relaxationFactors
+{
+    fields
+    {
+        p               0.3;
+    }
+    equations
+    {
+        U               0.7;
+        k               0.7;
+        omega           0.7;
+    }
+}
+
+// ************************************************************************* //
