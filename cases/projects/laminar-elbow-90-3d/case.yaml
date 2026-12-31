@@ -1,5 +1,5 @@
 name: laminar-elbow-90-3d
-status: project committed; production GPU solve pending
+status: results archived 2026-12-31
 geometry: laminar_elbow_90_3d
 geometry_label: "independent demo geometry"
 mesh_route: parametric STL + uniform background blockMesh + snappyHexMesh, 2 wall layers
@@ -34,3 +34,4 @@ boundary_conditions:
   walls:
     U: noSlip
     p: zeroGradient
+latest_results: results/2026-12-31_gpu_run

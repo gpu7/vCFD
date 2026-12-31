@@ -1,0 +1,12 @@
+{
+  "name": "elbow90",
+  "project": "laminar-elbow-90-3d",
+  "description": "",
+  "solver": "simpleFoam",
+  "parameters": {},
+  "physics": {
+    "geometry": "laminar_elbow_90_3d"
+  },
+  "classification": "public_demo",
+  "approved_public": true
+}

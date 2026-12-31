@@ -46,3 +46,6 @@ dynamicCode/
 # Compact results for laminar-pipe-flow-case2-3d 2026-12-30_r6_parabolic.
 !laminar-pipe-flow-case2-3d/results/2026-12-30_r6_parabolic/
 !laminar-pipe-flow-case2-3d/results/2026-12-30_r6_parabolic/**
+# Compact results for laminar-elbow-90-3d 2026-12-31_gpu_run.
+!laminar-elbow-90-3d/results/2026-12-31_gpu_run/
+!laminar-elbow-90-3d/results/2026-12-31_gpu_run/**
