@@ -208,6 +208,29 @@ def test_profile_from_radial_bins_and_figures_csv(tmp_path: Path) -> None:
     assert (other / "analysis" / "profile.svg").is_file()
 
 
+def test_mass_balance_ignores_pressure_averages_beside_phi(tmp_path: Path) -> None:
+    case = tmp_path / "elbow_flux"
+    case.mkdir()
+    files = {
+        "inletPhi": "# Region type : patch inlet\n# Time sum(phi)\n960 -0.0208468479\n",
+        "outletPhi": "# Region type : patch outlet\n# Time sum(phi)\n960 0.0208468479\n",
+        "inletP": "# Region type : patch inlet\n# Time areaAverage(p)\n960 9725.30617\n",
+        "outletP": "# Region type : patch outlet\n# Time areaAverage(p)\n960 0.0\n",
+    }
+    for name, text in files.items():
+        dest = case / "postProcessing" / name / "0"
+        dest.mkdir(parents=True)
+        (dest / "surfaceFieldValue.dat").write_text(text, encoding="utf-8")
+    payload = build_run_artifacts(case)
+    mass = payload["mass_balance"]
+    assert mass["source"] == "postProcessing"
+    assert mass["inlet_phi"] == -0.0208468479
+    assert mass["outlet_phi"] == 0.0208468479
+    assert mass["relative"] == 0.0
+    assert "inletP" not in (mass.get("samples") or {})
+    assert "outletP" not in (mass.get("samples") or {})
+
+
 def test_mass_balance_from_postprocessing(tmp_path: Path) -> None:
     case = tmp_path / "post"
     case.mkdir()

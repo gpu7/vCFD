@@ -440,10 +440,7 @@ def _phi_from_postprocessing(case_dir: Path) -> dict[str, dict[str, Any]]:
             continue
         name = path.parent.parent.name if path.parent.parent != root else path.parent.name
         text = path.read_text(encoding="utf-8", errors="replace")
-        known_flux = name.lower() in _FLUX_OBJECT_NAMES or any(
-            token in name.lower() for token in ("inlet", "outlet", "massflow")
-        )
-        if not known_flux and "phi" not in text.lower() and "sum" not in text.lower():
+        if not _is_flux_surface_file(name, text):
             continue
         value = _last_dat_value(text)
         if value is None:
@@ -460,6 +457,23 @@ def _phi_from_postprocessing(case_dir: Path) -> dict[str, dict[str, Any]]:
         patch = _patch_from_dat(text) or name
         found[name] = {"patch": patch, "phi": value, "path": str(path.relative_to(case_dir))}
     return found
+
+
+def _is_flux_surface_file(name: str, text: str) -> bool:
+    """True only for volumetric-flux or mass-flow surface files.
+
+    Pressure averages such as inletP / outletP also live under postProcessing
+    and must never be treated as phi.
+    """
+    lowered = text.lower()
+    if "areaaverage" in lowered:
+        return False
+    if "sum(" in lowered and "phi" in lowered:
+        return True
+    key = name.lower()
+    if key in _FLUX_OBJECT_NAMES or key.endswith("phi") or "massflow" in key:
+        return "phi" in lowered or "mass" in lowered
+    return False
 
 
 def _dat_time_key(path: Path, text: str) -> float:
@@ -518,14 +532,21 @@ def _split_inlet_outlet(
     inlet_vals: list[float] = []
     outlet_vals: list[float] = []
     for name, item in samples.items():
+        key = name.lower()
+        if not (
+            key in _FLUX_OBJECT_NAMES
+            or key.endswith("phi")
+            or "massflow" in key
+        ):
+            continue
         label = f"{name} {item.get('patch', '')}".lower()
         phi = item.get("phi")
         if not isinstance(phi, (int, float)):
             continue
-        if "inlet" in label or name.lower().startswith("in"):
-            inlet_vals.append(float(phi))
-        elif "outlet" in label or name.lower().startswith("out"):
+        if "outlet" in label or key.startswith("out"):
             outlet_vals.append(float(phi))
+        elif "inlet" in label or key.startswith("in"):
+            inlet_vals.append(float(phi))
     inlet = sum(inlet_vals) if inlet_vals else None
     outlet = sum(outlet_vals) if outlet_vals else None
     return inlet, outlet

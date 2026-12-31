@@ -11,7 +11,7 @@
 | `clean_case` | Remove times/VTK (confirm) |
 | `set_pipe_parameters` | Geometry/fluid/mesh for pipe |
 | `generate_cad_geometry` | FreeCAD pipe CAD + named meter-scaled STLs |
-| `generate_mesh` | `blockMesh`, `snappyHexMesh`, or Gmsh (`mesher="gmsh"`: STEP → MSH v2.2 → `gmshToFoam`). Returns an operation id; poll `get_operation_status` |
+| `generate_mesh` | `blockMesh`, `snappyHexMesh`, or Gmsh (`mesher="gmsh"`: STEP → MSH v2.2 → `gmshToFoam`). Returns an operation id; poll `get_operation_status`. If `VCFD_OPENFOAM_MODE` is unset, the server stays in mock mode and a public-demo or named-project case gets a warning that the mesh is a placeholder |
 | `check_mesh` | checkMesh summary. Writes `<case>/log.checkMesh` and returns `data.log_path` |
 | `build_run_artifacts` | Write `analysis/` residuals, continuity, profile, mesh-convergence JSON, and SVG charts. Registered on the FastMCP server used by `scripts/start-fastmcp.sh` and `scripts/dev_http_local.sh` |
 | `start_solver` | Background solver → job_id. Default `backend="auto"` uses the Nvidia GPU on an already-running `openfoam-gpu` host when that host is configured and reachable, and falls back to local CPU otherwise. Optional `num_procs` (1–64) for parallel MPI. Explicit `backend="gpu"` still needs `confirm=true` |

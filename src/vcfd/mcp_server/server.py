@@ -173,6 +173,27 @@ def _existing_case(case_name: str) -> Path:
     return resolve_working_case(_s(), case_name, must_exist=True)
 
 
+MOCK_PUBLIC_WARNING = (
+    "OpenFOAM mode is mock, so this public demo used placeholder mesh or "
+    "solver output. Set VCFD_OPENFOAM_MODE to docker or native for a real run."
+)
+
+
+def _mock_public_warnings(
+    case_dir: Path | None = None,
+    meta: dict[str, Any] | None = None,
+) -> list[str]:
+    """Warn when mock mode is used on a public-demo or named-project case."""
+    if _s().openfoam_mode != OpenFOAMMode.MOCK:
+        return []
+    payload = meta if meta is not None else (case_ops.read_meta(case_dir) if case_dir else {})
+    project = payload.get("project")
+    classification = payload.get("classification")
+    if classification == "public_demo" or (isinstance(project, str) and project.strip()):
+        return [MOCK_PUBLIC_WARNING]
+    return []
+
+
 def _s() -> Settings:
     if _settings is None:
         return _init()
@@ -377,6 +398,7 @@ def create_case(
             "classification": meta.get("classification"),
             "approved_public": meta.get("approved_public"),
         },
+        warnings=_mock_public_warnings(path, meta),
     )
 
 
@@ -451,6 +473,7 @@ def _create_from_project(
     solver_name = meta.get("solver") or "simpleFoam"
     if template != "hagen_poiseuille":
         warnings.append(f"Template '{template}' was not used because project '{project}' was set.")
+    warnings.extend(_mock_public_warnings(path))
     summary = (
         f"Created case '{name}' from project '{project}'. "
         f"Solver is {solver_name}. "
@@ -934,6 +957,7 @@ def _generate_mesh_now(
                 "snappy": snappy,
                 "mesher": resolved,
             },
+            warnings=_mock_public_warnings(path),
         )
 
     result = _r().run_mesh(path, timeout=timeout, mesher=resolved)
@@ -975,6 +999,7 @@ def _generate_mesh_now(
             "snappy": snappy,
             "mesher": resolved,
         },
+        warnings=_mock_public_warnings(path),
     )
 
 
@@ -1075,7 +1100,7 @@ def _check_mesh_now(case_name: str) -> dict[str, Any]:
         f"Mesh check for '{case_name}': cells={cells}, max non-orthogonality={nonortho}. "
         f"{'Mesh OK.' if parsed.get('mesh_ok') else 'Review mesh quality carefully.'}{saved}",
         data=payload,
-        warnings=warnings,
+        warnings=[*warnings, *_mock_public_warnings(path)],
     )
 
 
@@ -1452,7 +1477,7 @@ def start_solver(
         summary,
         job_id=rec.job_id,
         data=data,
-        warnings=setup_warnings,
+        warnings=[*setup_warnings, *_mock_public_warnings(path)],
     )
 
 

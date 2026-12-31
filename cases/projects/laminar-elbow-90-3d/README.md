@@ -39,7 +39,7 @@ CPU dictionaries (`GAMG` / `PBiCG`) use the Case Study #1 R4/R5 settings: correc
 
 ## Status
 
-Geometry, dictionaries, and the mesh pipeline are committed. The production GPU solve is not archived in this revision.
+Production GPU solve archived 31 December 2026: [`results/2026-12-31_gpu_run/`](results/2026-12-31_gpu_run/RESULTS.md). Workspace case `elbow90` on EC2 `openfoam-gpu` (`g4dn.xlarge`, Tesla T4, `vcfd-openfoam-cuda:v2506`). `checkMesh` passed on 732,602 cells (Mesh OK). `simpleFoam` converged in 964 iterations. Solver ClockTime was 1823 s. Inlet and outlet `phi` sums were −0.0208468479 and +0.0208468479 m³/s. Area-averaged kinematic inlet pressure was 9725.30617 and outlet pressure was 0.
 
 ## Results
 
