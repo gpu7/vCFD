@@ -1,0 +1,156 @@
+{
+  "classification": "public",
+  "units": "m (SI)",
+  "provenance": {
+    "script": "tools/freecad/elbow_generator.py",
+    "timestamp_utc": "2027-01-01T16:37:33.042446+00:00",
+    "freecad_version": "1.0.0 [2026/08/25 11:49:11]",
+    "input_parameters": {
+      "nps": "1",
+      "id_m": null,
+      "schedule": "40",
+      "bend_angle_deg": 90.0,
+      "bend_radius_type": "long",
+      "bend_radius_m": null,
+      "inlet_length_d": 5.0,
+      "inlet_length_m": null,
+      "outlet_length_d": 10.0,
+      "outlet_length_m": null,
+      "out_dir": "tools/freecad/examples/case4_elbow",
+      "basename": "elbow",
+      "linear_deflection_m": 5e-05,
+      "angular_deflection_deg": 5.0,
+      "classification": "public"
+    },
+    "resolved_geometry": {
+      "nps": "1",
+      "schedule": "40",
+      "nps_m": 0.0254,
+      "od_m": 0.0334,
+      "wall_m": 0.0033799999999999998,
+      "id_m": 0.02664,
+      "radius_m": 0.01332,
+      "bend_angle_deg": 90.0,
+      "bend_radius_type": "long",
+      "bend_radius_m": 0.0381,
+      "inlet_length_m": 0.1332,
+      "outlet_length_m": 0.2664,
+      "centerline_length_m": 0.4594473400508856,
+      "analytic_volume_m3": 0.00025609085134847847,
+      "analytic_volume_cm3": 256.09085134847845
+    },
+    "export_settings": {
+      "stl_format": "ASCII",
+      "stl_units": "m",
+      "internal_kernel_units": "mm (scaled by 1e-3 to m on export)",
+      "linear_deflection_m": 5e-05,
+      "angular_deflection_deg": 5.0,
+      "step_export": {
+        "step_path": "examples/case4_elbow/elbow.step",
+        "requested_unit": "M",
+        "step_si_unit_line": "#120 = ( LENGTH_UNIT() NAMED_UNIT(*) SI_UNIT($,.METRE.) );",
+        "is_valid_solid": true,
+        "is_closed_solid": true,
+        "brep_volume_m3": 0.0002560908513484785,
+        "reimport_volume_m3": 0.00025609085134847847
+      }
+    }
+  },
+  "outputs": {
+    "step": "examples/case4_elbow/elbow.step",
+    "inlet_stl": "examples/case4_elbow/inlet.stl",
+    "outlet_stl": "examples/case4_elbow/outlet.stl",
+    "walls_stl": "examples/case4_elbow/walls.stl",
+    "combined_stl": "examples/case4_elbow/elbow_combined.stl"
+  },
+  "comparison": {
+    "analytic_volume_m3": 0.00025609085134847847,
+    "analytic_volume_cm3": 256.09085134847845,
+    "brep_volume_m3": 0.0002560908513484785,
+    "brep_vs_analytic_pct": 2.1168311300003535e-14,
+    "mesh_vs_analytic_pct": -0.0356351985506305
+  },
+  "checks": {
+    "watertight": true,
+    "closed_shell": true,
+    "shell_count": 1,
+    "boundary_edges": 0,
+    "non_manifold_edges": 0,
+    "orientation_conflicts": 0,
+    "normals_outward": true,
+    "patch_facet_counts": {
+      "inlet": 142,
+      "outlet": 142,
+      "walls": 11232,
+      "total": 11516
+    },
+    "volume_m3": 0.00025599959286513044,
+    "volume_cm3": 255.99959286513044,
+    "bounding_box_m": {
+      "min": [
+        0.0,
+        -0.01332,
+        -0.01332
+      ],
+      "max": [
+        0.18462,
+        0.3045,
+        0.01332
+      ],
+      "size": [
+        0.18462,
+        0.31782,
+        0.02664
+      ]
+    },
+    "ports": {
+      "inlet": {
+        "facet_count": 142,
+        "position_m": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "plane_point_m": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "outward_normal": [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        "area_m2": 0.0005572120554926155,
+        "equivalent_radius_m": 0.013317886692868748,
+        "planarity_max_error_m": 0.0,
+        "mean_normal_alignment": 1.0,
+        "flat_and_outward": true
+      },
+      "outlet": {
+        "facet_count": 142,
+        "position_m": [
+          0.1713,
+          0.3045,
+          -0.0
+        ],
+        "plane_point_m": [
+          0.1713,
+          0.3045,
+          0.0
+        ],
+        "outward_normal": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "area_m2": 0.00055721210205394,
+        "equivalent_radius_m": 0.01331788724929823,
+        "planarity_max_error_m": 5.632676626110275e-17,
+        "mean_normal_alignment": 1.0,
+        "flat_and_outward": true
+      }
+    },
+    "all_checks_passed": true
+  }
+}

@@ -56,6 +56,7 @@ flowchart LR
 | 5. Verify & stage | `surfaceCheck` + copy | Meter-scaled `.stl` | `constant/triSurface/*.stl` (+ `.eMesh`) | Confirm bounding box matches physical dimensions in meters. |
 | *Alt: Gmsh path* | Gmsh + `gmshToFoam` | `.step` | `.msh` (MSH v2 ASCII) → `constant/polyMesh/` | Set `Geometry.OCCTargetUnit = "M"`; define Physical Surfaces (`inlet`, `outlet`, `walls`) and Physical Volume (`fluid`). |
 
+- **Reusable FreeCAD scripts:** [`tools/freecad/`](../../tools/freecad/README.md) has headless scripts for a parametric pipe-elbow fluid volume (`elbow_generator.py`) and for smoothing threaded port ends on imported fitting fluid volumes (`plain_bore_cleanup.py`). Both export SI-meter STEP files and named `inlet`/`outlet`/`walls` ASCII STLs.
 - **Repeatability rule:** Use the FreeCAD GUI for visual inspection and headless `FreeCADCmd` Python scripts for deterministic face classification, `0.001` scaling, and STL/STEP export.
 - **MCP:** `generate_cad_geometry` runs that FreeCADCmd export for a 3-D pipe (`shape="pipe"`) and writes `cad/<name>.FCStd`, `cad/<name>.step`, and meter-scaled `constant/triSurface/{inlet,outlet,walls}.stl`. Mock OpenFOAM mode writes placeholders. Create the case from template `pipe_cad_3d`, then `generate_mesh` runs `blockMesh` → `surfaceFeatureExtract` → `snappyHexMesh -overwrite`. `generate_mesh(mesher="gmsh")` is the alternative volume-mesh path: STEP → Gmsh (MSH v2.2) → `gmshToFoam`.
 
